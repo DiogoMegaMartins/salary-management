@@ -1,3 +1,4 @@
+import { accessState } from "./middleware";
 import { secretCode, hashCode, verifyCode, verifyCodeAsync, isHashed, authLimiter, globalLimiter, GLOBAL_KEY, ipKey, publicState, publicSettings, MIN_CODE_LENGTH } from "./access";
 import {
   idParamSchema, platformCreateSchema, platformPatchSchema, parcelTypeCreateSchema, parcelTypePatchSchema,
@@ -66,12 +67,22 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     try { sqlite.prepare("SELECT 1").get(); res.json({ ok: true }); } catch { res.status(503).json({ ok: false }); }
   });
 
-  app.get("/api/auth/status", (_req, res) => {
-    res.json({ enabled: currentCode().length > 0, managed: envManaged });
+  // O estado diz à interface o que mostrar: ecrã do código, pedido de login por conta, ou nada (já está dentro).
+  app.get("/api/auth/status", async (req, res) => {
+    const acc = await accessState(req);
+    const base = { enabled: currentCode().length > 0, managed: envManaged };
+    if (acc.state === "desligado") return res.json(base);
+    if (acc.state === "ok") return res.json({ enabled: false, managed: envManaged, access: { email: acc.identity!.email, expiresAt: acc.identity!.exp * 1000 } });
+    // o Access está ligado mas este pedido não tem uma conta válida
+    const needLogin = acc.required;
+    res.json({ ...base, enabled: needLogin ? true : base.enabled, access: { needLogin, denied: acc.state === "negado" } });
   });
 
   // POST /api/auth: mesmas regras de limite que o cabeçalho (ver middleware.ts)
   app.post("/api/auth", async (req, res) => {
+    const acc = await accessState(req);
+    if (acc.state === "ok") return res.json({ ok: true });
+    if (acc.required) return res.status(401).json({ ok: false, access: "sessao", message: "Entra com a tua conta." }); // com o login por conta obrigatório, o código não entra
     const code = currentCode();
     const given = String(req.body?.code ?? "").trim();
     if (!code) return res.json({ ok: true });

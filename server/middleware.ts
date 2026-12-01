@@ -1,6 +1,7 @@
 import express from "express";
 import type { Express } from "express";
 import { storage } from "./storage";
+import { accessConfig, accessMisconfigured, accessTokenFrom, verifyAccessToken, type AccessIdentity } from "./cf-access";
 import { authLimiter, globalLimiter, GLOBAL_KEY, ipKey, verifyCodeAsync, secretCode, isInternalRequest } from "./access";
 
 /**
@@ -8,6 +9,25 @@ import { authLimiter, globalLimiter, GLOBAL_KEY, ipKey, verifyCodeAsync, secretC
  * e proteção CSRF (os pedidos que alteram dados exigem o cabeçalho `x-sm-client`, que um
  * formulário de outro site não consegue enviar sem pré-verificação CORS, que não está ativa).
  */
+/**
+ * Estado do login por conta (Cloudflare Access) de um pedido:
+ *  - "desligado": o Access não está configurado, vale só o código de acesso (como antes);
+ *  - "ok": o token do Cloudflare é válido e o email é o permitido;
+ *  - "negado": veio um token mas não vale (assinatura, validade, destino ou email errados);
+ *  - "sem-token": o Access está configurado e o pedido não trouxe token.
+ */
+export type AccessState = { state: "desligado" | "sem-token" | "negado" | "ok"; required: boolean; identity?: AccessIdentity };
+export async function accessState(req: { headers: Record<string, string | string[] | undefined> }): Promise<AccessState> {
+  const cfg = accessConfig();
+  if (!cfg) return { state: "desligado", required: false };
+  const token = accessTokenFrom(req.headers);
+  if (!token) return { state: "sem-token", required: cfg.required };
+  const r = await verifyAccessToken(token, cfg);
+  if (r.ok) return { state: "ok", required: cfg.required, identity: r.identity };
+  console.warn(`Cloudflare Access: token recusado (${r.reason}).`);
+  return { state: "negado", required: cfg.required };
+}
+
 export function installBase(app: Express) {
   // Só se confia em X-Forwarded-For com TRUST_PROXY (ex.: TRUST_PROXY=1 atrás do proxy de uma plataforma).
   // Por omissão não: sem proxy à frente, qualquer pessoa podia forjar o cabeçalho e fugir ao limite por IP.
@@ -48,6 +68,14 @@ export function installBase(app: Express) {
       if (process.env.ACCESS_CODE_FROM_SECRET === "1" && (process.env.ACCESS_CODE ?? "").trim() && !secretCode())
         return res.status(503).json({ ok: false, message: "O segredo ACCESS_CODE é demasiado curto (mínimo 8 caracteres). Corrige-o na Cloudflare." });
       if (isInternalRequest(req.headers["x-sm-interno"])) return next();
+      // Login por conta (Cloudflare Access). Meio configurado é erro: melhor recusar do que deixar passar.
+      if (accessMisconfigured())
+        return res.status(503).json({ ok: false, message: "O login por conta está mal configurado: faltam variáveis CF_ACCESS_TEAM_DOMAIN, CF_ACCESS_AUD ou CF_ACCESS_EMAILS." });
+      const acc = await accessState(req);
+      if (acc.state === "ok") return next();
+      if (acc.state === "negado") return res.status(401).json({ ok: false, access: "negado", message: "Esta conta não tem permissão para entrar." });
+      if (acc.state === "sem-token" && acc.required) return res.status(401).json({ ok: false, access: "sessao", message: "Entra com a tua conta para continuar." });
+      // sem token e sem obrigação: segue o código de acesso (alternativa de emergência)
       const code = storage.getAccessCode().trim();
       if (!code) return next();
       const given = String(req.headers["x-codigo-acesso"] ?? "").trim();
