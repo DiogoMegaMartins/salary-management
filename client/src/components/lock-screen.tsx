@@ -7,8 +7,9 @@ import { API_BASE } from "@/lib/app";
 import { setAccessCode, restoreAccessCode, clearAccessCode } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { hasOffline, unlockOffline } from "@/lib/offline";
+import { ACCESS_LOGOUT_URL, accessSessionEnded, announceAccessEnded, getAccessSession, goToLogin, setAccessSession } from "@/lib/access-session";
 
-type Status = "a-verificar" | "livre" | "bloqueado";
+type Status = "a-verificar" | "livre" | "bloqueado" | "sessao" | "negado";
 
 export function AccessGate({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<Status>("a-verificar");
@@ -24,6 +25,10 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
       .then((r) => { if (!r.ok) throw new Error("Servidor indisponível."); return r.json(); })
       .then(async (d) => {
         if (!alive) return;
+        // login por conta (Cloudflare Access): o Cloudflare já tratou do login; aqui só se vê o resultado
+        setAccessSession(d?.access?.email ? { email: d.access.email, expiresAt: Number(d.access.expiresAt) || 0 } : null);
+        if (d?.access?.denied) return setStatus("negado");
+        if (d?.access?.needLogin) return setStatus("sessao");
         if (!d?.enabled) return setStatus("livre");
         // tenta retomar a sessão guardada (validada no servidor antes de mostrar dados)
         const saved = restoreAccessCode();
@@ -65,6 +70,18 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
     return () => {
       alive = false;
     };
+  }, []);
+
+  // sessão por conta terminada: avisada por um pedido recusado, ou descoberta ao voltar ao separador depois de expirar
+  useEffect(() => {
+    const onEnded = () => { queryClient.clear(); setAccessSession(null); setStatus((s) => (s === "negado" ? s : "sessao")); };
+    const onVisible = () => {
+      const a = getAccessSession();
+      if (document.visibilityState === "visible" && a && a.expiresAt && Date.now() > a.expiresAt) void accessSessionEnded().then((fim) => { if (fim) announceAccessEnded(); });
+    };
+    window.addEventListener("sm:access-ended", onEnded);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { window.removeEventListener("sm:access-ended", onEnded); document.removeEventListener("visibilitychange", onVisible); };
   }, []);
 
   useEffect(() => {
@@ -126,6 +143,36 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (status === "sessao" || status === "negado") {
+    const negado = status === "negado";
+    return (
+      <div className="flex h-screen items-center justify-center bg-background px-6">
+        <div className="w-full max-w-sm">
+          <div className="mb-8 flex items-center gap-2.5">
+            <Logo className="h-7 w-7 text-primary" />
+            <div className="text-sm font-semibold leading-tight">Personal Salary Management</div>
+          </div>
+          <div className="rounded-lg border border-border bg-card p-6" role="status" data-testid={negado ? "access-denied" : "access-ended"}>
+            <div className="mb-5 flex items-start gap-3">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10"><Lock className="h-4 w-4 text-primary" /></div>
+              <div>
+                <h1 className="text-base font-semibold">{negado ? "Esta conta não tem acesso" : "A tua sessão terminou"}</h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {negado
+                    ? "Entraste com uma conta que não está autorizada a usar esta aplicação. Entra com a conta certa."
+                    : "Entra de novo com a tua conta para ver os teus dados. Os dados continuam guardados."}
+                </p>
+              </div>
+            </div>
+            <Button className="w-full" onClick={() => (negado ? window.location.assign(ACCESS_LOGOUT_URL) : goToLogin())} data-testid="button-access-login">
+              {negado ? "Entrar com outra conta" : "Entrar com a conta"}
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }
