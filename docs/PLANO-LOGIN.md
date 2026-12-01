@@ -103,7 +103,7 @@ Só se quiseres sair do Cloudflare Access ou abrir inscrições. Chaves de acess
 
 - `server/cf-access.ts`: valida o token do Access (assinatura RS256 com as chaves públicas do Cloudflare, guardadas 1 hora em memória; emissor; destino (AUD); validade com 60 s de tolerância; email permitido). Se o Cloudflare não responde, recusa.
 - A API só aceita pedidos com token válido (ou, enquanto `CF_ACCESS_REQUIRED` não estiver ligado, com o código de acesso se **não** vier token). Um token que não vale dá 401 e **não** cai para o código.
-- `GET /api/auth/status` diz à interface se já entraste (`access.email`), se tens de entrar (`needLogin`) ou se a conta não tem permissão (`denied`).
+- `GET /api/auth/status` diz à interface se já entraste (`access.signedIn`, sem o email), se tens de entrar (`needLogin`) ou se a conta não tem permissão (`denied`).
 - Interface: sem ecrã do código quando entraste pela conta; «A tua sessão terminou» quando expira (descobre-se por um pedido recusado ou ao voltar ao separador); «Terminar sessão» sai do Cloudflare.
 - A cópia diária para o R2 não depende do login (senha interna do processo).
 - Limitação desta fase: a **cópia offline** precisa de um código para a cifrar, por isso não está disponível com o login por conta (a app explica-o). Fica para uma fase seguinte.

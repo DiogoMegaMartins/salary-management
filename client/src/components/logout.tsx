@@ -16,19 +16,19 @@ export function endSession() {
  * para terminar. Pede confirmação antes de sair.
  */
 export function LogoutButton({ className, onDone }: { className?: string; onDone?: () => void }) {
-  const status = useQuery<{ enabled: boolean; access?: { email?: string } }>({ queryKey: ["/api/auth/status"], staleTime: 5 * 60_000 });
+  const status = useQuery<{ enabled: boolean; access?: { signedIn?: boolean } }>({ queryKey: ["/api/auth/status"], staleTime: 5 * 60_000 });
   const { ask, dialog } = useConfirm();
-  const conta = status.data?.access?.email;
+  const conta = status.data?.access?.signedIn;
   if (!status.data?.enabled && !conta) return null;
   if (conta) {
     return (
       <>
         {dialog}
         <button
-          type="button" data-testid="button-logout" title={conta}
+          type="button" data-testid="button-logout"
           className={cn("flex items-center gap-3 rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground", className)}
           onClick={() =>
-            ask("Terminar sessão?", `Sais da conta ${conta}. Os dados ficam guardados; voltas a entrar com a conta quando quiseres.`).then((ok) => {
+            ask("Terminar sessão?", "Os dados ficam guardados; voltas a entrar com a tua conta quando quiseres.").then((ok) => {
               if (!ok) return;
               onDone?.();
               lockOffline();

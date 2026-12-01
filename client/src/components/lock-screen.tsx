@@ -26,7 +26,7 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
       .then(async (d) => {
         if (!alive) return;
         // login por conta (Cloudflare Access): o Cloudflare já tratou do login; aqui só se vê o resultado
-        setAccessSession(d?.access?.email ? { email: d.access.email, expiresAt: Number(d.access.expiresAt) || 0 } : null);
+        setAccessSession(d?.access?.signedIn ? { expiresAt: Number(d.access.expiresAt) || 0 } : null);
         if (d?.access?.denied) return setStatus("negado");
         if (d?.access?.needLogin) return setStatus("sessao");
         if (!d?.enabled) return setStatus("livre");

@@ -148,7 +148,8 @@ test("API: com token válido entra sem código; o estado diz quem é", async () 
     assert.equal((await get(base, "/api/state", { "cf-access-jwt-assertion": t })).status, 200);
     const st = await (await get(base, "/api/auth/status", { "cf-access-jwt-assertion": t })).json();
     assert.equal(st.enabled, false);
-    assert.equal(st.access.email, EMAIL);
+    assert.equal(st.access.signedIn, true);
+    assert.equal(JSON.stringify(st).includes(EMAIL), false, "o email não vai para o navegador");
     assert.ok(st.access.expiresAt > Date.now());
     assert.equal((await fetch(`${base}/api/auth`, { method: "POST", headers: { "content-type": "application/json", "cf-access-jwt-assertion": t }, body: "{}" })).status, 200);
   } finally { storage.updateSettings({ accessCode: "" } as any); fim(); }

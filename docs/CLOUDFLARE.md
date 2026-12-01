@@ -121,8 +121,8 @@ Valores: `<nome>.cloudflareaccess.com`; a AUD; o teu email (vários separados po
 
 **3. Confirmar à mão:**
 1. Abre o endereço numa janela privada: aparece o login do Cloudflare. Entra com o teu email.
-2. A app abre **sem pedir o código**. Em Mais ou no menu, «Terminar sessão» mostra o teu email ao passar o rato.
-3. Abre `/api/auth/status` no mesmo endereço: tem de mostrar `"access":{"email":"…"}`.
+2. A app abre **sem pedir o código**. Em Mais ou no menu há «Terminar sessão» (a app não mostra o teu email em lado nenhum).
+3. Abre `/api/auth/status` no mesmo endereço: tem de mostrar `"access":{"signedIn":true,…}` (o email não é enviado para o navegador).
 4. Tenta com outro email: o Cloudflare recusa antes de chegar à app.
 5. Fecha o separador, espera pela expiração (24 horas) ou usa «Terminar sessão» e volta a entrar.
 

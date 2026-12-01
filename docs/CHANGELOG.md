@@ -2,6 +2,10 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.38.1 | 2026-12-01
+
+- **Terminar sessão** (login por conta): o botão e a confirmação deixam de mostrar o email, e `GET /api/auth/status` deixa de enviar o email para o navegador (passa a `access.signedIn`). Continua a sair do Cloudflare. Teste em `e2e/conta.spec.ts`.
+
 ## 1.38.0 | 2026-12-01
 
 Entrar com uma conta (Cloudflare Access), em vez do código. Pronto no código; liga-se no Cloudflare (ver `docs/CLOUDFLARE.md`).

@@ -9,16 +9,21 @@ import { ACCESS_CODE } from "./helpers";
 const comCodigo = (page: Page) => page.route("**/api/**", (r) => r.continue({ headers: { ...r.request().headers(), "x-codigo-acesso": ACCESS_CODE } }));
 const estado = (corpo: unknown) => ({ status: 200, contentType: "application/json", body: JSON.stringify(corpo) });
 
-test("conta: com sessão válida entra sem pedir o código e mostra Terminar sessão", async ({ page }, info) => {
+test("conta: com sessão válida entra sem pedir o código e mostra Terminar sessão sem o email", async ({ page }, info) => {
   await comCodigo(page);
-  await page.route("**/api/auth/status", (r) => r.fulfill(estado({ enabled: false, managed: false, access: { email: "dono@example.com", expiresAt: Date.now() + 3_600_000 } })));
+  await page.route("**/api/auth/status", (r) => r.fulfill(estado({ enabled: false, managed: false, access: { signedIn: true, expiresAt: Date.now() + 3_600_000 } })));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Início" })).toBeVisible();
   await expect(page.getByTestId("input-access-code")).toHaveCount(0);
   if (info.project.name === "telemovel") await page.getByTestId("tab-mais").click();
   const sair = page.locator('[data-testid="button-logout"]:visible').first();
   await expect(sair).toBeVisible();
-  await expect(sair).toHaveAttribute("title", "dono@example.com");
+  await expect(sair).not.toHaveAttribute("title", /@/); // o email não aparece no botão
+  await sair.click();
+  const confirmacao = page.getByTestId("dialog-confirm");
+  await expect(confirmacao).toBeVisible();
+  await expect(confirmacao).not.toContainText("dono@example.com"); // nem na confirmação
+  await page.getByTestId("button-confirm-cancel").click();
 });
 
 test("conta: sem sessão (login por conta obrigatório) pede para entrar, sem campo de código", async ({ page }) => {
@@ -41,7 +46,7 @@ test("conta: conta sem permissão explica e oferece entrar com outra", async ({ 
 test("conta: se a sessão acaba a meio, um pedido recusado mostra «A tua sessão terminou»", async ({ page }) => {
   let acabou = false;
   await comCodigo(page);
-  await page.route("**/api/auth/status", (r) => r.fulfill(estado({ enabled: false, managed: false, access: { email: "dono@example.com", expiresAt: Date.now() + 3_600_000 } })));
+  await page.route("**/api/auth/status", (r) => r.fulfill(estado({ enabled: false, managed: false, access: { signedIn: true, expiresAt: Date.now() + 3_600_000 } })));
   await page.route("**/api/state", (r) => (acabou ? r.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ ok: false, access: "sessao", message: "Entra com a tua conta para continuar." }) }) : r.continue()));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Início" })).toBeVisible();

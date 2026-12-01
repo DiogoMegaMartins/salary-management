@@ -72,7 +72,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const acc = await accessState(req);
     const base = { enabled: currentCode().length > 0, managed: envManaged };
     if (acc.state === "desligado") return res.json(base);
-    if (acc.state === "ok") return res.json({ enabled: false, managed: envManaged, access: { email: acc.identity!.email, expiresAt: acc.identity!.exp * 1000 } });
+    if (acc.state === "ok") return res.json({ enabled: false, managed: envManaged, access: { signedIn: true, expiresAt: acc.identity!.exp * 1000 } });
     // o Access está ligado mas este pedido não tem uma conta válida
     const needLogin = acc.required;
     res.json({ ...base, enabled: needLogin ? true : base.enabled, access: { needLogin, denied: acc.state === "negado" } });
