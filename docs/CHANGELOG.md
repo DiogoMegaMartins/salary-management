@@ -2,6 +2,17 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.38.0 | 2026-12-01
+
+Entrar com uma conta (Cloudflare Access), em vez do código. Pronto no código; liga-se no Cloudflare (ver `docs/CLOUDFLARE.md`).
+
+- **API** (`server/cf-access.ts`, `server/middleware.ts`, `server/routes.ts`): valida o token assinado que o Cloudflare envia em `Cf-Access-Jwt-Assertion`: assinatura RS256 (chaves públicas do Cloudflare, em memória durante 1 hora), emissor, destino (AUD), validade (60 s de tolerância) e email permitido. Configura-se com `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `CF_ACCESS_EMAILS` e, opcionalmente, `CF_ACCESS_REQUIRED=1`. Token inválido: 401, sem cair para o código. Meio configurado: 503. Sem Access configurado, tudo como antes.
+- **Worker** (`worker/index.ts`): passa essas variáveis (segredos do Worker) ao servidor.
+- **Interface**: com sessão válida não pede o código; «A tua sessão terminou» (sessão expirada, descoberta por um pedido recusado ou ao voltar ao separador) e «Esta conta não tem acesso»; «Terminar sessão» sai do Cloudflare (`/cdn-cgi/access/logout`). A cópia offline continua a precisar do código e não está disponível com o login por conta.
+- `GET /api/auth/status` passa a dizer quem entrou (`access.email`, `expiresAt`), se é preciso entrar (`needLogin`) ou se a conta foi recusada (`denied`).
+- Testes: `tests/cf-access.test.ts` (13: tokens inventados, chaves geradas na hora, API com Access ligado, obrigatório, mal configurado e desligado) e `e2e/conta.spec.ts` (os estados da interface).
+- Documentação: `docs/PLANO-LOGIN.md` (plano e estado) e a secção «Login por conta» em `docs/CLOUDFLARE.md` (passo a passo e conferência).
+
 ## 1.37.0 | 2026-11-28
 
 Início e Plano do mês mais claros.

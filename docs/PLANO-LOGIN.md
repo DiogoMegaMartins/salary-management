@@ -1,6 +1,6 @@
 # Plano: entrar com uma conta em vez do código de acesso
 
-Estado: **plano, nada implementado.** Serve para decidires o caminho antes de se escrever código.
+Estado: **Fase 1 implementada no código (versão 1.38.0), à espera de ser ligada no Cloudflare.** Escolhido o caminho A (Cloudflare Access), sessão de 24 horas. Os passos para ligar estão em [CLOUDFLARE.md](CLOUDFLARE.md#login-por-conta-cloudflare-access).
 
 ## Onde estamos
 
@@ -99,7 +99,17 @@ Reversão: o código de acesso fica como alternativa até confirmares que tudo f
 
 Só se quiseres sair do Cloudflare Access ou abrir inscrições. Chaves de acesso e/ou Google, com a Fase 2 já feita.
 
-## O que preciso de ti para começar a Fase 1
+## O que ficou feito na Fase 1 (código)
+
+- `server/cf-access.ts`: valida o token do Access (assinatura RS256 com as chaves públicas do Cloudflare, guardadas 1 hora em memória; emissor; destino (AUD); validade com 60 s de tolerância; email permitido). Se o Cloudflare não responde, recusa.
+- A API só aceita pedidos com token válido (ou, enquanto `CF_ACCESS_REQUIRED` não estiver ligado, com o código de acesso se **não** vier token). Um token que não vale dá 401 e **não** cai para o código.
+- `GET /api/auth/status` diz à interface se já entraste (`access.email`), se tens de entrar (`needLogin`) ou se a conta não tem permissão (`denied`).
+- Interface: sem ecrã do código quando entraste pela conta; «A tua sessão terminou» quando expira (descobre-se por um pedido recusado ou ao voltar ao separador); «Terminar sessão» sai do Cloudflare.
+- A cópia diária para o R2 não depende do login (senha interna do processo).
+- Limitação desta fase: a **cópia offline** precisa de um código para a cifrar, por isso não está disponível com o login por conta (a app explica-o). Fica para uma fase seguinte.
+- Testes: `tests/cf-access.test.ts` (tokens inventados, chaves geradas na hora) e `e2e/conta.spec.ts` (o que a interface mostra em cada estado). Não há teste automático contra o Cloudflare a sério: depois de ligar, confirma à mão (lista em CLOUDFLARE.md).
+
+## O que preciso de ti para começar a Fase 1 (histórico)
 
 1. Confirmares o caminho A.
 2. Criares a conta do Zero Trust e a aplicação do Access (eu guio-te passo a passo), e enviares-me o domínio da equipa, a AUD e o email permitido. Não são segredos; nunca me envies chaves nem tokens.
@@ -107,5 +117,5 @@ Só se quiseres sair do Cloudflare Access ou abrir inscrições. Chaves de acess
 
 ## Perguntas em aberto
 
-- A sessão deve durar 24 horas ou mais (por exemplo 30 dias) no teu telemóvel?
-- Queres manter o código de acesso como alternativa de emergência depois de o Access estar a funcionar?
+- ~~A sessão deve durar 24 horas ou mais?~~ Decidido: 24 horas para já (é o valor por defeito do Access; muda-se na aplicação do Access).
+- Manter o código de acesso como alternativa de emergência? Por defeito sim (`CF_ACCESS_REQUIRED` desligado). Quando confirmares que o login por conta funciona, liga `CF_ACCESS_REQUIRED=1` para o código deixar de entrar.
