@@ -37,6 +37,8 @@ Os dados ficam em `data.db` (SQLite) na raiz do projeto, criado no primeiro arra
 | `ACCESS_CODE` | Código de acesso (mínimo 8 caracteres); recomendado em produção |
 | `DATA_DIR` | Pasta de `data.db`, `backups/` e `pre-import-backup-*.json`; aponta para um volume persistente |
 | `TRUST_PROXY` | `1` quando há um proxy à frente (plataformas como Render ou Railway): usa o IP do `X-Forwarded-For` no limite de tentativas. Por omissão desligado; sem proxy, ligá-lo deixaria qualquer pessoa forjar o IP |
+| `ACCOUNT_RESET_CODE` | Segredo de emergência (16 ou mais caracteres) que permite repor a palavra-passe da conta; é obrigatório definir antes de criar a conta |
+| `PASSWORD_ITERATIONS` | (opcional) voltas do PBKDF2 para novas palavras-passe, por omissão 100 000 (o máximo do Worker) |
 | `DB_PATH` | Caminho do ficheiro da base de dados (alternativa a `DATA_DIR`) |
 | `TRUST_PROXY` | Proxies à frente do servidor (omissão 1 em produção); define o IP real para o limite de tentativas |
 | `BACKUP_DIR` | Pasta das cópias automáticas (omissão `backups/` dentro de `DATA_DIR`) |

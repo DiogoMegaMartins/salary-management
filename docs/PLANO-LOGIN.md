@@ -1,6 +1,6 @@
 # Plano: entrar com uma conta em vez do código de acesso
 
-Estado: **Fase 1 implementada no código (versão 1.38.0), à espera de ser ligada no Cloudflare.** Escolhido o caminho A (Cloudflare Access), sessão de 24 horas. Os passos para ligar estão em [CLOUDFLARE.md](CLOUDFLARE.md#login-por-conta-cloudflare-access).
+Estado: **duas camadas no código.** (1) Cloudflare Access (versão 1.38.x), opcional. (2) **Contas com email e palavra-passe na própria app (versão 1.39.0)**, pedidas por quem quer um ecrã de entrada com email e palavra-passe: é o caminho B, com as contas guardadas no Cloudflare (na base de dados do Worker). Sessão de 24 horas. Os passos para ligar estão em [CLOUDFLARE.md](CLOUDFLARE.md#login-por-conta-cloudflare-access).
 
 ## Onde estamos
 
@@ -119,3 +119,17 @@ Só se quiseres sair do Cloudflare Access ou abrir inscrições. Chaves de acess
 
 - ~~A sessão deve durar 24 horas ou mais?~~ Decidido: 24 horas para já (é o valor por defeito do Access; muda-se na aplicação do Access).
 - Manter o código de acesso como alternativa de emergência? Por defeito sim (`CF_ACCESS_REQUIRED` desligado). Quando confirmares que o login por conta funciona, liga `CF_ACCESS_REQUIRED=1` para o código deixar de entrar.
+
+## Contas com email e palavra-passe (versão 1.39.0)
+
+O Cloudflare Access não guarda palavras-passe nem as confere, por isso a conferência fica na app; o que fica no Cloudflare é a lista de contas (na base de dados do Worker), que é quem diz «esta conta tem acesso».
+
+- **Palavras-passe:** só se guarda uma impressão digital (PBKDF2-SHA256 com 100 000 voltas e sal próprio; as voltas ficam dentro da impressão, para se poder subir). Mínimo 12 caracteres.
+- **Sessões:** cookie `sm_session` (HttpOnly, SameSite=Strict, Secure), 24 horas. Na base de dados guarda-se só a impressão digital do cookie.
+- **Ninguém cria conta de fora:** a conta do dono cria-se em Definições › Segurança › Conta de acesso, já dentro com o código. Depois de existir uma conta, o código de acesso **deixa de servir** e só a conta entra.
+- **Não ficar sem acesso:** a conta só se deixa criar depois de definires o segredo `ACCOUNT_RESET_CODE` (16 ou mais caracteres) no Cloudflare. Com ele, o ecrã de entrada tem «Esqueci-me da palavra-passe» e repõe a conta do dono (fecha todas as sessões).
+- **Tentativas:** o mesmo limite por IP e global do código, mais 8 falhas por email em 15 minutos. Um IP bloqueado leva 429 mesmo com a palavra-passe certa. A resposta de erro é igual exista ou não o email.
+- **Mudar a palavra-passe:** Definições › Segurança, pede a atual e fecha as outras sessões.
+- **Fica para depois:** verificação em dois passos; criar contas para outras pessoas e separar os dados de cada uma; a cópia offline continua a precisar do código e não está disponível com contas.
+- **Plano gratuito do Cloudflare:** conferir uma palavra-passe custa uns 20 ms de CPU. A app corre dentro de um Durable Object (limite bem acima de 10 ms), mas confirma no primeiro login. Se der erro 1102 em Workers & Pages › Observability, diz-mo: há a variável `PASSWORD_ITERATIONS` (valor mais baixo) e repõe-se a palavra-passe com o código de emergência.
+
