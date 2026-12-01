@@ -107,6 +107,7 @@ Em vez do código, o Cloudflare mostra o login e só deixa entrar os emails que 
 4. **Session duration: 24 hours.**
 5. Política com a ação **Allow** e a regra **Emails** = só o teu email. Nenhuma outra regra (nada de «Everyone»).
 6. Guarda e copia a **Application Audience (AUD) tag** da aplicação.
+7. **Segunda aplicação, só para a verificação de saúde do deploy.** O workflow de deploy confirma `/api/health` sem fazer login, e o Access bloquearia esse pedido (o deploy falharia no fim). Cria outra aplicação Self-hosted para o mesmo endereço com o caminho `/api/health` e uma política com a ação **Bypass** para toda a gente. A mais específica ganha à geral. `/api/health` não devolve dados, só `{"ok":true}`.
 
 **2. No computador, na pasta do projeto** (cada comando pede o valor; nenhum é guardado no código):
 
