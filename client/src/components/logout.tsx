@@ -16,10 +16,34 @@ export function endSession() {
  * para terminar. Pede confirmação antes de sair.
  */
 export function LogoutButton({ className, onDone }: { className?: string; onDone?: () => void }) {
-  const status = useQuery<{ enabled: boolean; access?: { signedIn?: boolean } }>({ queryKey: ["/api/auth/status"], staleTime: 5 * 60_000 });
+  const status = useQuery<{ enabled: boolean; access?: { signedIn?: boolean }; accounts?: { signedIn?: boolean } }>({ queryKey: ["/api/auth/status"], staleTime: 5 * 60_000 });
   const { ask, dialog } = useConfirm();
   const conta = status.data?.access?.signedIn;
-  if (!status.data?.enabled && !conta) return null;
+  const contaApp = status.data?.accounts?.signedIn; // entrou com email e palavra-passe
+  if (!status.data?.enabled && !conta && !contaApp) return null;
+  if (contaApp) {
+    return (
+      <>
+        {dialog}
+        <button
+          type="button" data-testid="button-logout"
+          className={cn("flex items-center gap-3 rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground", className)}
+          onClick={() =>
+            ask("Terminar sessão?", "Os dados ficam guardados; voltas a entrar com o email e a palavra-passe quando quiseres.").then(async (ok) => {
+              if (!ok) return;
+              onDone?.();
+              lockOffline();
+              try { await fetch("/api/auth/logout", { method: "POST", headers: { "x-sm-client": "1" } }); } catch { /* sem rede: o cookie expira sozinho */ }
+              window.location.reload();
+            })
+          }
+        >
+          <LogOut className="h-4 w-4 shrink-0" />
+          Terminar sessão
+        </button>
+      </>
+    );
+  }
   if (conta) {
     return (
       <>

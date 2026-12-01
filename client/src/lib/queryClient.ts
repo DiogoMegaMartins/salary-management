@@ -73,8 +73,10 @@ async function throwIfResNotOk(res: Response) {
   if (res.status === 401) {
     // login por conta: a sessão terminou ou a conta não tem permissão
     let marca: string | undefined;
-    try { marca = (await res.clone().json())?.access; } catch { /* resposta sem corpo JSON */ }
+    let conta: string | undefined;
+    try { const j = await res.clone().json(); marca = j?.access; conta = j?.login; } catch { /* resposta sem corpo JSON */ }
     if (marca) announceAccessEnded();
+    else if (conta === "conta") window.dispatchEvent(new Event("sm:login-needed"));
     else if (accessCode) window.dispatchEvent(new Event("sm:locked"));
   }
   if (!res.ok) {
