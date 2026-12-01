@@ -6,7 +6,8 @@ const API_BASE = "__PORT_5000__".startsWith("__") ? "" : "__PORT_5000__";
  * um erro de rede, igual ao de uma falha de ligação. Por isso, depois de um erro de rede, pergunta-se à API sem seguir
  * o redirecionamento: se a resposta for um redirecionamento, a sessão terminou; se for um erro de rede, é falta de ligação.
  */
-export type AccessSession = { email: string; expiresAt: number } | null;
+/** `kind: "conta"` = sessão com email e palavra-passe; sem `kind` = sessão do Cloudflare Access. */
+export type AccessSession = { expiresAt: number; kind?: "conta" } | null;
 let session: AccessSession = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());

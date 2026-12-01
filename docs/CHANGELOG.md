@@ -2,6 +2,20 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.39.0 | 2026-12-01
+
+Entrar com email e palavra-passe (contas na própria app, guardadas no Cloudflare).
+
+- **Ecrã de entrada** (`components/lock-screen.tsx`): email e palavra-passe; erro igual exista ou não o email; «Demasiadas tentativas»; «Esqueci-me da palavra-passe» com o código de emergência. Se a sessão acaba a meio, volta a este ecrã.
+- **Conta de acesso** (Definições › Segurança, `components/account-card.tsx`): criar a conta do dono (já dentro pelo código) e mudar a palavra-passe. Só se deixa criar depois de definido o segredo `ACCOUNT_RESET_CODE`, para ninguém ficar sem acesso.
+- **Servidor** (`server/accounts.ts`, `server/account-routes.ts`, `server/middleware.ts`): tabelas `accounts` e `account_sessions` (fora das cópias de segurança); palavra-passe com PBKDF2-SHA256 (100 000 voltas, sal próprio, mínimo 12 caracteres); sessão `sm_session` (HttpOnly, SameSite=Strict, Secure, 24 horas, só a impressão digital guardada); limites por IP, globais e por email; rotas `/api/auth/login`, `/api/auth/logout`, `/api/auth/reset`, `/api/account`, `/api/account/password`. Havendo contas, o código de acesso deixa de entrar. O Cloudflare Access (1.38) continua a funcionar por cima, se estiver configurado.
+- A cópia offline continua a precisar do código e não está disponível com contas.
+- Testes: `tests/contas.test.ts` (11) e `e2e/contas.spec.ts` (6). Guia passo a passo em `docs/CLOUDFLARE.md`; plano e estado em `docs/PLANO-LOGIN.md`.
+
+## 1.38.1 | 2026-12-01
+
+- **Terminar sessão** (login por conta): o botão e a confirmação deixam de mostrar o email, e `GET /api/auth/status` deixa de enviar o email para o navegador (passa a `access.signedIn`). Continua a sair do Cloudflare. Teste em `e2e/conta.spec.ts`.
+
 ## 1.38.0 | 2026-12-01
 
 Entrar com uma conta (Cloudflare Access), em vez do código. Pronto no código; liga-se no Cloudflare (ver `docs/CLOUDFLARE.md`).

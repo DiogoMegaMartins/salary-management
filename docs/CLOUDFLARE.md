@@ -121,8 +121,8 @@ Valores: `<nome>.cloudflareaccess.com`; a AUD; o teu email (vários separados po
 
 **3. Confirmar à mão:**
 1. Abre o endereço numa janela privada: aparece o login do Cloudflare. Entra com o teu email.
-2. A app abre **sem pedir o código**. Em Mais ou no menu, «Terminar sessão» mostra o teu email ao passar o rato.
-3. Abre `/api/auth/status` no mesmo endereço: tem de mostrar `"access":{"email":"…"}`.
+2. A app abre **sem pedir o código**. Em Mais ou no menu há «Terminar sessão» (a app não mostra o teu email em lado nenhum).
+3. Abre `/api/auth/status` no mesmo endereço: tem de mostrar `"access":{"signedIn":true,…}` (o email não é enviado para o navegador).
 4. Tenta com outro email: o Cloudflare recusa antes de chegar à app.
 5. Fecha o separador, espera pela expiração (24 horas) ou usa «Terminar sessão» e volta a entrar.
 
@@ -135,3 +135,20 @@ npx wrangler secret put CF_ACCESS_REQUIRED
 com o valor `1`. Para voltar atrás: apaga esse segredo (`npx wrangler secret delete CF_ACCESS_REQUIRED`) ou desliga a aplicação no Access.
 
 **Limitações desta fase:** a cópia offline precisa do código para a cifrar e não está disponível com o login por conta. Não há teste automático contra o Cloudflare a sério (só com chaves inventadas): faz a lista acima depois de ligar.
+
+## Contas com email e palavra-passe
+
+Um ecrã de entrada da própria app, sem o Cloudflare Access. As contas ficam na base de dados do Worker. O plano e as razões estão em [PLANO-LOGIN.md](PLANO-LOGIN.md).
+
+**1. Define o código de emergência (obrigatório antes de criar a conta).** No painel: Workers & Pages › `salary-management` › Settings › Variables and Secrets › Add › tipo **Secret**, nome `ACCOUNT_RESET_CODE`, valor com **16 ou mais caracteres** (uma frase longa serve). Guarda-o num sítio seguro, fora do computador (gestor de palavras-passe ou papel). Ou no terminal: `npx wrangler secret put ACCOUNT_RESET_CODE`.
+
+**2. Faz o deploy** da versão com as contas (Actions › Deploy (Cloudflare) › Run workflow).
+
+**3. Cria a conta do dono:** abre a app (entras com o código, como antes), vai a **Definições › Segurança › Conta de acesso**, escreve o teu email e uma palavra-passe de 12 ou mais caracteres, repete-a e carrega em **Criar a conta**. Ficas com a sessão iniciada. **A partir daqui o código de acesso deixa de entrar.**
+
+**4. Confirma:** abre a app numa janela privada. Aparece o ecrã **Entrar** com email e palavra-passe. «Terminar sessão» fecha-a.
+
+**Se te esqueceres da palavra-passe:** no ecrã Entrar carrega em **Esqueci-me da palavra-passe**, escreve o email, uma palavra-passe nova e o código de emergência (`ACCOUNT_RESET_CODE`).
+
+**Se o Cloudflare Access estiver ligado à frente** (ver secção anterior), o login do Cloudflare vem primeiro e depois o da app. Podes deixar só um dos dois.
+

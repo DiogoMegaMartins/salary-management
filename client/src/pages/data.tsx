@@ -3,6 +3,7 @@ import { Download, FileSpreadsheet, Lock, ShieldCheck, Upload } from "lucide-rea
 import { AppShell } from "@/components/layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SectionCard } from "@/components/kpi";
+import { AccountCard } from "@/components/account-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -398,6 +399,7 @@ export default function DataPage() {
         </div></TabsContent>
         <TabsContent value="seguranca" className="mt-0"><div className="space-y-4">
         <OfflineSettings />
+        <AccountCard />
         <AccessCodeCard
           hasCode={!!(s.accessCode ?? "").trim()}
           onSave={(code) => {

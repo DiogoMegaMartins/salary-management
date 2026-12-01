@@ -664,6 +664,14 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.39.0</H3>
+        <UL>
+          <li>Podes entrar com email e palavra-passe. Em Definições › Segurança › Conta de acesso crias a tua conta (primeiro define o segredo de emergência no Cloudflare, como o guia explica). Depois disso o código deixa de entrar, a sessão dura 24 horas, e se te esqueceres da palavra-passe repões com o código de emergência. A cópia offline ainda não está disponível com conta.</li>
+        </UL>
+        <H3>1.38.1</H3>
+        <UL>
+          <li>Ao terminar sessão com o login por conta, a app já não mostra o teu email.</li>
+        </UL>
         <H3>1.38.0</H3>
         <UL>
           <li>Preparado o login por conta (Cloudflare Access): quando for ligado no Cloudflare, entras com o teu email em vez do código, com sessão de 24 horas. Se a sessão terminar, a app avisa e pede para entrares de novo. Com o login por conta, a cópia offline ainda não está disponível.</li>

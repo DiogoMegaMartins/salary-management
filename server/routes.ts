@@ -1,4 +1,6 @@
 import { accessState } from "./middleware";
+import { accountCount, sessionAccount, sessionTokenFrom } from "./accounts";
+import { registerAccountRoutes } from "./account-routes";
 import { secretCode, hashCode, verifyCode, verifyCodeAsync, isHashed, authLimiter, globalLimiter, GLOBAL_KEY, ipKey, publicState, publicSettings, MIN_CODE_LENGTH } from "./access";
 import {
   idParamSchema, platformCreateSchema, platformPatchSchema, parcelTypeCreateSchema, parcelTypePatchSchema,
@@ -70,9 +72,14 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   // O estado diz à interface o que mostrar: ecrã do código, pedido de login por conta, ou nada (já está dentro).
   app.get("/api/auth/status", async (req, res) => {
     const acc = await accessState(req);
-    const base = { enabled: currentCode().length > 0, managed: envManaged };
+    // contas com email e palavra-passe: havendo contas, é preciso uma sessão (o código deixa de servir)
+    const temContas = accountCount() > 0;
+    const sessao = temContas ? sessionAccount(sessionTokenFrom(req.headers)) : null;
+    const base = temContas
+      ? { enabled: !sessao, managed: envManaged, accounts: { login: true, signedIn: !!sessao, expiresAt: sessao?.expiresAt, reset: !!(process.env.ACCOUNT_RESET_CODE ?? "").trim() } }
+      : { enabled: currentCode().length > 0, managed: envManaged, setup: { reset: !!(process.env.ACCOUNT_RESET_CODE ?? "").trim() } };
     if (acc.state === "desligado") return res.json(base);
-    if (acc.state === "ok") return res.json({ enabled: false, managed: envManaged, access: { email: acc.identity!.email, expiresAt: acc.identity!.exp * 1000 } });
+    if (acc.state === "ok") return res.json({ enabled: false, managed: envManaged, access: { signedIn: true, expiresAt: acc.identity!.exp * 1000 } });
     // o Access está ligado mas este pedido não tem uma conta válida
     const needLogin = acc.required;
     res.json({ ...base, enabled: needLogin ? true : base.enabled, access: { needLogin, denied: acc.state === "negado" } });
@@ -83,6 +90,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const acc = await accessState(req);
     if (acc.state === "ok") return res.json({ ok: true });
     if (acc.required) return res.status(401).json({ ok: false, access: "sessao", message: "Entra com a tua conta." }); // com o login por conta obrigatório, o código não entra
+    if (accountCount() > 0) return res.status(401).json({ ok: false, login: "conta", message: "Entra com o teu email e palavra-passe." }); // havendo contas, o código deixa de entrar
     const code = currentCode();
     const given = String(req.body?.code ?? "").trim();
     if (!code) return res.json({ ok: true });
@@ -101,6 +109,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     globalLimiter.fail(GLOBAL_KEY);
     res.status(401).json({ ok: false, message: "Código incorreto." });
   });
+
+  registerAccountRoutes(app);
 
   app.get("/api/state", (_req, res) => {
     const state = storage.getState();
