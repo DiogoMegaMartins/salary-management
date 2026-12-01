@@ -1,0 +1,143 @@
+/**
+ * Contas da app: email e palavra-passe, guardados na base de dados da própria app (no Cloudflare, no Worker).
+ * Nunca se guarda a palavra-passe: só uma impressão digital (PBKDF2-SHA256 com sal próprio). As sessões também só
+ * guardam a impressão digital do cookie, por isso uma cópia da base de dados não dá sessões nem palavras-passe.
+ * Ninguém cria conta sozinho: a primeira (dono) cria-se uma vez, com o código de acesso; as outras criam-se a partir daí.
+ */
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { sqlite } from "./db";
+
+sqlite.exec(`
+CREATE TABLE IF NOT EXISTS accounts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'owner',
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  last_login_at TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS account_sessions (
+  token_hash TEXT PRIMARY KEY,
+  account_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+`);
+
+export const MIN_PASSWORD_LENGTH = 12;
+export const MAX_PASSWORD_LENGTH = 200;
+export const SESSION_HOURS = 24;
+export const SESSION_COOKIE = "sm_session";
+
+/** O Worker limita o PBKDF2 a 100 000 voltas; fica guardado em cada impressão digital para se poder subir depois. */
+const ITERATIONS = Math.max(1000, Math.min(100_000, Number(process.env.PASSWORD_ITERATIONS) || 100_000));
+
+const b64 = (u: Uint8Array) => Buffer.from(u).toString("base64");
+const unb64 = (s: string) => new Uint8Array(Buffer.from(s, "base64"));
+const eq = (a: Uint8Array, b: Uint8Array) => a.length === b.length && timingSafeEqual(a, b);
+
+async function derive(password: string, salt: Uint8Array, iterations: number): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password.normalize("NFKC")), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: salt as BufferSource, iterations }, key, 256));
+}
+
+/** `pbkdf2$sha256$<voltas>$<sal>$<impressão digital>` */
+export async function hashPassword(password: string): Promise<string> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return `pbkdf2$sha256$${ITERATIONS}$${b64(salt)}$${b64(await derive(password, salt, ITERATIONS))}`;
+}
+
+export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  const [kind, alg, it, salt, hash] = stored.split("$");
+  const iterations = Number(it);
+  if (kind !== "pbkdf2" || alg !== "sha256" || !Number.isInteger(iterations) || iterations < 1000 || iterations > 100_000 || !salt || !hash) return false;
+  return eq(await derive(password, unb64(salt), iterations), unb64(hash));
+}
+
+// para quem não existe: gasta o mesmo tempo, e a resposta não diz se o email existe
+let dummy: Promise<string> | null = null;
+const dummyHash = () => (dummy ??= hashPassword(b64(randomBytes(18))));
+
+export const normalizeEmail = (e: string) => e.trim().toLowerCase();
+export const validEmail = (e: string) => e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+/** Regras da palavra-passe: comprimento e nada de ser o próprio email. Devolve a mensagem de erro, ou null se está bem. */
+export function passwordProblem(password: string, email?: string): string | null {
+  if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) return `A palavra-passe precisa de pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`;
+  if (password.length > MAX_PASSWORD_LENGTH) return `A palavra-passe pode ter no máximo ${MAX_PASSWORD_LENGTH} caracteres.`;
+  if (email && password.toLowerCase().includes(normalizeEmail(email).split("@")[0]) && normalizeEmail(email).split("@")[0].length >= 4) return "A palavra-passe não pode conter o teu email.";
+  if (/^(.)\1+$/.test(password)) return "A palavra-passe não pode ser um só carácter repetido.";
+  return null;
+}
+
+type Account = { id: number; email: string; role: string; active: number; password_hash: string };
+const byEmail = (email: string) => sqlite.prepare("SELECT id, email, role, active, password_hash FROM accounts WHERE email = ?").get(email) as Account | undefined;
+
+export const accountCount = () => Number(sqlite.prepare("SELECT COUNT(*) AS n FROM accounts").pluck().get() ?? 0);
+
+export async function createAccount(email: string, password: string, role: "owner" | "user" = "owner"): Promise<{ id: number }> {
+  const e = normalizeEmail(email);
+  if (byEmail(e)) throw Object.assign(new Error("Já existe uma conta com este email."), { status: 409 });
+  const hash = await hashPassword(password);
+  const r = sqlite.prepare("INSERT INTO accounts (email, password_hash, role, active, created_at) VALUES (?,?,?,1,?)").run(e, hash, role, new Date().toISOString());
+  return { id: Number(r.lastInsertRowid) };
+}
+
+/** Define (ou repõe) a palavra-passe de uma conta existente, e fecha todas as sessões dela. */
+export async function setPassword(email: string, password: string): Promise<boolean> {
+  const acc = byEmail(normalizeEmail(email));
+  if (!acc) return false;
+  const hash = await hashPassword(password);
+  sqlite.prepare("UPDATE accounts SET password_hash = ? WHERE id = ?").run(hash, acc.id);
+  sqlite.prepare("DELETE FROM account_sessions WHERE account_id = ?").run(acc.id);
+  return true;
+}
+
+/** Confere o email e a palavra-passe. O tempo gasto é o mesmo exista ou não a conta, esteja ou não ativa. */
+export async function checkLogin(email: string, password: string): Promise<{ id: number; email: string } | null> {
+  const acc = byEmail(normalizeEmail(email));
+  const ok = await verifyPassword(password, acc?.password_hash ?? (await dummyHash()));
+  if (!acc || !ok || !acc.active) return null;
+  sqlite.prepare("UPDATE accounts SET last_login_at = ? WHERE id = ?").run(new Date().toISOString(), acc.id);
+  return { id: acc.id, email: acc.email };
+}
+
+/* ------------------------------------------------------------------ sessões */
+const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
+
+export function createSession(accountId: number, now = Date.now()): { token: string; maxAgeSeconds: number } {
+  sqlite.prepare("DELETE FROM account_sessions WHERE expires_at < ?").run(now); // limpeza
+  const token = randomBytes(32).toString("base64url");
+  const expires = now + SESSION_HOURS * 3600 * 1000;
+  sqlite.prepare("INSERT INTO account_sessions (token_hash, account_id, created_at, expires_at) VALUES (?,?,?,?)").run(tokenHash(token), accountId, new Date(now).toISOString(), expires);
+  return { token, maxAgeSeconds: SESSION_HOURS * 3600 };
+}
+
+/** A sessão vale se existe, não expirou e a conta continua ativa. */
+export function sessionAccount(token: string | null | undefined, now = Date.now()): { id: number; email: string; expiresAt: number } | null {
+  if (!token || token.length < 20 || token.length > 200) return null;
+  const row = sqlite
+    .prepare("SELECT a.id AS id, a.email AS email, s.expires_at AS expires_at FROM account_sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token_hash = ? AND s.expires_at > ? AND a.active = 1")
+    .get(tokenHash(token), now) as { id: number; email: string; expires_at: number } | undefined;
+  return row ? { id: row.id, email: row.email, expiresAt: row.expires_at } : null;
+}
+
+export function endSession(token: string | null | undefined) {
+  if (token) sqlite.prepare("DELETE FROM account_sessions WHERE token_hash = ?").run(tokenHash(token));
+}
+
+/** O cookie de sessão vem no cabeçalho `Cookie`. */
+export function sessionTokenFrom(headers: Record<string, string | string[] | undefined>): string | null {
+  const raw = headers["cookie"];
+  const c = Array.isArray(raw) ? raw.join(";") : raw ?? "";
+  const m = new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([^;]+)`).exec(c);
+  return m ? m[1] : null;
+}
+
+export function sessionCookie(token: string, maxAgeSeconds: number, secure: boolean): string {
+  return `${SESSION_COOKIE}=${token}; Path=/; Max-Age=${maxAgeSeconds}; HttpOnly; SameSite=Strict${secure ? "; Secure" : ""}`;
+}
+export function clearSessionCookie(secure: boolean): string {
+  return `${SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict${secure ? "; Secure" : ""}`;
+}

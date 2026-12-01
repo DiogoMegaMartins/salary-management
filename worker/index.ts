@@ -10,6 +10,8 @@ interface Env {
   CF_ACCESS_AUD?: string;
   CF_ACCESS_EMAILS?: string;
   CF_ACCESS_REQUIRED?: string;
+  /** Contas com email e palavra-passe: segredo de emergência para repor a conta do dono (mínimo 16 caracteres). */
+  ACCOUNT_RESET_CODE?: string;
   ASSETS: Fetcher;
   /** Opcional: bucket R2 para as cópias diárias (ver docs/CLOUDFLARE.md). Sem ele, a tarefa agendada não faz nada. */
   BACKUPS?: R2Bucket;
@@ -38,7 +40,7 @@ export class SalaryDO extends DurableObject<Env> {
         process.env.ACCESS_CODE = env.ACCESS_CODE;
         process.env.ACCESS_CODE_FROM_SECRET = "1";
       }
-      for (const k of ["CF_ACCESS_TEAM_DOMAIN", "CF_ACCESS_AUD", "CF_ACCESS_EMAILS", "CF_ACCESS_REQUIRED"] as const) {
+      for (const k of ["CF_ACCESS_TEAM_DOMAIN", "CF_ACCESS_AUD", "CF_ACCESS_EMAILS", "CF_ACCESS_REQUIRED", "ACCOUNT_RESET_CODE"] as const) {
         if (env[k]) process.env[k] = env[k];
       }
       g.__SALARY_READY ??= (async () => {

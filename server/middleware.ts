@@ -2,6 +2,7 @@ import express from "express";
 import type { Express } from "express";
 import { storage } from "./storage";
 import { accessConfig, accessMisconfigured, accessTokenFrom, verifyAccessToken, type AccessIdentity } from "./cf-access";
+import { accountCount, sessionAccount, sessionTokenFrom } from "./accounts";
 import { authLimiter, globalLimiter, GLOBAL_KEY, ipKey, verifyCodeAsync, secretCode, isInternalRequest } from "./access";
 
 /**
@@ -27,6 +28,9 @@ export async function accessState(req: { headers: Record<string, string | string
   console.warn(`Cloudflare Access: token recusado (${r.reason}).`);
   return { state: "negado", required: cfg.required };
 }
+
+/** Rotas de entrada: não há sessão antes delas, por isso passam sem sessão nem cabeçalho anti-CSRF (a sessão é SameSite=Strict). */
+const PUBLIC_AUTH = new Set(["/auth/login", "/auth/reset"]);
 
 export function installBase(app: Express) {
   // Só se confia em X-Forwarded-For com TRUST_PROXY (ex.: TRUST_PROXY=1 atrás do proxy de uma plataforma).
@@ -62,7 +66,7 @@ export function installBase(app: Express) {
   app.use("/api", async (req, res, next) => {
     try {
       res.setHeader("Cache-Control", "no-store");
-      if (req.path === "/auth" || req.path === "/auth/status" || req.path === "/health") return next();
+      if (req.path === "/auth" || req.path === "/auth/status" || req.path === "/health" || PUBLIC_AUTH.has(req.path)) return next();
       // Worker: um segredo ACCESS_CODE curto não conta como código (secretCode devolve ""); em vez de deixar a app
       // aberta, recusa tudo até o segredo ser corrigido.
       if (process.env.ACCESS_CODE_FROM_SECRET === "1" && (process.env.ACCESS_CODE ?? "").trim() && !secretCode())
@@ -75,6 +79,10 @@ export function installBase(app: Express) {
       if (acc.state === "ok") return next();
       if (acc.state === "negado") return res.status(401).json({ ok: false, access: "negado", message: "Esta conta não tem permissão para entrar." });
       if (acc.state === "sem-token" && acc.required) return res.status(401).json({ ok: false, access: "sessao", message: "Entra com a tua conta para continuar." });
+      // Contas com email e palavra-passe: uma sessão válida entra. Havendo contas, o código de acesso deixa de servir.
+      const conta = sessionAccount(sessionTokenFrom(req.headers));
+      if (conta) { (req as any).account = conta; return next(); }
+      if (accountCount() > 0) return res.status(401).json({ ok: false, login: "conta", message: "Entra com o teu email e palavra-passe." });
       // sem token e sem obrigação: segue o código de acesso (alternativa de emergência)
       const code = storage.getAccessCode().trim();
       if (!code) return next();
@@ -105,7 +113,7 @@ export function installBase(app: Express) {
   app.use(express.json({ limit: "1mb" }));
 
   app.use("/api", (req, res, next) => {
-    if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS" || req.path === "/auth") return next();
+    if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS" || req.path === "/auth" || PUBLIC_AUTH.has(req.path)) return next();
     if (req.get("x-sm-client") === "1") return next();
     res.status(403).json({ message: "Pedido recusado: cabeçalho de cliente em falta." });
   });
