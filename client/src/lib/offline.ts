@@ -1,3 +1,4 @@
+import { isAccessSession } from "@/lib/access-session";
 import { supportsOffline, projectOffline, type OfflineOp } from "@shared/offline";
 
 type Vault = { state: any; version: string; at: string; operations: OfflineOp[]; batchId: string; reads: Record<string, any> };
@@ -58,6 +59,7 @@ export async function unlockOffline(code: string) {
 }
 export function lockOffline() { key = null; vault = null; error = ""; conflict = false; changed(); }
 export async function enableOffline(code: string) {
+  if (isAccessSession() && code.length < 8) throw new Error("Com o login por conta, a cópia offline ainda não está disponível: precisa de um código para a cifrar. Fica para uma fase seguinte.");
   if (code.length < 8) throw new Error("Define um código de acesso com pelo menos 8 caracteres em Segurança e volta a entrar antes de ativar offline.");
   if (!window.isSecureContext || !("serviceWorker" in navigator)) throw new Error("Instalação offline exige um endereço HTTPS próprio, fora da pré-visualização incorporada.");
   try { await caches.open(CACHE); } catch { throw new Error("Este navegador ou pré-visualização não permite guardar offline. Abre a aplicação num endereço próprio."); }

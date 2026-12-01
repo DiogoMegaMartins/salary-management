@@ -92,4 +92,46 @@ A Cloudflare descarta o Durable Object quando está inativo e cria outro, no mes
 - **IP dos visitantes:** o limite de tentativas usa o IP que a Cloudflare indica (`cf-connecting-ip`).
 - Um só Durable Object: todos os pedidos passam por ele, um de cada vez. Para uma app pessoal chega.
 - O `XLSX` corre dentro do Worker; confirma o descarregamento do Excel depois do primeiro deploy.
-- Um domínio próprio e o Cloudflare Access (login por e-mail antes da app) ficam para uma fase seguinte.
+- Um domínio próprio e o Cloudflare Access (login por e-mail antes da app) ficam para uma fase seguinte; o plano está em [PLANO-LOGIN.md](PLANO-LOGIN.md).
+
+## Login por conta (Cloudflare Access)
+
+Em vez do código, o Cloudflare mostra o login e só deixa entrar os emails que permitires. O plano e as razões estão em [PLANO-LOGIN.md](PLANO-LOGIN.md). Sessão de 24 horas.
+
+É seguro ligar por esta ordem: enquanto a app não tiver as três variáveis, continua a valer o código como antes, e se tiver as variáveis mas o Access não estiver ligado à frente, também.
+
+**1. No painel do Cloudflare** (os nomes dos menus mudam; segue os do painel):
+1. Abre o Zero Trust (`one.dash.cloudflare.com`), escolhe o nome da equipa (por exemplo `private-finances`) e o plano gratuito. Anota o **domínio da equipa**: `<nome>.cloudflareaccess.com`.
+2. Em Settings › Authentication, deixa ligado o **código por email** (One-time PIN). Se quiseres, acrescenta Google.
+3. Em Access › Applications, cria uma aplicação **Self-hosted** para o endereço da app (`salary-management.<subdomínio>.workers.dev`, sem caminho, para proteger a interface e a API).
+4. **Session duration: 24 hours.**
+5. Política com a ação **Allow** e a regra **Emails** = só o teu email. Nenhuma outra regra (nada de «Everyone»).
+6. Guarda e copia a **Application Audience (AUD) tag** da aplicação.
+7. **Segunda aplicação, só para a verificação de saúde do deploy.** O workflow de deploy confirma `/api/health` sem fazer login, e o Access bloquearia esse pedido (o deploy falharia no fim). Cria outra aplicação Self-hosted para o mesmo endereço com o caminho `/api/health` e uma política com a ação **Bypass** para toda a gente. A mais específica ganha à geral. `/api/health` não devolve dados, só `{"ok":true}`.
+
+**2. No computador, na pasta do projeto** (cada comando pede o valor; nenhum é guardado no código):
+
+```bash
+npx wrangler secret put CF_ACCESS_TEAM_DOMAIN
+npx wrangler secret put CF_ACCESS_AUD
+npx wrangler secret put CF_ACCESS_EMAILS
+```
+
+Valores: `<nome>.cloudflareaccess.com`; a AUD; o teu email (vários separados por vírgulas). Usa segredos (e não variáveis em `wrangler.jsonc`) para o email não ir para o repositório e para os valores sobreviverem aos deploys. Não é preciso voltar a fazer deploy: os segredos aplicam-se ao Worker.
+
+**3. Confirmar à mão:**
+1. Abre o endereço numa janela privada: aparece o login do Cloudflare. Entra com o teu email.
+2. A app abre **sem pedir o código**. Em Mais ou no menu, «Terminar sessão» mostra o teu email ao passar o rato.
+3. Abre `/api/auth/status` no mesmo endereço: tem de mostrar `"access":{"email":"…"}`.
+4. Tenta com outro email: o Cloudflare recusa antes de chegar à app.
+5. Fecha o separador, espera pela expiração (24 horas) ou usa «Terminar sessão» e volta a entrar.
+
+**4. Quando estiver tudo bem**, para o código deixar de entrar:
+
+```bash
+npx wrangler secret put CF_ACCESS_REQUIRED
+```
+
+com o valor `1`. Para voltar atrás: apaga esse segredo (`npx wrangler secret delete CF_ACCESS_REQUIRED`) ou desliga a aplicação no Access.
+
+**Limitações desta fase:** a cópia offline precisa do código para a cifrar e não está disponível com o login por conta. Não há teste automático contra o Cloudflare a sério (só com chaves inventadas): faz a lista acima depois de ligar.

@@ -1,3 +1,4 @@
+import { accessSessionEnded, announceAccessEnded, isAccessSession } from "@/lib/access-session";
 import { MutationCache, QueryClient, QueryFunction } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
 import { configureOffline, offlineRequest, lockOffline } from "./offline";
@@ -69,7 +70,13 @@ export function withAccessCode(path: string) {
 }
 
 async function throwIfResNotOk(res: Response) {
-  if (res.status === 401 && accessCode) window.dispatchEvent(new Event("sm:locked"));
+  if (res.status === 401) {
+    // login por conta: a sessão terminou ou a conta não tem permissão
+    let marca: string | undefined;
+    try { marca = (await res.clone().json())?.access; } catch { /* resposta sem corpo JSON */ }
+    if (marca) announceAccessEnded();
+    else if (accessCode) window.dispatchEvent(new Event("sm:locked"));
+  }
   if (!res.ok) {
     const text = (await res.text()) || res.statusText;
     let message = text;
@@ -86,13 +93,20 @@ export async function apiRequest(
   return offlineRequest(method, url, data);
 }
 async function rawRequest(method: string, url: string, data?: unknown): Promise<Response> {
-  const res = await fetch(`${API_BASE}${url}`, {
-    method,
-    headers: data
-      ? { "Content-Type": "application/json", ...authHeaders() }
-      : authHeaders(),
-    body: data ? JSON.stringify(data) : undefined,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${url}`, {
+      method,
+      headers: data
+        ? { "Content-Type": "application/json", ...authHeaders() }
+        : authHeaders(),
+      body: data ? JSON.stringify(data) : undefined,
+    });
+  } catch (e) {
+    // com o login por conta, uma sessão terminada também aparece como erro de rede: confirma antes de avisar
+    if (e instanceof TypeError && isAccessSession() && navigator.onLine && (await accessSessionEnded())) announceAccessEnded();
+    throw e;
+  }
 
   await throwIfResNotOk(res);
   return res;

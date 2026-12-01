@@ -5,6 +5,11 @@ import { storageContext } from "./sqlite-shim";
 interface Env {
   SALARY: DurableObjectNamespace<SalaryDO>;
   ACCESS_CODE?: string;
+  /** Login por conta (Cloudflare Access): ver docs/PLANO-LOGIN.md. Sem estas, vale só o código de acesso. */
+  CF_ACCESS_TEAM_DOMAIN?: string;
+  CF_ACCESS_AUD?: string;
+  CF_ACCESS_EMAILS?: string;
+  CF_ACCESS_REQUIRED?: string;
   ASSETS: Fetcher;
   /** Opcional: bucket R2 para as cópias diárias (ver docs/CLOUDFLARE.md). Sem ele, a tarefa agendada não faz nada. */
   BACKUPS?: R2Bucket;
@@ -32,6 +37,9 @@ export class SalaryDO extends DurableObject<Env> {
       if (env.ACCESS_CODE) {
         process.env.ACCESS_CODE = env.ACCESS_CODE;
         process.env.ACCESS_CODE_FROM_SECRET = "1";
+      }
+      for (const k of ["CF_ACCESS_TEAM_DOMAIN", "CF_ACCESS_AUD", "CF_ACCESS_EMAILS", "CF_ACCESS_REQUIRED"] as const) {
+        if (env[k]) process.env[k] = env[k];
       }
       g.__SALARY_READY ??= (async () => {
         // importado aqui porque o servidor abre a base de dados ao carregar

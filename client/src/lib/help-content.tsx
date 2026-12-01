@@ -664,6 +664,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.38.0</H3>
+        <UL>
+          <li>Preparado o login por conta (Cloudflare Access): quando for ligado no Cloudflare, entras com o teu email em vez do código, com sessão de 24 horas. Se a sessão terminar, a app avisa e pede para entrares de novo. Com o login por conta, a cópia offline ainda não está disponível.</li>
+        </UL>
         <H3>1.37.0</H3>
         <UL>
           <li>Início: na distribuição média, ao esconder uma parcela na legenda as outras refazem as percentagens e o anel mostra ao centro o total por mês. A percentagem da taxa de poupança deixa de ser azul, e a tabela das parcelas já não tem rolagem lateral.</li>
