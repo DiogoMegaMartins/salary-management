@@ -87,6 +87,7 @@ test.describe("Editor do mês", () => {
       await expect(page.getByTestId("month-editor")).toBeVisible();
     };
     await abrirPrimeiro();
+    await expect(page.getByTestId("input-label"), "ao abrir o mês, o cursor não vai logo para a Etiqueta").not.toBeFocused();
     await expect(page.getByRole("tab")).toHaveCount(0);
     await expect(page.getByTestId("division-glance")).toBeVisible();
     await page.getByTestId("button-close-month-editor").click();

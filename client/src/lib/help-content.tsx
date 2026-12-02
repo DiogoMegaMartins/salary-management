@@ -667,6 +667,7 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
         <H3>1.40.0</H3>
         <UL>
           <li>Podes dar acesso a outras pessoas, cada uma com os seus próprios dados. Em Definições › Segurança › Pessoas crias a conta (email e palavra-passe inicial), desativas, ativas ou defines uma palavra-passe nova. Cada pessoa começa com a app vazia e não vê os teus dados, nem tu os dela. Só o dono gere as pessoas.</li>
+          <li>Ao abrir um mês para editar, o cursor já não vai logo para a Etiqueta.</li>
         </UL>
         <H3>1.39.0</H3>
         <UL>

@@ -14,6 +14,7 @@ import type { Month } from "@shared/schema";
 import { errMsg } from "@/components/catalogs";
 import { MONTH_NAMES, availableOf, descontosOf, fmtEur, grossOf, mealOf } from "@shared/calc";
 import { editableMonthPatch } from "@shared/month-patch";
+import { monthTemplateJson, parseMonthTemplate } from "@shared/month-template";
 import { NumberField } from "@/components/months/number-field";
 import { DivisionGlance } from "@/components/months/division-glance";
 import { Summary } from "@/components/months/summary";

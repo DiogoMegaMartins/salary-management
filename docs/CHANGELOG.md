@@ -12,6 +12,7 @@ Dados separados por pessoa: cada conta tem a sua própria base de dados.
 - **Rotas** (`server/account-routes.ts`): `GET/POST /api/users`, `POST /api/users/:id/active`, `POST /api/users/:id/password`, todas só para o dono (403 às outras pessoas). `GET /api/auth/status` passa a dizer o papel (`accounts.role`).
 - **Cópias de segurança**: a cópia diária para o R2 passa a incluir cada pessoa, em `backups/u<id>/AAAA-MM-DD.json` (o dono continua em `backups/`); uma falha numa conta não pára as outras. No servidor Node, cada pessoa tem as cópias em `backups/u<id>/` e a cópia antes de importar fica na pasta dela.
 - Testes: `tests/pessoas.test.ts` (5: gestão só do dono, isolamento dos dados, rotas de contas com a sessão de uma pessoa, desativar e repor, cabeçalho forjado), `e2e/pessoas.spec.ts` (o mesmo contra o servidor a sério, no Worker e no Node, com servidor próprio) e um teste do cartão em `e2e/contas.spec.ts`.
+- **Meses**: ao abrir um mês, o cursor já não vai logo para a Etiqueta (`components/months/month-editor.tsx`); no telemóvel isso abria o teclado sem ser pedido.
 - Fica para depois: apagar uma conta e os dados dela; dividir ou partilhar dados entre pessoas; verificação em dois passos.
 
 ## 1.39.0 | 2026-12-01
