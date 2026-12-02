@@ -281,7 +281,7 @@ function LayoutModels({ state }: { state: AppState }) {
 }
 
 /* ------------------------------------------------------------------ valores por omissão */
-function Defaults({ state, onOpenTab }: { state: AppState; onOpenTab: (tab: string) => void }) {
+function Defaults({ state, onOpenCalculo }: { state: AppState; onOpenCalculo: () => void }) {
   const s = state.settings;
   return (
     <SectionCard title="Valores de partida do recibo" description="Usados num mês novo quando não há modelo do recibo">
@@ -291,13 +291,13 @@ function Defaults({ state, onOpenTab }: { state: AppState; onOpenTab: (tab: stri
             <div key={k} className="flex items-baseline justify-between gap-3 border-b border-border/60 pb-1.5 text-sm"><dt className="text-muted-foreground">{k}</dt><dd className="tnum font-medium">{v}</dd></div>
           ))}
         </dl>
-        <Button size="sm" variant="outline" onClick={() => onOpenTab("calculo")} data-testid="model-defaults-edit">Alterar em Cálculo</Button>
+        <Button size="sm" variant="outline" onClick={onOpenCalculo} data-testid="model-defaults-edit">Alterar em Cálculo</Button>
       </div>
     </SectionCard>
   );
 }
 
-export function ModelsManager({ onOpenTab }: { onOpenTab: (tab: string) => void }) {
+export function ModelsManager({ onOpenCalculo }: { onOpenCalculo: () => void }) {
   const { data } = useAppState();
   if (!data) return null;
   return (
@@ -306,7 +306,7 @@ export function ModelsManager({ onOpenTab }: { onOpenTab: (tab: string) => void 
       <ParcelModels state={data} />
       <RecurringModels />
       <LayoutModels state={data} />
-      <Defaults state={data} onOpenTab={onOpenTab} />
+      <Defaults state={data} onOpenCalculo={onOpenCalculo} />
     </>
   );
 }

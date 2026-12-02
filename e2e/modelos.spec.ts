@@ -1,14 +1,14 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { ACCESS_CODE, entrar } from "./helpers";
 
-/** Definições › Modelos: um sítio para ver e gerir os modelos da app. Tudo o que se mexe volta ao que estava no fim. */
+/** Organizar › Modelos: um sítio para ver e gerir os modelos da app. Tudo o que se mexe volta ao que estava no fim. */
 const H = { "x-sm-client": "1", "x-codigo-acesso": ACCESS_CODE };
 const estado = async (request: APIRequestContext) => (await (await request.get("/api/state", { headers: H })).json()) as any;
 
 async function abrir(page: import("@playwright/test").Page) {
   await entrar(page);
-  await page.goto("/#/dados");
-  await page.getByTestId("settings-tab-modelos").click();
+  await page.goto("/#/organizar");
+  await page.getByTestId("organizar-modelos-abrir").click();
   await expect(page.getByTestId("model-recibo")).toBeVisible();
 }
 
@@ -33,8 +33,7 @@ test("modelos: recibo dos meses novos (criar à mão, editar, guardar de um mês
     if (await ok.waitFor({ state: "visible", timeout: 1500 }).then(() => true, () => false)) await ok.click();
 
     // guardar a partir de um mês existente substitui o modelo (pede confirmação)
-    await page.goto("/#/dados");
-    await page.getByTestId("settings-tab-modelos").click();
+    await page.goto("/#/organizar/modelos");
     await page.getByTestId("model-recibo-month").click();
     await page.getByRole("option").first().click();
     await page.getByTestId("model-recibo-from-month").click();

@@ -669,7 +669,7 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
           <li>Podes dar acesso a outras pessoas, cada uma com os seus próprios dados. Em Definições › Segurança › Pessoas crias a conta (email e palavra-passe inicial), desativas, ativas ou defines uma palavra-passe nova. Cada pessoa começa com a app vazia e não vê os teus dados, nem tu os dela. Só o dono gere as pessoas.</li>
           <li>Ao abrir um mês para editar, o cursor já não vai logo para a Etiqueta.</li>
           <li>Modelo para os meses novos: no editor do mês, «Guardar como modelo» guarda os valores do recibo (vencimento, taxas, subsídio…). Os meses novos já vêm preenchidos com ele; «Remover modelo» apaga-o.</li>
-          <li>Definições › Modelos (modo Detalhado) reúne todos os modelos num só sítio: o recibo dos meses novos, a divisão pelas parcelas, as despesas que se repetem e a disposição das páginas. Aí vês, editas, repões ou removes cada um.</li>
+          <li>Organizar › Modelos reúne todos os modelos num só sítio: o recibo dos meses novos, a divisão pelas parcelas, as despesas que se repetem e a disposição das páginas. Aí vês, editas, repões ou removes cada um.</li>
         </UL>
         <H3>1.39.0</H3>
         <UL>

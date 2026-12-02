@@ -1,8 +1,9 @@
-import { Link, useRoute } from "wouter";
+import { Link, useLocation, useRoute } from "wouter";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { ManageList } from "@/components/manage-list";
 import { MovementsManager } from "@/pages/organize-movements";
+import { ModelsManager } from "@/components/models-manager";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { errMsg } from "@/components/catalogs";
@@ -35,8 +36,8 @@ const Chips = ({ names }: { names: string[] }) => (
 );
 
 /**
- * Organizar: tudo o que a app usa, num só sítio. O ecrã inicial resume as quatro áreas; Parcelas, Categorias e Plataformas
- * têm aqui a sua gestão (listas iguais: procurar, criar, renomear, arquivar, eliminar). Movimentos deixa procurar em todos os meses e mudar vários de uma vez.
+ * Organizar: tudo o que a app usa, num só sítio. O ecrã inicial resume as áreas; Parcelas, Categorias e Plataformas
+ * têm aqui a sua gestão (listas iguais: procurar, criar, renomear, arquivar, eliminar). Movimentos deixa procurar em todos os meses e mudar vários de uma vez. Modelos reúne os pontos de partida (recibo, divisão, recorrentes, páginas).
  */
 export default function OrganizePage() {
   const { data, isLoading } = useAppState();
@@ -44,6 +45,7 @@ export default function OrganizePage() {
   const save = useSave();
   const { toast } = useToast();
   const { ask, dialog } = useConfirm();
+  const [, navigate] = useLocation();
   const [, params] = useRoute("/organizar/:secao?");
   const secao = params?.secao;
   const fail = (title: string) => (e: unknown) => toast({ title, description: errMsg(e), variant: "destructive" });
@@ -90,6 +92,17 @@ export default function OrganizePage() {
       <AppShell title="Movimentos" subtitle="Todas as despesas, entradas e saídas">
         {back}
         <MovementsManager />
+      </AppShell>
+    );
+  }
+
+  if (secao === "modelos") {
+    return (
+      <AppShell title="Modelos" subtitle="Os pontos de partida que a app usa nos meses novos e nas páginas">
+        {back}
+        <div className="space-y-4" data-testid="organizar-modelos-pagina">
+          <ModelsManager onOpenCalculo={() => { try { sessionStorage.setItem("sm.settings.tab", "calculo"); } catch { /* sem armazenamento */ } navigate("/dados"); }} />
+        </div>
       </AppShell>
     );
   }
@@ -164,6 +177,10 @@ export default function OrganizePage() {
             {activePlats.length === 0 ? "Ainda não há plataformas." : <Chips names={activePlats.slice(0, 4).map((p) => p.name)} />}
           </HubCard>
         )}
+        <HubCard testId="organizar-modelos" title="Modelos" count="4 tipos"
+          text="Pontos de partida: o recibo dos meses novos, a divisão pelas parcelas, as despesas que se repetem e a disposição das páginas." to="/organizar/modelos" action="Gerir modelos">
+          <Chips names={["Recibo do mês", "Divisão", "Despesas recorrentes", "Páginas"]} />
+        </HubCard>
         <HubCard testId="organizar-movimentos" title="Movimentos" count={latest ? `${latestCount} em ${latest.label}` : "sem meses"}
           text="Todas as despesas, entradas e saídas." to="/organizar/movimentos" action="Gerir movimentos">
           {latest ? (latestCount === 0 ? `Ainda sem movimentos em ${latest.label} ${latest.year}.` : `Último mês: ${latest.label} ${latest.year}.`) : "Cria um mês para começares a registar."}
