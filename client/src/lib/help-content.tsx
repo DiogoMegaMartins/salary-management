@@ -664,6 +664,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.40.0</H3>
+        <UL>
+          <li>Podes dar acesso a outras pessoas, cada uma com os seus próprios dados. Em Definições › Segurança › Pessoas crias a conta (email e palavra-passe inicial), desativas, ativas ou defines uma palavra-passe nova. Cada pessoa começa com a app vazia e não vê os teus dados, nem tu os dela. Só o dono gere as pessoas.</li>
+        </UL>
         <H3>1.39.0</H3>
         <UL>
           <li>Podes entrar com email e palavra-passe. Em Definições › Segurança › Conta de acesso crias a tua conta (primeiro define o segredo de emergência no Cloudflare, como o guia explica). Depois disso o código deixa de entrar, a sessão dura 24 horas, e se te esqueceres da palavra-passe repões com o código de emergência. A cópia offline ainda não está disponível com conta.</li>

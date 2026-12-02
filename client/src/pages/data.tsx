@@ -4,6 +4,7 @@ import { AppShell } from "@/components/layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SectionCard } from "@/components/kpi";
 import { AccountCard } from "@/components/account-card";
+import { UsersCard } from "@/components/users-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -400,6 +401,7 @@ export default function DataPage() {
         <TabsContent value="seguranca" className="mt-0"><div className="space-y-4">
         <OfflineSettings />
         <AccountCard />
+        <UsersCard />
         <AccessCodeCard
           hasCode={!!(s.accessCode ?? "").trim()}
           onSave={(code) => {
