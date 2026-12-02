@@ -211,6 +211,7 @@ for (const stmt of [
 }
 /* aparência: cor da app e modo claro/escuro (Céu e automático por defeito) */
 for (const stmt of [
+  "ALTER TABLE settings ADD COLUMN month_template TEXT NOT NULL DEFAULT ''",
   "ALTER TABLE settings ADD COLUMN palette TEXT NOT NULL DEFAULT 'ceu'",
   "ALTER TABLE settings ADD COLUMN color_mode TEXT NOT NULL DEFAULT 'auto'",
 ]) {

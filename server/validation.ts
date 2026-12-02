@@ -1,3 +1,4 @@
+import { parseMonthTemplate } from "@shared/month-template";
 import { z } from "zod";
 import { MIN_CODE_LENGTH } from "./access";
 import { round2 } from "@shared/evo08";
@@ -40,6 +41,7 @@ export const settingsPatchSchema = z.strictObject({
   surplusSuggestionThreshold: num.min(0).max(1e9).transform(cents),
   pageLayouts: z.string().max(100_000).refine(parsesToObject, "Layout inválido."),
   features: z.string().max(500).refine(isFeaturesJson, "Funcionalidades inválidas."),
+  monthTemplate: z.string().max(2000).refine((v) => v === "" || parseMonthTemplate(v) !== null, "Modelo de mês inválido."),
   onboardingDone: bool01,
   aiEnabled: bool01,
   aiModel: z.enum(["haiku", "sonnet"]),
