@@ -18,7 +18,7 @@ test("contas: com contas, o ecrã pede email e palavra-passe (e não o código)"
   await expect(page.getByTestId("input-account-email")).toBeVisible();
   await expect(page.getByTestId("input-account-password")).toHaveAttribute("type", "password");
   await expect(page.getByTestId("input-access-code")).toHaveCount(0);
-  await expect(page.getByTestId("login-tour-sub")).toBeVisible(); // painel com a visita guiada
+  await expect(page.getByTestId("login-tour-sub")).toHaveCount(1); // painel com a visita guiada (no telemóvel fica escondido)
   await expect(page.getByTestId("button-account-switch")).toHaveCount(0); // sem código de emergência ativo
 });
 

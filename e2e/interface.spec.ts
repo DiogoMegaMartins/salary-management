@@ -40,10 +40,12 @@ test.describe("Interface: erros visíveis, confirmações e teclado", () => {
     const primeiro = await atual.textContent();
     await page.keyboard.press("ArrowDown");
     await expect(atual).not.toHaveText(primeiro ?? ""); // só carrega em Espaço depois de o foco ter mudado
-    const antes = await atual.getAttribute("aria-checked");
-    await page.keyboard.press("Space");
-    await expect(page.locator('[role="menuitemcheckbox"]:focus')).not.toHaveAttribute("aria-checked", String(antes));
-    await page.keyboard.press("Space"); // repõe
-    await expect(page.locator('[role="menuitemcheckbox"]:focus')).toHaveAttribute("aria-checked", String(antes));
+    const semMarca = page.locator('[role="menuitemcheckbox"][aria-checked="false"]');
+    await expect(semMarca).toHaveCount(0); // ao início, tudo à vista
+    await page.keyboard.press("Space"); // mostra só este: os outros ficam de parte
+    await expect(page.locator('[role="menuitemcheckbox"]:focus')).toHaveAttribute("aria-checked", "true");
+    await expect(semMarca.first()).toBeVisible();
+    await page.keyboard.press("Space"); // repõe: volta a mostrar tudo
+    await expect(semMarca).toHaveCount(0);
   });
 });
