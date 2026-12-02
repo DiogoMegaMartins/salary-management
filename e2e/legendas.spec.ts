@@ -1,67 +1,97 @@
 import { expect, test } from "@playwright/test";
 import { entrar } from "./helpers";
 
-test("legendas: carregar numa série do gráfico esconde-a e volta a mostrá-la", async ({ page }) => {
+test("legendas: carregar numa série mostra só essa; voltar a carregar mostra tudo", async ({ page }) => {
   await entrar(page);
   await page.goto("/#/");
-  await expect(page.getByTestId("legend-Subsídio alimentação")).toBeVisible();
   const botao = page.getByTestId("legend-Subsídio alimentação");
+  const liquido = page.getByTestId("legend-Líquido").first();
+  await expect(botao).toBeVisible();
   await expect(botao).toHaveAttribute("aria-pressed", "true");
   await botao.scrollIntoViewIfNeeded();
   await botao.click();
-  await expect(botao).toHaveAttribute("aria-pressed", "false");
-  await expect(botao).toHaveAttribute("data-hidden", "true");
+  // só a escolhida fica à vista; as outras ficam de parte
+  await expect(botao).toHaveAttribute("data-hidden", "false");
+  await expect(liquido).toHaveAttribute("data-hidden", "true");
+  await expect(botao).toHaveAttribute("title", "Mostrar tudo");
   await botao.click();
-  await expect(botao).toHaveAttribute("aria-pressed", "true");
+  await expect(liquido).toHaveAttribute("data-hidden", "false");
+  await expect(botao).toHaveAttribute("data-hidden", "false");
 });
 
-test("legendas: a última série visível não se esconde", async ({ page }) => {
+test("legendas: carregar noutra série junta-a, e carregar numa da escolha tira-a", async ({ page }) => {
   await entrar(page);
   await page.goto("/#/");
-  const a = page.getByTestId("legend-Descontos");
-  const b = page.getByTestId("legend-Líquido").nth(1); // o 2.º gráfico com "Líquido" é Bruto vs. descontos
-  await a.scrollIntoViewIfNeeded();
-  await a.click();
-  await expect(a).toHaveAttribute("data-hidden", "true");
-  await b.click(); // esconderia a última visível: é ignorado
-  await expect(b).toHaveAttribute("data-hidden", "false");
+  const subsidio = page.getByTestId("legend-Subsídio alimentação");
+  const liquido = page.getByTestId("legend-Líquido").first();
+  const taxa = page.getByTestId("legend-Taxa de poupança");
+  await subsidio.scrollIntoViewIfNeeded();
+  await subsidio.click(); // só o subsídio
+  await liquido.click(); // junta o líquido
+  await expect(liquido).toHaveAttribute("data-hidden", "false");
+  await expect(taxa).toHaveAttribute("data-hidden", "true");
+  await liquido.click(); // tira-o outra vez
+  await expect(liquido).toHaveAttribute("data-hidden", "true");
+  await subsidio.click(); // o único que sobra: mostra tudo
+  await expect(taxa).toHaveAttribute("data-hidden", "false");
 });
 
-test("legendas: o gráfico de anel também filtra pela legenda", async ({ page }) => {
+test("legendas: o gráfico de anel também mostra só a parcela escolhida", async ({ page }) => {
   await entrar(page);
   await page.goto("/#/");
-  const itens = page.locator('.donut-legend [data-testid^="legend-"]');
+  const itens = page.locator('.donut-legend [data-testid^="legend-"][aria-pressed]');
   await expect(itens.first()).toBeVisible();
-  const total = await itens.count();
-  expect(total).toBeGreaterThan(1);
+  expect(await itens.count()).toBeGreaterThan(1);
   await itens.first().scrollIntoViewIfNeeded();
   await itens.first().click();
-  await expect(itens.first()).toHaveAttribute("data-hidden", "true");
-  await itens.first().click();
   await expect(itens.first()).toHaveAttribute("data-hidden", "false");
+  await expect(itens.nth(1)).toHaveAttribute("data-hidden", "true");
+  await itens.first().click();
+  await expect(itens.nth(1)).toHaveAttribute("data-hidden", "false");
 });
 
-test("legendas: depois de esconder uma parcela, as percentagens das que ficam somam 100 %", async ({ page }) => {
+test("legendas: com uma parcela escolhida, ela fica com 100 % e as outras sem percentagem", async ({ page }) => {
   await entrar(page);
   await page.goto("/#/");
   const pcts = page.locator('.donut-legend [data-testid^="legend-pct-"]');
-  const soma = async () => (await pcts.allTextContents()).reduce((a, t) => a + (/\d/.test(t) ? parseFloat(t.replace("%", "").replace(",", ".")) : 0), 0);
   const itens = page.locator('.donut-legend [data-testid^="legend-"][aria-pressed]');
   await itens.first().scrollIntoViewIfNeeded();
-  expect(Math.abs((await soma()) - 100)).toBeLessThan(0.6);
   await itens.first().click();
-  await expect(itens.first()).toHaveAttribute("data-hidden", "true");
-  await expect(pcts.first()).toHaveText("—");
-  expect(Math.abs((await soma()) - 100)).toBeLessThan(0.6); // 100 % repartido pelas visíveis
+  await expect(pcts.first()).toHaveText(/100/);
+  await expect(pcts.nth(1)).toHaveText("—");
+  // juntar uma segunda parcela: as duas repartem os 100 %
+  await itens.nth(1).click();
+  const soma = (await pcts.allTextContents()).reduce((a, t) => a + (/\d/.test(t) ? parseFloat(t.replace("%", "").replace(",", ".")) : 0), 0);
+  expect(Math.abs(soma - 100)).toBeLessThan(0.6);
   await itens.first().click();
+  await itens.nth(1).click();
 });
 
 test("legendas: na Carteira também", async ({ page }) => {
   await entrar(page);
   await page.goto("/#/carteira");
-  const primeiro = page.locator('[data-testid^="legend-"]').first();
-  await expect(primeiro).toBeVisible();
-  await primeiro.scrollIntoViewIfNeeded();
-  await primeiro.click();
-  await expect(primeiro).toHaveAttribute("data-hidden", "true");
+  const itens = page.locator('[data-testid^="legend-"][aria-pressed]');
+  await expect(itens.first()).toBeVisible();
+  await itens.first().scrollIntoViewIfNeeded();
+  await itens.first().click();
+  await expect(itens.first()).toHaveAttribute("data-hidden", "false");
+  if ((await itens.count()) > 1) await expect(itens.nth(1)).toHaveAttribute("data-hidden", "true");
+});
+
+test("filtro de Parcelas: carregar numa parcela mostra só essa; carregar nela outra vez volta a mostrar todas", async ({ page }) => {
+  await entrar(page);
+  await page.goto("/#/");
+  const botao = page.getByTestId("button-filter-parcels").filter({ visible: true }).first();
+  if (!(await botao.isVisible())) await page.getByTestId("button-mobile-filters").click();
+  const n = async () => Number(((await botao.textContent()) ?? "").replace(/\D/g, ""));
+  const total = await n();
+  expect(total).toBeGreaterThan(1);
+  await botao.click();
+  const item = page.getByRole("menuitemcheckbox").first();
+  await item.click();
+  await expect.poll(n).toBe(1);
+  await expect(item).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("menuitemcheckbox").nth(1)).toHaveAttribute("aria-checked", "false");
+  await item.click(); // o único que sobra: volta a mostrar todas
+  await expect.poll(n).toBe(total);
 });

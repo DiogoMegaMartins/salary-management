@@ -342,19 +342,19 @@ export default function Dashboard() {
                 <div className="donut-legend flex min-w-0 flex-1 flex-col justify-center space-y-2 pl-2">
                   {(() => {
                     const rows = model.perParcel.filter((p) => p.total > 0);
-                    // depois de esconder parcelas, as que ficam repartem o círculo todo (soma 100 %)
+                    // depois de escolher parcelas, as que ficam repartem o círculo todo (soma 100 %)
                     const shares = visibleShares(rows.map((p) => ({ key: p.parcel.name, value: p.total })), (k) => legend.isHidden("donut", k));
                     return rows.map((p, _i, all) => {
                       const off = legend.isHidden("donut", p.parcel.name);
                       return (
                         <button
-                          key={p.parcel.id} type="button" aria-pressed={!off} title={off ? `Mostrar ${p.parcel.name}` : `Esconder ${p.parcel.name}`}
+                          key={p.parcel.id} type="button" aria-pressed={!off} title={legend.hint("donut", p.parcel.name, all.map((x) => x.parcel.name))}
                           data-testid={`legend-${p.parcel.name}`} data-hidden={off}
                           onClick={() => legend.toggle("donut", p.parcel.name, all.map((x) => x.parcel.name))}
                           className={`flex min-h-8 w-full items-center gap-2 rounded-md px-1.5 text-left text-xs hover:bg-muted pointer-coarse:min-h-11 ${off ? "opacity-60" : ""}`}
                         >
                           <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: off ? "transparent" : p.parcel.color, boxShadow: off ? `inset 0 0 0 1.5px ${p.parcel.color}` : undefined }} />
-                          <span className={`min-w-0 wrap-break-word ${off ? "line-through" : ""}`}>{p.parcel.name}</span>
+                          <span className="min-w-0 wrap-break-word">{p.parcel.name}</span>
                           <span className="tnum ml-auto font-medium" data-testid={`legend-pct-${p.parcel.name}`}>{shares[p.parcel.name] == null ? "—" : fmtPct(shares[p.parcel.name]!)}</span>
                         </button>
                       );

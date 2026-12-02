@@ -1,5 +1,6 @@
 import { useFilters, PERIOD_PRESETS, type Derived } from "@/lib/app";
 import { MONTH_NAMES, KINDS } from "@shared/calc";
+import { focusSelection } from "@shared/legend-filter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -101,6 +102,7 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-44 p-2">
+          <p className="px-2 pb-1.5 text-[11px] leading-snug text-muted-foreground">Carrega num tipo para ver só esse.</p>
           {KINDS.map((k) => {
             const checked = f.kinds === null || f.kinds.includes(k.value);
             return (
@@ -108,11 +110,7 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
                 key={k.value}
                 checked={checked}
                 onSelect={(e) => e.preventDefault()}
-                onCheckedChange={(v) => {
-                  const current = f.kinds ?? KINDS.map((x) => x.value as string);
-                  const next = v ? [...current, k.value] : current.filter((x) => x !== k.value);
-                  f.setKinds(next.length === KINDS.length ? null : next);
-                }}
+                onCheckedChange={() => f.setKinds(focusSelection(f.kinds, k.value as string, KINDS.map((x) => x.value as string)))}
               >
                 {k.label}
               </DropdownMenuCheckboxItem>
@@ -131,6 +129,7 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-60 p-2">
+            <p className="px-2 pb-1.5 text-[11px] leading-snug text-muted-foreground">Carrega numa parcela para ver só essa.</p>
             {d.allParcels
               .filter((p) => !p.archived)
               .map((p) => {
@@ -140,12 +139,7 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
                     key={p.id}
                     checked={checked}
                     onSelect={(e) => e.preventDefault()}
-                    onCheckedChange={(v) => {
-                      const all = d.allParcels.filter((x) => !x.archived).map((x) => x.id);
-                      const current = f.parcelIds ?? all;
-                      const next = v ? [...current, p.id] : current.filter((x) => x !== p.id);
-                      f.setParcelIds(next.length === all.length ? null : next);
-                    }}
+                    onCheckedChange={() => f.setParcelIds(focusSelection(f.parcelIds, p.id, d.allParcels.filter((x) => !x.archived).map((x) => x.id)))}
                   >
                     <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: p.color }} />
                     <span className="truncate">{p.name}</span>

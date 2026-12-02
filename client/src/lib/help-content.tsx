@@ -333,7 +333,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       <>
         <H3>Catálogo de plataformas e tipos</H3>
         <P>
-          Em Definições, separador Catálogos crias, renomeias, arquivas e eliminas plataformas e tipos personalizados. Os nomes são
+          Em Organizar crias, renomeias, arquivas e eliminas as plataformas (Plataformas) e os tipos personalizados de parcela e de movimento (Tipos). Os nomes são
           únicos sem distinguir maiúsculas, acentos ou espaços a mais. Uma plataforma em uso só pode ser arquivada: continua
           no histórico mas deixa de aparecer em novas seleções. Os tipos personalizados herdam o comportamento base
           (gastos, poupança, investimento; despesa, entrada, transferência, ajuste), por isso os indicadores não mudam.
@@ -664,6 +664,12 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.41.0</H3>
+        <UL>
+          <li>Ecrã de entrada novo: à esquerda uma pequena visita à app com dados de exemplo, à direita o formulário. Podes mostrar ou esconder a palavra-passe com o botão do olho, e o ecrã avisa quando o Caps Lock está ligado e diz o que falta preencher.</li>
+          <li>Nas Definições já não existe o separador Catálogos: os tipos passam a ser geridos em Organizar › Tipos.</li>
+          <li>Nos gráficos e nos filtros, carregar numa legenda, num tipo ou numa parcela mostra só esse item. Carregar outra vez volta a mostrar tudo.</li>
+        </UL>
         <H3>1.40.0</H3>
         <UL>
           <li>Podes dar acesso a outras pessoas, cada uma com os seus próprios dados. Em Definições › Segurança › Pessoas crias a conta (email e palavra-passe inicial), desativas, ativas ou defines uma palavra-passe nova. Cada pessoa começa com a app vazia e não vê os teus dados, nem tu os dela. Só o dono gere as pessoas.</li>
@@ -716,7 +722,7 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
         </UL>
         <H3>1.34.0</H3>
         <UL>
-          <li>Nos gráficos, podes carregar num item da legenda para esconder ou mostrar essa série. A última série visível fica sempre.</li>
+          <li>Nos gráficos, carregas num item da legenda para ver só esse; carregas noutro para o juntar e num da escolha para o tirar. Carregar no último que sobra volta a mostrar tudo.</li>
           <li>Novo menu &quot;Organizar&quot; (em Mais): resume as parcelas e metas, as categorias, as plataformas e os movimentos. Em Categorias e Plataformas podes procurar, criar, renomear, arquivar e eliminar. Só se elimina o que não está em uso; o resto arquiva-se.</li>
         </UL>
         <H3>1.33.0</H3>

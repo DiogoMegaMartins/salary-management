@@ -18,8 +18,42 @@ test("contas: com contas, o ecrã pede email e palavra-passe (e não o código)"
   await expect(page.getByTestId("input-account-email")).toBeVisible();
   await expect(page.getByTestId("input-account-password")).toHaveAttribute("type", "password");
   await expect(page.getByTestId("input-access-code")).toHaveCount(0);
-  await expect(page.getByTestId("button-account-login")).toBeDisabled(); // vazio
+  await expect(page.getByTestId("login-tour-sub")).toHaveCount(1); // painel com a visita guiada (no telemóvel fica escondido)
   await expect(page.getByTestId("button-account-switch")).toHaveCount(0); // sem código de emergência ativo
+});
+
+test("contas: validação ao entrar e botão do olho para mostrar a palavra-passe", async ({ page }) => {
+  await comContas(page);
+  let pedidos = 0;
+  await page.route("**/api/auth/login", (r) => { pedidos++; return r.fulfill(json({ message: "x" }, 401)); });
+  await page.goto("/");
+  await page.getByTestId("button-account-login").click(); // vazio: explica o que falta, sem pedir ao servidor
+  await expect(page.getByText("Indica o teu email.")).toBeVisible();
+  await expect(page.getByText("Indica a palavra-passe.")).toBeVisible();
+  await page.getByTestId("input-account-email").fill("ana");
+  await page.getByTestId("button-account-login").click();
+  await expect(page.getByText("Escreve um email completo")).toBeVisible();
+  expect(pedidos).toBe(0);
+  const pw = page.getByTestId("input-account-password");
+  await pw.fill("segredo-visivel");
+  await expect(pw).toHaveAttribute("type", "password");
+  await page.getByTestId("button-account-eye").click();
+  await expect(pw).toHaveAttribute("type", "text");
+  await expect(page.getByTestId("button-account-eye")).toHaveAttribute("aria-label", "Esconder a palavra-passe");
+  await page.getByTestId("button-account-eye").click();
+  await expect(pw).toHaveAttribute("type", "password");
+});
+
+test("contas: a visita guiada muda de passo ao escolher um separador", async ({ page }) => {
+  await comContas(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const sub = page.getByTestId("login-tour-sub");
+  const antes = await sub.textContent();
+  await page.getByTestId("login-tour-tab-3").click();
+  await expect(page.getByTestId("login-tour-tab-3")).toHaveAttribute("aria-selected", "true");
+  await expect(sub).not.toHaveText(antes ?? "");
+  await expect(page.getByText("Dados de exemplo.")).toBeVisible();
 });
 
 test("contas: dados errados mostram o erro e limpam a palavra-passe; os certos entram", async ({ page }) => {
@@ -63,10 +97,11 @@ test("contas: com o código de emergência ativo, dá para repor a palavra-passe
   await page.route("**/api/auth/reset", (r) => { corpo = JSON.parse(r.request().postData() ?? "{}"); return r.fulfill(json({ ok: true })); });
   await page.goto("/");
   await page.getByTestId("button-account-switch").click();
-  await expect(page.getByRole("heading", { name: "Repor a palavra-passe" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recuperar o acesso" })).toBeVisible();
   await page.getByTestId("input-account-email").fill("dono@example.com");
   await page.getByTestId("input-account-password").fill("nova-palavra-passe-1");
-  await expect(page.getByTestId("button-account-login")).toBeDisabled(); // falta o código de emergência
+  await page.getByTestId("button-account-login").click(); // falta o código de emergência
+  await expect(page.getByTestId("text-account-error")).toContainText("código de emergência");
   await page.getByTestId("input-account-reset").fill("segredo-de-emergencia-123456");
   await page.getByTestId("button-account-login").click();
   await expect(page.getByTestId("text-account-info")).toContainText("Palavra-passe reposta");

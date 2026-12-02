@@ -257,11 +257,11 @@ function CatalogList({
   );
 }
 
-export function CatalogsSection({ state }: { state: AppState }) {
+/** Tipos personalizados de parcela/meta e de movimento (as plataformas gerem-se em Organizar › Plataformas). */
+export function TypesSection({ state }: { state: AppState }) {
   const save = useSave();
   const { toast } = useToast();
   const [newType, setNewType] = useState<null | "parcel" | "tx">(null);
-  const [newPlatform, setNewPlatform] = useState("");
   const fail = (title: string) => (e: unknown) => toast({ title, description: errMsg(e), variant: "destructive" });
   const { ask, dialog: confirmDialog } = useConfirm();
   const confirmDelete = (what: string, run: () => void) =>
@@ -270,43 +270,8 @@ export function CatalogsSection({ state }: { state: AppState }) {
   const kindLabel = (k: string) => KINDS.find((x) => x.value === k)?.label ?? k;
 
   return (
-    <div className="catalog-grid grid gap-6" data-testid="section-catalogs">
+    <div className="catalog-grid grid gap-6" data-testid="section-types">
       {confirmDialog}
-      <div className="space-y-2">
-        <CatalogList
-          title="Plataformas"
-          testPrefix="platform"
-          addLabel="Nova"
-          rows={(state.platforms ?? []).map((p) => ({ id: p.id, name: p.name, archived: p.archived, sub: p.archived ? "arquivada" : "" }))}
-          onAdd={() => document.getElementById("new-platform-name")?.focus()}
-          onRename={(id, name) => save.updatePlatform.mutate({ id, patch: { name } }, { onError: fail("Não foi possível renomear") })}
-          onArchive={(id, archived) => save.updatePlatform.mutate({ id, patch: { archived: archived ? 1 : 0 } })}
-          onDelete={(id) => confirmDelete("esta plataforma", () => save.deletePlatform.mutate(id, { onError: fail("Não foi possível eliminar") }))}
-        />
-        <div className="flex gap-1.5">
-          <Input
-            id="new-platform-name"
-            value={newPlatform}
-            onChange={(e) => setNewPlatform(e.target.value)}
-            placeholder="Nome da plataforma"
-            className="h-8 text-xs"
-            aria-label="Nome da nova plataforma"
-            data-testid="input-new-platform"
-            onKeyDown={(e) => e.key === "Enter" && document.getElementById("btn-new-platform")?.click()}
-          />
-          <Button
-            id="btn-new-platform"
-            size="sm"
-            className="h-8"
-            disabled={!newPlatform.trim()}
-            data-testid="button-create-platform"
-            onClick={() => save.createPlatform.mutate({ name: newPlatform }, { onSuccess: () => setNewPlatform(""), onError: fail("Não foi possível criar") })}
-          >
-            Adicionar
-          </Button>
-        </div>
-      </div>
-
       <CatalogList
         title="Tipos de parcela/meta"
         testPrefix="parcel-type"

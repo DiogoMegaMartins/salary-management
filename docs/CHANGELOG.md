@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.41.0 | 2026-12-02
+
+Ecrã de entrada novo, tipos em Organizar e filtros que mostram só o item escolhido.
+
+- **Entrada** (`components/login-shell.tsx`, `components/lock-screen.tsx`, `login.css`, `lib/login-tour.ts`): ecrã dividido. À esquerda, um painel com o título «Cada euro no sítio certo.» e uma visita guiada à app (Início, Plano do mês, Meses, Organizar, Carteira) com dados de exemplo; muda sozinha, pára ao passar o rato e ajusta-se ao tamanho do painel. À direita, o formulário: botão do olho para mostrar ou esconder a palavra-passe, aviso de Caps Lock, validação ao entrar (explica o que falta), erro claro e «Esqueci-me» ao lado da palavra-passe. No telemóvel o painel fica reduzido ao título. O ecrã do código de acesso usa o mesmo desenho. Os `data-testid` mantêm-se.
+- **Definições**: o separador Catálogos desapareceu. Os tipos de parcela e de movimento passam a ser geridos em Organizar › Tipos (o que era plataformas já estava em Organizar).
+- **Gráficos e filtros** (`shared/legend-filter.ts`): carregar numa legenda, num tipo ou numa parcela passa a mostrar só esse item (antes escondia-o). Carregar outra vez no mesmo item volta a mostrar tudo.
+
 ## 1.40.0 | 2026-12-02
 
 Dados separados por pessoa: cada conta tem a sua própria base de dados.

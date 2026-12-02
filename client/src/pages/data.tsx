@@ -27,7 +27,6 @@ import { errMsg } from "@/components/catalogs";
 import { API_BASE, useAppState, useSave } from "@/lib/app";
 import { setAccessCode, withAccessCode, getAccessCode } from "@/lib/queryClient";
 import { fmtEur } from "@shared/calc";
-import { CatalogsSection } from "@/components/catalogs";
 import { VerifyData, ChangeHistory, CsvImport } from "@/components/data-tools";
 import { FeaturesSettings } from "@/components/features-settings";
 import { AppearanceSettings } from "@/components/appearance-settings";
@@ -63,7 +62,7 @@ export default function DataPage() {
   const overdue = since === null || since >= s.backupReminderDays;
   const restoreSince = daysSince(s.lastRestoreAt);
 
-  const ALL_TABS = ["calculo", "funcionalidades", "aparencia", "catalogos", "backups", "seguranca", "historico"];
+  const ALL_TABS = ["calculo", "funcionalidades", "aparencia", "backups", "seguranca", "historico"];
   const shown = visibleSettingsTabs(ALL_TABS, parseUiMode(s.uiMode));
   const activeTab = shown.includes(tab) ? tab : shown[0];
 
@@ -96,7 +95,6 @@ export default function DataPage() {
           {shown.includes("calculo") && <TabsTrigger value="calculo" data-testid="settings-tab-calculo">Cálculo</TabsTrigger>}
           {shown.includes("funcionalidades") && <TabsTrigger value="funcionalidades" data-testid="settings-tab-funcionalidades">Funcionalidades</TabsTrigger>}
           {shown.includes("aparencia") && <TabsTrigger value="aparencia" data-testid="settings-tab-aparencia">Aparência</TabsTrigger>}
-          {shown.includes("catalogos") && <TabsTrigger value="catalogos" data-testid="settings-tab-catalogos">Catálogos</TabsTrigger>}
           {shown.includes("backups") && <TabsTrigger value="backups" data-testid="settings-tab-backups">Backups e importação</TabsTrigger>}
           {shown.includes("seguranca") && <TabsTrigger value="seguranca" data-testid="settings-tab-seguranca">Segurança</TabsTrigger>}
           {shown.includes("historico") && <TabsTrigger value="historico" data-testid="settings-tab-historico">Histórico</TabsTrigger>}
@@ -264,16 +262,6 @@ export default function DataPage() {
         </div></TabsContent>
         <TabsContent value="funcionalidades" className="mt-0"><UiModeSettings settings={s} /><FeaturesSettings settings={s} /><AiSettings settings={s} /></TabsContent>
         <TabsContent value="aparencia" className="mt-0"><AppearanceSettings /></TabsContent>
-        <TabsContent value="catalogos" className="mt-0"><div className="space-y-4">
-        <SectionCard
-          title="Catálogos"
-          description="Plataformas e tipos personalizados, reutilizados em Meses, Parcelas e metas e Carteira. Renomear mantém as ligações; o que está em uso só pode ser arquivado."
-        >
-          <CatalogsSection state={data!} />
-        </SectionCard>
-
-
-        </div></TabsContent>
         <TabsContent value="backups" className="mt-0"><div className="grid gap-4 xl:grid-cols-2">
         <SectionCard
           title="Cópia de segurança"

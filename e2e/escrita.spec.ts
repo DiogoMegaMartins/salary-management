@@ -7,26 +7,6 @@ test.describe("Fluxos de escrita", () => {
     await entrar(page);
   });
 
-  test("criar e eliminar uma plataforma", async ({ page }, info) => {
-    const nome = `Plataforma E2E ${sufixo(info.project.name)}`;
-    await page.goto("/#/dados");
-    await page.getByTestId("settings-tab-catalogos").click();
-    await page.getByTestId("input-new-platform").fill(nome);
-    await clicar(page.getByTestId("button-create-platform"));
-    // o nome está num campo editável (aria-label "Nome: ..."), não em texto da linha
-    const linha = page.locator('[data-testid^="row-platform-"]').filter({ has: page.getByLabel(`Nome: ${nome}`, { exact: true }) });
-    await expect(linha).toBeVisible();
-
-    // duplicado (sem distinguir maiúsculas) é recusado
-    await page.getByTestId("input-new-platform").fill(nome.toLowerCase());
-    await clicar(page.getByTestId("button-create-platform"));
-    await expect(page.getByText(/Já existe uma plataforma/).first()).toBeVisible();
-
-    await clicar(linha.getByRole("button", { name: "Eliminar" }));
-    await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
-    await expect(linha).toHaveCount(0);
-  });
-
   test("criar uma despesa, vê-la na lista e eliminá-la", async ({ page }, info) => {
     const nota = `Despesa E2E ${sufixo(info.project.name)}`;
     await page.goto("/#/despesas");
