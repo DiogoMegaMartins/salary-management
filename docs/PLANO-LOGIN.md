@@ -130,6 +130,17 @@ O Cloudflare Access não guarda palavras-passe nem as confere, por isso a confer
 - **Não ficar sem acesso:** a conta só se deixa criar depois de definires o segredo `ACCOUNT_RESET_CODE` (16 ou mais caracteres) no Cloudflare. Com ele, o ecrã de entrada tem «Esqueci-me da palavra-passe» e repõe a conta do dono (fecha todas as sessões).
 - **Tentativas:** o mesmo limite por IP e global do código, mais 8 falhas por email em 15 minutos. Um IP bloqueado leva 429 mesmo com a palavra-passe certa. A resposta de erro é igual exista ou não o email.
 - **Mudar a palavra-passe:** Definições › Segurança, pede a atual e fecha as outras sessões.
-- **Fica para depois:** verificação em dois passos; criar contas para outras pessoas e separar os dados de cada uma; a cópia offline continua a precisar do código e não está disponível com contas.
+- **Fica para depois:** verificação em dois passos; a cópia offline continua a precisar do código e não está disponível com contas. (Outras pessoas e dados separados: ver a secção seguinte.)
 - **Plano gratuito do Cloudflare:** conferir uma palavra-passe custa uns 20 ms de CPU. A app corre dentro de um Durable Object (limite bem acima de 10 ms), mas confirma no primeiro login. Se der erro 1102 em Workers & Pages › Observability, diz-mo: há a variável `PASSWORD_ITERATIONS` (valor mais baixo) e repõe-se a palavra-passe com o código de emergência.
 
+
+## Dados separados por pessoa (versão 1.40.0)
+
+Cada conta tem a sua própria base de dados, em vez de uma coluna «dono» em cada tabela: assim não há consulta que se possa esquecer de filtrar, e uma pessoa não alcança a base de outra.
+
+- **O dono** continua com a base de sempre (no Worker, o objeto `principal`). Não há migração. As contas e as sessões ficam sempre aí.
+- **Cada outra pessoa** tem uma base só dela: no Worker, um Durable Object `u<id>` (o `<id>` é o identificador da conta, nunca o email); no servidor Node, o ficheiro `users/u<id>/data.db`. Começa vazia, sem os dados de exemplo.
+- **Encaminhamento no Worker:** o Worker lê o cookie `sm_session`, pergunta ao objeto `principal` de quem é, e envia o pedido para o objeto dessa pessoa com o cabeçalho interno `x-sm-conta`. Esse cabeçalho é apagado em todos os pedidos que chegam de fora e só vale dentro do Worker (`SM_WORKER=1`); no servidor Node é ignorado. As rotas das contas (`/api/auth/*`, `/api/account*`, `/api/users*`) vão sempre ao principal.
+- **Quem gere:** só o dono (papel `owner`). Cria a conta de uma pessoa com uma palavra-passe inicial; desativa/ativa (fecha as sessões, guarda os dados); define-lhe uma palavra-passe nova. A pessoa muda a sua em Conta de acesso.
+- **Cópias de segurança:** o R2 guarda `backups/AAAA-MM-DD.json` (dono) e `backups/u<id>/AAAA-MM-DD.json` (cada pessoa), com as últimas 14 de cada.
+- **Fica para depois:** apagar uma conta (e os dados dela), partilhar dados entre pessoas, verificação em dois passos, importar os dados do dono para uma pessoa.
