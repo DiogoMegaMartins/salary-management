@@ -15,7 +15,8 @@ import * as evo8 from "./evo08";
 import { round2 } from "@shared/evo08";
 import type { Express } from "express";
 import type { Server } from "node:http";
-import { storage, httpError, sqlite, dataDir } from "./storage";
+import { storage, httpError, sqlite } from "./storage";
+import { currentDataDir } from "./db";
 import {
   computeMonth,
   sortMonths,
@@ -76,7 +77,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const temContas = accountCount() > 0;
     const sessao = temContas ? sessionAccount(sessionTokenFrom(req.headers)) : null;
     const base = temContas
-      ? { enabled: !sessao, managed: envManaged, accounts: { login: true, signedIn: !!sessao, expiresAt: sessao?.expiresAt, reset: !!(process.env.ACCOUNT_RESET_CODE ?? "").trim() } }
+      ? { enabled: !sessao, managed: envManaged, accounts: { login: true, signedIn: !!sessao, role: sessao?.role, expiresAt: sessao?.expiresAt, reset: !!(process.env.ACCOUNT_RESET_CODE ?? "").trim() } }
       : { enabled: currentCode().length > 0, managed: envManaged, setup: { reset: !!(process.env.ACCOUNT_RESET_CODE ?? "").trim() } };
     if (acc.state === "desligado") return res.json(base);
     if (acc.state === "ok") return res.json({ enabled: false, managed: envManaged, access: { signedIn: true, expiresAt: acc.identity!.exp * 1000 } });
@@ -648,14 +649,14 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     try {
       writeFileSync(
-        join(dataDir, `pre-import-backup-${stamp}.json`),
+        join(currentDataDir(), `pre-import-backup-${stamp}.json`),
         JSON.stringify({ schemaVersion: SCHEMA_VERSION, autoBackupBeforeImportAt: new Date().toISOString(), ...before, settings: { ...(before as any).settings, accessCode: "" } }),
         { mode: 0o600 },
       );
     } catch {
       /* melhor esforço: nao bloquear a importacao se a escrita falhar */
     }
-    pruneFiles(dataDir, /^pre-import-backup-.*\.json$/, 10); // guarda só as 10 últimas
+    pruneFiles(currentDataDir(), /^pre-import-backup-.*\.json$/, 10); // guarda só as 10 últimas
     try {
       storage.replaceAll({
       platforms: body.platforms,

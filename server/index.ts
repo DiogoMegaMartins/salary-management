@@ -3,6 +3,7 @@ import { buildApp, log } from "./app";
 import { serveStatic } from "./static";
 import { startBackups } from "./backup";
 import { sqlite } from "./storage";
+import { closeUserData } from "./db";
 
 export { log };
 
@@ -44,6 +45,7 @@ export { log };
     stopping = true;
     log(`${signal}: a terminar`);
     const done = () => {
+      closeUserData();
       try { sqlite.pragma("wal_checkpoint(TRUNCATE)"); sqlite.close(); } catch { /* já fechada */ }
       process.exit(0);
     };

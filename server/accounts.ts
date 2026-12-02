@@ -5,9 +5,11 @@
  * Ninguém cria conta sozinho: a primeira (dono) cria-se uma vez, com o código de acesso; as outras criam-se a partir daí.
  */
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { sqlite } from "./db";
+import { mainSqlite as sqlite } from "./db";
 
-sqlite.exec(`
+/** As contas e as sessões ficam sempre na base principal (a do dono), nunca na de uma pessoa. */
+export function initAccounts() {
+  sqlite.exec(`
 CREATE TABLE IF NOT EXISTS accounts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   email TEXT NOT NULL UNIQUE,
@@ -24,6 +26,8 @@ CREATE TABLE IF NOT EXISTS account_sessions (
   expires_at INTEGER NOT NULL
 );
 `);
+}
+if (process.env.SM_WORKER !== "1") initAccounts();
 
 export const MIN_PASSWORD_LENGTH = 12;
 export const MAX_PASSWORD_LENGTH = 200;
@@ -95,12 +99,12 @@ export async function setPassword(email: string, password: string): Promise<bool
 }
 
 /** Confere o email e a palavra-passe. O tempo gasto é o mesmo exista ou não a conta, esteja ou não ativa. */
-export async function checkLogin(email: string, password: string): Promise<{ id: number; email: string } | null> {
+export async function checkLogin(email: string, password: string): Promise<{ id: number; email: string; role: string } | null> {
   const acc = byEmail(normalizeEmail(email));
   const ok = await verifyPassword(password, acc?.password_hash ?? (await dummyHash()));
   if (!acc || !ok || !acc.active) return null;
   sqlite.prepare("UPDATE accounts SET last_login_at = ? WHERE id = ?").run(new Date().toISOString(), acc.id);
-  return { id: acc.id, email: acc.email };
+  return { id: acc.id, email: acc.email, role: acc.role };
 }
 
 /* ------------------------------------------------------------------ sessões */
@@ -115,12 +119,12 @@ export function createSession(accountId: number, now = Date.now()): { token: str
 }
 
 /** A sessão vale se existe, não expirou e a conta continua ativa. */
-export function sessionAccount(token: string | null | undefined, now = Date.now()): { id: number; email: string; expiresAt: number } | null {
+export function sessionAccount(token: string | null | undefined, now = Date.now()): { id: number; email: string; role: string; expiresAt: number } | null {
   if (!token || token.length < 20 || token.length > 200) return null;
   const row = sqlite
-    .prepare("SELECT a.id AS id, a.email AS email, s.expires_at AS expires_at FROM account_sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token_hash = ? AND s.expires_at > ? AND a.active = 1")
-    .get(tokenHash(token), now) as { id: number; email: string; expires_at: number } | undefined;
-  return row ? { id: row.id, email: row.email, expiresAt: row.expires_at } : null;
+    .prepare("SELECT a.id AS id, a.email AS email, a.role AS role, s.expires_at AS expires_at FROM account_sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token_hash = ? AND s.expires_at > ? AND a.active = 1")
+    .get(tokenHash(token), now) as { id: number; email: string; role: string; expires_at: number } | undefined;
+  return row ? { id: row.id, email: row.email, role: row.role, expiresAt: row.expires_at } : null;
 }
 
 export function endSession(token: string | null | undefined) {
@@ -141,3 +145,24 @@ export function sessionCookie(token: string, maxAgeSeconds: number, secure: bool
 export function clearSessionCookie(secure: boolean): string {
   return `${SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict${secure ? "; Secure" : ""}`;
 }
+
+/* ------------------------------------------------------------------ gestão de pessoas (só o dono) */
+export type AccountRow = { id: number; email: string; role: string; active: boolean; createdAt: string; lastLoginAt: string };
+
+export function listAccounts(): AccountRow[] {
+  const rows = sqlite.prepare("SELECT id, email, role, active, created_at, last_login_at FROM accounts ORDER BY id").all() as any[];
+  return rows.map((r) => ({ id: r.id, email: r.email, role: r.role, active: !!r.active, createdAt: r.created_at, lastLoginAt: r.last_login_at }));
+}
+
+export const accountById = (id: number) =>
+  sqlite.prepare("SELECT id, email, role, active FROM accounts WHERE id = ?").get(id) as { id: number; email: string; role: string; active: number } | undefined;
+
+/** Ativa ou desativa uma conta (que não seja a do dono). Desativar fecha as sessões; os dados ficam guardados. */
+export function setActive(id: number, active: boolean) {
+  sqlite.prepare("UPDATE accounts SET active = ? WHERE id = ?").run(active ? 1 : 0, id);
+  if (!active) sqlite.prepare("DELETE FROM account_sessions WHERE account_id = ?").run(id);
+}
+
+/** Contas ativas que não são a do dono (cada uma com a sua base de dados). */
+export const otherActiveAccounts = () =>
+  (sqlite.prepare("SELECT id FROM accounts WHERE role <> 'owner' AND active = 1 ORDER BY id").all() as { id: number }[]).map((r) => r.id);

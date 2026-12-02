@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { authLimiter, globalLimiter, GLOBAL_KEY, ipKey, makeLimiter } from "./access";
 import {
+  accountById, listAccounts, setActive,
   accountCount, checkLogin, clearSessionCookie, createAccount, createSession, endSession, normalizeEmail, passwordProblem,
   sessionCookie, sessionTokenFrom, setPassword, validEmail,
 } from "./accounts";
@@ -124,6 +125,55 @@ export function registerAccountRoutes(app: Express) {
     emailLimiter.reset(account.email);
     const s = createSession(account.id);
     res.setHeader("Set-Cookie", sessionCookie(s.token, s.maxAgeSeconds, secureCookie(req)));
+    res.json({ ok: true });
+  });
+
+  /* ---- pessoas: só o dono (cada pessoa tem a sua base de dados, com os seus dados) ---- */
+  const dono = (req: Request, res: Response) => {
+    const a = (req as any).account as { id: number; role: string } | undefined;
+    if (a?.role === "owner") return a;
+    res.status(403).json({ ok: false, message: "Só o dono da conta gere as pessoas." });
+    return null;
+  };
+
+  app.get("/api/users", (req, res) => {
+    if (!dono(req, res)) return;
+    res.json({ users: listAccounts() });
+  });
+
+  /** Cria a conta de outra pessoa, com uma palavra-passe inicial que o dono lhe dá (e ela muda depois). */
+  app.post("/api/users", async (req, res) => {
+    if (!dono(req, res)) return;
+    const email = normalizeEmail(text(req.body?.email, 254));
+    const password = text(req.body?.password, 400);
+    if (!validEmail(email)) return res.status(400).json({ ok: false, message: "Indica um email válido." });
+    const problem = passwordProblem(password, email);
+    if (problem) return res.status(400).json({ ok: false, message: problem });
+    await createAccount(email, password, "user");
+    res.json({ ok: true });
+  });
+
+  app.post("/api/users/:id/active", (req, res) => {
+    if (!dono(req, res)) return;
+    const id = Number(req.params.id);
+    const alvo = Number.isInteger(id) ? accountById(id) : undefined;
+    if (!alvo) return res.status(404).json({ ok: false, message: "Pessoa não encontrada." });
+    if (alvo.role === "owner") return res.status(400).json({ ok: false, message: "A conta do dono não se desativa." });
+    setActive(id, !!req.body?.active);
+    res.json({ ok: true });
+  });
+
+  /** O dono define uma palavra-passe nova a outra pessoa (por exemplo, se ela se esqueceu). Fecha as sessões dela. */
+  app.post("/api/users/:id/password", async (req, res) => {
+    if (!dono(req, res)) return;
+    const id = Number(req.params.id);
+    const alvo = Number.isInteger(id) ? accountById(id) : undefined;
+    if (!alvo) return res.status(404).json({ ok: false, message: "Pessoa não encontrada." });
+    if (alvo.role === "owner") return res.status(400).json({ ok: false, message: "A palavra-passe do dono muda-se em Conta de acesso." });
+    const password = text(req.body?.password, 400);
+    const problem = passwordProblem(password, alvo.email);
+    if (problem) return res.status(400).json({ ok: false, message: problem });
+    await setPassword(alvo.email, password);
     res.json({ ok: true });
   });
 }

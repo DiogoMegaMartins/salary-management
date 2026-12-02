@@ -9,7 +9,7 @@ const dataDir = mkdtempSync(join(tmpdir(), "salary-e2e-worker-"));
 const code = process.env.E2E_ACCESS_CODE ?? "codigo-de-teste-1234";
 const child = spawn(
   process.execPath,
-  ["node_modules/wrangler/bin/wrangler.js", "dev", "--local", "--port", process.env.E2E_PORT ?? "5055", "--persist-to", dataDir, "--var", `ACCESS_CODE:${code}`],
+  ["node_modules/wrangler/bin/wrangler.js", "dev", "--local", "--port", process.env.E2E_PORT ?? "5055", "--persist-to", dataDir, "--var", `ACCESS_CODE:${code}`, ...(process.env.E2E_RESET_CODE ? ["--var", `ACCOUNT_RESET_CODE:${process.env.E2E_RESET_CODE}`] : [])],
   { stdio: "inherit", env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" } },
 );
 
