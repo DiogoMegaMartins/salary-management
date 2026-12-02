@@ -716,7 +716,7 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
         </UL>
         <H3>1.34.0</H3>
         <UL>
-          <li>Nos gráficos, podes carregar num item da legenda para esconder ou mostrar essa série. A última série visível fica sempre.</li>
+          <li>Nos gráficos, carregas num item da legenda para ver só esse; carregas noutro para o juntar e num da escolha para o tirar. Carregar no último que sobra volta a mostrar tudo.</li>
           <li>Novo menu &quot;Organizar&quot; (em Mais): resume as parcelas e metas, as categorias, as plataformas e os movimentos. Em Categorias e Plataformas podes procurar, criar, renomear, arquivar e eliminar. Só se elimina o que não está em uso; o resto arquiva-se.</li>
         </UL>
         <H3>1.33.0</H3>
