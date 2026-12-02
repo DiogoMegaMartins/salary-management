@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SectionCard } from "@/components/kpi";
 import { AccountCard } from "@/components/account-card";
 import { UsersCard } from "@/components/users-card";
+import { ModelsManager } from "@/components/models-manager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -63,7 +64,7 @@ export default function DataPage() {
   const overdue = since === null || since >= s.backupReminderDays;
   const restoreSince = daysSince(s.lastRestoreAt);
 
-  const ALL_TABS = ["calculo", "funcionalidades", "aparencia", "catalogos", "backups", "seguranca", "historico"];
+  const ALL_TABS = ["calculo", "funcionalidades", "aparencia", "catalogos", "modelos", "backups", "seguranca", "historico"];
   const shown = visibleSettingsTabs(ALL_TABS, parseUiMode(s.uiMode));
   const activeTab = shown.includes(tab) ? tab : shown[0];
 
@@ -97,6 +98,7 @@ export default function DataPage() {
           {shown.includes("funcionalidades") && <TabsTrigger value="funcionalidades" data-testid="settings-tab-funcionalidades">Funcionalidades</TabsTrigger>}
           {shown.includes("aparencia") && <TabsTrigger value="aparencia" data-testid="settings-tab-aparencia">Aparência</TabsTrigger>}
           {shown.includes("catalogos") && <TabsTrigger value="catalogos" data-testid="settings-tab-catalogos">Catálogos</TabsTrigger>}
+          {shown.includes("modelos") && <TabsTrigger value="modelos" data-testid="settings-tab-modelos">Modelos</TabsTrigger>}
           {shown.includes("backups") && <TabsTrigger value="backups" data-testid="settings-tab-backups">Backups e importação</TabsTrigger>}
           {shown.includes("seguranca") && <TabsTrigger value="seguranca" data-testid="settings-tab-seguranca">Segurança</TabsTrigger>}
           {shown.includes("historico") && <TabsTrigger value="historico" data-testid="settings-tab-historico">Histórico</TabsTrigger>}
@@ -397,6 +399,9 @@ export default function DataPage() {
         <VerifyData />
         <CsvImport />
 
+        </div></TabsContent>
+        <TabsContent value="modelos" className="mt-0"><div className="space-y-4">
+        <ModelsManager onOpenTab={setTab} />
         </div></TabsContent>
         <TabsContent value="seguranca" className="mt-0"><div className="space-y-4">
         <OfflineSettings />

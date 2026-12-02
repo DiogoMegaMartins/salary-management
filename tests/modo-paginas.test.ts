@@ -26,7 +26,7 @@ test("modo: se a secção do Básico não existir, não fica uma página vazia p
 });
 
 test("modo: separadores das Definições", () => {
-  const todos = ["calculo", "funcionalidades", "aparencia", "catalogos", "backups", "seguranca", "historico"];
+  const todos = ["calculo", "funcionalidades", "aparencia", "catalogos", "modelos", "backups", "seguranca", "historico"];
   assert.deepEqual(visibleSettingsTabs(todos, "detalhado"), todos);
   assert.deepEqual(visibleSettingsTabs(todos, "basico"), ["funcionalidades", "aparencia", "backups", "seguranca"]);
 });

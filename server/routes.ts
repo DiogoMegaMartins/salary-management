@@ -269,6 +269,15 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     res.json(publicState(storage.getState()));
   });
 
+  /** Apaga o modelo de uma parcela, ou de todas (`all`). A divisão dos meses já feitos não muda. */
+  app.delete("/api/parcels/:id/model", guard((req) => {
+    const id = pid(req.params.id);
+    if (!storage.getState().parcels.some((p) => p.id === id)) throw httpError(404, "Parcela não encontrada.");
+    storage.clearParcelModel(id);
+    return { ok: true };
+  }));
+  app.delete("/api/parcel-models", guard(() => (storage.clearParcelModel(), { ok: true })));
+
   /* -------------------------------------------------------- alocações */
   app.put("/api/allocations", (req, res) => {
     const { monthId, parcelId, mode, value, included } = req.body ?? {};

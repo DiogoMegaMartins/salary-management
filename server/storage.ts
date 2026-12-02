@@ -461,6 +461,18 @@ export const storage = {
     });
   },
 
+  /** Apaga o modelo de uma parcela (ou de todas): volta a «fixo, 0, entra», sem plataformas nem ativos guardados. */
+  clearParcelModel(parcelId?: number): void {
+    storage.transaction(() => {
+      const ids = parcelId == null ? db.select().from(parcels).all().map((p) => p.id) : [parcelId];
+      for (const id of ids) {
+        db.update(parcels).set({ defaultMode: "fixo", defaultValue: 0, defaultIncluded: 1 }).where(eq(parcels.id, id)).run();
+        db.delete(ruleAssets).where(eq(ruleAssets.parcelId, id)).run();
+        db.delete(rulePlatforms).where(eq(rulePlatforms.parcelId, id)).run();
+      }
+    });
+  },
+
   /**
    * Aplica o modelo a um mês: só as parcelas ativas que têm modelo (as outras ficam como estão). Se o detalhe de
    * plataformas do modelo não couber no valor deste mês, a parcela fica sem detalhe e devolve-se o seu id.
