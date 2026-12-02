@@ -41,7 +41,7 @@ Em baixo, a despesa por categoria na comparação mensal e anual. As despesas fo
 ## Definições (antiga página Dados e backups)
 Organizada em cinco separadores; o último separador aberto fica lembrado nesta sessão.
 - Cálculo: regras de cálculo (descontos, subsídio), objetivos e reserva de emergência, e fórmulas usadas.
-- Catálogos: plataformas, tipos de parcela e tipos de movimento (arquivar ou eliminar com confirmação).
+- Organizar › Plataformas e Organizar › Tipos: plataformas, tipos de parcela e tipos de movimento (arquivar ou eliminar com confirmação).
 - Backups e importação: exportar JSON e XLSX, importar backup (pré-visualização, confirmação e cópia automática), Verificar dados e Importar CSV.
 - Segurança: código de acesso.
 - Histórico: registo de alterações financeiras relevantes.

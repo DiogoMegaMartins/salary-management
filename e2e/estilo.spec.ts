@@ -73,7 +73,7 @@ test("Básico: Definições mostra só Funcionalidades, Aparência, Backups e Se
   await entrar(page);
   await page.goto("/#/dados");
   for (const t of ["funcionalidades", "aparencia", "backups", "seguranca"]) await expect(page.getByTestId(`settings-tab-${t}`)).toBeVisible();
-  for (const t of ["calculo", "catalogos", "historico"]) await expect(page.getByTestId(`settings-tab-${t}`)).toHaveCount(0);
+  for (const t of ["calculo", "historico"]) await expect(page.getByTestId(`settings-tab-${t}`)).toHaveCount(0);
   // mesmo com o separador Cálculo guardado de antes, abre num separador visível
   await expect(page.getByTestId("settings-tab-funcionalidades")).toHaveAttribute("aria-selected", /true|false/);
   await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(1);
@@ -83,5 +83,6 @@ test("Detalhado: Definições mostra todos os separadores", async ({ page }) => 
   await modo(page, "detalhado");
   await entrar(page);
   await page.goto("/#/dados");
-  for (const t of ["calculo", "funcionalidades", "aparencia", "catalogos", "backups", "seguranca", "historico"]) await expect(page.getByTestId(`settings-tab-${t}`)).toBeVisible();
+  for (const t of ["calculo", "funcionalidades", "aparencia", "backups", "seguranca", "historico"]) await expect(page.getByTestId(`settings-tab-${t}`)).toBeVisible();
+  await expect(page.getByTestId("settings-tab-catalogos")).toHaveCount(0); // os catálogos passaram para Organizar
 });

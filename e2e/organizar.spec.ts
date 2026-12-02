@@ -7,7 +7,7 @@ test("organizar: o ecrã inicial resume as quatro áreas", async ({ page }) => {
   await entrar(page);
   await page.goto("/#/organizar");
   await expect(page.getByRole("heading", { level: 1, name: "Organizar" })).toBeVisible();
-  for (const id of ["parcelas", "categorias", "plataformas", "modelos", "movimentos"]) await expect(page.getByTestId(`organizar-${id}`)).toBeVisible();
+  for (const id of ["parcelas", "categorias", "plataformas", "tipos", "modelos", "movimentos"]) await expect(page.getByTestId(`organizar-${id}`)).toBeVisible();
   await clicar(page.getByTestId("organizar-categorias-abrir"));
   await expect(page.getByRole("heading", { level: 1, name: "Categorias" })).toBeVisible();
   await clicar(page.getByTestId("organizar-voltar"));
@@ -187,4 +187,20 @@ test("organizar: procurar movimentos, escolher vários, mudar a categoria e elim
     for (const id of ids) await request.delete(`/api/transactions/${id}`, { headers: cabecalhosApi() });
     await request.delete(`/api/categories/${cat.id}`, { headers: cabecalhosApi() });
   }
+});
+
+test("organizar: tipos de parcela e de movimento criam-se e arquivam-se aqui (já não há Catálogos nas Definições)", async ({ page }, info) => {
+  const nome = `Tipo E2E ${sufixo(info.project.name)}`;
+  await entrar(page);
+  await page.goto("/#/organizar");
+  await clicar(page.getByTestId("organizar-tipos-abrir"));
+  await expect(page.getByTestId("section-types")).toBeVisible();
+  await clicar(page.getByTestId("button-add-tx-type"));
+  await page.getByTestId("input-new-type-name").fill(nome);
+  await clicar(page.getByTestId("button-create-type"));
+  const linha = page.locator('[data-testid^="row-tx-type-"]').filter({ has: page.getByLabel(`Nome: ${nome}`, { exact: true }) });
+  await expect(linha).toBeVisible();
+  await clicar(linha.getByRole("button", { name: "Eliminar" }));
+  await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
+  await expect(linha).toHaveCount(0);
 });

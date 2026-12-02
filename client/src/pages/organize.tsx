@@ -6,7 +6,7 @@ import { MovementsManager } from "@/pages/organize-movements";
 import { ModelsManager } from "@/components/models-manager";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { errMsg } from "@/components/catalogs";
+import { errMsg, TypesSection } from "@/components/catalogs";
 import { useConfirm } from "@/components/confirm";
 import { useToast } from "@/hooks/use-toast";
 import { useAppState, useSave } from "@/lib/app";
@@ -96,6 +96,16 @@ export default function OrganizePage() {
     );
   }
 
+  if (secao === "tipos") {
+    return (
+      <AppShell title="Tipos" subtitle="Tipos de parcela e meta e tipos de movimento">
+        {back}
+        <p className="mb-4 max-w-prose text-sm text-muted-foreground">Os tipos organizam as parcelas e os movimentos. Renomear mantém as ligações; o que está em uso só se pode arquivar.</p>
+        <TypesSection state={data} />
+      </AppShell>
+    );
+  }
+
   if (secao === "modelos") {
     return (
       <AppShell title="Modelos" subtitle="Os pontos de partida que a app usa nos meses novos e nas páginas">
@@ -177,6 +187,10 @@ export default function OrganizePage() {
             {activePlats.length === 0 ? "Ainda não há plataformas." : <Chips names={activePlats.slice(0, 4).map((p) => p.name)} />}
           </HubCard>
         )}
+        <HubCard testId="organizar-tipos" title="Tipos" count={`${(data.parcelTypes ?? []).filter((t) => !t.archived).length + (data.txTypes ?? []).filter((t) => !t.archived).length} tipos`}
+          text="Tipos de parcela e meta, e tipos de movimento." to="/organizar/tipos" action="Gerir tipos">
+          <Chips names={["Parcelas e metas", "Movimentos"]} />
+        </HubCard>
         <HubCard testId="organizar-modelos" title="Modelos" count="4 tipos"
           text="Pontos de partida: o recibo dos meses novos, a divisão pelas parcelas, as despesas que se repetem e a disposição das páginas." to="/organizar/modelos" action="Gerir modelos">
           <Chips names={["Recibo do mês", "Divisão", "Despesas recorrentes", "Páginas"]} />

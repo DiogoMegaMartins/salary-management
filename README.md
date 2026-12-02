@@ -9,7 +9,7 @@ Aplicação web pessoal para dividir o rendimento mensal em parcelas (gastos, po
 - Parcelas e metas: plataformas, tipos, saldo inicial, ajustes, submetas e taxas de conversão manuais
 - Carteira: acumulado por parcela, por ano e por plataforma
 - Orçamento: orçado vs real, reserva de emergência, runway e sugestão de excedente
-- Definições: exportação JSON/XLSX, importação com validação e catálogos
+- Definições: exportação JSON/XLSX, importação com validação; plataformas e tipos em Organizar
 - Fecho mensal, recorrências, reservas, simulador de metas e composição dos totais
 - Verificação de dados, importação CSV e histórico de alterações
 - Leituras sobre o histórico: ritmo das metas face ao prazo, comparação com o ano anterior e despesas fora do padrão

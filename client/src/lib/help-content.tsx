@@ -333,7 +333,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       <>
         <H3>Catálogo de plataformas e tipos</H3>
         <P>
-          Em Definições, separador Catálogos crias, renomeias, arquivas e eliminas plataformas e tipos personalizados. Os nomes são
+          Em Organizar crias, renomeias, arquivas e eliminas as plataformas (Plataformas) e os tipos personalizados de parcela e de movimento (Tipos). Os nomes são
           únicos sem distinguir maiúsculas, acentos ou espaços a mais. Uma plataforma em uso só pode ser arquivada: continua
           no histórico mas deixa de aparecer em novas seleções. Os tipos personalizados herdam o comportamento base
           (gastos, poupança, investimento; despesa, entrada, transferência, ajuste), por isso os indicadores não mudam.
