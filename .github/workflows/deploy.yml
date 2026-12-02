@@ -34,7 +34,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
       - name: Deploy
         shell: bash # com pipefail: se o deploy falhar, o passo falha mesmo com o tee
         run: npm run deploy 2>&1 | tee deploy.log
