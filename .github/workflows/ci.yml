@@ -75,6 +75,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # compila-se uma só vez: os jobs de interface descarregam este resultado em vez de compilarem outra vez
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          retention-days: 1
       - name: Arranque em produção (smoke test)
         env:
           NODE_ENV: production
@@ -94,14 +100,19 @@ jobs:
           kill $pid || true
           exit 1
   # Interface (Playwright) contra o Worker da Cloudflare em local (workerd): é o que corre em produção.
-  # Nos ramos: computador completo e, no telemóvel, só o essencial (acesso, navegação e interface).
+  # A bateria é dividida em 4 partes que correm ao mesmo tempo (cada uma com a sua cópia do Worker).
+  # Nos ramos: computador completo e, no telemóvel, só o essencial (job e2e-telemovel).
   # Na main (depois do merge): computador e telemóvel completos.
-  e2e:
-    name: e2e
-    needs: changes
+  e2e-parte:
+    name: e2e (parte ${{ matrix.shard }}/4)
+    needs: [changes, build]
     if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     env:
       E2E_TARGET: worker
     steps:
@@ -111,27 +122,75 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist
       - name: Interface completa (main)
         if: github.ref == 'refs/heads/main'
-        run: npx playwright test
-      - name: Interface reduzida (ramos)
+        run: npx playwright test --shard=${{ matrix.shard }}/4
+      - name: Interface no computador (ramos)
         if: github.ref != 'refs/heads/main'
-        run: |
-          npx playwright test --project=desktop
-          npx playwright test --project=telemovel e2e/acesso.spec.ts e2e/navegacao.spec.ts e2e/interface.spec.ts
+        run: npx playwright test --project=desktop --shard=${{ matrix.shard }}/4
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           retention-days: 7
+  e2e-telemovel:
+    name: e2e-telemovel
+    needs: [changes, build]
+    if: github.ref != 'refs/heads/main' && needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      E2E_TARGET: worker
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist
+      - run: npx playwright test --project=telemovel e2e/acesso.spec.ts e2e/navegacao.spec.ts e2e/interface.spec.ts
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-telemovel
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+  # Junta as partes numa única verificação chamada "e2e" (o nome que as regras do repositório e o auto-deploy esperam).
+  e2e:
+    name: e2e
+    needs: [changes, e2e-parte, e2e-telemovel]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Resultado da interface
+        env:
+          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+          PARTES: ${{ needs.e2e-parte.result }}
+          TELEMOVEL: ${{ needs.e2e-telemovel.result }}
+        run: |
+          if [ "$DOCS_ONLY" = "true" ]; then echo "Só documentação: nada a testar."; exit 0; fi
+          echo "partes=$PARTES telemovel=$TELEMOVEL"
+          [ "$PARTES" = "success" ] || exit 1
+          # na main o job do telemóvel não existe (as partes já o incluem)
+          [ "$TELEMOVEL" = "success" ] || [ "$TELEMOVEL" = "skipped" ] || exit 1
   # O servidor Node (Express) também é suportado (correr em local, Docker): só se testa na main, depois do merge.
   e2e-node:
     name: e2e-node
-    needs: changes
+    needs: [changes, build]
     if: github.ref == 'refs/heads/main' && needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -142,7 +201,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist
       - run: npx playwright test
       - uses: actions/upload-artifact@v7
         if: failure()
