@@ -664,6 +664,12 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.41.0</H3>
+        <UL>
+          <li>Ecrã de entrada novo: à esquerda uma pequena visita à app com dados de exemplo, à direita o formulário. Podes mostrar ou esconder a palavra-passe com o botão do olho, e o ecrã avisa quando o Caps Lock está ligado e diz o que falta preencher.</li>
+          <li>Nas Definições já não existe o separador Catálogos: os tipos passam a ser geridos em Organizar › Tipos.</li>
+          <li>Nos gráficos e nos filtros, carregar numa legenda, num tipo ou numa parcela mostra só esse item. Carregar outra vez volta a mostrar tudo.</li>
+        </UL>
         <H3>1.40.0</H3>
         <UL>
           <li>Podes dar acesso a outras pessoas, cada uma com os seus próprios dados. Em Definições › Segurança › Pessoas crias a conta (email e palavra-passe inicial), desativas, ativas ou defines uma palavra-passe nova. Cada pessoa começa com a app vazia e não vê os teus dados, nem tu os dela. Só o dono gere as pessoas.</li>

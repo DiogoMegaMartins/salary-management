@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Lock, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Logo } from "@/components/layout";
+import { LoginShell, PasswordField, LoginAlert } from "@/components/login-shell";
+import { validateLogin } from "@/lib/login-tour";
 import { API_BASE } from "@/lib/app";
 import { setAccessCode, restoreAccessCode, clearAccessCode } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
@@ -193,62 +194,18 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex h-screen items-center justify-center bg-background px-6">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex items-center gap-2.5">
-          <Logo className="h-7 w-7 text-primary" />
-          <div className="leading-tight">
-            <div className="text-sm font-semibold">Personal Salary Management</div>
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-border bg-card p-6">
-          <div className="mb-5 flex items-start gap-3">
-            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
-              <Lock className="h-4 w-4 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-base font-semibold">Espaço privado</h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Introduz o código de acesso para ver os teus dados.
-              </p>
-            </div>
-          </div>
-
-          <form onSubmit={submit} className="space-y-3">
-            <Input
-              ref={inputRef}
-              type="password"
-              inputMode="text"
-              autoComplete="new-password"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="Código de acesso"
-              className="tnum tracking-widest"
-              data-testid="input-access-code"
-            />
-            {error && (
-              <p className="text-sm text-destructive" data-testid="text-access-error">
-                {error}
-              </p>
-            )}
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={busy || !code.trim()}
-              data-testid="button-unlock"
-            >
-              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Entrar
-            </Button>
-          </form>
-        </div>
-
-        <p className="mt-4 text-xs text-muted-foreground">
-          A cópia offline é cifrada com o teu código. Sincroniza e remove a cópia local antes de alterar o código em Segurança.
-        </p>
-      </div>
-    </div>
+    <LoginShell note="A cópia offline é cifrada com o teu código. Sincroniza e remove a cópia local antes de alterar o código em Segurança.">
+      <h1>Espaço privado</h1>
+      <p className="lg-lead">Introduz o código de acesso para ver os teus dados.</p>
+      <form onSubmit={submit} noValidate>
+        {error && <LoginAlert testId="text-access-error">{error}</LoginAlert>}
+        <PasswordField id="access-code" label="Código de acesso" value={code} onChange={setCode} autoComplete="new-password" placeholder="Código de acesso" testId="input-access-code" eyeTestId="button-access-eye" inputRef={inputRef} />
+        <button type="submit" className="lg-btn" disabled={busy || !code.trim()} data-testid="button-unlock">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          Entrar
+        </button>
+      </form>
+    </LoginShell>
   );
 }
 
@@ -260,7 +217,9 @@ function AccountLogin({ onDone, canReset }: { onDone: (expiresAt: number) => voi
   const [emergency, setEmergency] = useState("");
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
+  const [fields, setFields] = useState<{ email?: string; password?: string }>({});
   const [busy, setBusy] = useState(false);
+  const [shake, setShake] = useState(0);
   const emailRef = useRef<HTMLInputElement>(null);
   useEffect(() => emailRef.current?.focus(), [mode]);
 
@@ -275,6 +234,7 @@ function AccountLogin({ onDone, canReset }: { onDone: (expiresAt: number) => voi
     if (!r.ok) {
       setError(r.status === 429 ? "Demasiadas tentativas. Espera uns minutos e tenta de novo." : r.message ?? "Não foi possível entrar.");
       setPassword("");
+      setShake((n) => n + 1);
       return;
     }
     const st = await (await fetch(`${API_BASE}/api/auth/status`)).json().catch(() => null);
@@ -282,10 +242,17 @@ function AccountLogin({ onDone, canReset }: { onDone: (expiresAt: number) => voi
   };
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (busy || !email.trim() || !password) return;
-    setBusy(true); setError(""); setInfo("");
+    if (busy) return;
+    setError(""); setInfo("");
+    const repor = mode === "repor";
+    const v = validateLogin(email, password);
+    if (repor && !v.password && password.length < 12) v.password = "Usa 12 ou mais caracteres.";
+    if (repor && !emergency) setError("Indica o código de emergência.");
+    setFields(v);
+    if (v.email || v.password || (repor && !emergency)) { if (v.email) emailRef.current?.focus(); return; }
+    setBusy(true);
     try {
-      if (mode === "entrar") await entrar();
+      if (!repor) await entrar();
       else {
         const r = await post("/api/auth/reset", { email, password, resetCode: emergency });
         if (!r.ok) { setError(r.message ?? "Não foi possível repor a palavra-passe."); return; }
@@ -299,40 +266,32 @@ function AccountLogin({ onDone, canReset }: { onDone: (expiresAt: number) => voi
   }
   const repor = mode === "repor";
   return (
-    <div className="flex h-screen items-center justify-center bg-background px-6">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex items-center gap-2.5">
-          <Logo className="h-7 w-7 text-primary" />
-          <div className="text-sm font-semibold leading-tight">Personal Salary Management</div>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-6">
-          <div className="mb-5 flex items-start gap-3">
-            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10"><Lock className="h-4 w-4 text-primary" /></div>
-            <div>
-              <h1 className="text-base font-semibold">{repor ? "Repor a palavra-passe" : "Entrar"}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {repor ? "Usa o código de emergência que guardaste no Cloudflare e escolhe uma palavra-passe nova." : "Entra com o teu email e a tua palavra-passe para ver os teus dados."}
-              </p>
+    <LoginShell>
+      <div key={mode + shake} className={shake ? "lg-shake" : undefined}>
+        <h1>{repor ? "Recuperar o acesso" : "Entrar"}</h1>
+        <p className="lg-lead">{repor ? "Usa o código de emergência que guardaste no Cloudflare e escolhe uma palavra-passe nova." : "Usa o email e a palavra-passe da tua conta."}</p>
+        <form onSubmit={submit} noValidate>
+          {info && <LoginAlert info testId="text-account-info">{info}</LoginAlert>}
+          {error && <LoginAlert testId="text-account-error">{error}</LoginAlert>}
+          <div className="lg-fld">
+            <div className="lg-lab"><label htmlFor="lg-email">Email</label></div>
+            <div className={`lg-box${fields.email ? " bad" : ""}`}>
+              <input ref={emailRef} id="lg-email" type="email" inputMode="email" autoComplete="username" autoCapitalize="off" spellCheck={false} value={email} placeholder="nome@exemplo.pt"
+                onChange={(e) => { setEmail(e.target.value); setFields((f) => ({ ...f, email: undefined })); }} aria-describedby="lg-email-m" aria-invalid={!!fields.email} data-testid="input-account-email" />
             </div>
+            <div id="lg-email-m" className="lg-msg err" role="alert">{fields.email}</div>
           </div>
-          <form onSubmit={submit} className="space-y-3">
-            <Input ref={emailRef} type="email" inputMode="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" aria-label="Email" data-testid="input-account-email" />
-            <Input type="password" autoComplete={repor ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={repor ? "Palavra-passe nova (12 ou mais caracteres)" : "Palavra-passe"} aria-label={repor ? "Palavra-passe nova" : "Palavra-passe"} data-testid="input-account-password" />
-            {repor && <Input type="password" autoComplete="off" value={emergency} onChange={(e) => setEmergency(e.target.value)} placeholder="Código de emergência" aria-label="Código de emergência" data-testid="input-account-reset" />}
-            {info && <p className="text-sm text-success" role="status" data-testid="text-account-info">{info}</p>}
-            {error && <p className="text-sm text-destructive" role="alert" data-testid="text-account-error">{error}</p>}
-            <Button type="submit" className="w-full" disabled={busy || !email.trim() || !password || (repor && !emergency)} data-testid="button-account-login">
-              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              {repor ? "Repor palavra-passe" : "Entrar"}
-            </Button>
-          </form>
-          {(canReset || repor) && (
-            <button type="button" className="mt-4 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => { setMode(repor ? "entrar" : "repor"); setError(""); setInfo(""); }} data-testid="button-account-switch">
-              {repor ? "Voltar a entrar" : "Esqueci-me da palavra-passe"}
-            </button>
-          )}
-        </div>
+          <PasswordField id="lg-pw" label={repor ? "Palavra-passe nova" : "Palavra-passe"} value={password} onChange={(v) => { setPassword(v); setFields((f) => ({ ...f, password: undefined })); }}
+            autoComplete={repor ? "new-password" : "current-password"} placeholder={repor ? "12 ou mais caracteres" : "A tua palavra-passe"} error={fields.password} testId="input-account-password" eyeTestId="button-account-eye"
+            aside={!repor && canReset ? <button type="button" className="lg-lnk" onClick={() => { setMode("repor"); setError(""); setInfo(""); setFields({}); }} data-testid="button-account-switch">Esqueci-me</button> : null} />
+          {repor && <PasswordField id="lg-reset" label="Código de emergência" value={emergency} onChange={setEmergency} autoComplete="off" testId="input-account-reset" eyeTestId="button-account-reset-eye" capsHint={false} />}
+          <button type="submit" className="lg-btn" disabled={busy} data-testid="button-account-login">
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+            {busy ? "A entrar…" : repor ? "Repor a palavra-passe" : "Entrar"}
+          </button>
+        </form>
+        {repor && <button type="button" className="lg-lnk" style={{ marginTop: 14 }} onClick={() => { setMode("entrar"); setError(""); setInfo(""); setFields({}); }} data-testid="button-account-switch">Voltar a entrar</button>}
       </div>
-    </div>
+    </LoginShell>
   );
 }
