@@ -1,6 +1,8 @@
 import { mkdirSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { sqlite, dataDir } from "./storage";
+import { withUserData } from "./db";
+import { otherActiveAccounts } from "./accounts";
 
 /** Apaga os ficheiros mais antigos que casam com `pattern`, mantendo os `keep` mais recentes (o nome ordena por data). */
 export function pruneFiles(dir: string, pattern: RegExp, keep: number) {
@@ -30,7 +32,15 @@ export function startBackups(log: (m: string) => void) {
   if (!(hours > 0)) return;
   const dir = process.env.BACKUP_DIR || join(dataDir, "backups");
   const keep = Math.max(1, Number(process.env.BACKUP_KEEP ?? 7) || 7);
-  const run = () => runBackup(dir, keep).then((f) => log(`cópia de segurança criada: ${f}`), (e) => console.error("Cópia de segurança falhou:", e));
+  const run = async () => {
+    try {
+      log(`cópia de segurança criada: ${await runBackup(dir, keep)}`);
+      // cada pessoa tem a sua base de dados e a sua pasta de cópias
+      for (const id of otherActiveAccounts()) await withUserData(id, () => runBackup(join(dir, `u${id}`), keep));
+    } catch (e) {
+      console.error("Cópia de segurança falhou:", e);
+    }
+  };
   setTimeout(run, 15_000).unref();
   setInterval(run, hours * 3_600_000).unref();
 }

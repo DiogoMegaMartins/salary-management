@@ -24,7 +24,7 @@ import { eq, and } from "drizzle-orm";
 import seedData from "./seed.json";
 import { availableOf, allocationAmount, distribute, distributeAssets, type DistLine } from "@shared/calc";
 import { round2 } from "@shared/evo08";
-import { db, sqlite, httpError, dataDir } from "./db";
+import { db, sqlite, httpError, dataDir, initDatabase, initHooks } from "./db";
 import { secretCode } from "./access";
 import { catalogMethods } from "./storage-catalogs";
 import { goalMethods } from "./storage-goals";
@@ -90,11 +90,13 @@ export type FullState = {
   categories: Category[];
 };
 
-function seedIfEmpty() {
+/** `vazia`: base de uma pessoa nova, sem os dados de exemplo (só as definições). */
+function seedIfEmpty(vazia = false) {
   const existing = db.select().from(settings).all();
   if (existing.length === 0) {
     db.insert(settings).values({ uiMode: "basico" }).run();
   }
+  if (vazia) return;
   if (db.select().from(months).all().length > 0) return;
   if (db.select().from(parcels).all().length > 0) return;
 
@@ -116,13 +118,18 @@ function seedIfEmpty() {
   }
 }
 
-seedIfEmpty();
-
-const MIG_ID = "evo02-platforms-from-text";
-if (!sqlite.prepare("SELECT 1 FROM schema_migrations WHERE id = ?").get(MIG_ID)) {
-  migratePlatformsFromText();
-  sqlite.prepare("INSERT INTO schema_migrations (id, applied_at) VALUES (?, ?)").run(MIG_ID, new Date().toISOString());
+/** Dados iniciais e migrações de dados da base atual (cada pessoa tem a sua base, por isso corre para cada uma). */
+function initData(o: { user: boolean }) {
+  seedIfEmpty(o.user);
+  const MIG_ID = "evo02-platforms-from-text";
+  if (!sqlite.prepare("SELECT 1 FROM schema_migrations WHERE id = ?").get(MIG_ID)) {
+    migratePlatformsFromText();
+    sqlite.prepare("INSERT INTO schema_migrations (id, applied_at) VALUES (?, ?)").run(MIG_ID, new Date().toISOString());
+  }
 }
+initHooks.push(initData);
+// no Worker cada objeto prepara a sua própria base (worker/index.ts): aqui só se sabe qual é a primeira
+if (process.env.SM_WORKER !== "1") initDatabase();
 
 
 export const storage = {
@@ -450,6 +457,18 @@ export const storage = {
           db.insert(rulePlatforms).values({ parcelId: a.parcelId, platformId: l.platformId, mode: l.mode, value: l.value }).run();
         for (const x of db.select().from(allocationAssets).where(eq(allocationAssets.allocationId, a.id)).all())
           db.insert(ruleAssets).values({ parcelId: a.parcelId, platformId: x.platformId, name: x.name, percent: x.percent, note: x.note, position: x.position }).run();
+      }
+    });
+  },
+
+  /** Apaga o modelo de uma parcela (ou de todas): volta a «fixo, 0, entra», sem plataformas nem ativos guardados. */
+  clearParcelModel(parcelId?: number): void {
+    storage.transaction(() => {
+      const ids = parcelId == null ? db.select().from(parcels).all().map((p) => p.id) : [parcelId];
+      for (const id of ids) {
+        db.update(parcels).set({ defaultMode: "fixo", defaultValue: 0, defaultIncluded: 1 }).where(eq(parcels.id, id)).run();
+        db.delete(ruleAssets).where(eq(ruleAssets.parcelId, id)).run();
+        db.delete(rulePlatforms).where(eq(rulePlatforms.parcelId, id)).run();
       }
     });
   },

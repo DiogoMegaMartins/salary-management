@@ -7,7 +7,7 @@ test("organizar: o ecrã inicial resume as quatro áreas", async ({ page }) => {
   await entrar(page);
   await page.goto("/#/organizar");
   await expect(page.getByRole("heading", { level: 1, name: "Organizar" })).toBeVisible();
-  for (const id of ["parcelas", "categorias", "plataformas", "movimentos"]) await expect(page.getByTestId(`organizar-${id}`)).toBeVisible();
+  for (const id of ["parcelas", "categorias", "plataformas", "modelos", "movimentos"]) await expect(page.getByTestId(`organizar-${id}`)).toBeVisible();
   await clicar(page.getByTestId("organizar-categorias-abrir"));
   await expect(page.getByRole("heading", { level: 1, name: "Categorias" })).toBeVisible();
   await clicar(page.getByTestId("organizar-voltar"));

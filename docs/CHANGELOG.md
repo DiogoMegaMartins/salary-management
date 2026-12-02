@@ -2,6 +2,21 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.40.0 | 2026-12-02
+
+Dados separados por pessoa: cada conta tem a sua própria base de dados.
+
+- **Pessoas** (Definições › Segurança, `components/users-card.tsx`, só para o dono): criar a conta de outra pessoa com uma palavra-passe inicial, desativar e ativar (fecha as sessões e guarda os dados) e definir uma palavra-passe nova. Cada pessoa começa com a app vazia (sem os dados de exemplo) e não vê os dados de mais ninguém.
+- **Uma base por conta** (`server/db.ts`): `sqlite` e `db` passam a apontar para a base de quem fez o pedido. A do dono é a de sempre (sem migração); a de cada pessoa é um ficheiro `users/u<id>/data.db` no servidor Node. As contas e as sessões ficam sempre na base principal. O esquema é criado por base (`initDatabase`).
+- **Worker** (`worker/index.ts`): cada pessoa tem o seu Durable Object (`u<id>`); o objeto `principal` continua a ter as contas e os dados do dono. O Worker confere a sessão no principal e encaminha o pedido para o objeto certo, pondo o cabeçalho interno `x-sm-conta` (que apaga sempre se vier de fora e que o servidor Node ignora).
+- **Rotas** (`server/account-routes.ts`): `GET/POST /api/users`, `POST /api/users/:id/active`, `POST /api/users/:id/password`, todas só para o dono (403 às outras pessoas). `GET /api/auth/status` passa a dizer o papel (`accounts.role`).
+- **Cópias de segurança**: a cópia diária para o R2 passa a incluir cada pessoa, em `backups/u<id>/AAAA-MM-DD.json` (o dono continua em `backups/`); uma falha numa conta não pára as outras. No servidor Node, cada pessoa tem as cópias em `backups/u<id>/` e a cópia antes de importar fica na pasta dela.
+- Testes: `tests/pessoas.test.ts` (5: gestão só do dono, isolamento dos dados, rotas de contas com a sessão de uma pessoa, desativar e repor, cabeçalho forjado), `e2e/pessoas.spec.ts` (o mesmo contra o servidor a sério, no Worker e no Node, com servidor próprio) e um teste do cartão em `e2e/contas.spec.ts`.
+- **Meses**: ao abrir um mês, o cursor já não vai logo para a Etiqueta (`components/months/month-editor.tsx`); no telemóvel isso abria o teclado sem ser pedido.
+- **Modelo para os meses novos** (`shared/month-template.ts`, `components/months/month-editor.tsx`, definição `monthTemplate`): no editor do mês, «Guardar como modelo» guarda os valores do recibo (vencimento, extraordinária, outros rendimentos, isentos, IRS Jovem, descontos, taxas, subsídio de alimentação) e «Remover modelo» apaga-o. Um mês novo (e o do assistente) já vem preenchido com ele; o nome, o ano, o mês e as notas são sempre do mês novo. A divisão pelas parcelas continua a ter o seu próprio modelo (Plano do mês). Testes: `tests/modelo-mes.test.ts`, `e2e/modelo-mes.spec.ts`.
+- **Organizar › Modelos** (`components/models-manager.tsx`, `pages/organize.tsx`): um sítio para ver e gerir todos os modelos da app: (1) o recibo dos meses novos (ver, editar valores, criar à mão, guardar a partir de um mês, remover); (2) a divisão pelas parcelas (ver o modelo de cada parcela, limpar uma ou todas, guardar a partir da divisão de um mês); (3) as despesas que se repetem (pausar, ativar, eliminar); (4) a disposição das páginas arrastadas (repor o original, uma ou todas); (5) os valores de partida do recibo (atalho para Cálculo). Novas rotas `DELETE /api/parcels/:id/model` e `DELETE /api/parcel-models`. Testes: `tests/modelos-parcelas.test.ts`, `e2e/modelos.spec.ts`.
+- Fica para depois: apagar uma conta e os dados dela; dividir ou partilhar dados entre pessoas; verificação em dois passos.
+
 ## 1.39.0 | 2026-12-01
 
 Entrar com email e palavra-passe (contas na própria app, guardadas no Cloudflare).

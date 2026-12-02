@@ -14,6 +14,7 @@ import type { Month } from "@shared/schema";
 import { errMsg } from "@/components/catalogs";
 import { MONTH_NAMES, availableOf, descontosOf, fmtEur, grossOf, mealOf } from "@shared/calc";
 import { editableMonthPatch } from "@shared/month-patch";
+import { monthTemplateJson, parseMonthTemplate } from "@shared/month-template";
 import { NumberField } from "@/components/months/number-field";
 import { DivisionGlance } from "@/components/months/division-glance";
 import { Summary } from "@/components/months/summary";
@@ -54,6 +55,11 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
     onClose();
     navigate(`/divisao/${month.id}`);
   };
+
+  /** Modelo para os meses novos: guarda os valores do recibo que estão agora no formulário (mesmo por guardar). */
+  const hasTemplate = !!parseMonthTemplate(settings.monthTemplate);
+  const saveTemplate = (json: string, title: string) =>
+    save.settings.mutate({ monthTemplate: json }, { onSuccess: () => toast({ title }), onError: (err: any) => toast({ title: "Não foi possível guardar o modelo", description: errMsg(err), variant: "destructive" }) });
 
   const persist = () => {
     if (!form.label || !form.label.trim()) {
@@ -101,13 +107,18 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
 
   return (
     <Dialog open onOpenChange={(o) => !o && requestClose()}>
-      <DialogContent className="month-editor flex max-h-[90dvh] max-w-3xl flex-col gap-0 overflow-hidden p-0" data-testid="month-editor">
+      <DialogContent
+        className="month-editor flex max-h-[90dvh] max-w-3xl flex-col gap-0 overflow-hidden p-0"
+        data-testid="month-editor"
+        // sem isto o primeiro campo (Etiqueta) fica com o cursor assim que o mês abre, e no telemóvel abre o teclado
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
         <DialogHeader className="shrink-0 px-6 pt-6">
           <DialogTitle>
             {form.label} <span className="text-muted-foreground">{form.year}</span>
           </DialogTitle>
           <DialogDescription>
-            {isNew ? "Preenche os valores do recibo." : "Edita os valores do recibo."}
+            {isNew ? (hasTemplate ? "Já vem preenchido com o teu modelo. Ajusta o que mudou." : "Preenche os valores do recibo.") : "Edita os valores do recibo."}
           </DialogDescription>
         </DialogHeader>
 
@@ -268,7 +279,20 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
         </div>
 
         <DialogFooter className="shrink-0 border-t border-border bg-background px-6 py-4">
-          {saveError && <p role="alert" className="mr-auto text-sm text-destructive" data-testid="error-save-month">{saveError}</p>}
+          {saveError && <p role="alert" className="w-full text-sm text-destructive" data-testid="error-save-month">{saveError}</p>}
+          <div className="mr-auto flex flex-wrap gap-2">
+            <Button
+              variant="outline" size="sm" disabled={save.settings.isPending} data-testid="button-save-template"
+              onClick={() => saveTemplate(monthTemplateJson(form), "Modelo guardado: os meses novos começam com estes valores.")}
+            >
+              Guardar como modelo
+            </Button>
+            {hasTemplate && (
+              <Button variant="ghost" size="sm" disabled={save.settings.isPending} data-testid="button-remove-template" onClick={() => saveTemplate("", "Modelo removido.")}>
+                Remover modelo
+              </Button>
+            )}
+          </div>
           <Button variant="ghost" onClick={requestClose} data-testid="button-close-month-editor">
             Fechar
           </Button>

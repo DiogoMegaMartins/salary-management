@@ -1,6 +1,7 @@
 /** Ligação à base de dados SQLite (Drizzle), criação/migração do esquema e erros HTTP partilhados. */
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import Database from "better-sqlite3";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 
@@ -8,11 +9,66 @@ import { join, resolve } from "node:path";
 export const dataDir = process.env.DATA_DIR ? resolve(process.env.DATA_DIR) : process.cwd();
 mkdirSync(dataDir, { recursive: true });
 export const dbPath = process.env.DB_PATH ? resolve(process.env.DB_PATH) : join(dataDir, "data.db");
-export const sqlite = new Database(dbPath);
-sqlite.pragma("journal_mode = WAL");
 
-export const db = drizzle(sqlite);
+/**
+ * Base principal: a do dono, e onde ficam as contas e as sessões. No Worker é o armazenamento do Durable Object atual.
+ * Cada outra pessoa tem a sua base, só dela (ver `withUserData`): os dados de uma conta nunca estão na base de outra.
+ */
+export const mainSqlite = new Database(dbPath);
+mainSqlite.pragma("journal_mode = WAL");
+const mainDb = drizzle(mainSqlite);
 
+type Conn = { sqlite: Database.Database; db: ReturnType<typeof drizzle>; dir: string };
+const main: Conn = { sqlite: mainSqlite, db: mainDb, dir: dataDir };
+const userData = new AsyncLocalStorage<Conn>();
+const current = (): Conn => userData.getStore() ?? main;
+
+/** `sqlite` e `db` apontam sempre para a base do pedido em curso: a da pessoa que entrou, ou a principal. */
+const via = <T extends object>(pick: (c: Conn) => T): T =>
+  new Proxy({} as T, {
+    get(_t, prop) {
+      const target = pick(current()) as any;
+      const v = target[prop];
+      return typeof v === "function" ? v.bind(target) : v;
+    },
+  });
+export const sqlite = via((c) => c.sqlite);
+export const db = via((c) => c.db) as typeof mainDb;
+/** Pasta onde o pedido em curso guarda ficheiros (cópias antes de importar): cada pessoa tem a sua. */
+export const currentDataDir = () => current().dir;
+
+const opened = new Map<number, Conn>();
+/** Abre (e prepara, na primeira vez) a base de uma conta. Só no servidor Node; no Worker cada conta é um Durable Object. */
+function userConn(accountId: number): Conn {
+  let c = opened.get(accountId);
+  if (c) return c;
+  const dir = join(dataDir, "users", `u${accountId}`);
+  mkdirSync(dir, { recursive: true });
+  const s = new Database(join(dir, "data.db"));
+  s.pragma("journal_mode = WAL");
+  c = { sqlite: s, db: drizzle(s), dir };
+  opened.set(accountId, c);
+  userData.run(c, () => initDatabase({ user: true }));
+  return c;
+}
+/** Corre o resto do pedido com os dados desta conta. */
+export function withUserData<T>(accountId: number, fn: () => T): T {
+  return userData.run(userConn(accountId), fn);
+}
+/** Fecha as bases abertas (paragem ordenada). */
+export function closeUserData() {
+  for (const c of opened.values()) { try { c.sqlite.close(); } catch { /* já fechada */ } }
+  opened.clear();
+}
+export const initHooks: Array<(o: { user: boolean }) => void> = [];
+
+/** Cria e migra o esquema da base atual (idempotente). Corre para a principal no arranque e para cada base de pessoa ao abrir. */
+export function initDatabase(o: { user: boolean } = { user: false }) {
+  initSchema();
+  for (const h of initHooks) h(o);
+}
+
+function initSchema() {
 sqlite.exec(`
 CREATE TABLE IF NOT EXISTS parcels (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -155,6 +211,7 @@ for (const stmt of [
 }
 /* aparência: cor da app e modo claro/escuro (Céu e automático por defeito) */
 for (const stmt of [
+  "ALTER TABLE settings ADD COLUMN month_template TEXT NOT NULL DEFAULT ''",
   "ALTER TABLE settings ADD COLUMN palette TEXT NOT NULL DEFAULT 'ceu'",
   "ALTER TABLE settings ADD COLUMN color_mode TEXT NOT NULL DEFAULT 'auto'",
 ]) {
@@ -324,6 +381,8 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 );
 `);
 
+}
+
 /** Arredonda a cêntimos, com meios-cêntimos para longe de zero (Math.round(-1234.5) daria -1234). */
 export function roundCents(n: number): number {
   return (Math.sign(n) * Math.round((Math.abs(n) + Number.EPSILON) * 100)) / 100;
@@ -332,3 +391,6 @@ export function roundCents(n: number): number {
 export function httpError(status: number, message: string) {
   return Object.assign(new Error(message), { status });
 }
+
+// servidor Node: a base principal fica pronta ao carregar. No Worker, cada objeto prepara a sua (worker/index.ts).
+if (process.env.SM_WORKER !== "1") initDatabase();

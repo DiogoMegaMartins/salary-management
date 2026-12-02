@@ -1,4 +1,4 @@
-import { sqlite } from "./db";
+import { mainSqlite as sqlite } from "./db";
 import type { FailRecord, LimiterStore } from "./access";
 
 /** Contadores de tentativas falhadas na base de dados: sobrevivem a reinícios (importante no Worker, que descarta o objeto). */

@@ -3,6 +3,7 @@ import type { Express } from "express";
 import { storage } from "./storage";
 import { accessConfig, accessMisconfigured, accessTokenFrom, verifyAccessToken, type AccessIdentity } from "./cf-access";
 import { accountCount, sessionAccount, sessionTokenFrom } from "./accounts";
+import { withUserData } from "./db";
 import { authLimiter, globalLimiter, GLOBAL_KEY, ipKey, verifyCodeAsync, secretCode, isInternalRequest } from "./access";
 
 /**
@@ -31,6 +32,20 @@ export async function accessState(req: { headers: Record<string, string | string
 
 /** Rotas de entrada: não há sessão antes delas, por isso passam sem sessão nem cabeçalho anti-CSRF (a sessão é SameSite=Strict). */
 const PUBLIC_AUTH = new Set(["/auth/login", "/auth/reset"]);
+
+/** Rotas que tratam das contas: usam sempre a base principal, nunca a de uma pessoa. */
+const isAccountPath = (p: string) => p === "/auth" || p.startsWith("/auth/") || p === "/account" || p.startsWith("/account/") || p === "/users" || p.startsWith("/users/");
+
+/**
+ * No Worker, cada pessoa tem o seu Durable Object. Quem encaminha (o Worker, que já validou a sessão) indica a conta no
+ * cabeçalho `x-sm-conta`, e apaga sempre qualquer valor vindo de fora. Só se aceita no Worker: no servidor Node o
+ * cabeçalho não vale nada, por isso ninguém o pode usar para entrar como outra pessoa.
+ */
+export function delegatedAccount(headers: Record<string, string | string[] | undefined>) {
+  if (process.env.SM_WORKER !== "1") return null;
+  const v = headers["x-sm-conta"];
+  return typeof v === "string" && /^\d{1,9}$/.test(v) ? { id: Number(v), email: "", role: "user", expiresAt: 0 } : null;
+}
 
 export function installBase(app: Express) {
   // Só se confia em X-Forwarded-For com TRUST_PROXY (ex.: TRUST_PROXY=1 atrás do proxy de uma plataforma).
@@ -72,6 +87,8 @@ export function installBase(app: Express) {
       if (process.env.ACCESS_CODE_FROM_SECRET === "1" && (process.env.ACCESS_CODE ?? "").trim() && !secretCode())
         return res.status(503).json({ ok: false, message: "O segredo ACCESS_CODE é demasiado curto (mínimo 8 caracteres). Corrige-o na Cloudflare." });
       if (isInternalRequest(req.headers["x-sm-interno"])) return next();
+      const delegada = delegatedAccount(req.headers);
+      if (delegada) { (req as any).account = delegada; return next(); }
       // Login por conta (Cloudflare Access). Meio configurado é erro: melhor recusar do que deixar passar.
       if (accessMisconfigured())
         return res.status(503).json({ ok: false, message: "O login por conta está mal configurado: faltam variáveis CF_ACCESS_TEAM_DOMAIN, CF_ACCESS_AUD ou CF_ACCESS_EMAILS." });
@@ -116,5 +133,13 @@ export function installBase(app: Express) {
     if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS" || req.path === "/auth" || PUBLIC_AUTH.has(req.path)) return next();
     if (req.get("x-sm-client") === "1") return next();
     res.status(403).json({ message: "Pedido recusado: cabeçalho de cliente em falta." });
+  });
+
+  // Cada pessoa vê só os seus dados: a partir daqui o pedido usa a base dela (no Worker já chega ao objeto dela).
+  // Depois dos corpos lidos: o contexto perde-se se for aberto antes de o corpo chegar.
+  app.use("/api", (req, _res, next) => {
+    const a = (req as any).account as { id: number; role: string } | undefined;
+    if (process.env.SM_WORKER === "1" || !a || a.role === "owner" || isAccountPath(req.path)) return next();
+    withUserData(a.id, next);
   });
 }

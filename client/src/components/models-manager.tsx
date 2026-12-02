@@ -1,0 +1,312 @@
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SectionCard } from "@/components/kpi";
+import { useConfirm } from "@/components/confirm";
+import { NumberField } from "@/components/months/number-field";
+import { useToast } from "@/hooks/use-toast";
+import { useAppState, useSave, type AppState } from "@/lib/app";
+import { apiRequest } from "@/lib/queryClient";
+import { errMsg } from "@/components/catalogs";
+import { fmtEur } from "@shared/calc";
+import { monthTemplateJson, parseMonthTemplate, type MonthTemplate } from "@shared/month-template";
+import { blankMonth } from "@/lib/new-month";
+
+/**
+ * Modelos: o sítio onde se vêem e gerem todos os «pontos de partida» da app: o recibo dos meses novos, a divisão pelas
+ * parcelas, as despesas que se repetem, a disposição das páginas e os valores por omissão do recibo.
+ */
+
+const sortedMonths = (s: AppState) => [...s.months].sort((a, b) => b.year - a.year || b.month - a.month);
+const monthName = (m: { label: string; year: number }) => `${m.label} ${m.year}`;
+
+/** Escolher um mês para guardar o modelo a partir dele. */
+function MonthPicker({ state, value, onChange, testId }: { state: AppState; value: string; onChange: (v: string) => void; testId: string }) {
+  const months = sortedMonths(state);
+  if (months.length === 0) return <p className="text-xs text-muted-foreground">Ainda não há meses.</p>;
+  return (
+    <div className="space-y-1.5">
+      <Label className="text-xs text-muted-foreground">Mês de origem</Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger className="h-9 w-48 text-sm" aria-label="Mês de origem" data-testid={testId}><SelectValue placeholder="Escolhe um mês" /></SelectTrigger>
+        <SelectContent>{months.map((m) => <SelectItem key={m.id} value={String(m.id)}>{monthName(m)}</SelectItem>)}</SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+const Empty = ({ children, testId }: { children: React.ReactNode; testId?: string }) => (
+  <p className="rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground" data-testid={testId}>{children}</p>
+);
+
+/* ------------------------------------------------------------------ recibo do mês */
+const RECIBO_ROWS: { key: keyof MonthTemplate; label: string; kind: "eur" | "pct" | "dias" | "texto" }[] = [
+  { key: "base", label: "Vencimento base", kind: "eur" },
+  { key: "extraordinaria", label: "Retribuição extraordinária", kind: "eur" },
+  { key: "outrosIrsSs", label: "Outros rend. suj. IRS e SS", kind: "eur" },
+  { key: "outrosIrs", label: "Outros rend. suj. IRS", kind: "eur" },
+  { key: "isentos", label: "Rendimentos isentos", kind: "eur" },
+  { key: "taxaSs", label: "Taxa Segurança Social", kind: "pct" },
+  { key: "taxaIrsBase", label: "Taxa IRS base", kind: "pct" },
+  { key: "taxaIrsExtra", label: "Taxa IRS extra", kind: "pct" },
+  { key: "mealDaily", label: "Subsídio: valor diário", kind: "eur" },
+  { key: "mealDays", label: "Subsídio: dias no mês", kind: "dias" },
+];
+const pct = (n: number) => `${(Math.round(n * 1e6) / 1e4).toLocaleString("pt-PT")} %`;
+const fmtRow = (kind: string, v: unknown) => (kind === "eur" ? fmtEur(Number(v ?? 0)) : kind === "pct" ? pct(Number(v ?? 0)) : kind === "dias" ? `${Number(v ?? 0)} dias` : String(v ?? ""));
+
+function ReciboModel({ state }: { state: AppState }) {
+  const save = useSave();
+  const { toast } = useToast();
+  const { ask, dialog } = useConfirm();
+  const template = parseMonthTemplate(state.settings.monthTemplate);
+  const [from, setFrom] = useState("");
+  const [editing, setEditing] = useState<MonthTemplate | null>(null);
+
+  const store = (json: string, title: string) =>
+    save.settings.mutate({ monthTemplate: json }, { onSuccess: () => { toast({ title }); setEditing(null); }, onError: (e: any) => toast({ title: "Não foi possível guardar o modelo", description: errMsg(e), variant: "destructive" }) });
+
+  const fromMonth = async () => {
+    const m = state.months.find((x) => String(x.id) === from);
+    if (!m) return;
+    if (template && !(await ask("Substituir o modelo?", `O modelo passa a ter os valores de ${monthName(m)}.`))) return;
+    store(monthTemplateJson(m), `Modelo guardado a partir de ${monthName(m)}.`);
+  };
+
+  return (
+    <SectionCard title="Recibo dos meses novos" description="Os valores com que um mês novo já vem preenchido">
+      {dialog}
+      <div className="space-y-3" data-testid="model-recibo">
+        {template && !editing ? (
+          <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2" data-testid="model-recibo-values">
+            {RECIBO_ROWS.filter((r) => template[r.key] !== undefined).map((r) => (
+              <div key={r.key} className="flex items-baseline justify-between gap-3 border-b border-border/60 pb-1.5 text-sm">
+                <dt className="text-muted-foreground">{r.label}</dt>
+                <dd className="tnum font-medium">{fmtRow(r.kind, template[r.key])}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        {!template && <Empty testId="model-recibo-empty">Ainda não há modelo. Guarda-o a partir de um mês, ou no editor de um mês em «Guardar como modelo».</Empty>}
+
+        {editing && (
+          <div className="grid gap-3 sm:grid-cols-2" data-testid="model-recibo-form">
+            {RECIBO_ROWS.map((r) => (
+              <NumberField
+                key={r.key} label={r.label} testId={`model-input-${r.key}`}
+                value={r.kind === "pct" ? Number(editing[r.key] ?? 0) * 100 : Number(editing[r.key] ?? 0)}
+                suffix={r.kind === "pct" ? "%" : r.kind === "dias" ? "dias" : "€"}
+                step={r.kind === "pct" ? 0.0001 : 0.01}
+                onChange={(v) => setEditing({ ...editing, [r.key]: r.kind === "pct" ? v / 100 : v })}
+              />
+            ))}
+            <div className="flex gap-2 sm:col-span-2">
+              <Button size="sm" disabled={save.settings.isPending} onClick={() => store(monthTemplateJson(editing), "Modelo guardado.")} data-testid="model-recibo-save">Guardar</Button>
+              <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>Cancelar</Button>
+            </div>
+          </div>
+        )}
+
+        {!editing && (
+          <div className="flex flex-wrap items-end gap-3">
+            <MonthPicker state={state} value={from} onChange={setFrom} testId="model-recibo-month" />
+            <Button size="sm" variant="outline" disabled={!from || save.settings.isPending} onClick={fromMonth} data-testid="model-recibo-from-month">Guardar a partir deste mês</Button>
+            <Button size="sm" variant="outline" onClick={() => setEditing(template ?? parseMonthTemplate(monthTemplateJson(blankMonth({ ...state.settings, monthTemplate: "" }, 2026, 1))))} data-testid="model-recibo-edit">{template ? "Editar valores" : "Criar à mão"}</Button>
+            {template && (
+              <Button size="sm" variant="ghost" disabled={save.settings.isPending} data-testid="model-recibo-remove"
+                onClick={async () => { if (await ask("Remover o modelo?", "Os meses novos voltam a começar com os valores das definições.")) store("", "Modelo removido."); }}>
+                Remover
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    </SectionCard>
+  );
+}
+
+/* ------------------------------------------------------------------ divisão pelas parcelas */
+function ParcelModels({ state }: { state: AppState }) {
+  const save = useSave();
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const { ask, dialog } = useConfirm();
+  const [from, setFrom] = useState("");
+  const [busy, setBusy] = useState(false);
+  const rule = (state as any).rulePlatforms as { parcelId: number }[] | undefined;
+  const withModel = state.parcels.filter((p) => !p.archived && (p.defaultValue !== 0 || p.defaultIncluded === 0 || (rule ?? []).some((r) => r.parcelId === p.id)));
+
+  const run = async (fn: () => Promise<unknown>, done: string) => {
+    setBusy(true);
+    try { await fn(); await qc.invalidateQueries({ queryKey: ["/api/state"] }); toast({ title: done }); }
+    catch (e) { toast({ title: "Não foi possível", description: errMsg(e), variant: "destructive" }); }
+    finally { setBusy(false); }
+  };
+  const fromMonth = async () => {
+    const m = state.months.find((x) => String(x.id) === from);
+    if (!m) return;
+    if (!(await ask("Guardar a divisão de " + monthName(m) + " como modelo?", "Substitui o modelo das parcelas que têm divisão nesse mês."))) return;
+    save.saveAsRules.mutate(m.id, { onSuccess: () => toast({ title: "Modelo guardado", description: `A divisão de ${monthName(m)} é agora o modelo.` }), onError: (e: any) => toast({ title: "Não foi possível", description: errMsg(e), variant: "destructive" }) });
+  };
+
+  return (
+    <SectionCard title="Divisão pelas parcelas" description="Como cada parcela entra quando se aplica o modelo a um mês">
+      {dialog}
+      <div className="space-y-3" data-testid="model-parcels">
+        {withModel.length === 0 ? (
+          <Empty testId="model-parcels-empty">Nenhuma parcela tem modelo. Guarda a divisão de um mês como modelo, ou usa «Guardar como modelo» na divisão do mês.</Empty>
+        ) : (
+          <ul className="divide-y divide-border rounded-md border border-border" data-testid="model-parcels-list">
+            {withModel.map((p) => {
+              const platforms = (rule ?? []).filter((r) => r.parcelId === p.id).length;
+              return (
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 p-3" data-testid={`model-parcel-${p.id}`}>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{p.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {p.defaultIncluded === 0 ? "Fica de fora" : p.defaultMode === "percentagem" ? `${p.defaultValue} % do disponível` : fmtEur(p.defaultValue)}
+                      {platforms > 0 ? ` · ${platforms} ${platforms === 1 ? "plataforma" : "plataformas"}` : ""}
+                    </p>
+                  </div>
+                  <Button size="sm" variant="ghost" disabled={busy} data-testid={`model-parcel-clear-${p.id}`}
+                    onClick={() => run(() => apiRequest("DELETE", `/api/parcels/${p.id}/model`), `Modelo de ${p.name} removido.`)}>Limpar</Button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <div className="flex flex-wrap items-end gap-3">
+          <MonthPicker state={state} value={from} onChange={setFrom} testId="model-parcels-month" />
+          <Button size="sm" variant="outline" disabled={!from || busy} onClick={fromMonth} data-testid="model-parcels-from-month">Guardar a partir deste mês</Button>
+          {withModel.length > 0 && (
+            <Button size="sm" variant="ghost" disabled={busy} data-testid="model-parcels-clear-all"
+              onClick={async () => { if (await ask("Limpar todos os modelos das parcelas?", "Os meses já feitos não mudam.")) void run(() => apiRequest("DELETE", "/api/parcel-models"), "Modelos das parcelas removidos."); }}>
+              Limpar todos
+            </Button>
+          )}
+        </div>
+      </div>
+    </SectionCard>
+  );
+}
+
+/* ------------------------------------------------------------------ despesas recorrentes */
+type Recurring = { id: number; name: string; value: number; category: string; parcelId: number | null; dayOfMonth: number; startMonth: string; endMonth: string | null; active: boolean };
+
+function RecurringModels() {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const { ask, dialog } = useConfirm();
+  const list = useQuery<Recurring[]>({ queryKey: ["/api/recurring"], staleTime: 0 });
+  const [busy, setBusy] = useState(false);
+  const refresh = async () => { await qc.invalidateQueries({ queryKey: ["/api/recurring"] }); await qc.invalidateQueries({ queryKey: ["/api/state"] }); };
+  const run = async (fn: () => Promise<unknown>, done: string) => {
+    setBusy(true);
+    try { await fn(); await refresh(); toast({ title: done }); }
+    catch (e) { toast({ title: "Não foi possível", description: errMsg(e), variant: "destructive" }); }
+    finally { setBusy(false); }
+  };
+  const toggle = (r: Recurring) =>
+    run(() => apiRequest("PATCH", `/api/recurring/${r.id}`, { name: r.name, value: r.value, category: r.category, parcelId: r.parcelId, dayOfMonth: r.dayOfMonth, startMonth: r.startMonth, endMonth: r.endMonth, active: !r.active }), r.active ? "Despesa pausada." : "Despesa ativada.");
+
+  return (
+    <SectionCard title="Despesas que se repetem" description="Cada uma gera uma despesa por mês, para confirmares no Plano do mês">
+      {dialog}
+      <div className="space-y-3" data-testid="model-recurring">
+        {list.isSuccess && list.data.length === 0 && <Empty testId="model-recurring-empty">Ainda não há despesas que se repetem. Criam-se no Plano do mês › Recorrências.</Empty>}
+        {list.isSuccess && list.data.length > 0 && (
+          <ul className="divide-y divide-border rounded-md border border-border" data-testid="model-recurring-list">
+            {list.data.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3" data-testid={`model-recurring-${r.id}`}>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{r.name}</p>
+                  <p className="text-xs text-muted-foreground">{fmtEur(r.value)} · dia {r.dayOfMonth} · desde {r.startMonth}{r.endMonth ? ` até ${r.endMonth}` : ""}{r.category ? ` · ${r.category}` : ""}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant={r.active ? "secondary" : "outline"}>{r.active ? "Ativa" : "Pausada"}</Badge>
+                  <Button size="sm" variant="outline" disabled={busy} onClick={() => toggle(r)} data-testid={`model-recurring-toggle-${r.id}`}>{r.active ? "Pausar" : "Ativar"}</Button>
+                  <Button size="sm" variant="ghost" disabled={busy} data-testid={`model-recurring-delete-${r.id}`}
+                    onClick={async () => { if (await ask(`Eliminar «${r.name}»?`, "Deixa de gerar despesas. As que já confirmaste ficam.")) void run(() => apiRequest("DELETE", `/api/recurring/${r.id}`), "Despesa eliminada."); }}>Eliminar</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </SectionCard>
+  );
+}
+
+/* ------------------------------------------------------------------ disposição das páginas */
+const PAGE_NAMES: Record<string, string> = { painel: "Início (Detalhado)", "painel-basico": "Início (Básico)", carteira: "Carteira", orcamento: "Orçamento" };
+
+function LayoutModels({ state }: { state: AppState }) {
+  const save = useSave();
+  const { toast } = useToast();
+  const { ask, dialog } = useConfirm();
+  let all: Record<string, unknown> = {};
+  try { const o = JSON.parse(state.settings.pageLayouts || "{}"); if (o && typeof o === "object" && !Array.isArray(o)) all = o; } catch { /* sem layouts */ }
+  const keys = Object.keys(all).filter((k) => all[k] && typeof all[k] === "object" && Object.keys(all[k] as object).length > 0);
+  const store = (next: Record<string, unknown>, title: string) => save.settings.mutate({ pageLayouts: JSON.stringify(next) }, { onSuccess: () => toast({ title }) });
+
+  return (
+    <SectionCard title="Disposição das páginas" description="As secções que arrastaste ou redimensionaste">
+      {dialog}
+      <div className="space-y-3" data-testid="model-layouts">
+        {keys.length === 0 ? (
+          <Empty testId="model-layouts-empty">Todas as páginas estão na disposição original. Para mudar uma, usa «Editar disposição» nessa página.</Empty>
+        ) : (
+          <>
+            <ul className="divide-y divide-border rounded-md border border-border" data-testid="model-layouts-list">
+              {keys.map((k) => (
+                <li key={k} className="flex items-center justify-between gap-2 p-3" data-testid={`model-layout-${k}`}>
+                  <p className="text-sm font-medium">{PAGE_NAMES[k] ?? k}</p>
+                  <Button size="sm" variant="outline" disabled={save.settings.isPending} data-testid={`model-layout-reset-${k}`}
+                    onClick={() => { const { [k]: _, ...rest } = all; store(rest, `${PAGE_NAMES[k] ?? k}: disposição original.`); }}>Repor o original</Button>
+                </li>
+              ))}
+            </ul>
+            <Button size="sm" variant="ghost" disabled={save.settings.isPending} data-testid="model-layouts-reset-all"
+              onClick={async () => { if (await ask("Repor todas as páginas?", "Voltam todas à disposição original.")) store({}, "Todas as páginas voltaram ao original."); }}>
+              Repor todas
+            </Button>
+          </>
+        )}
+      </div>
+    </SectionCard>
+  );
+}
+
+/* ------------------------------------------------------------------ valores por omissão */
+function Defaults({ state, onOpenCalculo }: { state: AppState; onOpenCalculo: () => void }) {
+  const s = state.settings;
+  return (
+    <SectionCard title="Valores de partida do recibo" description="Usados num mês novo quando não há modelo do recibo">
+      <div className="space-y-3" data-testid="model-defaults">
+        <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+          {[["Taxa Segurança Social", pct(s.defaultTaxaSs)], ["Taxa IRS base", pct(s.defaultTaxaIrsBase)], ["Taxa IRS extra", pct(s.defaultTaxaIrsExtra)], ["Subsídio: valor diário", fmtEur(s.defaultMealDaily)]].map(([k, v]) => (
+            <div key={k} className="flex items-baseline justify-between gap-3 border-b border-border/60 pb-1.5 text-sm"><dt className="text-muted-foreground">{k}</dt><dd className="tnum font-medium">{v}</dd></div>
+          ))}
+        </dl>
+        <Button size="sm" variant="outline" onClick={onOpenCalculo} data-testid="model-defaults-edit">Alterar em Cálculo</Button>
+      </div>
+    </SectionCard>
+  );
+}
+
+export function ModelsManager({ onOpenCalculo }: { onOpenCalculo: () => void }) {
+  const { data } = useAppState();
+  if (!data) return null;
+  return (
+    <>
+      <ReciboModel state={data} />
+      <ParcelModels state={data} />
+      <RecurringModels />
+      <LayoutModels state={data} />
+      <Defaults state={data} onOpenCalculo={onOpenCalculo} />
+    </>
+  );
+}

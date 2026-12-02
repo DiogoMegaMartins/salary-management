@@ -150,5 +150,7 @@ Um ecrã de entrada da própria app, sem o Cloudflare Access. As contas ficam na
 
 **Se te esqueceres da palavra-passe:** no ecrã Entrar carrega em **Esqueci-me da palavra-passe**, escreve o email, uma palavra-passe nova e o código de emergência (`ACCOUNT_RESET_CODE`).
 
+**Dar acesso a outra pessoa (versão 1.40):** entra como dono, vai a **Definições › Segurança › Pessoas**, escreve o email e uma palavra-passe inicial de 12 ou mais caracteres e carrega em **Criar a conta da pessoa**. Dá-lhe o email e a palavra-passe por um canal à parte (não por aqui); ela muda-a em Conta de acesso. Cada pessoa tem os seus dados, numa base própria (um Durable Object `u<id>`, criado sozinho no primeiro pedido, sem passos no Cloudflare). Com o bucket R2 das cópias ligado, cada pessoa tem a sua pasta `backups/u<id>/`.
+
 **Se o Cloudflare Access estiver ligado à frente** (ver secção anterior), o login do Cloudflare vem primeiro e depois o da app. Podes deixar só um dos dois.
 

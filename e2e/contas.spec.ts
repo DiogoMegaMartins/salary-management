@@ -97,3 +97,50 @@ test("contas: nas Definições, sem conta, explica e só deixa criar com o códi
   await expect(page.getByTestId("text-account-needs-reset")).toContainText("ACCOUNT_RESET_CODE");
   await expect(page.getByTestId("button-create-account")).toBeDisabled();
 });
+
+test("pessoas: o dono vê o cartão, acrescenta uma pessoa e pode desativá-la; quem não é dono não o vê", async ({ page }) => {
+  await comCodigo(page); // ao recarregar, os pedidos reais continuam a levar o código de teste
+  await entrar(page);
+  const pessoas: { id: number; email: string; role: string; active: boolean; createdAt: string; lastLoginAt: string }[] = [
+    { id: 1, email: "dono@example.com", role: "owner", active: true, createdAt: "2026-01-01", lastLoginAt: "" },
+  ];
+  let papel = "owner";
+  await page.route("**/api/auth/status", (r) => r.fulfill(json({ enabled: false, managed: false, accounts: { login: true, signedIn: true, role: papel, reset: true } })));
+  await page.route("**/api/users", (r) => {
+    if (r.request().method() === "POST") {
+      const b = JSON.parse(r.request().postData() ?? "{}");
+      pessoas.push({ id: 2, email: b.email, role: "user", active: true, createdAt: "2026-02-01", lastLoginAt: "" });
+      return r.fulfill(json({ ok: true }));
+    }
+    return r.fulfill(json({ users: pessoas }));
+  });
+  await page.route("**/api/users/2/active", (r) => { pessoas[1].active = JSON.parse(r.request().postData() ?? "{}").active; return r.fulfill(json({ ok: true })); });
+
+  await page.goto("/#/dados");
+  await page.getByTestId("settings-tab-seguranca").click();
+  await expect(page.getByTestId("users-card")).toBeVisible();
+  await expect(page.getByTestId("text-no-people")).toBeVisible();
+  await expect(page.getByTestId("list-people")).toHaveCount(0); // o dono não aparece na lista de outras pessoas
+
+  await page.getByTestId("input-person-email").fill("ana@example.com");
+  await page.getByTestId("input-person-password").fill("curta");
+  await page.getByTestId("button-add-person").click();
+  await expect(page.getByTestId("text-people-error")).toContainText("12 caracteres");
+  await page.getByTestId("input-person-password").fill("uma-boa-palavra-passe");
+  await page.getByTestId("button-add-person").click();
+  await expect(page.getByTestId("person-2")).toContainText("ana@example.com");
+  await expect(page.getByTestId("person-2")).toContainText("Ativa");
+
+  await page.getByTestId("button-active-2").click();
+  await expect(page.getByTestId("person-2")).toContainText("Desativada");
+  await page.getByTestId("button-reset-2").click();
+  await expect(page.getByTestId("input-reset-2")).toBeVisible();
+  await expect(page.getByTestId("button-reset-save-2")).toBeDisabled(); // palavra-passe curta
+
+  // quem não é dono não vê o cartão
+  papel = "user";
+  await page.reload();
+  await page.getByTestId("settings-tab-seguranca").click();
+  await expect(page.getByTestId("account-card")).toBeVisible();
+  await expect(page.getByTestId("users-card")).toHaveCount(0);
+});
