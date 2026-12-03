@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.41.1 | 2026-12-03
+
+Ecrã de entrada: camadas da visita arrumadas e sem o texto «Dados de exemplo».
+
+- **Cartões da visita** (`login.css`): os cartões deixam de cortar a última linha (altura mínima em vez de fixa) e a janela passa a ter a borda de baixo, para não parecer cortada.
+- Removido o texto «Dados de exemplo.» do painel.
+
 ## 1.41.0 | 2026-12-02
 
 Ecrã de entrada novo, tipos em Organizar e filtros que mostram só o item escolhido.
