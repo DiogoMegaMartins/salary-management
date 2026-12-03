@@ -9,7 +9,7 @@ import type { Derived } from "@/lib/app";
 import { useYoYSelection, DEFAULT_YOY_SELECTION, type YoYSelection } from "@/lib/yoy-selection";
 import { cn } from "@/lib/utils";
 import {
-  MONTH_NAMES,
+  monthName,
   categoryYearOverYear,
   compareMonthSets,
   fmtEur,
@@ -136,7 +136,7 @@ function MonthPicker({
                         checked={checked(key)}
                         onCheckedChange={(v) => onChange(v === true ? Array.from(new Set(current.concat(key))) : current.filter((k) => k !== key))}
                       />
-                      {MONTH_NAMES[m - 1]}
+                      {monthName(m)}
                     </label>
                   );
                 })}

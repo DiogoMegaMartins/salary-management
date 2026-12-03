@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSave } from "@/lib/app";
-import { fmtEur } from "@shared/calc";
+import { fmtEur, monthLabelOf } from "@shared/calc";
 import { TRANSACTION_TYPES } from "@shared/constants";
 import type { Transaction } from "@shared/schema";
 
@@ -37,7 +37,7 @@ export function DrillDownView({
   description?: string;
   transactions: Transaction[];
   parcels: { id: number; name: string }[];
-  months: { id: number; label: string }[];
+  months: { id: number; label: string; month: number }[];
 }) {
   const save = useSave();
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -50,7 +50,7 @@ export function DrillDownView({
   );
   const total = sorted.reduce((a, t) => a + t.value, 0);
 
-  const monthLabel = (monthId: number) => months.find((m) => m.id === monthId)?.label ?? `#${monthId}`;
+  const monthLabel = (monthId: number) => (() => { const m = months.find((x) => x.id === monthId); return m ? monthLabelOf(m) : `#${monthId}`; })();
   const parcelName = (id: number | null | undefined) => (id != null ? parcels.find((p) => p.id === id)?.name : undefined);
 
   const startEdit = (t: Transaction) => {
@@ -71,7 +71,7 @@ export function DrillDownView({
   };
 
   const exportCsv = () => {
-    const header = ["Data", "Mês", "Tipo", "Categoria", "Parcela", "Destino", "Valor", "Nota"];
+    const header = [tr("csv.h.data"), tr("csv.h.mes"), tr("csv.h.tipo"), tr("csv.h.categoria"), tr("csv.h.parcela"), tr("csv.h.destino"), tr("csv.h.valor"), tr("csv.h.nota")];
     const rows = sorted.map((t) => [
       t.date,
       monthLabel(t.monthId),

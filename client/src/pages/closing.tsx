@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { monthLabelOf } from "@shared/calc";
 import { tr } from "@/i18n/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -73,7 +74,7 @@ export function MonthClosing() {
     const rem = s?.remainder ?? 0;
     const label = dest === "transportar" ? tr("closing.transportar_para_o_mes_seguinte") : dest === "reforcar" ? tr("closing.reforcar_a_parcela_escolhida") : tr("closing.manter_como_nao_atribuido_2");
     const quanto = plan?.needsDestination ? `Restante ${fmtEur(rem)}: ${label}.` : plan?.kind === "deficit" ? tr("closing.mes_em_defice_de_v1_fecha_sem_transpor", { v1: fmtEur(-rem) }) : tr("closing.sem_restante_por_distribuir");
-    if (!(await ask(tr("closing.fechar_label_year_quanto_um_mes_fechad", { label: month.label, year: month.year, quanto: quanto })))) return;
+    if (!(await ask(tr("closing.fechar_label_year_quanto_um_mes_fechad", { label: monthLabelOf(month), year: month.year, quanto: quanto })))) return;
     await run(() => apiRequest("POST", `/api/months/${month.id}/close`, { destination: dest, targetParcelId: target === NONE ? null : Number(target), note }), "Mês fechado");
   };
   const reopen = async () => {
@@ -93,7 +94,7 @@ export function MonthClosing() {
           <Label className="text-xs text-muted-foreground">{tr("expenses.mes")}</Label>
           <Select value={String(month.id)} onValueChange={(v) => { setSel(v); setDestChoice(null); setTarget(NONE); }}>
             <SelectTrigger aria-label={tr("expenses.mes")} className="h-9 w-52 text-sm" data-testid="select-closing-month"><SelectValue /></SelectTrigger>
-            <SelectContent>{sorted.map((m) => <SelectItem key={m.id} value={String(m.id)}>{m.label} {m.year}{m.status === "fechado" ? " (fechado)" : ""}</SelectItem>)}</SelectContent>
+            <SelectContent>{sorted.map((m) => <SelectItem key={m.id} value={String(m.id)}>{monthLabelOf(m)} {m.year}{m.status === "fechado" ? " (fechado)" : ""}</SelectItem>)}</SelectContent>
           </Select>
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-medium ${closed ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`} data-testid="closing-status">{closed ? tr("months.fechado") : tr("months.aberto")}</span>

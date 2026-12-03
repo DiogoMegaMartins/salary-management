@@ -13,7 +13,7 @@ import { useAppState, useSave } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import type { Month } from "@shared/schema";
 import { errMsg } from "@/components/catalogs";
-import { MONTH_NAMES, availableOf, descontosOf, fmtEur, grossOf, mealOf } from "@shared/calc";
+import { monthNames, availableOf, descontosOf, fmtEur, grossOf, mealOf } from "@shared/calc";
 import { editableMonthPatch } from "@shared/month-patch";
 import { monthTemplateJson, parseMonthTemplate } from "@shared/month-template";
 import { NumberField } from "@/components/months/number-field";
@@ -143,7 +143,7 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {MONTH_NAMES.map((m, i) => (
+                    {monthNames().map((m, i) => (
                       <SelectItem key={m} value={String(i + 1)}>{m}</SelectItem>
                     ))}
                   </SelectContent>

@@ -8,7 +8,7 @@ import {
   sortMonths,
   type MonthComputed,
   computeEssentialExpensesByMonth,
-  MONTH_NAMES,
+  monthName,
 } from "@shared/calc";
 
 export const API_BASE = "__PORT_5000__".startsWith("__") ? "" : "__PORT_5000__";
@@ -326,7 +326,7 @@ export function useDerived(state: AppState | undefined): Derived | null {
       if (months.length === 0) return tr("period.sem_meses");
       const yLabel = f.year === "todos" ? tr("filter_bar.todos_os_anos") : String(f.year);
       if (f.fromMonth === 1 && f.toMonth === 12) return yLabel;
-      return `${MONTH_NAMES[f.fromMonth - 1]}–${MONTH_NAMES[f.toMonth - 1]} ${yLabel}`;
+      return `${monthName(f.fromMonth)}–${monthName(f.toMonth)} ${yLabel}`;
     })();
 
     const compute = (list: Month[]) =>

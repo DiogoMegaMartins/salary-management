@@ -2,7 +2,8 @@
  * Relatório anual em Markdown (depois convertido em PDF por `markdownToPdf`). Função pura: recebe os dados
  * já carregados, não lê nem escreve nada. O relatório do período filtrado fica em `client/src/lib/monthly-report.ts`.
  */
-import { fmtEur, fmtPct } from "./calc/month";
+import { fmtEur, fmtPct, monthLabelOf } from "./calc/month";
+import { tr } from "./i18n/core";
 import { parcelReturn, type ValuationLike } from "./calc/portfolio";
 import type { MonthComputed } from "./calc/month";
 
@@ -47,37 +48,37 @@ export function buildAnnualReportMarkdown(i: AnnualReportInput): string {
   const vs = (cur: number, before: number) => (prev.length && before !== 0 ? `${cur / before - 1 > 0 ? "+" : ""}${((cur / before - 1) * 100).toFixed(1).replace(".", ",")}%` : "—");
 
   const md: string[] = [];
-  md.push(`# Relatório anual ${i.year} — Partição do Salário`, "");
-  md.push(`**Ano:** ${i.year} · ${year.length} ${year.length === 1 ? "mês registado" : "meses registados"}`);
-  md.push(`**Gerado em:** ${i.generatedAt}`);
-  if (i.hideAmounts) md.push("**Nota:** valores monetários ocultados nesta exportação.");
+  md.push(tr("annual_report.titulo", { year: i.year }), "");
+  md.push(tr("annual_report.ano", { year: i.year, n: year.length }));
+  md.push(tr("monthly_report.gerado_em_generatedat", { generatedAt: i.generatedAt }));
+  if (i.hideAmounts) md.push(tr("annual_report.nota_valores_monetarios_ocultados_nest"));
   md.push("", "---", "");
 
   if (year.length === 0) {
-    md.push(`_Não há meses registados em ${i.year}._`);
+    md.push(tr("annual_report.nao_ha_meses_registados_em_year", { year: i.year }));
     return md.join("\n");
   }
 
-  md.push("## Resumo do ano", "");
-  md.push(`| Indicador | ${i.year} | vs. ${i.year - 1} |`, "|---|---|---|");
-  md.push(`| Rendimento bruto | ${eur(t.gross)} | ${vs(t.gross, p.gross)} |`);
-  md.push(`| Descontos (IRS e SS) | ${eur(t.descontos)} | ${vs(t.descontos, p.descontos)} |`);
-  md.push(`| Líquido | ${eur(t.net)} | ${vs(t.net, p.net)} |`);
-  md.push(`| Média mensal (líquido) | ${eur(t.net / year.length)} | — |`);
-  md.push(`| Gastos | ${eur(t.spent)} | ${vs(t.spent, p.spent)} |`);
-  md.push(`| Poupança e investimento | ${eur(t.saved)} | ${vs(t.saved, p.saved)} |`);
-  md.push(`| Taxa de poupança | ${fmtPct(t.rate)} | — |`);
-  md.push(`| Carga fiscal efetiva | ${fmtPct(t.gross > 0 ? t.descontos / t.gross : 0)} | — |`, "");
+  md.push(tr("report.h.resumo_do_ano"), "");
+  md.push(tr("annual_report.indicador_year_vs_v2", { year: i.year, v2: i.year - 1 }), "|---|---|---|");
+  md.push(tr("annual_report.rendimento_bruto_v1_v2", { v1: eur(t.gross), v2: vs(t.gross, p.gross) }));
+  md.push(tr("annual_report.descontos_irs_e_ss_v1_v2", { v1: eur(t.descontos), v2: vs(t.descontos, p.descontos) }));
+  md.push(tr("annual_report.liquido_v1_v2", { v1: eur(t.net), v2: vs(t.net, p.net) }));
+  md.push(tr("monthly_report.media_mensal_liquido_v1", { v1: eur(t.net / year.length) }));
+  md.push(tr("monthly_report.gastos_v1_v2", { v1: eur(t.spent), v2: vs(t.spent, p.spent) }));
+  md.push(tr("annual_report.poupanca_e_investimento_v1_v2", { v1: eur(t.saved), v2: vs(t.saved, p.saved) }));
+  md.push(tr("monthly_report.taxa_de_poupanca_v1", { v1: fmtPct(t.rate) }));
+  md.push(tr("monthly_report.carga_fiscal_efetiva_v1", { v1: fmtPct(t.gross > 0 ? t.descontos / t.gross : 0) }), "");
 
-  md.push("## Mês a mês", "");
-  md.push("| Mês | Bruto | Líquido | Disponível | Poupado | Gastos |", "|---|---|---|---|---|---|");
+  md.push(tr("report.h.mes_a_mes"), "");
+  md.push(tr("annual_report.mes_bruto_liquido_disponivel_poupado_g"), "|---|---|---|---|---|---|");
   for (const c of year) {
-    md.push(`| ${c.month.label || `${c.month.month}/${c.month.year}`} | ${eur(c.gross)} | ${eur(c.net)} | ${eur(c.available)} | ${eur(c.byKind.poupanca + c.byKind.investimento)} | ${eur(c.byKind.gastos)} |`);
+    md.push(`| ${c.month.label ? monthLabelOf(c.month) : `${c.month.month}/${c.month.year}`} | ${eur(c.gross)} | ${eur(c.net)} | ${eur(c.available)} | ${eur(c.byKind.poupanca + c.byKind.investimento)} | ${eur(c.byKind.gastos)} |`);
   }
   md.push("");
 
-  md.push("## Parcelas no ano", "");
-  md.push("| Parcela | Total alocado | Peso |", "|---|---|---|");
+  md.push(tr("report.h.parcelas_no_ano"), "");
+  md.push(tr("annual_report.parcela_total_alocado_peso"), "|---|---|---|");
   for (const parcel of i.parcels) {
     const total = round2(sum(year.map((c) => c.byParcel[parcel.id] ?? 0)));
     if (total === 0 && parcel.archived) continue;
@@ -92,13 +93,13 @@ export function buildAnnualReportMarkdown(i: AnnualReportInput): string {
     const key = tx.category.trim() || "(sem categoria)";
     byCategory.set(key, (byCategory.get(key) ?? 0) + tx.value);
   }
-  md.push("## Despesas por categoria", "");
+  md.push(tr("report.h.despesas_por_categoria"), "");
   if (byCategory.size === 0) {
-    md.push("_Sem despesas registadas neste ano._", "");
+    md.push(tr("annual_report.sem_despesas_registadas_neste_ano"), "");
   } else {
     const rows = Array.from(byCategory.entries()).sort((a, b) => b[1] - a[1]).slice(0, 12);
     const total = sum(Array.from(byCategory.values()));
-    md.push("| Categoria | Total | Peso |", "|---|---|---|");
+    md.push(tr("annual_report.categoria_total_peso"), "|---|---|---|");
     for (const [name, value] of rows) md.push(`| ${name} | ${eur(round2(value))} | ${fmtPct(total > 0 ? value / total : 0)} |`);
     md.push("");
   }
@@ -111,8 +112,8 @@ export function buildAnnualReportMarkdown(i: AnnualReportInput): string {
     .map((parcel) => ({ parcel, ret: parcelReturn(i.base[parcel.id] ?? 0, i.computed, parcel.id, upTo) }))
     .filter((r) => r.ret.latest);
   if (returns.length) {
-    md.push("## Valor das parcelas no fim do ano", "");
-    md.push("| Parcela | Posto | Valor | Ganho ou perda |", "|---|---|---|---|");
+    md.push(tr("report.h.valor_das_parcelas_no_fim_do_ano"), "");
+    md.push(tr("annual_report.parcela_posto_valor_ganho_ou_perda"), "|---|---|---|---|");
     for (const { parcel, ret } of returns) {
       const g = ret.gain ?? 0;
       const gain = Math.abs(g) < 0.005 ? eur(0) : `${g > 0 ? "+" : "-"}${eur(Math.abs(g))}`;
@@ -121,6 +122,6 @@ export function buildAnnualReportMarkdown(i: AnnualReportInput): string {
     md.push("");
   }
 
-  md.push("---", "", "_Relatório gerado automaticamente pela aplicação Partição do Salário. É uma fotografia dos dados: não altera nada na aplicação._");
+  md.push("---", "", tr("annual_report.relatorio_gerado_automaticamente_pela_"));
   return md.join("\n");
 }

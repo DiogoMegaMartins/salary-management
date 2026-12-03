@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { monthLabelOf } from "@shared/calc";
 import { tr } from "@/i18n/core";
 import { Link, useLocation, useRoute } from "wouter";
 import { AppShell } from "@/components/layout";
@@ -109,7 +110,7 @@ export default function DivisionPage() {
           </SelectTrigger>
           <SelectContent>
             {[...months].reverse().map((m) => (
-              <SelectItem key={m.id} value={String(m.id)}>{m.label} {m.year}{m.status === "fechado" ? " (fechado)" : ""}</SelectItem>
+              <SelectItem key={m.id} value={String(m.id)}>{monthLabelOf(m)} {m.year}{m.status === "fechado" ? " (fechado)" : ""}</SelectItem>
             ))}
           </SelectContent>
         </Select>

@@ -219,7 +219,7 @@ export function markdownToPdf(md: string, opts: { title?: string; footer?: strin
   objs[1] = `<< /Type /Pages /Kids [${pageIds.map((n) => `${n} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
   const d = new Date();
   const stamp = `D:${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}${String(d.getUTCHours()).padStart(2, "0")}${String(d.getUTCMinutes()).padStart(2, "0")}${String(d.getUTCSeconds()).padStart(2, "0")}Z`;
-  const info = add(`<< /Title ${pdfString(clean(opts.title ?? "Relatório"))} /Producer ${pdfString("Partição do Salário")} /CreationDate (${stamp}) >>`);
+  const info = add(`<< /Title ${pdfString(clean(opts.title ?? "Relatório"))} /Producer ${pdfString("Personal Salary Management")} /CreationDate (${stamp}) >>`);
 
   let out = "%PDF-1.4\n";
   const offsets: number[] = [];

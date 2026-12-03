@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { tr } from "@/i18n/core";
+import { monthLabelOf } from "@shared/calc";
+import { tr, currentLocale } from "@/i18n/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +23,7 @@ import { blankMonth } from "@/lib/new-month";
  */
 
 const sortedMonths = (s: AppState) => [...s.months].sort((a, b) => b.year - a.year || b.month - a.month);
-const monthName = (m: { label: string; year: number }) => `${m.label} ${m.year}`;
+const monthName = (m: { label: string; month: number; year: number }) => `${monthLabelOf(m)} ${m.year}`;
 
 /** Escolher um mês para guardar o modelo a partir dele. */
 function MonthPicker({ state, value, onChange, testId }: { state: AppState; value: string; onChange: (v: string) => void; testId: string }) {
@@ -56,7 +57,7 @@ const RECIBO_ROWS: { key: keyof MonthTemplate; label: string; kind: "eur" | "pct
   { key: "mealDaily", get label() { return tr("models_manager.subsidio_valor_diario"); }, kind: "eur" },
   { key: "mealDays", get label() { return tr("models_manager.subsidio_dias_no_mes"); }, kind: "dias" },
 ];
-const pct = (n: number) => `${(Math.round(n * 1e6) / 1e4).toLocaleString("pt-PT")} %`;
+const pct = (n: number) => `${(Math.round(n * 1e6) / 1e4).toLocaleString(currentLocale())} %`;
 const fmtRow = (kind: string, v: unknown) => (kind === "eur" ? fmtEur(Number(v ?? 0)) : kind === "pct" ? pct(Number(v ?? 0)) : kind === "dias" ? `${Number(v ?? 0)} dias` : String(v ?? ""));
 
 function ReciboModel({ state }: { state: AppState }) {

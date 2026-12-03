@@ -1,6 +1,6 @@
 import { useFilters, PERIOD_PRESETS, type Derived } from "@/lib/app";
 import { tr } from "@/i18n/core";
-import { MONTH_NAMES, KINDS } from "@shared/calc";
+import { monthName, monthNames, KINDS } from "@shared/calc";
 import { focusSelection } from "@shared/legend-filter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +24,7 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
   return (
     <div>
     <Button variant="outline" size="sm" className="mb-2 w-full justify-between md:hidden" aria-expanded={mobileOpen} onClick={() => setMobileOpen(v => !v)} data-testid="button-mobile-filters">
-      <span>{tr("filter_bar.filtros")} {f.year === "todos" ? tr("filter_bar.todos_os_anos") : f.year}{f.preset === "custom" ? ` · ${MONTH_NAMES[f.fromMonth - 1]} ${tr("filter_bar.a")} ${MONTH_NAMES[f.toMonth - 1]}` : ""}</span><ChevronDown className="ml-2 h-4 w-4 shrink-0" />
+      <span>{tr("filter_bar.filtros")} {f.year === "todos" ? tr("filter_bar.todos_os_anos") : f.year}{f.preset === "custom" ? ` · ${monthName(f.fromMonth)} ${tr("filter_bar.a")} ${monthName(f.toMonth)}` : ""}</span><ChevronDown className="ml-2 h-4 w-4 shrink-0" />
     </Button>
     <div className={`${mobileOpen ? "flex" : "hidden"} flex-wrap items-center gap-2 md:flex`}>
       <Select value={f.preset} onValueChange={(v) => f.setPreset(v as any)}>
@@ -68,7 +68,7 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {MONTH_NAMES.map((m, i) => (
+            {monthNames().map((m, i) => (
               <SelectItem key={m} value={String(i + 1)}>
                 {m}
               </SelectItem>
@@ -85,7 +85,7 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {MONTH_NAMES.map((m, i) => (
+            {monthNames().map((m, i) => (
               <SelectItem key={m} value={String(i + 1)}>
                 {m}
               </SelectItem>

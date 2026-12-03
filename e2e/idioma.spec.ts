@@ -79,3 +79,21 @@ test("idioma: Despesas, Organizar, Orçamento, Carteira e Definições aparecem 
     await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
   }
 });
+
+test("idioma: em inglês os meses e os valores seguem o formato inglês, e a Ajuda também", async ({ page, request }) => {
+  try {
+    await entrar(page);
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "en" } });
+    await page.goto("/#/meses");
+    await page.reload();
+    await expect(page.getByText("August", { exact: false }).first()).toBeVisible();
+    await expect(page.getByText("€1,255.00").first()).toBeVisible();
+    await page.goto("/#/ajuda");
+    await expect(page.getByText("How can we help?")).toBeVisible();
+    await expect(page.getByTestId("help-task-steps")).toContainText("Monthly plan");
+    await page.getByTestId("link-help-comecar-rapidamente").click();
+    await expect(page.getByText("Introduction").first()).toBeVisible();
+  } finally {
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
+  }
+});

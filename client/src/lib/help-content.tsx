@@ -664,6 +664,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.46.0</H3>
+        <UL>
+          <li>Em inglês, os valores passam a aparecer como «€1,255.00», as datas e os nomes dos meses seguem o inglês, e os relatórios em PDF e a lista de movimentos em CSV saem em inglês. A página inicial da Ajuda também está traduzida; o texto dos artigos ainda não.</li>
+        </UL>
         <H3>1.45.0</H3>
         <UL>
           <li>Em inglês já aparecem também Despesas, Orçamento, Organizar, Carteira e Definições. Falta traduzir a Ajuda, as mensagens do servidor e os ficheiros exportados.</li>

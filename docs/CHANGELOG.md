@@ -2,6 +2,17 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.46.0 | 2026-12-03
+
+Idioma da app, 3.ª fase (parte 1): números, datas, nomes dos meses, relatórios e página da Ajuda.
+
+- **Números e datas** (`shared/calc/month.ts`, `shared/i18n/core.ts`): `fmtEur` e `fmtPct` seguem o idioma (em inglês, «€1,255.00» e «51.1%»); datas e hora seguem-no também (`currentLocale()`).
+- **Nomes dos meses**: o que fica guardado nos dados continua em português («Agosto»), mas no ecrã mostra-se no idioma escolhido (`monthLabelOf`, `monthName`, `monthNames`). Etiquetas escritas à mão ficam como estão.
+- **Relatórios** (PDF do período e anual) e **lista de movimentos em CSV** passam a sair no idioma escolhido; o nome da aplicação nos ficheiros passa a ser «Personal Salary Management».
+- **Ajuda**: a página de entrada, as tarefas, os grupos e os botões estão traduzidos. O texto dos artigos continua em português por agora.
+- **Listas fixas** (tipos de movimento, tipos de parcela) seguem o idioma.
+- Ainda em português: o texto dos artigos da Ajuda, as mensagens do servidor e o assistente por frases.
+
 ## 1.45.0 | 2026-12-03
 
 Idioma da app, 2.ª fase (parte 2): Despesas, Orçamento, Organizar, Carteira, Plano do mês (fecho) e Definições em inglês.

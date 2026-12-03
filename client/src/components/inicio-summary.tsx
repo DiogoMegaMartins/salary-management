@@ -4,13 +4,13 @@ import { Link } from "wouter";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import type { AppState } from "@/lib/app";
-import { computeMonth, fmtEur, sortMonths } from "@shared/calc";
+import { computeMonth, fmtEur, monthName, sortMonths } from "@shared/calc";
 import { inicioLabel, inicioSummary } from "@shared/inicio";
 import { latestOpenMonth } from "@shared/assistant";
 
 const hoje = () => new Date().toLocaleDateString("sv-SE");
 const nomeMes = (year: number, month: number) => {
-  const n = new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("pt-PT", { month: "long", timeZone: "UTC" });
+  const n = monthName(month);
   return n.charAt(0).toUpperCase() + n.slice(1);
 };
 /** Só o aviso de atenção tem frase: no estado normal e quando se excede, o título e a cor do valor já dizem tudo. */
