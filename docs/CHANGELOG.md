@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.42.0 | 2026-12-03
+
+Movimentos em página própria, metas sem pré-seleção, cartões compactos nas Definições e Ajuda renovada.
+
+- **Movimentos do período** (`pages/movimentos-periodo.tsx`, `components/drill-down-view.tsx`): «Gastos», «Por alocar» e a parcela escolhida num gráfico do Início abrem uma página completa (`/movimentos/gastos`, `/movimentos/todos`, `/movimentos/parcela-<id>`) com o filtro do período e o botão «Voltar ao Início». Deixou de ser um painel que abria por cima.
+- **Metas no Início** (`components/goals-card.tsx`): nenhuma meta vem escolhida; carregar numa abre o ritmo e as submetas, carregar outra vez fecha. Texto do cartão reorganizado (nome, valores, estado e prazo em linhas separadas, grelha que se adapta à largura).
+- **Plano do mês e Movimentos**: botões em coluna no telemóvel, todos com o mesmo estilo; a reconciliação passa a uma lista de valores no telemóvel, sem sinais soltos.
+- **Definições**: «Fórmulas usadas» e «Histórico de alterações» têm um botão para mostrar e esconder (começam escondidos); o cartão «Modo de utilização» e o «Modo» da Aparência ficam mais pequenos, na horizontal.
+- **Ajuda** (`pages/help.tsx`): a Ajuda abre numa página de entrada com pesquisa, «O que queres fazer?» (6 tarefas com 3 passos e ligação ao artigo) e os temas. Cada artigo tem o caminho, «Nesta página», Anterior/Seguinte e o botão «Ajuda» para voltar. As ligações antigas (`#/ajuda/<artigo>`) continuam a funcionar. O ficheiro exportado já usa o nome atual da app.
+
 ## 1.41.1 | 2026-12-03
 
 Ecrã de entrada: camadas da visita arrumadas e sem o texto «Dados de exemplo».
