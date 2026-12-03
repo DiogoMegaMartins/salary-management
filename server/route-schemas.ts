@@ -6,6 +6,7 @@
  * continuam na camada de armazenamento, com as suas mensagens em português.
  */
 import { z } from "zod";
+import { tr } from "@shared/i18n/core";
 
 const bool01 = z.union([z.boolean(), z.literal(0), z.literal(1)]).transform((v) => (v ? 1 : 0));
 const name = z.string().max(100);
@@ -27,11 +28,11 @@ export const platformCreateSchema = z.strictObject({
 });
 export const platformPatchSchema = z.strictObject({ name, archived: bool01, currency: text(10), notes: text(1000) }).partial();
 
-const parcelBase = z.enum(["gastos", "poupanca", "investimento"], { error: "Comportamento base inválido." });
+const parcelBase = z.enum(["gastos", "poupanca", "investimento"], { error: () => tr("srv_storage_catalogs.comportamento_base_invalido") });
 export const parcelTypeCreateSchema = z.strictObject({ name, baseKind: parcelBase });
 export const parcelTypePatchSchema = z.strictObject({ name, archived: bool01 }).partial();
 
-const txNature = z.enum(["entrada", "despesa", "transferencia", "ajuste"], { error: "Natureza inválida." });
+const txNature = z.enum(["entrada", "despesa", "transferencia", "ajuste"], { error: () => tr("srv_storage_catalogs.natureza_invalida") });
 export const txTypeCreateSchema = z.strictObject({ name, nature: txNature });
 export const txTypePatchSchema = z.strictObject({ name, archived: bool01 }).partial();
 
@@ -39,7 +40,7 @@ export const txTypePatchSchema = z.strictObject({ name, archived: bool01 }).part
 export const goalEntryCreateSchema = z.strictObject({
   parcelId: id,
   subgoalId: id.nullable().optional(),
-  kind: z.enum(["inicial", "ajuste"], { error: "Tipo inválido." }),
+  kind: z.enum(["inicial", "ajuste"], { error: () => tr("srv_storage_goals.tipo_invalido") }),
   amount: money,
   date: isoDate,
   note: text(500).optional(),
@@ -115,7 +116,7 @@ export const reopenMonthSchema = z.strictObject({ note: text(2000).optional() })
 /* ------------------------------------------------- movimentos em lote (Organizar) */
 /** Vários movimentos de uma vez: mudar a categoria ou a parcela, ou eliminar. Tudo ou nada. */
 export const bulkTransactionsSchema = z.strictObject({
-  ids: z.array(id).min(1, "Escolhe pelo menos um movimento.").max(500, "No máximo 500 movimentos de cada vez."),
+  ids: z.array(id).min(1, { error: () => tr("srv_route_schemas.escolhe_pelo_menos_um_movimento") }).max(500, { error: () => tr("srv_route_schemas.no_maximo_500_movimentos_de_cada_vez") }),
   action: z.enum(["update", "delete"]),
   patch: z.strictObject({ category: text(100).optional(), parcelId: id.nullable().optional() }).optional(),
-}).refine((v) => v.action === "delete" || (v.patch && Object.keys(v.patch).length > 0), { message: "Indica o que mudar.", path: ["patch"] });
+}).refine((v) => v.action === "delete" || (v.patch && Object.keys(v.patch).length > 0), { error: () => tr("srv_route_schemas.indica_o_que_mudar"), path: ["patch"] });

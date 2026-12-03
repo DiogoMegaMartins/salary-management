@@ -1,4 +1,5 @@
 import { accessState } from "./middleware";
+import { tr } from "@shared/i18n/core";
 import { accountCount, sessionAccount, sessionTokenFrom } from "./accounts";
 import { registerAccountRoutes } from "./account-routes";
 import { secretCode, hashCode, verifyCode, verifyCodeAsync, isHashed, authLimiter, globalLimiter, GLOBAL_KEY, ipKey, publicState, publicSettings, MIN_CODE_LENGTH } from "./access";
@@ -41,7 +42,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   /** Identificador de rota (`/:id`): inteiro positivo, senão 400. */
   const pid = (v: unknown): number => {
     const r = idParamSchema.safeParse(v);
-    if (!r.success) throw httpError(400, "Identificador inválido.");
+    if (!r.success) throw httpError(400, tr("srv_routes.identificador_invalido"));
     return r.data;
   };
 
@@ -90,8 +91,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.post("/api/auth", async (req, res) => {
     const acc = await accessState(req);
     if (acc.state === "ok") return res.json({ ok: true });
-    if (acc.required) return res.status(401).json({ ok: false, access: "sessao", message: "Entra com a tua conta." }); // com o login por conta obrigatório, o código não entra
-    if (accountCount() > 0) return res.status(401).json({ ok: false, login: "conta", message: "Entra com o teu email e palavra-passe." }); // havendo contas, o código deixa de entrar
+    if (acc.required) return res.status(401).json({ ok: false, access: "sessao", message: tr("srv_routes.entra_com_a_tua_conta") }); // com o login por conta obrigatório, o código não entra
+    if (accountCount() > 0) return res.status(401).json({ ok: false, login: "conta", message: tr("srv_routes.entra_com_o_teu_email_e_palavra_passe") }); // havendo contas, o código deixa de entrar
     const code = currentCode();
     const given = String(req.body?.code ?? "").trim();
     if (!code) return res.json({ ok: true });
@@ -100,7 +101,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const wait = Math.max(authLimiter.retryAfterSeconds(ip), globalLimiter.retryAfterSeconds(GLOBAL_KEY));
     if (wait) {
       res.setHeader("Retry-After", String(wait));
-      return res.status(429).json({ ok: false, message: "Demasiadas tentativas. Tenta novamente dentro de alguns minutos." });
+      return res.status(429).json({ ok: false, message: tr("srv_routes.demasiadas_tentativas_tenta_novamente_") });
     }
     if (await verifyCodeAsync(code, given)) {
       authLimiter.reset(ip);
@@ -108,7 +109,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
     authLimiter.fail(ip);
     globalLimiter.fail(GLOBAL_KEY);
-    res.status(401).json({ ok: false, message: "Código incorreto." });
+    res.status(401).json({ ok: false, message: tr("srv_routes.codigo_incorreto") });
   });
 
   registerAccountRoutes(app);
@@ -125,7 +126,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!parsed.success) return res.status(400).json({ message: issueMessage(parsed.error) });
     const patch: any = parsed.data;
     if ("accessCode" in patch) {
-      if (envManaged) return res.status(403).json({ message: "O código de acesso é definido pela variável de ambiente ACCESS_CODE." });
+      if (envManaged) return res.status(403).json({ message: tr("srv_routes.o_codigo_de_acesso_e_definido_pela_var") });
       patch.accessCode = patch.accessCode ? hashCode(patch.accessCode) : "";
     }
     if (!Object.keys(patch).length) return res.json(publicSettings(storage.getState().settings));
@@ -153,10 +154,10 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const id = pid(req.params.id);
     let patch: any;
     try { patch = parse(parcelPatchSchema, raw); } catch (e: any) { return res.status(e.status ?? 400).json({ message: e.message }); }
-    if (!storage.getState().parcels.some((p) => p.id === id)) return res.status(404).json({ message: "Parcela não encontrada." });
+    if (!storage.getState().parcels.some((p) => p.id === id)) return res.status(404).json({ message: tr("srv_routes.parcela_nao_encontrada") });
     if (patch.typeId != null) {
       const t = storage.getState().parcelTypes.find((x) => x.id === Number(patch.typeId));
-      if (!t) return res.status(400).json({ message: "Tipo inexistente." });
+      if (!t) return res.status(400).json({ message: tr("srv_routes.tipo_inexistente") });
       patch.kind = t.baseKind; // o comportamento base mantém os cálculos
     }
     try {
@@ -176,7 +177,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       res.json(await parseSentence({ sentence: req.body?.sentence, clientToday: req.body?.today, categories, settings: state.settings }));
     } catch (e: any) {
       if (!e.status) console.error(e);
-      res.status(e.status ?? 500).json({ message: e.status ? e.message : "Erro interno." });
+      res.status(e.status ?? 500).json({ message: e.status ? e.message : tr("srv_routes.erro_interno") });
     }
   });
 
@@ -186,7 +187,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       res.json(fn(req, res));
     } catch (e: any) {
       if (!e.status) console.error(e);
-      res.status(e.status ?? 500).json({ message: e.status ? e.message : "Erro interno." });
+      res.status(e.status ?? 500).json({ message: e.status ? e.message : tr("srv_routes.erro_interno") });
     }
   };
   /* --------------------------------- metas: saldos, submetas, taxas (EVO-04) */
@@ -228,7 +229,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   }));
   app.patch("/api/months/:id", guard((req) => {
     const id = pid(req.params.id);
-    if (!storage.getState().months.some(m => m.id === id)) throw Object.assign(new Error("Mês não encontrado."), { status: 404 });
+    if (!storage.getState().months.some(m => m.id === id)) throw Object.assign(new Error(tr("srv_routes.mes_nao_encontrado")), { status: 404 });
     const b = req.body ?? {};
     // status/carryIn seguem para o armazenamento, que os recusa (e exige mês aberto) como antes
     const protectedFields: any = {};
@@ -242,7 +243,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.post("/api/months/:id/duplicate", guard((req) => {
     const state = storage.getState();
     const src = state.months.find((m) => m.id === pid(req.params.id));
-    if (!src) throw httpError(404, "Mês não encontrado.");
+    if (!src) throw httpError(404, tr("srv_routes.mes_nao_encontrado"));
     const { id: _id, status: _status, carryIn: _carry, ...rest } = src;
     const year = Number(req.body?.year ?? src.year);
     const month = Number(req.body?.month ?? src.month);
@@ -272,7 +273,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   /** Apaga o modelo de uma parcela, ou de todas (`all`). A divisão dos meses já feitos não muda. */
   app.delete("/api/parcels/:id/model", guard((req) => {
     const id = pid(req.params.id);
-    if (!storage.getState().parcels.some((p) => p.id === id)) throw httpError(404, "Parcela não encontrada.");
+    if (!storage.getState().parcels.some((p) => p.id === id)) throw httpError(404, tr("srv_routes.parcela_nao_encontrada"));
     storage.clearParcelModel(id);
     return { ok: true };
   }));
@@ -282,15 +283,15 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.put("/api/allocations", (req, res) => {
     const { monthId, parcelId, mode, value, included } = req.body ?? {};
     const v = Number(value);
-    if (!Number.isFinite(v) || v < 0) return res.status(400).json({ message: "Valor inválido." });
-    if (mode !== "fixo" && mode !== "percentagem") return res.status(400).json({ message: "Modo inválido." });
+    if (!Number.isFinite(v) || v < 0) return res.status(400).json({ message: tr("srv_routes.valor_invalido") });
+    if (mode !== "fixo" && mode !== "percentagem") return res.status(400).json({ message: tr("srv_routes.modo_invalido") });
     res.json(storage.setAllocation(pid(monthId), pid(parcelId), String(mode), v, included === undefined ? undefined : included ? 1 : 0));
   });
 
   /** Distribuição planeada de uma parcela mensal por plataformas (EVO-03). */
   app.put("/api/months/:monthId/parcels/:parcelId/distribution", (req, res) => {
     const lines = Array.isArray(req.body?.lines) ? req.body.lines : null;
-    if (!lines) return res.status(400).json({ message: "Linhas em falta." });
+    if (!lines) return res.status(400).json({ message: tr("srv_routes.linhas_em_falta") });
     res.json(storage.setDistribution(pid(req.params.monthId), pid(req.params.parcelId), lines));
   });
 
@@ -306,16 +307,16 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     let typeId: number | null = null;
     if (b.typeId != null && b.typeId !== "") {
       const t = storage.getState().txTypes.find((x) => x.id === Number(b.typeId));
-      if (!t) return res.status(400).json({ message: "Tipo de movimento inexistente" });
+      if (!t) return res.status(400).json({ message: tr("srv_routes.tipo_de_movimento_inexistente") });
       typeId = t.id;
       // a natureza do tipo personalizado decide o comportamento base (cálculos inalterados)
       b.type = ({ despesa: "expense", entrada: "contribution", transferencia: "transfer", ajuste: "withdrawal" } as any)[t.nature];
     }
     if (!TX_TYPES.has(b.type)) {
-      return res.status(400).json({ message: "Tipo de movimento inválido" });
+      return res.status(400).json({ message: tr("srv_routes.tipo_de_movimento_invalido") });
     }
     if (b.type === "transfer" && (!b.parcelId || !b.targetParcelId)) {
-      return res.status(400).json({ message: "Transferência exige origem e destino" });
+      return res.status(400).json({ message: tr("srv_routes.transferencia_exige_origem_e_destino") });
     }
     res.json(
       storage.createTransaction({
@@ -335,7 +336,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.patch("/api/transactions/:id", (req, res) => {
     const b = req.body ?? {};
     if (b.type && !TX_TYPES.has(b.type)) {
-      return res.status(400).json({ message: "Tipo de movimento inválido" });
+      return res.status(400).json({ message: tr("srv_routes.tipo_de_movimento_invalido") });
     }
     const allowed = ["date", "value", "parcelId", "targetParcelId", "category", "note", "type", "monthId"];
     const patch: any = {};
@@ -350,7 +351,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const count = storage.transaction(() => {
       const have = new Set(storage.getState().transactions.map((t) => t.id));
       const missing = ids.filter((i) => !have.has(i));
-      if (missing.length) throw httpError(404, `${missing.length} movimento(s) já não existem. Atualiza a lista.`);
+      if (missing.length) throw httpError(404, tr("srv_routes.length_movimento_s_ja_nao_existem_atua", { length: missing.length }));
       for (const id of ids) {
         if (b.action === "delete") storage.deleteTransaction(id);
         else {
@@ -375,7 +376,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   evo8.installGuards();
   registerOffline(app);
   const h = (fn: (req: any) => any) => (req: any, res: any) => {
-    try { res.json(fn(req) ?? { ok: true }); } catch (e: any) { res.status(e.status ?? 500).json({ message: e.status ? e.message : "Erro interno." }); }
+    try { res.json(fn(req) ?? { ok: true }); } catch (e: any) { res.status(e.status ?? 500).json({ message: e.status ? e.message : tr("srv_routes.erro_interno") }); }
   };
   app.get("/api/app-info", h(() => ({ version: evo8.APP_VERSION, environment: evo8.ENV_NAME, schemaVersion: SCHEMA_VERSION })));
   app.get("/api/verify", h(() => evo8.verifyData()));
@@ -489,8 +490,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           "Valor Disponível": round2(c.available),
         };
         for (const p of parcels) row[p.name] = round2(c.byParcel[p.id] ?? 0);
-        row["Valor Restante"] = round2(c.remaining);
-        row["Taxa de Poupança"] = round2(c.savingsRate * 100);
+        row[tr("srv_routes.valor_restante")] = round2(c.remaining);
+        row[tr("srv_routes.taxa_de_poupanca")] = round2(c.savingsRate * 100);
         rows.push(row);
       }
       const ws = XLSX.utils.json_to_sheet(rows);
@@ -528,38 +529,38 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     for (const k of colls) {
       const arr = body[k];
       if (arr === undefined) continue;
-      if (!Array.isArray(arr) || arr.length > 100000) return `Coleção "${k}" inválida.`;
-      for (const x of arr) if (!x || typeof x !== "object" || !isNum(x.id)) return `Coleção "${k}" contém registos sem id numérico.`;
+      if (!Array.isArray(arr) || arr.length > 100000) return tr("srv_routes.colecao_k_invalida", { k: k });
+      for (const x of arr) if (!x || typeof x !== "object" || !isNum(x.id)) return tr("srv_routes.colecao_k_contem_registos_sem_id_numer", { k: k });
     }
-    for (const m of body.months) if (!isNum(m.year) || !isNum(m.month) || m.month < 1 || m.month > 12) return "Mês com ano/mês inválido.";
+    for (const m of body.months) if (!isNum(m.year) || !isNum(m.month) || m.month < 1 || m.month > 12) return tr("srv_routes.mes_com_ano_mes_invalido");
     // as mesmas regras das rotas normais: um backup editado à mão não passa por cima dos limites
     for (const m of body.months) {
       const r = monthPatchSchema.safeParse(m);
-      if (!r.success) return `Mês ${m.month}/${m.year} inválido: ${issueMessage(r.error)}`;
+      if (!r.success) return tr("srv_routes.mes_month_year_invalido_v3", { month: m.month, year: m.year, v3: issueMessage(r.error) });
     }
     for (const p of body.parcels) {
       const r = parcelPatchSchema.safeParse(p);
-      if (!r.success) return `Parcela "${String(p?.name ?? p?.id)}" inválida: ${issueMessage(r.error)}`;
+      if (!r.success) return tr("srv_routes.parcela_v1_invalida_v2", { v1: String(p?.name ?? p?.id), v2: issueMessage(r.error) });
     }
-    for (const a of body.allocations ?? []) if (!["fixo", "percentagem"].includes(a.mode) || !isNum(a.value)) return "Alocação inválida.";
+    for (const a of body.allocations ?? []) if (!["fixo", "percentagem"].includes(a.mode) || !isNum(a.value)) return tr("srv_routes.alocacao_invalida");
     for (const t of body.transactions ?? []) {
-      if (!["expense", "transfer", "withdrawal", "contribution"].includes(t.type) || !isNum(t.value) || !isDate(t.date)) return "Movimento inválido.";
-      if (t.value <= 0) return "Movimento com valor igual ou inferior a zero.";
+      if (!["expense", "transfer", "withdrawal", "contribution"].includes(t.type) || !isNum(t.value) || !isDate(t.date)) return tr("srv_routes.movimento_invalido");
+      if (t.value <= 0) return tr("srv_routes.movimento_com_valor_igual_ou_inferior_");
     }
-    for (const l of body.allocationPlatforms ?? []) if (!["fixo", "percentagem"].includes(l.mode) || !isNum(l.value) || l.value < 0) return "Distribuição por plataforma inválida.";
+    for (const l of body.allocationPlatforms ?? []) if (!["fixo", "percentagem"].includes(l.mode) || !isNum(l.value) || l.value < 0) return tr("srv_routes.distribuicao_por_plataforma_invalida");
     for (const x of body.allocationAssets ?? []) {
-      if (typeof x.name !== "string" || !x.name.trim() || !isNum(x.percent) || x.percent <= 0 || x.percent > 100) return "Ativo inválido.";
+      if (typeof x.name !== "string" || !x.name.trim() || !isNum(x.percent) || x.percent <= 0 || x.percent > 100) return tr("srv_routes.ativo_invalido");
     }
-    for (const x of body.subgoals ?? []) if (typeof x.name !== "string" || !x.name.trim() || !/^[A-Z]{3}$/.test(String(x.currency))) return "Submeta inválida.";
+    for (const x of body.subgoals ?? []) if (typeof x.name !== "string" || !x.name.trim() || !/^[A-Z]{3}$/.test(String(x.currency))) return tr("srv_routes.submeta_invalida");
     for (const e of body.goalEntries ?? []) {
-      if (!["inicial", "ajuste"].includes(e.kind) || !isNum(e.amount) || !isDate(e.date)) return "Saldo/ajuste inválido.";
+      if (!["inicial", "ajuste"].includes(e.kind) || !isNum(e.amount) || !isDate(e.date)) return tr("srv_routes.saldo_ajuste_invalido");
     }
-    for (const l of body.contributionLinks ?? []) if (!isNum(l.amount) || l.amount <= 0) return "Atribuição inválida.";
+    for (const l of body.contributionLinks ?? []) if (!isNum(l.amount) || l.amount <= 0) return tr("srv_routes.atribuicao_invalida");
     for (const r of body.fxRates ?? []) {
-      if (!/^[A-Z]{3}$/.test(String(r.fromCurrency)) || !/^[A-Z]{3}$/.test(String(r.toCurrency)) || !isDate(r.date)) return "Taxa de conversão inválida.";
+      if (!/^[A-Z]{3}$/.test(String(r.fromCurrency)) || !/^[A-Z]{3}$/.test(String(r.toCurrency)) || !isDate(r.date)) return tr("srv_routes.taxa_de_conversao_invalida");
     }
     for (const v of body.valuations ?? []) {
-      if (!isDate(v.date) || !isNum(v.value) || v.value < 0) return "Valor de carteira inválido.";
+      if (!isDate(v.date) || !isNum(v.value) || v.value < 0) return tr("srv_routes.valor_de_carteira_invalido");
     }
     return null;
   }
@@ -573,33 +574,33 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const pTypeIds = ids(body.parcelTypes);
     const tTypeIds = ids(body.txTypes);
     for (const l of body.parcelPlatforms ?? []) {
-      if (!parcelIds.has(l.parcelId) || !platformIds.has(l.platformId)) return "Backup com ligação parcela/plataforma inválida.";
+      if (!parcelIds.has(l.parcelId) || !platformIds.has(l.platformId)) return tr("srv_routes.backup_com_ligacao_parcela_plataforma_");
     }
-    for (const p of body.parcels ?? []) if (p.typeId != null && !pTypeIds.has(p.typeId)) return `Parcela "${p.name}" refere um tipo inexistente.`;
+    for (const p of body.parcels ?? []) if (p.typeId != null && !pTypeIds.has(p.typeId)) return tr("srv_routes.parcela_name_refere_um_tipo_inexistent", { name: p.name });
     for (const t of body.transactions ?? []) {
-      if (t.typeId != null && !tTypeIds.has(t.typeId)) return "Movimento com tipo inexistente.";
-      if (!monthIds.has(t.monthId)) return "Movimento com mês inexistente.";
+      if (t.typeId != null && !tTypeIds.has(t.typeId)) return tr("srv_routes.movimento_com_tipo_inexistente");
+      if (!monthIds.has(t.monthId)) return tr("srv_routes.movimento_com_mes_inexistente");
     }
-    for (const a of body.allocations ?? []) if (!monthIds.has(a.monthId) || !parcelIds.has(a.parcelId)) return "Alocação com referência inválida.";
+    for (const a of body.allocations ?? []) if (!monthIds.has(a.monthId) || !parcelIds.has(a.parcelId)) return tr("srv_routes.alocacao_com_referencia_invalida");
     const subIds = ids(body.subgoals);
     const txIds = ids(body.transactions);
-    for (const sg of body.subgoals ?? []) if (!parcelIds.has(sg.parcelId)) return "Submeta com meta inexistente.";
+    for (const sg of body.subgoals ?? []) if (!parcelIds.has(sg.parcelId)) return tr("srv_routes.submeta_com_meta_inexistente");
     for (const e of body.goalEntries ?? []) {
-      if (!parcelIds.has(e.parcelId) || (e.subgoalId != null && !subIds.has(e.subgoalId))) return "Saldo/ajuste com referência inválida.";
+      if (!parcelIds.has(e.parcelId) || (e.subgoalId != null && !subIds.has(e.subgoalId))) return tr("srv_routes.saldo_ajuste_com_referencia_invalida");
     }
     for (const l of body.contributionLinks ?? []) {
-      if (!subIds.has(l.subgoalId) || !txIds.has(l.transactionId)) return "Atribuição a submeta com referência inválida.";
+      if (!subIds.has(l.subgoalId) || !txIds.has(l.transactionId)) return tr("srv_routes.atribuicao_a_submeta_com_referencia_in");
     }
-    for (const r of body.fxRates ?? []) if (!(Number(r.rate) > 0)) return "Taxa de conversão inválida (tem de ser positiva).";
-    for (const v of body.valuations ?? []) if (!parcelIds.has(v.parcelId)) return "Valor de carteira com parcela inexistente.";
+    for (const r of body.fxRates ?? []) if (!(Number(r.rate) > 0)) return tr("srv_routes.taxa_de_conversao_invalida_tem_de_ser_");
+    for (const v of body.valuations ?? []) if (!parcelIds.has(v.parcelId)) return tr("srv_routes.valor_de_carteira_com_parcela_inexiste");
     const allocIds = ids(body.allocations);
     for (const l of body.allocationPlatforms ?? []) {
-      if (!allocIds.has(l.allocationId) || !platformIds.has(l.platformId)) return "Distribuição por plataforma com referência inválida.";
+      if (!allocIds.has(l.allocationId) || !platformIds.has(l.platformId)) return tr("srv_routes.distribuicao_por_plataforma_com_refere");
     }
     const platOf = new Map((body.allocationPlatforms ?? []).map((l: any) => [`${l.allocationId}:${l.platformId}`, 1]));
     for (const x of body.allocationAssets ?? []) {
-      if (!platOf.has(`${x.allocationId}:${x.platformId}`)) return "Distribuição por ativos sem plataforma correspondente.";
-      if (!(Number(x.percent) > 0 && Number(x.percent) <= 100)) return "Percentagem de ativo inválida.";
+      if (!platOf.has(`${x.allocationId}:${x.platformId}`)) return tr("srv_routes.distribuicao_por_ativos_sem_plataforma");
+      if (!(Number(x.percent) > 0 && Number(x.percent) <= 100)) return tr("srv_routes.percentagem_de_ativo_invalida");
     }
     return null;
   }
@@ -608,12 +609,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.post("/api/import/preview", (req, res) => {
     const body = req.body;
     if (!body || !Array.isArray(body.months) || !Array.isArray(body.parcels)) {
-      return res.status(400).json({ message: "Ficheiro de backup inválido: faltam meses ou parcelas" });
+      return res.status(400).json({ message: tr("srv_routes.ficheiro_de_backup_invalido_faltam_mes") });
     }
     const schemaVersion = Number(body.schemaVersion ?? body.version ?? 1);
     if (!Number.isFinite(schemaVersion) || schemaVersion > SCHEMA_VERSION) {
       return res.status(400).json({
-        error: `Versão do backup (${schemaVersion}) mais recente do que a aplicação suporta (${SCHEMA_VERSION}).`,
+        error: tr("srv_routes.versao_do_backup_schemaversion_mais_re", { schemaVersion: schemaVersion, SCHEMA_VERSION: SCHEMA_VERSION }),
       });
     }
     const refErr = validateBackupShape(body) ?? validateBackupRefs(body);
@@ -645,11 +646,11 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.post("/api/import", (req, res) => {
     const body = req.body;
     if (!body || !Array.isArray(body.months) || !Array.isArray(body.parcels)) {
-      return res.status(400).json({ message: "Ficheiro de backup inválido" });
+      return res.status(400).json({ message: tr("srv_routes.ficheiro_de_backup_invalido") });
     }
     const importVersion = Number(body.schemaVersion ?? body.version ?? 1);
     if (!Number.isFinite(importVersion) || importVersion > SCHEMA_VERSION) {
-      return res.status(400).json({ message: `Versão do backup (${importVersion}) mais recente do que a aplicação suporta (${SCHEMA_VERSION}).` });
+      return res.status(400).json({ message: tr("srv_routes.versao_do_backup_importversion_mais_re", { importVersion: importVersion, SCHEMA_VERSION: SCHEMA_VERSION }) });
     }
     const refErr = validateBackupShape(body) ?? validateBackupRefs(body);
     if (refErr) return res.status(400).json({ message: refErr });
@@ -695,7 +696,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       categories: body.categories ?? [],
       });
     } catch (e: any) {
-      return res.status(400).json({ message: `Restauro falhou e nada foi alterado: ${e.message}` });
+      return res.status(400).json({ message: tr("srv_routes.restauro_falhou_e_nada_foi_alterado_me", { message: e.message }) });
     }
     storage.updateSettings({ lastRestoreAt: new Date().toISOString() });
     res.json(publicState(storage.getState()));

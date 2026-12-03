@@ -1,0 +1,889 @@
+import { ArchitectureDiagram, CODE, H3, KBD, OL, P, UL, type HelpSection } from "@/lib/help-content";
+
+/**
+ * English version of the help articles. Same slugs, same order and same groups as `HELP_SECTIONS` (the groups keep the
+ * Portuguese identifier; the page translates them). Keep both in step when an article changes.
+ */
+export const HELP_SECTIONS_EN: HelpSection[] = [
+  {
+    slug: "comecar-rapidamente",
+    title: "Getting started",
+    group: "Introdução",
+    keywords: ["first month", "create month", "quick guide", "setup"],
+    body: (
+      <>
+        <P>The recommended sequence to set up your first month in the app.</P>
+        <OL>
+          <li>Open <KBD>Months</KBD> and create or choose the month to work on.</li>
+          <li>Enter the income and deductions; check the available net amount shown.</li>
+          <li>Record expenses by category in the <KBD>Monthly plan</KBD> menu, under <KBD>Transactions</KBD>, or use the split by parcels for the aggregated model.</li>
+          <li>Distribute the money across the parcels, if it applies (savings, investment, etc.).</li>
+          <li>Check the <em>unallocated</em> amount and decide whether it should stay available or be allocated to a parcel.</li>
+          <li>Look at <KBD>Home</KBD> and review the alerts, the savings rate and the progress of your goals.</li>
+          <li>Export a JSON backup regularly in <KBD>Settings, Backups and import tab</KBD>.</li>
+        </OL>
+        <P>All the content of this page is generic — it does not reflect personal data entered in the app.</P>
+      </>
+    ),
+  },
+  {
+    slug: "visao-geral",
+    title: "Overview",
+    group: "Introdução",
+    keywords: ["purpose", "monthly flow", "parcels", "net worth"],
+    body: (
+      <>
+        <P>
+          Personal Salary Management helps you plan and follow how your monthly net income is split between
+          spending, savings and investment, month by month.
+        </P>
+        <H3>Three separate ideas</H3>
+        <UL>
+          <li><strong>Monthly flow</strong> — the salary and deductions of a specific month, and the net amount available as a result.</li>
+          <li><strong>Parcels</strong> — destinations for the available money (e.g. Emergency Funds, ETFs, Monthly Spending), each with an allocation rule (fixed or percentage) and, optionally, a goal.</li>
+          <li><strong>Net worth</strong> — the <KBD>Portfolio</KBD> page shows how what was allocated to each parcel has grown over time, not just in the current month.</li>
+        </UL>
+        <P>
+          Since the version with individual transactions, each month can keep using only aggregated allocations
+          (the historical model) or record expenses and contributions as individual entries with a category,
+          date and note — both models coexist and are added together in the month's reconciliation.
+        </P>
+      </>
+    ),
+  },
+  {
+    slug: "como-funciona",
+    title: "How the app works",
+    group: "Introdução",
+    keywords: ["architecture", "diagram", "server", "database", "sqlite", "offline", "backup", "security"],
+    body: (
+      <>
+        <P>
+          The app is a single piece: the server delivers the screen you see and keeps the data in a SQLite database.
+          It does not use external services for your data.
+        </P>
+        <ArchitectureDiagram />
+        <H3>The path of a change</H3>
+        <OL>
+          <li>When it opens, the interface asks the server for the whole state and works out the totals, charts and goals on screen.</li>
+          <li>When you save something (an expense, a month, a balance), the interface sends a request to the server.</li>
+          <li>The server checks the access code, validates the request and only then saves it. If something is wrong, it returns a message and saves nothing.</li>
+          <li>Once saved, the interface asks for the state again and updates the screen.</li>
+        </OL>
+        <H3>Without a connection</H3>
+        <P>
+          With the offline copy on (<KBD>Settings</KBD>), changes made without a connection wait in a queue encrypted with your access code.
+          When the connection returns they are sent in a batch; if there are conflicts, the app asks you to review them before applying.
+        </P>
+        <H3>Protection and copies</H3>
+        <UL>
+          <li>The access code is stored only as a fingerprint and the number of wrong attempts is limited.</li>
+          <li>Requests that change data are validated on the server, which refuses fields it does not know.</li>
+          <li>The server makes automatic copies of the database (by default one a day, keeping the last seven). They only protect you if the copies folder survives republishing.</li>
+          <li>Export a JSON backup regularly in <KBD>Settings, Backups and import tab</KBD>. It is the copy you keep outside the app.</li>
+        </UL>
+      </>
+    ),
+  },
+  {
+    slug: "painel",
+    title: "Home",
+    group: "Áreas da aplicação",
+    keywords: ["kpi", "dashboard", "charts", "alerts", "period", "comparison"],
+    body: (
+      <>
+        <P>Home summarises the period selected in the filter (month, year, custom range or preset).</P>
+        <H3>KPIs</H3>
+        <UL>
+          <li><strong>Total net</strong> — the sum of the net salary of all the months in the filtered period.</li>
+          <li><strong>Monthly average</strong> — total net divided by the number of months in the period.</li>
+          <li><strong>Savings rate</strong> — see <a href="#formulas-e-calculos" className="underline underline-offset-2">Formulas and calculations</a>.</li>
+          <li><strong>Spending</strong> — the sum of the amounts allocated/entered to the "spending" type parcel in the period. You can click it: it opens a page with the individual transactions that make up the amount.</li>
+          <li><strong>Effective tax burden</strong> — total deductions (IRS + Social Security) divided by total gross income.</li>
+          <li><strong>Unallocated</strong> — see the formula in <a href="#formulas-e-calculos" className="underline underline-offset-2">Formulas and calculations</a>. You can click it to look into the transactions of the period.</li>
+        </UL>
+        <H3>Comparison with the previous period</H3>
+        <P>
+          Whenever the filtered period has an equivalent period immediately before it with the same number of
+          months (e.g. "last 3 months" is compared with the 3 months before those), the net, savings rate
+          and spending KPIs show the percentage change, with an arrow for up or down.
+        </P>
+        <H3>Alerts</H3>
+        <P>
+          An alert appears whenever the "unallocated" amount of a month is negative — that is, more was allocated
+          or spent than was available in that month.
+        </P>
+        <H3>"Parcels in the period" chart</H3>
+        <P>Each row of the table can be clicked and opens the individual transactions of that parcel in the filtered period.</P>
+        <H3>Goals and sub-goals</H3>
+        <P>In the Goals card, nothing is selected at first: choose a goal to see its pace and sub-goals; click it again to close the detail. Opening a goal does not open the others.</P>
+        <P>Sub-goals show the amount saved, the target, the amount still missing and the progress, in their own currency. A warning identifies incomplete conversions; expanding or collapsing changes no data and does not duplicate the totals.</P>
+        <H3>Goal pace</H3>
+        <P>
+          When a goal has a target and a <KBD>Target date</KBD>, the Goals card compares the pace of the last 3 months with the deadline.
+          If, at that pace, the target only arrives after the deadline, a notice says in which month it arrives and how much you would need to
+          save per month to arrive on time. It also warns when there are no recent contributions or the deadline has passed. Goals off
+          pace are summarised in a strip at the top of Home. Without a target date, the goal shows only the estimated time.
+        </P>
+        <H3>Monthly and yearly comparison</H3>
+        <P>
+          It compares net pay, gross income, deductions, tax burden, spending, savings, the savings rate and the total per
+          parcel. The first button, <em>Comparison type</em>, has two options: <em>Compare with year</em> and <em>Compare with month</em>.
+        </P>
+        <UL>
+          <li><strong>Compare with year:</strong> the second button lists the years first and, below them, the months of the chosen year (with <em>Select all</em> or <em>Clear selection</em>). The third button lists only the other years. The table only appears once you choose the comparison year: there is no default year.</li>
+          <li><strong>Compare with month:</strong> you choose a year, then the <em>Base (earlier)</em> months and then the <em>Comparison (later)</em> ones. The change goes from the base to the comparison; with different sizes, it compares monthly averages.</li>
+          <li><strong>Memory:</strong> your choice is kept on this device and also applies in the Budget. <em>Reset</em> goes back to the months of the filter and clears the comparison year.</li>
+        </UL>
+        <P>If none of the chosen months has a match in the comparison year, the card explains why.</P>
+        <H3>Unusual expenses</H3>
+        <P>
+          It is on the Expenses page and looks at the month chosen there. It flags categories that went well above the usual: more than twice
+          the spread of the previous 12 months, at least 1.5 times the average and above €20. A category with no spending in the previous
+          months shows as <em>New</em> from €40. At least 3 previous months with data are needed.
+        </P>
+        <H3>PDF report</H3>
+        <P>
+          The <KBD>Report</KBD> button (on Home and in the Budget) creates a PDF snapshot. Under <em>What to include</em> you choose the
+          filtered period (indicators, budget against actual, parcels and the months included) or a <strong>whole year</strong>
+          (summary against the previous year, month by month, parcels, spending by category and portfolio value). The file is created on your
+          device and the <em>Hide net worth values</em> option replaces the amounts with markers.
+        </P>
+      </>
+    ),
+  },
+  {
+    slug: "meses",
+    title: "Months",
+    group: "Áreas da aplicação",
+    keywords: ["create month", "duplicate", "finish", "edit"],
+    body: (
+      <>
+        <P>The <KBD>Months</KBD> page lists all the months recorded, with a summary of gross, deductions, net and remaining.</P>
+        <UL>
+          <li><strong>Create</strong> — the "New month" button at the top of the page.</li>
+          <li><strong>Edit</strong> — clicking a row opens the salary editor, with a summary of the split and a button to open that month's Monthly plan.</li>
+          <li><strong>Duplicate</strong> — available in each month's actions menu, it copies income and split as a starting point for the next month.</li>
+          <li><strong>Finish/review</strong> — the month's reconciliation shows the status (zero, surplus or deficit) and, when there is a relevant surplus, suggests an editable distribution before applying.</li>
+        </UL>
+      </>
+    ),
+  },
+  {
+    slug: "rendimentos-e-descontos",
+    title: "Income and deductions",
+    group: "Áreas da aplicação",
+    keywords: ["gross salary", "irs", "social security", "meal allowance", "net"],
+    body: (
+      <>
+        <P>Each month stores the following income fields:</P>
+        <UL>
+          <li><strong>Base salary</strong> (<code>base</code>)</li>
+          <li><strong>Extra pay</strong> (<code>extraordinaria</code>)</li>
+          <li><strong>Other income subject to IRS and SS</strong> (<code>outrosIrsSs</code>)</li>
+          <li><strong>Other income subject to IRS only</strong> (<code>outrosIrs</code>)</li>
+          <li><strong>Exempt income</strong> (<code>isentos</code>)</li>
+        </UL>
+        <P>
+          Deductions (Social Security and IRS) can be worked out automatically from configurable rates,
+          or entered by hand when the month's mode is "manual". The meal allowance is daily and can,
+          optionally, count towards the available amount to split (configurable in Settings).
+        </P>
+      </>
+    ),
+  },
+  {
+    slug: "despesas-e-categorias",
+    title: "Expenses and categories",
+    group: "Áreas da aplicação",
+    keywords: ["category", "monthly budget", "essential", "transactions", "transaction"],
+    body: (
+      <>
+        <P>
+          Categories are created in <KBD>Settings</KBD> or directly on the <KBD>Budget</KBD> page,
+          with a name, a monthly budget and an essential/non-essential mark.
+        </P>
+        <P>
+          When you record a transaction of the "Expense" type in a month, you can choose an existing category from the
+          list or type a free one. Categories marked as essential count towards the average essential spending
+          used in the emergency reserve runway.
+        </P>
+      </>
+    ),
+  },
+  {
+    slug: "parcelas-e-metas",
+    title: "Parcels and goals",
+    group: "Áreas da aplicação",
+    keywords: ["allocation", "goal", "progress", "forecast"],
+    body: (
+      <>
+        <P>
+          Each parcel has a type (spending, savings or investment), a default allocation rule
+          (fixed amount or percentage of the available amount) and, optionally, a target amount and a target date.
+        </P>
+        <P>
+          A parcel's accumulated amount is the sum of everything allocated to it over the months (the history).
+          If you set a starting balance, it becomes: starting balance + contributions from the reference date's month
+          (inclusive) + contributions and withdrawals recorded since that date + adjustments. Without a starting balance, the
+          value is still exactly the history. Progress shows the accumulated amount as a percentage of the
+          goal set. The details are in &quot;Platforms, distribution and advanced goals&quot;.
+        </P>
+      </>
+    ),
+  },
+  {
+    slug: "plataformas-e-metas-avancadas",
+    title: "Platforms, distribution and advanced goals",
+    group: "Áreas da aplicação",
+    keywords: ["platform", "distribute", "assets", "starting balance", "adjustment", "sub-goal", "currency", "rate", "expenses"],
+    body: (
+      <>
+        <H3>Catalogue of platforms and types</H3>
+        <P>
+          In Organise you create, rename, archive and delete platforms (Platforms) and custom parcel and transaction types (Types). Names are
+          unique regardless of capital letters, accents or extra spaces. A platform in use can only be archived: it stays
+          in the history but stops appearing in new selections. Custom types inherit the base behaviour
+          (spending, savings, investment; expense, money in, transfer, adjustment), so the indicators do not change.
+        </P>
+        <H3>Assistant</H3>
+        <P>
+          The round button in the corner of the screen opens the assistant. Choose a task and answer the questions: type amounts like 1450 or 12.99, and dates like 22/11 or
+          22/11/2026 (or use &quot;Today&quot; and &quot;Yesterday&quot;). Before saving it shows an &quot;I am going to record…&quot; card with what will happen; it only saves when you press
+          Confirm. Esc closes the assistant. If you do not want it, turn it off in Settings › Features.
+        </P>
+        <H3>AI assistant (optional)</H3>
+        <P>
+          If the server has an Anthropic API key and you turn on &quot;AI assistant&quot; in Settings › Features, the assistant gets a box where you can write sentences
+          like &quot;I spent 40 on groceries yesterday&quot;. The sentence, today's date and the names of the categories leave the app for Anthropic; your amounts and balances never do. The AI only fills in the
+          fields: the confirmation card is the same and nothing is saved unless you confirm. There is a limit of 50 requests a day. How to turn it on: <KBD>docs/ASSISTENTE-IA.md</KBD>.
+        </P>
+        <H3>Splitting the salary across parcels</H3>
+        <P>
+          In the Monthly plan menu, the summary shows the available amount, a bar with the weight of each parcel and what is left to distribute (in green, &quot;All distributed&quot;).
+          Each parcel has an &quot;takes part this month&quot; switch: if it is left out, it does not count, but the amount is kept for when it comes back.
+          Adjust with − and + or by typing, in € or in %. &quot;Distribute what is left&quot; shows the result before applying (all to one parcel, or in proportion).
+        </P>
+        <H3>Template for new months</H3>
+        <P>
+          &quot;Save as template&quot; keeps, per parcel, whether it takes part, the amount, the platforms and the assets of the open month. A new month is born with the template applied;
+          &quot;Apply template&quot; also restores it in an existing month (it asks for confirmation if the month already has a split). A duplicated month copies the source month, not the template.
+        </P>
+        <H3>Detail by platform (month)</H3>
+        <P>
+          In each parcel, &quot;Detail by platform&quot; (optional) splits a parcel's amount across
+          platforms, by amount (€) or by percentage, never both at the same time. Without rows, the whole amount stays in the
+          parcel; a partial distribution shows the remainder; exceeding the total blocks saving. In percentage, the
+          amounts are recalculated when the parcel changes; in amount, reducing the parcel below the sum requires fixing it first.
+          Rounding in cents by running total: distributed + remaining = total.
+        </P>
+        <H3>Distribution by assets</H3>
+        <P>
+          Inside each distributed platform you can list assets or classes with a name, percentage and note. The amount is
+          calculated on the platform's amount and cannot be edited. The sum cannot exceed 100%; what is missing stays
+          undistributed. There is no price, quantity or quote.
+        </P>
+        <H3>Goal, sub-goals, history and settings</H3>
+        <P>In Parcels and goals, choose a parcel from the list. The detail has four tabs:</P>
+        <UL>
+          <li><strong>Goal:</strong> accumulated amount (what you put in), goal and target date, progress and where the total comes from. &quot;Record money in/out&quot; and &quot;Record market value&quot; buttons.</li>
+          <li><strong>Money in/out:</strong> money that came in or went out outside the monthly split; it changes the accumulated amount. &quot;Correct total&quot; records the difference to the total you type. &quot;Transfer&quot; moves money between the main goal and a sub-goal (in the same currency) without changing the total.</li>
+          <li><strong>Market value:</strong> what the parcel is worth on a date (e.g. the broker balance). It does not change the accumulated amount; it shows the gain or loss against what you put in up to that date. It also appears in the Portfolio.</li>
+          <li><strong>Sub-goals:</strong> parts of the parcel with their own balance, marked as Target (e.g. House) or Platform (e.g. XTB), with a currency, target and deadline. Monthly allocations stay in &quot;undistributed&quot; until you transfer them. Contributions and withdrawals from Expenses can be split across sub-goals.</li>
+          <li><strong>Currencies:</strong> for a sub-goal in another currency, the rate (1 currency = rate × euros) appears next to it, with &quot;update&quot;. Without a rate, the sub-goal is left out of the total, which is marked as incomplete.</li>
+          <li><strong>History:</strong> starting balance, money in, money out and market values of the parcel, from newest to oldest. The pencil edits amount, date and note; the bin removes.</li>
+          <li><strong>Settings:</strong> name, colour, type, split rule, platforms and starting balance (what was already there before a date: the month of that date and the following ones count as new). Archive and Delete are here.</li>
+        </UL>
+        <P>These distributions and balances are planning: they do not create transactions or positions in the Portfolio.</P>
+        <H3>Expenses by month and day</H3>
+        <P>
+          The Expenses menu shows the month's transactions grouped by day, with daily and monthly totals. It is the same list as in
+          Months: editing in one view updates the other. Changing the date moves the record to the right month (the month must exist).
+          The total includes expenses and withdrawals and leaves out transfers and contributions. Refunds are not offset automatically.
+        </P>
+      </>
+    ),
+  },
+  {
+    slug: "orcamento-e-alertas",
+    title: "Budget and alerts",
+    group: "Áreas da aplicação",
+    keywords: ["actual", "deviation", "alert threshold"],
+    body: (
+      <>
+        <P>
+          The "Budget vs. actual by category" table compares the monthly budget set in each
+          category with the actual sum of the expenses of that category in the filtered period.
+        </P>
+        <UL>
+          <li><strong>Budget</strong> — the monthly amount set on the category.</li>
+          <li><strong>Actual</strong> — the sum of the expenses with that category in the period.</li>
+          <li><strong>Deviation</strong> — actual minus budget, in euros and as a percentage.</li>
+          <li><strong>Alert</strong> — flagged when the percentage deviation reaches or exceeds the configured threshold (10% by default).</li>
+        </UL>
+        <P>To look into a deviation, use the transactions page for the period, which opens when you click the Spending or Unallocated card on Home, or a parcel.</P>
+        <H3>Monthly and yearly comparison</H3>
+        <P>
+          At the bottom, the Budget shows spending by category against the same months of the year you choose (with the change in euros and as a
+          percentage), using the choice made on Home. Categories that went beyond the usual are on the Expenses page.
+        </P>
+      </>
+    ),
+  },
+  {
+    slug: "fecho-e-planeamento",
+    title: "Closing and planning",
+    group: "Áreas da aplicação",
+    keywords: ["closing", "carry-over", "recurring", "reserves", "simulator", "csv", "check data"],
+    body: (
+      <>
+        <P>The "Closing and planning" menu brings together the monthly closing, recurring items and reserves, the goal simulator and the breakdown of totals.</P>
+        <H3>Monthly closing</H3>
+        <OL>
+          <li>Review income, expenses, distributions and pending items.</li>
+          <li>If money is left over, decide what to do with the remainder: carry it over to the next month (already chosen, as long as the next month exists and is open), top up a parcel/goal or keep it as unassigned. With no remainder, or with the month in deficit, it closes without choosing anything.</li>
+          <li>Close the month. A closed month refuses financial changes; reopen it giving the reason.</li>
+        </OL>
+        <P>The carry-over shows up in the next month as "Carry-over" and never counts as income, but it is part of what is left to distribute: the Monthly plan shows it and includes it in the available amount and in "Left to split". You can also close the month with the assistant ("Close the month").</P>
+        <H3>Recurring items and reserves</H3>
+        <UL>
+          <li>Recurring items create pending occurrences: confirming creates the expense once; ignoring removes it.</li>
+          <li>A reserve is not a paid expense. The monthly suggestion takes into account what is already reserved and the months until the deadline.</li>
+        </UL>
+        <H3>Simulator and breakdown</H3>
+        <P>The simulator uses monthly contribution, top-up, pause and deadline, with no returns, and changes no data. The breakdown shows where each accumulated amount comes from, with the source records.</P>
+        <H3>Check data and import CSV</H3>
+        <P>In Settings, Backups and import tab, "Check data" points out errors and warnings without fixing anything by itself. "Import CSV" shows a preview with errors per row and duplicates before you confirm.</P>
+        <H3>Hide amounts</H3>
+        <P>The eye icon blurs the amounts on screen. It is not access control.</P>
+      </>
+    ),
+  },
+  {
+    slug: "usar-no-telemovel",
+    title: "Using it on your phone",
+    group: "Telemóvel e offline",
+    keywords: ["iphone", "android", "bottom bar", "split amounts", "touch", "small screen"],
+    body: (
+      <>
+        <P>On a phone, the main navigation sits in a bar at the bottom of the screen, within reach of your thumb.</P>
+        <H3>Bottom bar</H3>
+        <UL>
+          <li><KBD>Home</KBD>, <KBD>Months</KBD>, <KBD>Monthly plan</KBD> and <KBD>Expenses</KBD> open the matching area directly; the active tab is highlighted.</li>
+          <li><KBD>More</KBD> opens the other areas: Closing and planning, Parcels and goals, Portfolio, Budget, Settings and this help.</li>
+          <li>A warning dot appears on <KBD>More</KBD> when there are changes saved only on this device, or a conflict to review.</li>
+          <li>The bar hides while the keyboard is open, so it does not cover the field you are editing.</li>
+        </UL>
+        <H3>Splitting amounts by month</H3>
+        <OL>
+          <li>In <KBD>Months</KBD>, tap <KBD>Split amounts</KBD> on the month's card.</li>
+          <li>The window opens directly on the split, full screen. The summary of available, allocated and remaining is always visible.</li>
+          <li>Each parcel is a card with its full name, the mode (fixed amount, percentage or remainder), the amount and the calculated sum.</li>
+          <li>The split values are saved when you leave each field. The distribution by platforms and assets is on the same card.</li>
+          <li>Tap <KBD>Finish</KBD> to close. A closed month does not accept changes until it is reopened.</li>
+        </OL>
+        <H3>Charts</H3>
+        <P>Tap a point on the chart to see that month's values. On a computer, just hover.</P>
+        <H3>Tablet, fields and layouts</H3>
+        <P>Forms adapt their columns to the space available in the card itself. Windows and panels respect the width and height of the screen; wide financial tables may scroll sideways inside the table, without widening the page.</P>
+        <P>The persistent side navigation appears from a screen width of 1024 px. Custom cards stack below a usable width of 900 px, without automatically changing the positions saved for the computer. Saving a layout in compact mode still applies that layout everywhere, as the notice in the editor says.</P>
+        <P>To change the arrangement, use the Edit layout button (grid icon) in the header, next to the show-amounts and theme buttons. It exists on Home, in the Portfolio and in the Budget; each card, including the top indicators, moves and resizes on its own.</P>
+      </>
+    ),
+  },
+  {
+    slug: "modo-offline",
+    title: "Offline mode and installation",
+    group: "Telemóvel e offline",
+    keywords: ["no internet", "pwa", "home screen", "install", "prepare device", "encrypted", "code"],
+    body: (
+      <>
+        <P>Once prepared, the device lets you view and edit data even without a connection.</P>
+        <H3>Preparing the device</H3>
+        <OL>
+          <li>Open the app at your own HTTPS address (the embedded preview may block offline storage).</li>
+          <li>In <KBD>Settings</KBD>, set an access code of at least 8 characters and sign in again.</li>
+          <li>In <KBD>Settings</KBD>, <KBD>Security</KBD> tab, in the <KBD>App on your phone and offline</KBD> section, tap <KBD>Prepare this device</KBD>.</li>
+          <li>In the browser menu, choose <KBD>Add to home screen</KBD> to open it like an app.</li>
+        </OL>
+        <P>Do not prepare shared devices. The local copy is encrypted and the code is asked when a new session opens.</P>
+        <H3>What works without internet</H3>
+        <UL>
+          <li>Viewing the data already downloaded and the views calculated from it.</li>
+          <li>Editing salaries and splits of open months, including platforms and assets.</li>
+          <li>Recording expenses.</li>
+        </UL>
+        <H3>What needs a connection</H3>
+        <UL>
+          <li>Creating, duplicating or deleting months; closing or reopening months.</li>
+          <li>Applying rules in bulk, changing catalogues, importing files and checking data on the server.</li>
+          <li>Other transaction types and editing existing transactions.</li>
+        </UL>
+        <P>The browser may delete local storage. Keep exporting JSON backups regularly.</P>
+      </>
+    ),
+  },
+  {
+    slug: "sincronizacao-e-conflitos",
+    title: "Sync and conflicts",
+    group: "Telemóvel e offline",
+    keywords: ["sync", "conflict", "review conflict", "queue", "duplicate", "changes to sync"],
+    body: (
+      <>
+        <P>Changes made on this device first go into an encrypted local queue and are sent to the server when the connection returns.</P>
+        <UL>
+          <li>Syncing runs by itself when the internet is back or when you return to the app. You can also tap <KBD>Sync now</KBD>.</li>
+          <li>Each batch is applied entirely or not at all. Sending it again does not duplicate expenses.</li>
+          <li>If the server data changed in the meantime, syncing stops and nothing is lost: your changes stay saved on the device.</li>
+        </UL>
+        <H3>Reviewing a conflict</H3>
+        <OL>
+          <li>Tap <KBD>Review conflict</KBD> to compare the server value with your local change.</li>
+          <li>If you like, use <KBD>Export copy</KBD> before deciding.</li>
+          <li>Tap <KBD>Apply the listed local values</KBD> to reapply only the fields shown; the other server changes are kept.</li>
+          <li>With <KBD>Cancel</KBD>, nothing is changed. Months closed in the meantime stay protected.</li>
+        </OL>
+      </>
+    ),
+  },
+  {
+    slug: "formulas-e-calculos",
+    title: "Formulas and calculations",
+    group: "Referência",
+    keywords: ["formula", "calculation", "runway", "savings rate", "tax burden"],
+    body: (
+      <>
+        <P>These are the formulas the app actually uses (they match <code>shared/calc.ts</code>).</P>
+        <H3>Gross income</H3>
+        <CODE>{`monthGross = base + extraordinaria + outrosIrsSs + outrosIrs + isentos`}</CODE>
+        <H3>Deductions (automatic mode)</H3>
+        <CODE>{`ss = (base + outrosIrsSs) × taxaSs
+irs = (base + outrosIrs) × taxaIrsBase + outrosIrsSs × taxaIrsExtra
+deductions = ss + irs`}</CODE>
+        <P>In "manual" mode, the deductions amount is entered directly and replaces this calculation.</P>
+        <H3>Net salary</H3>
+        <CODE>{`net = gross - deductions - (outrosIrs, if "exclude other IRS from net" is on)`}</CODE>
+        <H3>Available amount to split</H3>
+        <CODE>{`available = net + mealAllowance  (only if "include allowance" is on)`}</CODE>
+        <H3>Unallocated (month reconciliation)</H3>
+        <CODE>{`totalExpenses = sum(transactions of type "expense" and "withdrawal")
+totalAllocations = sum(fixed/percentage allocations) + sum(transactions of type "contribution")
+unallocated = available - totalExpenses - totalAllocations`}</CODE>
+        <P>Transfers between parcels count neither as expenses nor as allocations — they only move balance between parcels.</P>
+        <H3>Savings rate</H3>
+        <CODE>{`savingsRate = (allocated to savings + allocated to investment) / available`}</CODE>
+        <H3>Effective tax burden</H3>
+        <CODE>{`effectiveTaxBurden = totalDeductions / totalGross`}</CODE>
+        <H3>Average essential spending and runway</H3>
+        <CODE>{`averageEssentialSpending = sum(essential expenses in the last N months) / N
+runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
+        <P>N is the configurable window (3, 6 or 12 months) and the eligible balance is the sum of the parcels marked as emergency reserve.</P>
+        <H3>Incomplete months</H3>
+        <P>
+          A month with no income value filled in counts in the totals as zero, but still
+          counts towards the average unless it is excluded from the period filter.
+        </P>
+      </>
+    ),
+  },
+  {
+    slug: "dados-e-backups",
+    title: "Settings (data and backups)",
+    group: "Referência",
+    keywords: ["export", "import", "restore", "validate", "json", "excel"],
+    body: (
+      <>
+        <P>On the <KBD>Settings</KBD> page:</P>
+        <UL>
+          <li><strong>Export JSON</strong> — a complete, faithful copy of all the data, used for a full restore.</li>
+          <li><strong>Export Excel</strong> — the same information as a spreadsheet, organised by year, plus a parcels sheet.</li>
+          <li><strong>Import/Restore</strong> — loads a JSON file exported earlier and replaces the current data after confirmation.</li>
+          <li><strong>Validate</strong> — checks the structure of a file before restoring, without changing data.</li>
+        </UL>
+        <P>
+          It is recommended to export a JSON backup after relevant changes and always before importing
+          new data. Keep your exports in a private, protected place — the file contains all of your
+          financial data as plain text.
+        </P>
+      </>
+    ),
+  },
+  {
+    slug: "privacidade-e-seguranca",
+    title: "Privacy and security",
+    group: "Referência",
+    keywords: ["access code", "session", "security"],
+    body: (
+      <>
+        <P>
+          The app is a private space: the data lives only on this instance and is not shared
+          with third parties by the app.
+        </P>
+        <UL>
+          <li>The access code protects entry to the app session, but <strong>does not replace independent backups</strong> — a forgotten code cannot be recovered without access to the Settings page while already signed in.</li>
+          <li>The code is asked every time the app is opened; it can be changed in <KBD>Settings, Backups and import tab</KBD>.</li>
+          <li>This documentation never includes access codes, personal values, real examples or imported data.</li>
+          <li>Keep backup exports only in private, protected places (not in public shares or unencrypted email).</li>
+        </UL>
+      </>
+    ),
+  },
+  {
+    slug: "perguntas-frequentes",
+    title: "Frequently asked questions",
+    group: "Referência",
+    keywords: ["faq", "questions", "error"],
+    body: (
+      <>
+        <H3>The "unallocated" amount is negative. What does it mean?</H3>
+        <P>More was spent or allocated than the amount available in that month. Review the expenses and allocations of that month, or adjust the split.</P>
+        <H3>Why can the savings rate go above 100%?</H3>
+        <P>It happens when the amount allocated to savings/investment in the period exceeds the available amount of that period — usually through transfers of accumulated balance from earlier months.</P>
+        <H3>Old months have no individual transactions in the drill-down. Is that an error?</H3>
+        <P>No. Months created before the individual transactions feature are still represented only by aggregated allocations per parcel, with no transaction detail — by design, so as not to change historical data retroactively.</P>
+        <H3>How do I fix a value of a past month?</H3>
+        <P>Open the month in <KBD>Months</KBD> and edit the salary, split or transaction fields directly. There is no block on editing past months.</P>
+      </>
+    ),
+  },
+  {
+    slug: "glossario",
+    title: "Glossary",
+    group: "Referência",
+    keywords: ["definitions", "terms"],
+    body: (
+      <>
+        <UL>
+          <li><strong>Available net</strong> — net salary, plus meal allowance if configured to count.</li>
+          <li><strong>Unallocated</strong> — the part of the available amount that has not been spent or allocated to any parcel that month; it can be negative.</li>
+          <li><strong>Allocation</strong> — the rule that sets how much of each month goes to a parcel, as a fixed amount or a percentage of the available amount.</li>
+          <li><strong>Parcel</strong> — a destination for the money (e.g. Emergency Funds, ETFs); it has a type (spending/savings/investment) and can have a goal.</li>
+          <li><strong>Essential expense</strong> — an expense whose category is marked as essential in Settings; used in the runway calculation.</li>
+          <li><strong>Savings rate</strong> — the percentage of the available amount that was allocated to savings or investment.</li>
+          <li><strong>Runway</strong> — the number of months the emergency reserve balance would cover, at the average pace of essential spending.</li>
+        </UL>
+      </>
+    ),
+  },
+  {
+    slug: "notas-de-versao",
+    title: "Release notes",
+    group: "Referência",
+    keywords: ["changelog", "version", "news"],
+    body: (
+      <>
+        <H3>1.47.0</H3>
+        <UL>
+          <li>The help articles and the server messages are now also available in English. Choose the language in Settings › Appearance or with the PT | EN buttons on the sign-in screen.</li>
+        </UL>
+        <H3>1.46.0</H3>
+        <UL>
+          <li>In English, amounts now appear as «€1,255.00», dates and month names follow English, and PDF reports and the CSV transaction list come out in English. The help home page is also translated.</li>
+        </UL>
+        <H3>1.45.0</H3>
+        <UL>
+          <li>In English, Expenses, Budget, Organise, Portfolio and Settings now appear too.</li>
+        </UL>
+        <H3>1.44.0</H3>
+        <UL>
+          <li>If you choose English, Home, the Monthly plan and Months now appear in English.</li>
+        </UL>
+        <H3>1.43.0</H3>
+        <UL>
+          <li>You can change the app language between Portuguese (Portugal) and English, in Settings › Appearance or with the PT | EN buttons on the sign-in screen.</li>
+        </UL>
+        <H3>1.42.0</H3>
+        <UL>
+          <li>Clicking «Spending» or «Unallocated» on Home opens a full page with the transactions of the period and a «Back to Home» button.</li>
+          <li>In the Home goals, none is selected at first: choose one to see its pace and sub-goals. The card text is tidier.</li>
+          <li>In Settings, the formulas and the change history open and close with a button. The usage-mode and light/dark-mode cards got smaller.</li>
+          <li>Help now has a home page with search, «What do you want to do?» and the topics. Each article shows «On this page» and has Previous and Next.</li>
+        </UL>
+        <H3>1.41.1</H3>
+        <UL>
+          <li>Sign-in screen: the tour cards no longer cut off text and the example window is tidier. The «Example data» text is gone.</li>
+        </UL>
+        <H3>1.41.0</H3>
+        <UL>
+          <li>New sign-in screen: a small tour of the app with example data on the left, the form on the right. You can show or hide the password with the eye button, and the screen warns when Caps Lock is on and says what is missing.</li>
+          <li>The Catalogues tab no longer exists in Settings: types are now managed in Organise › Types.</li>
+          <li>In charts and filters, clicking a legend, a type or a parcel shows only that item. Click again to show everything.</li>
+        </UL>
+        <H3>1.40.0</H3>
+        <UL>
+          <li>You can give other people access, each with their own data. In Settings › Security › People you create the account (email and initial password), deactivate, activate or set a new password. Each person starts with an empty app and does not see your data, nor you theirs. Only the owner manages people.</li>
+          <li>When you open a month to edit, the cursor no longer jumps straight to the Label.</li>
+          <li>Template for new months: in the month editor, «Save as template» keeps the payslip values (salary, rates, allowance…). New months come pre-filled with it; «Remove template» deletes it.</li>
+          <li>Organise › Templates gathers all the templates in one place: the payslip for new months, the split across parcels, recurring expenses and page layouts. There you view, edit, restore or remove each one.</li>
+        </UL>
+        <H3>1.39.0</H3>
+        <UL>
+          <li>You can sign in with email and password. In Settings › Security › Access account you create your account (first set the emergency secret in Cloudflare, as the guide explains). After that the code no longer signs you in, the session lasts 24 hours, and if you forget the password you reset it with the emergency code. The offline copy is not yet available with an account.</li>
+        </UL>
+        <H3>1.38.1</H3>
+        <UL>
+          <li>When signing out with account login, the app no longer shows your email.</li>
+        </UL>
+        <H3>1.38.0</H3>
+        <UL>
+          <li>Account login (Cloudflare Access) is ready: when it is turned on in Cloudflare, you sign in with your email instead of the code, with a 24-hour session. If the session ends, the app tells you and asks you to sign in again. With account login, the offline copy is not yet available.</li>
+        </UL>
+        <H3>1.37.0</H3>
+        <UL>
+          <li>Home: in the average split, hiding a parcel in the legend makes the others redo their percentages and the ring shows the total per month in the centre. The savings rate percentage is no longer blue, and the parcels table no longer scrolls sideways.</li>
+          <li>Home: goals are cards with a ring. Click a goal to see its pace and sub-goals below, one per card.</li>
+          <li>Monthly plan: the platform detail opens in a window with the ring, what is left to distribute and one row per platform, with amount, slider and «N assets». You can split by amount (€) or by percentage, divide equally and use «+ remaining». The assets of each platform open in another window, also by amount or percentage. The parcel card keeps only a summary.</li>
+        </UL>
+        <H3>1.36.0</H3>
+        <UL>
+          <li>The &quot;Record expense&quot; button now appears only in Basic mode and only on Home. In the other menus use that menu's record button or go back to Home.</li>
+          <li>In Organise › Transactions you see all the transactions of all months, filter by month, category, parcel and type and search by note, category or amount.</li>
+          <li>You can select several transactions (or all) and, in one go, change the category, change the parcel or delete them. It is all or nothing: if any is in a closed month, none changes. It only works with a connection.</li>
+        </UL>
+        <H3>1.35.1</H3>
+        <UL>
+          <li>Without a connection, an expense dated in a month that does not exist or is closed is refused straight away, with an explanation, instead of blocking the sync.</li>
+          <li>With percentages, the month closing no longer shows a €0.01 deficit that did not exist, and amounts are always rounded the same way.</li>
+          <li>When restoring a backup, the app checks the values (rates, limits, transactions) as on normal screens. A hand-edited file with impossible values is refused and nothing changes.</li>
+          <li>A category that already has transactions cannot be deleted: it is archived.</li>
+          <li>The change history of goals and sub-goals now shows what changed when editing and deleting.</li>
+          <li>Server security fixes: after several failed attempts, access stays blocked for a few minutes even with the right code (before, you could still keep guessing). The daily copy to Cloudflare no longer fails when someone uses up the limit.</li>
+        </UL>
+        <H3>1.35.0</H3>
+        <UL>
+          <li>In Organise, parcels and goals now have the same list as categories and platforms: search, create, rename, archive and delete. You can only delete what has no transactions, recurring items or reserves; the rest is archived. To change amounts and goals there is a link to the full screen.</li>
+        </UL>
+        <H3>1.34.1</H3>
+        <UL>
+          <li>Restoring a backup no longer deletes the split template (platforms and assets of each parcel).</li>
+          <li>Duplicating a month keeps out of the month the parcels that were out in the original.</li>
+          <li>Changes made without a connection are now validated like online ones; the &quot;parcel outside this month&quot; option is also saved.</li>
+        </UL>
+        <H3>1.34.0</H3>
+        <UL>
+          <li>In charts, click a legend item to see only that one; click another to add it and one in the selection to remove it. Clicking the last one left shows everything again.</li>
+          <li>New &quot;Organise&quot; menu (in More): it summarises parcels and goals, categories, platforms and transactions. In Categories and Platforms you can search, create, rename, archive and delete. You can only delete what is not in use; the rest is archived.</li>
+        </UL>
+        <H3>1.33.0</H3>
+        <UL>
+          <li>In Basic mode, Home also lets you edit the layout (the four-squares button, at the top). You can move and resize the cards and the layout is saved.</li>
+          <li>The two top cards of Basic Home always have the same height, even with no expenses.</li>
+        </UL>
+        <H3>1.32.2</H3>
+        <UL>
+          <li>The cards of the various menus are now aligned and look the same: in the Monthly plan, in Parcels and goals, in Settings and in the Budget.</li>
+          <li>In Recurring items and reserves, each field now has its name above it.</li>
+        </UL>
+        <H3>1.32.1</H3>
+        <UL>
+          <li>On Home (Detailed mode), the month summary card now ends on the same line as the small cards on the right, even with a saved layout.</li>
+        </UL>
+        <H3>1.32.0</H3>
+        <UL>
+          <li>In Basic mode, Home shows the available amount next to where the money goes (with a ring per category), three everyday numbers (how much you spent, how much you can spend per day and the last expense) and the latest expenses.</li>
+          <li>The Goals card, in Detailed mode, highlights the goal that most needs attention, with its sub-goals, and shows the other goals in rings with the status of each.</li>
+        </UL>
+        <H3>1.31.0</H3>
+        <UL>
+          <li>The Monthly plan is clearer: the 3 steps (Money in, Where it goes, Close the month) are in a column on the left and what you choose opens on the right. The other tools (Spending for the month, Parcels and goals, Recurring items and reserves, Goal simulator, Breakdown of totals) are below.</li>
+          <li>In &quot;Money in&quot; you see the total to split, the month's salary and how much was carried over from the previous month.</li>
+          <li>In &quot;Close the month&quot; there is first a list of what is left before closing.</li>
+        </UL>
+        <H3>1.30.0</H3>
+        <UL>
+          <li>Split is now called Monthly plan. The screen is lighter, with the 3 steps in a single card and more space between blocks.</li>
+          <li>On Home (Detailed mode), the month summary and the small cards sit side by side, aligned on the same grid.</li>
+          <li>In the side bar, &quot;More&quot; is now a button that shows and hides the other options. It opens by itself when you are on one of them and remembers your choice.</li>
+          <li>When recording an expense, if the category does not exist yet, you can create it right there with &quot;+ Create category…&quot;.</li>
+        </UL>
+        <H3>1.29.0</H3>
+        <UL>
+          <li>Accessibility: the app says better what each control does to people who use a screen reader, has a &quot;Skip to content&quot; button on the first Tab and respects the system's reduced-motion request.</li>
+        </UL>
+        <H3>1.28.0</H3>
+        <UL>
+          <li>New look on all pages: a soft header band and rounder cards. In Basic mode, Expenses, Budget, Portfolio and Settings show only the essentials; Detailed shows everything.</li>
+        </UL>
+        <H3>1.27.0</H3>
+        <UL>
+          <li>The Monthly plan (formerly Split) brought together the salary split, parcels and goals and the month closing, with a 3-step card (salary, split, close) that shows where you are. In Basic mode you see the current step; in Detailed, all the tabs. Old links still work.</li>
+        </UL>
+        <H3>1.26.0</H3>
+        <UL>
+          <li>The Dashboard became Home: it opens with the available amount this month (planned spending minus recorded expenses, and it changes to &quot;Spent above plan&quot; if you go over) and where the money goes. In Basic mode you see only this; in Detailed, the usual charts too. When recording an expense you choose the parcel (by default, the spending one).</li>
+        </UL>
+        <H3>1.25.0</H3>
+        <UL>
+          <li>Simpler menu: Home, Monthly plan and Months in view, and the rest under &quot;More&quot;. There is now a &quot;Record expense&quot; button always at hand, at the bottom of each page, in Basic mode. The mode (Basic or Detailed) is chosen in Settings › Features; people already using the app stay on Detailed.</li>
+        </UL>
+        <H3>1.24.0</H3>
+        <UL>
+          <li>New Settings › Appearance section: choose the app colour (Sky, Sage, Peach, Lavender or Tide) and light, dark or automatic mode. The choice is saved in your account. Values and percentages going up or down appear in green, amber or red. The app now has a new, rounder typeface.</li>
+        </UL>
+        <H3>1.23.2</H3>
+        <UL>
+          <li>A little hand when hovering over buttons, tabs and switches. Tab bars no longer overlap the content when scrolling down and, on a phone, scroll only sideways. The Split no longer has the summary covering the parcels on a phone.</li>
+        </UL>
+        <H3>1.23.1</H3>
+        <UL>
+          <li>AI assistant: it also understands &quot;close the month&quot; (it stays off until there is a key and you turn the option on).</li>
+        </UL>
+        <H3>1.23.0</H3>
+        <UL>
+          <li>Month closing: if money is left over, &quot;carry over to the next month&quot; comes already chosen (if the next month exists and is open). With no remainder, or in deficit, the month closes without choosing a destination.</li>
+          <li>Split: the carry-over received from the previous month counts in the available amount and in &quot;Left to split&quot;, with a note saying how much it is.</li>
+          <li>Assistant: new &quot;Close the month&quot; task.</li>
+        </UL>
+        <H3>1.22.0</H3>
+        <UL>
+          <li>AI assistant for free sentences (&quot;I spent 40 on groceries yesterday&quot;): ready but off. It only appears if the server has an API key and you turn the option on in Settings › Features. The AI only interprets the sentence (it never sees your amounts or saves); you always have to confirm. Limit of 50 requests a day.</li>
+        </UL>
+        <H3>1.21.0</H3>
+        <UL>
+          <li>Assistant: a floating button opens a step-by-step conversation with four tasks: record the month, record an expense, distribute what is left and see how you are doing this month. It always shows what it will save and only saves when you confirm; &quot;Go back&quot; corrects the previous answer. Turn it off in Settings › Features › Assistant.</li>
+        </UL>
+        <H3>1.20.0</H3>
+        <UL>
+          <li>First-use setup: one question (&quot;What do you want to track?&quot;) and the app turns on only what you need, or turns everything on. People who already used the app do not see it. In Settings › Features there is &quot;Repeat the setup&quot;.</li>
+        </UL>
+        <H3>1.19.0</H3>
+        <UL>
+          <li>Split renewed: summary with a bar and &quot;Left to split&quot;, a &quot;takes part this month&quot; switch per parcel, − and + buttons, and &quot;Distribute what is left&quot; with a preview.</li>
+          <li>Template per parcel (amount, platforms and assets) for new months: &quot;Save as template&quot; and &quot;Apply template&quot; (they used to be called rules).</li>
+          <li>Platform detail closed by default, with &quot;To detail&quot;.</li>
+        </UL>
+        <H3>1.18.0</H3>
+        <UL>
+          <li>New Split page: the salary split across parcels and the transactions of each month move to their own menu, with a month selector. The month editor keeps only the salary and shows a summary with a button to open the Split. On a phone, the Portfolio moves to &quot;More&quot;.</li>
+        </UL>
+        <H3>1.17.0</H3>
+        <UL>
+          <li>New Settings › Features tab: turn Salary split, Transactions, Parcels and goals, Platforms and portfolio, IRS Jovem and Reconciliation on or off. What you turn off disappears from the menu, the month and the Dashboard; the data stays saved and returns when you turn it on again. People who already used the app keep everything on.</li>
+        </UL>
+        <H3>1.16.0</H3>
+        <UL>
+          <li>Tabs with a green line in Settings, Closing and planning, the Month editor and parcels. On small screens they scroll sideways instead of wrapping onto two lines, and stay fixed at the top in Settings and Closing.</li>
+        </UL>
+        <H3>1.15.0</H3>
+        <UL>
+          <li>Main libraries updated (React 19, Vite 8, Tailwind 4, Recharts 3, TypeScript 7). No changes to the formulas or the data.</li>
+        </UL>
+        <H3>1.14.0</H3>
+        <UL>
+          <li>Parcels and goals: list on the left and the parcel detail on the right, with Goal, Sub-goals, History and Settings tabs.</li>
+          <li>&quot;Record money in/out&quot; changes the accumulated amount (it also corrects the total or transfers to a sub-goal); &quot;Record market value&quot; only shows the gain or loss.</li>
+          <li>Exchange rates next to each sub-goal in another currency. Month fields in Portuguese in all browsers.</li>
+          <li>&quot;Sign out&quot; in the menu; version and last backup moved to the top of this page. The year of the yearly comparison is chosen by hand.</li>
+          <li>Empty cards take up less space on the Dashboard and in the Budget.</li>
+        </UL>
+        <H3>1.13.0</H3>
+        <UL>
+          <li>Portfolio: "Current value and return". You enter what each savings or investment parcel is worth and see the gain or loss against what you put in.</li>
+          <li>Annual PDF report (<KBD>Report</KBD> button, under "What to include").</li>
+          <li>Expenses: search across all months and "Undo" after removing.</li>
+          <li>Keyboard shortcuts (<KBD>?</KBD> shows the list) and the last backup status in the side menu.</li>
+          <li>Layout: aligned indicators, amounts with a comma in Settings and less empty space. The offline offer moved to Settings, Security tab.</li>
+        </UL>
+        <H3>1.12.7</H3>
+        <UL>
+          <li>Monthly and yearly comparison: "Total allocated per parcel" is now a normal row, with totals and change, and the parcels sit below as sub-indicators.</li>
+          <li>Parcel and month-editor fields named for screen readers. No changes to the formulas or the data schema.</li>
+        </UL>
+        <H3>1.12.6</H3>
+        <UL>
+          <li>Goals without a starting balance: assigning a contribution to a sub-goal no longer increases the goal's total.</li>
+          <li>Editing a contribution or withdrawal cannot leave it below the amount assigned to sub-goals, nor change its type or parcel while there are assignments.</li>
+          <li>"Apply rules" is all or nothing. The consistency check warns when the platform distribution goes over the parcel total.</li>
+          <li>With two months of the same year and month (e.g. "December" and "December (allowance)"), dates and recurring items use the open month.</li>
+        </UL>
+        <H3>1.12.5</H3>
+        <UL>
+          <li>Lighter first load: the database and validation code no longer ships in the interface bundle.</li>
+          <li>Internal clean-up (unused code and dependencies) and reorganised documentation. No changes to the interface, the formulas or the data schema.</li>
+        </UL>
+        <H3>1.12.4</H3>
+        <UL>
+          <li>The app now requires Node 24 (before it accepted Node 20): <code>engines</code>, types (<code>@types/node</code> 24) and install instructions updated. No changes to the interface, the formulas or the data schema.</li>
+        </UL>
+        <H3>1.12.3</H3>
+        <UL>
+          <li>An action that fails (delete, duplicate, apply suggestion) always shows a warning; if the data does not load, the error appears with "Try again" instead of staying on loading.</li>
+          <li>Closing the month editor with unsaved changes asks for confirmation; so does deleting a transaction or a category.</li>
+          <li>Settings: an emptied or unchanged rate field no longer saves 0%.</li>
+          <li>Accessibility: Type and Parcels filters usable with the keyboard only, month fields tied to their labels, Dashboard parcel rows reachable by keyboard and better contrast in warnings.</li>
+          <li>Expenses and Monthly closing explain what to do when there are no months yet.</li>
+        </UL>
+        <H3>1.12.2</H3>
+        <UL>
+          <li>Security: the access code is checked before reading the request body; limit on attempts per IP (IPv6 by /64) and global; the check no longer blocks the server.</li>
+          <li>People who already entered the right code are not locked out by failed attempts from others on the same IP.</li>
+          <li>The development server stops serving the database and the backups.</li>
+        </UL>
+        <H3>1.12.1</H3>
+        <UL>
+          <li>A transaction dated in a closed month is no longer moved to that month: the server refuses and asks you to reopen it.</li>
+          <li>Reconciliation: "Apply as entries" uses a date inside the reconciled month, so the month closes at zero and the next month is not affected.</li>
+          <li>A parcel with an allocation in closed months cannot be deleted (it is archived); the surplus split closes at zero to the cent.</li>
+          <li>Categories are compared ignoring capitals; the yearly projection counts calendar months; "today" dates use local time; in the comparison with a fixed year, categories add up the same months as the totals.</li>
+        </UL>
+        <H3>1.12.0</H3>
+        <UL>
+          <li>Monthly and yearly comparison: in <em>Compare with year</em> you choose the year first and then the months; the comparison year only shows the other years.</li>
+          <li>In <em>Compare with month</em> the base (earlier) months appear first and then the comparison (later) ones; the change reads from the base to the comparison.</li>
+          <li>Removed the "previous year" option from the comparison year. No changes to the financial formulas or the data schema.</li>
+        </UL>
+        <H3>1.11.0</H3>
+        <UL>
+          <li>Monthly and yearly comparison: choice of comparison type, months to compare and comparison year, with the choice saved and shared between Home and the Budget.</li>
+          <li>New metrics in the comparison: gross income, deductions, effective tax burden and total per parcel.</li>
+          <li>Monthly report: the Markdown download was removed; only the PDF remains.</li>
+          <li>No changes to the financial formulas or the data schema.</li>
+        </UL>
+        <H3>1.10.0</H3>
+        <UL>
+          <li>Goal pace: a warning when, at the current pace, a goal does not reach its target by the target date, with what would be needed to save per month.</li>
+          <li>Comparison with the previous year on Home and in the Budget (by indicator and by category).</li>
+          <li>Unusual expenses: categories of the chosen month well above the usual.</li>
+          <li>Monthly PDF report (the Markdown download goes away).</li>
+          <li>API routes validated with formal schemas: requests with unknown fields or invalid identifiers are refused.</li>
+          <li>No changes to the financial formulas or the data schema.</li>
+        </UL>
+        <H3>1.9.1</H3>
+        <UL>
+          <li>Responsive review of fields, forms, cards, charts, windows and Help on computer, tablet and phone.</li>
+          <li>Sub-goals on the Dashboard with accumulated amount, target, amount missing and progress; an independent button per goal, collapsed by default.</li>
+          <li>Custom layouts stacked in compact spaces and invalid geometry normalised to the grid.</li>
+          <li>No changes to the financial formulas or the data schema. The version does not certify all browsers or physical devices.</li>
+        </UL>
+        <H3>1.9.0</H3>
+        <UL>
+          <li>Interface adapted to phones, with a bottom navigation bar and the monthly split in cards.</li>
+          <li>Optional offline mode with an encrypted local copy, a change queue and conflict review.</li>
+          <li>Fixed the error when updating an open month.</li>
+        </UL>
+        <H3>P3</H3>
+        <UL>
+          <li>Catalogue of platforms and custom types; backup version 3 with an atomic restore.</li>
+          <li>Distribution of monthly parcels by platforms and by assets.</li>
+          <li>Starting balance, adjustments, sub-goals and manual currency conversion.</li>
+          <li>Expenses by month and day menu.</li>
+        </UL>
+        <H3>P2</H3>
+        <UL>
+          <li>Consistent time filters between the Dashboard and the Budget, with presets and comparison with the previous period.</li>
+          <li>Drill-down on KPIs and charts with editing and deleting of transactions.</li>
+          <li>Monthly report that can be archived as Markdown, with an option to hide amounts.</li>
+          <li>Help and documentation centre for the app.</li>
+        </UL>
+        <H3>P1</H3>
+        <UL>
+          <li>Budget by category, year-end projection, emergency reserve/runway and surplus distribution suggestion.</li>
+        </UL>
+        <H3>P0</H3>
+        <UL>
+          <li>App foundation: months, income, deductions, parcels, dashboard and portfolio.</li>
+        </UL>
+      </>
+    ),
+  },
+];

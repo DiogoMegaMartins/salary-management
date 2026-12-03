@@ -22,6 +22,8 @@ function Mini({ label, value, hint, testId }: { label: string; value: string; hi
 }
 
 /** Para onde vai o dinheiro: anel com as 5 maiores categorias (o resto junta-se em "Outras") e a lista com os valores. */
+const NO_CATEGORY_LABEL = "Sem categoria"; // o texto que o resumo do Início usa para despesas sem categoria
+
 function CategoryRing({ categories, spent }: { categories: { name: string; value: number; pct: number }[]; spent: number }) {
   if (categories.length === 0) {
     return (
@@ -33,7 +35,7 @@ function CategoryRing({ categories, spent }: { categories: { name: string; value
   }
   const top = categories.slice(0, 5);
   const rest = categories.slice(5).reduce((a, c) => a + c.value, 0);
-  const parts = [...top.map((c, i) => ({ name: c.name, value: c.value, color: `hsl(var(${CORES[i]}))` })), ...(rest > 0.005 ? [{ name: "Outras", value: rest, color: "hsl(var(--muted-foreground))" }] : [])];
+  const parts = [...top.map((c, i) => ({ name: c.name, value: c.value, color: `hsl(var(${CORES[i]}))` })), ...(rest > 0.005 ? [{ name: tr("inicio_basico.outras"), value: rest, color: "hsl(var(--muted-foreground))" }] : [])];
   let acc = 0;
   const stops = parts.map((p) => { const from = acc; acc += (p.value / spent) * 100; return `${p.color} ${from}% ${Math.min(100, acc)}%`; }).join(", ");
   return (
@@ -49,7 +51,7 @@ function CategoryRing({ categories, spent }: { categories: { name: string; value
           {parts.map((p) => (
             <li key={p.name} className="flex items-center gap-2.5 py-1.5 text-sm">
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden />
-              <span className="min-w-0 flex-1 truncate">{p.name}</span>
+              <span className="min-w-0 flex-1 truncate">{p.name === NO_CATEGORY_LABEL ? tr("expenses.sem_categoria") : p.name}</span>
               <span className="tnum font-medium">{fmtEur(p.value)}</span>
               <span className="tnum w-10 text-right text-xs text-muted-foreground">{Math.round((p.value / spent) * 100)}%</span>
             </li>

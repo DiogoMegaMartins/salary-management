@@ -1,3 +1,4 @@
+import { tr } from "../i18n/core";
 /** Distribuição de um total por plataformas (EVO-03) e por ativos (EVO-06), em cêntimos inteiros. */
 
 /* ------------------------------------------------ distribuição por plataformas (EVO-03) */
@@ -26,16 +27,16 @@ export function distribute(totalEuros: number, lines: DistLine[]): DistResult {
   const base: DistResult = { ok: true, amountsCents: [], distributedCents: 0, remainingCents: totalCents, totalCents, percentSum: 0 };
   if (lines.length === 0) return base;
   const fail = (error: string): DistResult => ({ ...base, ok: false, error });
-  if (new Set(lines.map((l) => l.platformId)).size !== lines.length) return fail("Plataforma repetida na distribuição.");
-  if (new Set(lines.map((l) => l.mode)).size > 1) return fail("Usa um único modo (valor ou percentagem) em todas as linhas.");
+  if (new Set(lines.map((l) => l.platformId)).size !== lines.length) return fail(tr("srv_distribution.plataforma_repetida_na_distribuicao"));
+  if (new Set(lines.map((l) => l.mode)).size > 1) return fail(tr("srv_distribution.usa_um_unico_modo_valor_ou_percentagem"));
   for (const l of lines) {
-    if (!Number.isFinite(l.value) || l.value < 0) return fail("Valores inválidos ou negativos.");
+    if (!Number.isFinite(l.value) || l.value < 0) return fail(tr("srv_distribution.valores_invalidos_ou_negativos"));
   }
   let amounts: number[];
   let percentSum = 0;
   if (lines[0].mode === "percentagem") {
     percentSum = lines.reduce((a, l) => a + l.value, 0);
-    if (percentSum > 100 + 1e-9) return { ...fail(`As percentagens somam ${percentSum.toFixed(2)}% (máximo 100%).`), percentSum };
+    if (percentSum > 100 + 1e-9) return { ...fail(tr("srv_distribution.as_percentagens_somam_v1_maximo_100", { v1: percentSum.toFixed(2) })), percentSum };
     let cum = 0;
     let prev = 0;
     amounts = lines.map((l) => {
@@ -51,7 +52,7 @@ export function distribute(totalEuros: number, lines: DistLine[]): DistResult {
   const distributedCents = amounts.reduce((a, b) => a + b, 0);
   if (distributedCents > totalCents)
     return {
-      ...fail(`A distribuição (${(distributedCents / 100).toFixed(2)} €) excede o total da parcela (${(totalCents / 100).toFixed(2)} €).`),
+      ...fail(tr("srv_distribution.a_distribuicao_v1_excede_o_total_da_pa", { v1: (distributedCents / 100).toFixed(2), v2: (totalCents / 100).toFixed(2) })),
       amountsCents: amounts,
       distributedCents,
       remainingCents: totalCents - distributedCents,
@@ -100,17 +101,17 @@ export function distributeAssets(platformAmountEuros: number, lines: AssetLine[]
   const units: number[] = [];
   for (const l of lines) {
     const name = (l.name ?? "").trim();
-    if (!name) return fail("Cada linha precisa de um nome.");
+    if (!name) return fail(tr("srv_distribution.cada_linha_precisa_de_um_nome"));
     const key = name.toLowerCase();
-    if (seen.has(key)) return fail(`O ativo "${name}" está repetido.`);
+    if (seen.has(key)) return fail(tr("srv_distribution.o_ativo_name_esta_repetido", { name: name }));
     seen.add(key);
     if (!Number.isFinite(l.percent) || l.percent <= 0) return fail(`A percentagem de "${name}" tem de ser maior que 0.`);
-    if (l.percent > 100) return fail(`A percentagem de "${name}" não pode exceder 100%.`);
+    if (l.percent > 100) return fail(tr("srv_distribution.a_percentagem_de_name_nao_pode_exceder", { name: name }));
     const u = Math.round(l.percent * 10000);
     units.push(u);
     sumUnits += u;
   }
-  if (sumUnits > 1_000_000) return fail(`As percentagens somam ${sumUnits / 10000}%: não podem exceder 100%.`);
+  if (sumUnits > 1_000_000) return fail(tr("srv_distribution.as_percentagens_somam_v1_nao_podem_exc", { v1: sumUnits / 10000 }));
   let prev = 0;
   let acc = 0;
   const amounts = units.map((u) => {

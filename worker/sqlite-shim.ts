@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { tr } from "@shared/i18n/core";
 
 /**
  * Substituto de `better-sqlite3` para o Worker da Cloudflare.
@@ -19,7 +20,7 @@ export const storageContext = new AsyncLocalStorage<DurableObjectStorage>();
 
 const current = (): DurableObjectStorage => {
   const storage = storageContext.getStore() ?? (globalThis as { __DO_STORAGE?: DurableObjectStorage }).__DO_STORAGE;
-  if (!storage) throw new Error("Armazenamento do Durable Object indisponível.");
+  if (!storage) throw new Error(tr("srv_sqlite_shim.armazenamento_do_durable_object_indisp"));
   return storage;
 };
 
@@ -96,6 +97,6 @@ export default class Database {
   close() {}
 
   backup(): never {
-    throw new Error("Cópias de segurança em ficheiro não existem no Worker; usa a exportação da app.");
+    throw new Error(tr("srv_sqlite_shim.copias_de_seguranca_em_ficheiro_nao_ex"));
   }
 }

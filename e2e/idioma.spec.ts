@@ -93,7 +93,20 @@ test("idioma: em inglês os meses e os valores seguem o formato inglês, e a Aju
     await expect(page.getByTestId("help-task-steps")).toContainText("Monthly plan");
     await page.getByTestId("link-help-comecar-rapidamente").click();
     await expect(page.getByText("Introduction").first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Getting started" })).toBeVisible();
+    await expect(page.getByText("Open Months", { exact: false }).first()).toBeVisible();
   } finally {
     await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
   }
+});
+
+test("idioma: o servidor responde nas mensagens do idioma pedido (cabeçalho x-sm-lang)", async ({ request }) => {
+  const base = cabecalhosApi();
+  const em = async (lang: string) => {
+    const r = await request.patch("/api/parcels/999999", { headers: { ...base, "x-sm-lang": lang }, data: { name: "x" } });
+    return (await r.json()).message as string;
+  };
+  expect(await em("pt")).toBe("Parcela não encontrada.");
+  expect(await em("en")).toBe("Parcel not found.");
+  expect(await em("fr")).toBe("Parcela não encontrada."); // idioma desconhecido: português
 });

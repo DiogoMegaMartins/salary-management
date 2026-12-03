@@ -5,6 +5,7 @@
  * Ninguém cria conta sozinho: a primeira (dono) cria-se uma vez, com o código de acesso; as outras criam-se a partir daí.
  */
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { tr } from "@shared/i18n/core";
 import { mainSqlite as sqlite } from "./db";
 
 /** As contas e as sessões ficam sempre na base principal (a do dono), nunca na de uma pessoa. */
@@ -69,9 +70,9 @@ export const validEmail = (e: string) => e.length <= 254 && /^[^\s@]+@[^\s@]+\.[
 /** Regras da palavra-passe: comprimento e nada de ser o próprio email. Devolve a mensagem de erro, ou null se está bem. */
 export function passwordProblem(password: string, email?: string): string | null {
   if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) return `A palavra-passe precisa de pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`;
-  if (password.length > MAX_PASSWORD_LENGTH) return `A palavra-passe pode ter no máximo ${MAX_PASSWORD_LENGTH} caracteres.`;
-  if (email && password.toLowerCase().includes(normalizeEmail(email).split("@")[0]) && normalizeEmail(email).split("@")[0].length >= 4) return "A palavra-passe não pode conter o teu email.";
-  if (/^(.)\1+$/.test(password)) return "A palavra-passe não pode ser um só carácter repetido.";
+  if (password.length > MAX_PASSWORD_LENGTH) return tr("srv_accounts.a_palavra_passe_pode_ter_no_maximo_max", { MAX_PASSWORD_LENGTH: MAX_PASSWORD_LENGTH });
+  if (email && password.toLowerCase().includes(normalizeEmail(email).split("@")[0]) && normalizeEmail(email).split("@")[0].length >= 4) return tr("srv_accounts.a_palavra_passe_nao_pode_conter_o_teu_");
+  if (/^(.)\1+$/.test(password)) return tr("srv_accounts.a_palavra_passe_nao_pode_ser_um_so_car");
   return null;
 }
 
@@ -82,7 +83,7 @@ export const accountCount = () => Number(sqlite.prepare("SELECT COUNT(*) AS n FR
 
 export async function createAccount(email: string, password: string, role: "owner" | "user" = "owner"): Promise<{ id: number }> {
   const e = normalizeEmail(email);
-  if (byEmail(e)) throw Object.assign(new Error("Já existe uma conta com este email."), { status: 409 });
+  if (byEmail(e)) throw Object.assign(new Error(tr("srv_accounts.ja_existe_uma_conta_com_este_email")), { status: 409 });
   const hash = await hashPassword(password);
   const r = sqlite.prepare("INSERT INTO accounts (email, password_hash, role, active, created_at) VALUES (?,?,?,1,?)").run(e, hash, role, new Date().toISOString());
   return { id: Number(r.lastInsertRowid) };

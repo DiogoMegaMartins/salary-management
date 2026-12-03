@@ -1,3 +1,4 @@
+import { tr } from "./i18n/core";
 /** Only operations with explicit local projection and server validation may be queued. */
 export type OfflineOp = { method: string; url: string; data: any; localId: number };
 export function supportsOffline(method: string, url: string) {
@@ -10,22 +11,22 @@ export function projectOffline(state: any, op: OfflineOp) {
   const parts = op.url.split("/");
   const monthId = op.url === "/api/allocations" || op.url === "/api/transactions" ? Number(d.monthId) : Number(parts[3]);
   const month = state.months.find((m: any) => m.id === monthId);
-  if (!month) throw new Error("Mês não encontrado na cópia offline.");
-  if (month.status === "fechado") throw new Error("Mês fechado. Reabre-o online antes de editar.");
+  if (!month) throw new Error(tr("srv_offline.mes_nao_encontrado_na_copia_offline"));
+  if (month.status === "fechado") throw new Error(tr("srv_offline.mes_fechado_reabre_o_online_antes_de_e"));
   if (op.method === "PATCH") {
-    if ("status" in d || "carryIn" in d || "id" in d) throw new Error("Estado e transporte exigem ligação.");
+    if ("status" in d || "carryIn" in d || "id" in d) throw new Error(tr("srv_offline.estado_e_transporte_exigem_ligacao"));
     Object.assign(month, d);
     return month;
   }
   if (op.url === "/api/allocations") {
-    if (!["fixo", "percentagem"].includes(d.mode) || !Number.isFinite(d.value) || d.value < 0) throw new Error("Valor de divisão inválido.");
-    if (!state.parcels.some((p: any) => p.id === d.parcelId)) throw new Error("Parcela inválida.");
+    if (!["fixo", "percentagem"].includes(d.mode) || !Number.isFinite(d.value) || d.value < 0) throw new Error(tr("srv_offline.valor_de_divisao_invalido"));
+    if (!state.parcels.some((p: any) => p.id === d.parcelId)) throw new Error(tr("srv_offline.parcela_invalida"));
     let a = state.allocations.find((a: any) => a.monthId === monthId && a.parcelId === d.parcelId);
     if (!a) { a = { id: op.localId, ...d }; state.allocations.push(a); } else Object.assign(a, d);
     return a;
   }
   if (op.url === "/api/transactions") {
-    if (d.type !== "expense" || !Number.isFinite(d.value) || d.value <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) throw new Error("Offline permite registar despesas válidas; outros movimentos exigem ligação.");
+    if (d.type !== "expense" || !Number.isFinite(d.value) || d.value <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) throw new Error(tr("srv_offline.offline_permite_registar_despesas_vali"));
     // como no servidor: a data decide o mês. Se o mês dessa data não existe ou está fechado, recusa-se já aqui;
     // senão a operação ficava na fila e bloqueava a sincronização (e todas as escritas) para sempre.
     const [y, mo] = String(d.date).split("-").map(Number);
@@ -33,8 +34,8 @@ export function projectOffline(state: any, op: OfflineOp) {
       const target = state.months
         .filter((m: any) => m.year === y && m.month === mo)
         .sort((a: any, b: any) => Number(a.status === "fechado") - Number(b.status === "fechado") || a.id - b.id)[0];
-      if (!target) throw new Error(`Não existe o mês ${String(mo).padStart(2, "0")}/${y}. Cria esse mês (com ligação) antes de usar esta data.`);
-      if (target.status === "fechado") throw new Error("O mês da data indicada está fechado. Reabre-o online antes de registar.");
+      if (!target) throw new Error(tr("srv_offline.nao_existe_o_mes_v1_y_cria_esse_mes_co", { v1: String(mo).padStart(2, "0"), y: y }));
+      if (target.status === "fechado") throw new Error(tr("srv_offline.o_mes_da_data_indicada_esta_fechado_re"));
       d.monthId = target.id;
     }
     const row = { ...d, id: op.localId, createdAt: new Date().toISOString() };
@@ -43,7 +44,7 @@ export function projectOffline(state: any, op: OfflineOp) {
   }
   const parcelId = Number(parts[5]);
   const allocation = state.allocations.find((a: any) => a.monthId === monthId && a.parcelId === parcelId);
-  if (!allocation || !Array.isArray(d.lines)) throw new Error("Guarda a alocação antes de distribuir.");
+  if (!allocation || !Array.isArray(d.lines)) throw new Error(tr("srv_offline.guarda_a_alocacao_antes_de_distribuir"));
   if (parts[8] === "assets") {
     const platformId = Number(parts[7]);
     state.allocationAssets = state.allocationAssets.filter((a: any) => a.allocationId !== allocation.id || a.platformId !== platformId);

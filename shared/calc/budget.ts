@@ -1,5 +1,6 @@
 /** Orçamento versus real, projeção anual, runway e sugestão de excedente. */
 import type { Category, Month, Parcel, Transaction } from "../schema";
+import { tr } from "../i18n/core";
 import { sortMonths } from "./month";
 
 /* =========================================================== P1 =========== */
@@ -285,7 +286,7 @@ export function suggestSurplusDistribution(
 
   // 4. saldo livre: o que restar
   if (remaining > 0.005) {
-    items.push({ parcelId: null, parcelName: "Saldo livre", amount: remaining, reason: "saldo_livre" });
+    items.push({ parcelId: null, parcelName: tr("srv_budget.saldo_livre"), amount: remaining, reason: "saldo_livre" });
   }
 
   return items;

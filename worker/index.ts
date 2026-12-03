@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { tr } from "@shared/i18n/core";
 import { handleAsNodeRequest } from "cloudflare:node";
 import { storageContext } from "./sqlite-shim";
 
@@ -100,7 +101,7 @@ export class SalaryDO extends DurableObject<Env> {
     const res = await storageContext.run(this.ctx.storage, () =>
       handleAsNodeRequest(PORT, new Request("http://localhost/api/export/json", { headers })),
     );
-    if (!res.ok) throw new Error(`A exportação falhou (${res.status}).`);
+    if (!res.ok) throw new Error(tr("srv_index.a_exportacao_falhou_status", { status: res.status }));
     return res.text();
   }
 

@@ -1,4 +1,5 @@
 import { parseMonthTemplate } from "@shared/month-template";
+import { tr } from "@shared/i18n/core";
 import { z } from "zod";
 import { MIN_CODE_LENGTH } from "./access";
 import { round2 } from "@shared/evo08";
@@ -35,14 +36,14 @@ export const settingsPatchSchema = z.strictObject({
   lastBackupAt: z.string().max(40),
   lastRestoreAt: z.string().max(40),
   backupReminderDays: z.number().int().min(1).max(3650),
-  accessCode: z.string().max(200).refine((v) => v === "" || v.length >= MIN_CODE_LENGTH, `O código tem de ter pelo menos ${MIN_CODE_LENGTH} caracteres.`),
+  accessCode: z.string().max(200).refine((v) => v === "" || v.length >= MIN_CODE_LENGTH, { error: () => tr("srv_validation.o_codigo_tem_de_ter_pelo_menos_min_cod", { MIN_CODE_LENGTH: MIN_CODE_LENGTH }) }),
   annualSavingsGoal: num.min(0).max(1e9).transform(cents),
-  emergencyParcelIds: z.string().max(500).regex(/^[\d,]*$/, "Lista de parcelas inválida."),
+  emergencyParcelIds: z.string().max(500).regex(/^[\d,]*$/, { error: () => tr("srv_validation.lista_de_parcelas_invalida") }),
   runwayMonthsWindow: z.number().int().min(1).max(60),
   surplusSuggestionThreshold: num.min(0).max(1e9).transform(cents),
-  pageLayouts: z.string().max(100_000).refine(parsesToObject, "Layout inválido."),
-  features: z.string().max(500).refine(isFeaturesJson, "Funcionalidades inválidas."),
-  monthTemplate: z.string().max(2000).refine((v) => v === "" || parseMonthTemplate(v) !== null, "Modelo de mês inválido."),
+  pageLayouts: z.string().max(100_000).refine(parsesToObject, { error: () => tr("srv_validation.layout_invalido") }),
+  features: z.string().max(500).refine(isFeaturesJson, { error: () => tr("srv_validation.funcionalidades_invalidas") }),
+  monthTemplate: z.string().max(2000).refine((v) => v === "" || parseMonthTemplate(v) !== null, { error: () => tr("srv_validation.modelo_de_mes_invalido") }),
   onboardingDone: bool01,
   aiEnabled: bool01,
   aiModel: z.enum(["haiku", "sonnet"]),
@@ -54,7 +55,7 @@ export const settingsPatchSchema = z.strictObject({
 
 export const issueMessage = (e: z.ZodError) => {
   const i = e.issues[0];
-  return i ? `${i.path.join(".") || "pedido"}: ${i.message}` : "Pedido inválido.";
+  return i ? `${i.path.join(".") || "pedido"}: ${i.message}` : tr("srv_validation.pedido_invalido");
 };
 
 /* ---------------------------------------------------------------- meses, parcelas, categorias */
@@ -66,7 +67,7 @@ const short = (n: number) => z.string().max(n);
 const monthFields = {
   year: z.number().int().min(1900).max(2200),
   month: z.number().int().min(1).max(12),
-  label: z.string().trim().min(1, "A etiqueta é obrigatória.").max(100),
+  label: z.string().trim().min(1, { error: () => tr("srv_validation.a_etiqueta_e_obrigatoria") }).max(100),
   sortOrder: z.number().int().min(-1e6).max(1e6),
   base: money, extraordinaria: money, outrosIrsSs: money, outrosIrs: money, isentos: money,
   taxaIrsBase: rate, taxaIrsExtra: rate, taxaSs: rate,
@@ -81,7 +82,7 @@ export const monthCreateSchema = z.object(monthFields).partial().required({ year
 export const monthPatchSchema = z.object(monthFields).partial();
 
 const parcelFields = {
-  name: z.string().trim().min(1, "O nome é obrigatório.").max(100),
+  name: z.string().trim().min(1, { error: () => tr("srv_evo08.o_nome_e_obrigatorio") }).max(100),
   kind: z.enum(["gastos", "poupanca", "investimento"]),
   color: z.string().max(20),
   defaultMode: z.enum(["fixo", "percentagem"]),
@@ -91,11 +92,11 @@ const parcelFields = {
   sortOrder: z.number().int().min(-1e6).max(1e6),
   archived: bool01,
   typeId: z.number().int().nullable(),
-  currency: z.string().regex(/^[A-Z]{3}$/, "Moeda inválida (ex.: EUR)."),
+  currency: z.string().regex(/^[A-Z]{3}$/, { error: () => tr("srv_validation.moeda_invalida_ex_eur") }),
 };
 export const parcelCreateSchema = z.object(parcelFields).partial().required({ name: true });
 export const parcelPatchSchema = z.object(parcelFields).partial();
 
 export const categoryCreateSchema = z.object({
-  name: z.string().trim().min(1, "O nome é obrigatório.").max(100),
+  name: z.string().trim().min(1, { error: () => tr("srv_evo08.o_nome_e_obrigatorio") }).max(100),
 });

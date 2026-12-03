@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { tr } from "@shared/i18n/core";
 import type { Express } from "express";
 import { storage, sqlite } from "./storage";
 import { publicState } from "./access";
@@ -21,30 +22,30 @@ export function registerOffline(app: Express) {
     try {
       const { id, version, operations } = req.body ?? {};
       if (typeof id !== "string" || id.length > 100 || !id || typeof version !== "string" || !Array.isArray(operations) || !operations.length || operations.length > 500)
-        return res.status(400).json({ message: "Lote offline inválido (máximo 500 alterações)." });
+        return res.status(400).json({ message: tr("srv_offline.lote_offline_invalido_maximo_500_alter") });
       const hash = createHash("sha256").update(JSON.stringify({ version, operations })).digest("hex");
       const result = sqlite.transaction(() => {
         const receipt = sqlite.prepare("SELECT payload_hash FROM offline_receipts WHERE id=?").get(id) as any;
         if (receipt) {
-          if (receipt.payload_hash !== hash) fail(409, "Identificador de sincronização reutilizado com conteúdo diferente.");
+          if (receipt.payload_hash !== hash) fail(409, tr("srv_offline.identificador_de_sincronizacao_reutili"));
           return { replay: true };
         }
-        if (stateVersion(storage.getState()) !== version) fail(409, "Conflito: os dados do servidor mudaram. As alterações locais foram preservadas. Exporta-as para revisão antes de substituir a cópia offline.");
+        if (stateVersion(storage.getState()) !== version) fail(409, tr("srv_offline.conflito_os_dados_do_servidor_mudaram_"));
         for (const op of operations as OfflineOp[]) {
-          if (!supportsOffline(op.method, op.url) || !op.data || typeof op.data !== "object") fail(400, "Operação offline não permitida.");
+          if (!supportsOffline(op.method, op.url) || !op.data || typeof op.data !== "object") fail(400, tr("srv_offline.operacao_offline_nao_permitida"));
           const d = op.data, parts = op.url.split("/");
           if (op.method === "PATCH") {
             const allowed = new Set(Object.keys(getTableColumns(months)).filter(k => !["id", "status", "carryIn"].includes(k)));
-            if (Object.keys(d).some(k => !allowed.has(k))) fail(400, "Campos do mês não permitidos.");
-            for (const [k, v] of Object.entries(d)) if (typeof v === "number" && !Number.isFinite(v)) fail(400, `Valor inválido: ${k}`);
+            if (Object.keys(d).some(k => !allowed.has(k))) fail(400, tr("srv_offline.campos_do_mes_nao_permitidos"));
+            for (const [k, v] of Object.entries(d)) if (typeof v === "number" && !Number.isFinite(v)) fail(400, tr("srv_offline.valor_invalido_k", { k: k }));
             const check = monthPatchSchema.safeParse(d);
-            if (!check.success) fail(400, "Dados do mês inválidos.");
+            if (!check.success) fail(400, tr("srv_offline.dados_do_mes_invalidos"));
             storage.updateMonth(Number(parts[3]), editableMonthPatch(d));
           } else if (op.url === "/api/allocations") {
-            if (!Number.isFinite(d.value) || d.value < 0 || !["fixo", "percentagem"].includes(d.mode)) fail(400, "Alocação inválida.");
+            if (!Number.isFinite(d.value) || d.value < 0 || !["fixo", "percentagem"].includes(d.mode)) fail(400, tr("srv_routes.alocacao_invalida"));
             storage.setAllocation(Number(d.monthId), Number(d.parcelId), d.mode, d.value, d.included === undefined ? undefined : d.included ? 1 : 0);
           } else if (op.url === "/api/transactions") {
-            if (d.type !== "expense" || !Number.isFinite(d.value) || d.value <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) fail(400, "Despesa inválida.");
+            if (d.type !== "expense" || !Number.isFinite(d.value) || d.value <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) fail(400, tr("srv_offline.despesa_invalida"));
             storage.createTransaction(d);
           } else if (parts[8] === "assets") {
             storage.setAssets(Number(parts[3]), Number(parts[5]), Number(parts[7]), d.lines);
@@ -58,7 +59,7 @@ export function registerOffline(app: Express) {
       const state = storage.getState();
       res.json({ ...result, state: publicState(state), version: stateVersion(state) });
     } catch (e: any) {
-      res.status(e.status ?? 400).json({ message: e.message ?? "Sincronização recusada. Alterações locais preservadas." });
+      res.status(e.status ?? 400).json({ message: e.message ?? tr("srv_offline.sincronizacao_recusada_alteracoes_loca") });
     }
   });
 }

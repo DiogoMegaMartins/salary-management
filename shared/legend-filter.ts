@@ -1,3 +1,4 @@
+import { tr } from "./i18n/core";
 /**
  * Legendas clicáveis dos gráficos: carregar num item mostra SÓ esse item (os outros ficam de parte, sem se perderem).
  *  - tudo à vista → o clique mostra só o item;
@@ -32,7 +33,7 @@ export function legendAction(hidden: readonly string[], name: string, all: reado
   return all.filter((n) => !hidden.includes(n)).length <= 1 ? "tudo" : "tirar";
 }
 export const legendActionText = (a: LegendAction, name: string) =>
-  a === "so" ? `Ver só ${name}` : a === "juntar" ? `Juntar ${name}` : a === "tirar" ? `Tirar ${name}` : "Mostrar tudo";
+  a === "so" ? tr("srv_legend_filter.ver_so_name", { name: name }) : a === "juntar" ? `Juntar ${name}` : a === "tirar" ? `Tirar ${name}` : tr("srv_legend_filter.mostrar_tudo");
 
 /**
  * Peso de cada item entre os que estão visíveis (soma 100 %). Os escondidos ficam a `null`.

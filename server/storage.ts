@@ -1,4 +1,5 @@
 import { allocations, months, parcels, settings, transactions, categories, platforms, parcelPlatforms, parcelTypes, txTypes, allocationPlatforms, allocationAssets, rulePlatforms, ruleAssets, subgoals, goalEntries, contributionLinks, fxRates, valuations, monthClosures, changeLog, recurringExpenses, recurrenceSkips, reserves, importBatches, normName } from "@shared/schema";
+import { tr } from "@shared/i18n/core";
 import type {
   Allocation,
   Month,
@@ -194,7 +195,7 @@ export const storage = {
       db.select().from(recurringExpenses).where(eq(recurringExpenses.parcelId, id)).all().length +
       db.select().from(reserves).where(eq(reserves.parcelId, id)).all().length;
     if (used > 0)
-      throw httpError(409, `A parcela tem ${used} movimento(s), recorrência(s) ou reserva(s) associados. Arquiva-a em vez de eliminar.`);
+      throw httpError(409, tr("srv_storage.a_parcela_tem_used_movimento_s_recorre", { used: used }));
     const closedWithValue = db
       .select()
       .from(allocations)
@@ -202,7 +203,7 @@ export const storage = {
       .all()
       .filter((a) => Number(a.value) > 0 && db.select().from(months).where(eq(months.id, a.monthId)).get()?.status === "fechado").length;
     if (closedWithValue > 0)
-      throw httpError(409, `A parcela tem alocação em ${closedWithValue} mês(es) fechado(s). Arquiva-a em vez de eliminar, ou reabre esses meses.`);
+      throw httpError(409, tr("srv_storage.a_parcela_tem_alocacao_em_closedwithva", { closedWithValue: closedWithValue }));
     for (const a of db.select().from(allocations).where(eq(allocations.parcelId, id)).all()) {
       db.delete(allocationAssets).where(eq(allocationAssets.allocationId, a.id)).run();
       db.delete(allocationPlatforms).where(eq(allocationPlatforms.allocationId, a.id)).run();
@@ -259,36 +260,36 @@ export const storage = {
     if (out.value !== undefined && !(Number.isFinite(Number(out.value)) && Number(out.value) > 0))
       throw httpError(400, "O valor tem de ser maior que zero.");
     if (out.parcelId != null && !db.select().from(parcels).where(eq(parcels.id, Number(out.parcelId))).get())
-      throw httpError(400, "Parcela inexistente.");
+      throw httpError(400, tr("srv_evo08.parcela_inexistente"));
     if (out.targetParcelId != null && !db.select().from(parcels).where(eq(parcels.id, Number(out.targetParcelId))).get())
-      throw httpError(400, "Parcela de destino inexistente.");
+      throw httpError(400, tr("srv_storage.parcela_de_destino_inexistente"));
     if (out.monthId !== undefined && !db.select().from(months).where(eq(months.id, Number(out.monthId))).get())
-      throw httpError(400, "Mês inexistente.");
+      throw httpError(400, tr("srv_storage.mes_inexistente"));
     if (out.type !== undefined && !["expense", "transfer", "withdrawal", "contribution"].includes(String(out.type)))
-      throw httpError(400, "Tipo de movimento inválido.");
+      throw httpError(400, tr("srv_storage.tipo_de_movimento_invalido"));
     {
       const type = out.type ?? current?.type;
       const origin = out.parcelId !== undefined ? out.parcelId : current?.parcelId;
       const dest = out.targetParcelId !== undefined ? out.targetParcelId : current?.targetParcelId;
       if (type === "transfer" && (origin == null || dest == null || Number(origin) === Number(dest)))
-        throw httpError(400, "Transferência exige origem e destino diferentes.");
+        throw httpError(400, tr("srv_storage.transferencia_exige_origem_e_destino_d"));
     }
     if (out.date !== undefined) {
       const d = String(out.date).slice(0, 10);
       const ok = /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d + "T00:00:00Z")) && new Date(d + "T00:00:00Z").toISOString().slice(0, 10) === d;
-      if (!ok) throw httpError(400, "Data inválida (AAAA-MM-DD).");
+      if (!ok) throw httpError(400, tr("srv_storage_goals.data_invalida_aaaa_mm_dd"));
       out.date = d;
       const monthId = out.monthId ?? current?.monthId;
       const m = monthId != null ? db.select().from(months).where(eq(months.id, Number(monthId))).get() : undefined;
-      if (!m) throw httpError(400, "Mês inexistente.");
+      if (!m) throw httpError(400, tr("srv_storage.mes_inexistente"));
       const [y, mo] = d.split("-").map(Number);
       if (m.year !== y || m.month !== mo) {
         // com meses repetidos (ex.: "Dezembro" e "Dezembro (subsídio)") prefere-se um aberto, depois o mais antigo
         const target = db.select().from(months).where(and(eq(months.year, y), eq(months.month, mo))).all()
           .sort((a, b) => Number(a.status === "fechado") - Number(b.status === "fechado") || a.id - b.id)[0];
-        if (!target) throw httpError(409, `Não existe o mês ${String(mo).padStart(2, "0")}/${y}. Cria esse mês antes de usar esta data.`);
+        if (!target) throw httpError(409, tr("srv_storage.nao_existe_o_mes_v1_y_cria_esse_mes_an", { v1: String(mo).padStart(2, "0"), y: y }));
         // a data pode deslocar o movimento para outro mês: esse mês também tem de estar aberto
-        if (target.status === "fechado") throw httpError(423, "O mês da data indicada está fechado. Reabre-o para alterar valores.");
+        if (target.status === "fechado") throw httpError(423, tr("srv_storage.o_mes_da_data_indicada_esta_fechado_re"));
         out.monthId = target.id;
       }
     }
@@ -304,7 +305,7 @@ export const storage = {
   },
   updateTransaction(id: number, patch: Partial<Transaction>): Transaction {
     const cur = db.select().from(transactions).where(eq(transactions.id, id)).get();
-    if (!cur) throw httpError(404, "Movimento não encontrado.");
+    if (!cur) throw httpError(404, tr("srv_storage.movimento_nao_encontrado"));
     patch = this.normalizeTransaction(patch, cur);
     // um aporte/retirada com valor atribuído a submetas tem de continuar a cobrir essa atribuição
     const links = db.select().from(contributionLinks).where(eq(contributionLinks.transactionId, id)).all();
@@ -314,9 +315,9 @@ export const storage = {
       const value = patch.value ?? cur.value;
       const parcel = patch.parcelId !== undefined ? patch.parcelId : cur.parcelId;
       if (!["contribution", "withdrawal"].includes(type) || parcel !== cur.parcelId)
-        throw httpError(409, "O movimento tem valor atribuído a submetas. Remove essas atribuições antes de mudar o tipo ou a parcela.");
+        throw httpError(409, tr("srv_storage.o_movimento_tem_valor_atribuido_a_subm"));
       if (Math.round(value * 100) < used)
-        throw httpError(409, `O movimento tem ${(used / 100).toFixed(2)} € atribuídos a submetas. Reduz as atribuições antes de baixar o valor.`);
+        throw httpError(409, tr("srv_storage.o_movimento_tem_v1_atribuidos_a_submet", { v1: (used / 100).toFixed(2) }));
     }
     return db.update(transactions).set(patch).where(eq(transactions.id, id)).returning().get();
   },
@@ -362,17 +363,17 @@ export const storage = {
   setDistribution(monthId: number, parcelId: number, lines: DistLine[]): AllocationPlatform[] {
     const a = db.select().from(allocations).where(and(eq(allocations.monthId, monthId), eq(allocations.parcelId, parcelId))).get();
     const total = storage.allocationTotal(monthId, parcelId);
-    if (!a || total == null) throw httpError(404, "Guarda o mês e a divisão antes de distribuir por plataformas.");
+    if (!a || total == null) throw httpError(404, tr("srv_storage.guarda_o_mes_e_a_divisao_antes_de_dist"));
     const clean: DistLine[] = lines.map((l) => ({ platformId: Number(l.platformId), mode: l.mode === "percentagem" ? "percentagem" : "fixo", value: Number(l.value) }));
     const existing = new Set(storage.getDistribution(monthId, parcelId).map((l) => l.platformId));
     const catalog = new Map(db.select().from(platforms).all().map((p) => [p.id, p] as const));
     for (const l of clean) {
       const pl = catalog.get(l.platformId);
-      if (!pl) throw httpError(400, "Plataforma inexistente.");
-      if (pl.archived && !existing.has(l.platformId)) throw httpError(400, `A plataforma "${pl.name}" está arquivada.`);
+      if (!pl) throw httpError(400, tr("srv_storage_goals.plataforma_inexistente"));
+      if (pl.archived && !existing.has(l.platformId)) throw httpError(400, tr("srv_storage.a_plataforma_name_esta_arquivada", { name: pl.name }));
     }
     const r = distribute(total, clean);
-    if (!r.ok) throw httpError(409, r.error ?? "Distribuição inválida.");
+    if (!r.ok) throw httpError(409, r.error ?? tr("srv_storage.distribuicao_invalida"));
     sqlite.transaction(() => {
       // ativos só existem dentro de plataformas ainda distribuídas; os das plataformas removidas saem com elas
       const keep = new Set(clean.map((l) => l.platformId));
@@ -393,15 +394,15 @@ export const storage = {
   setAssets(monthId: number, parcelId: number, platformId: number, lines: { name: string; percent: number; note?: string }[]): AllocationAsset[] {
     const a = db.select().from(allocations).where(and(eq(allocations.monthId, monthId), eq(allocations.parcelId, parcelId))).get();
     const total = storage.allocationTotal(monthId, parcelId);
-    if (!a || total == null) throw httpError(404, "Guarda o mês e a divisão antes.");
+    if (!a || total == null) throw httpError(404, tr("srv_storage.guarda_o_mes_e_a_divisao_antes"));
     const dist = storage.getDistribution(monthId, parcelId);
     const r0 = distribute(total, dist.map((l) => ({ platformId: l.platformId, mode: l.mode as any, value: l.value })));
     const idx = dist.findIndex((l) => l.platformId === platformId);
-    if (!r0.ok) throw httpError(409, r0.error ?? "A distribuição guardada desta parcela é inválida.");
-    if (idx < 0) throw httpError(409, "A plataforma tem de estar na distribuição guardada desta parcela.");
+    if (!r0.ok) throw httpError(409, r0.error ?? tr("srv_storage.a_distribuicao_guardada_desta_parcela_"));
+    if (idx < 0) throw httpError(409, tr("srv_storage.a_plataforma_tem_de_estar_na_distribui"));
     const clean = (Array.isArray(lines) ? lines : []).map((l) => ({ name: String(l.name ?? "").trim().replace(/\s+/g, " "), percent: Number(l.percent), note: String(l.note ?? "").trim() }));
     const r = distributeAssets(r0.amountsCents[idx] / 100, clean);
-    if (!r.ok) throw httpError(409, r.error ?? "Distribuição por ativos inválida.");
+    if (!r.ok) throw httpError(409, r.error ?? tr("srv_storage.distribuicao_por_ativos_invalida"));
     sqlite.transaction(() => {
       db.delete(allocationAssets).where(and(eq(allocationAssets.allocationId, a.id), eq(allocationAssets.platformId, platformId))).run();
       clean.forEach((l, i) => db.insert(allocationAssets).values({ allocationId: a.id, platformId, name: l.name, percent: l.percent, note: l.note, position: i }).run());
@@ -419,7 +420,7 @@ export const storage = {
       if (m && st) {
         const newTotal = allocationAmount({ mode, value } as any, availableOf(m, st));
         const r = distribute(newTotal, lines.map((l) => ({ platformId: l.platformId, mode: l.mode as any, value: l.value })));
-        if (!r.ok) throw httpError(409, `Corrige primeiro a distribuição por plataformas: ${r.error}`);
+        if (!r.ok) throw httpError(409, tr("srv_storage.corrige_primeiro_a_distribuicao_por_pl", { error: r.error ?? "" }));
       }
     }
     const existing = db
