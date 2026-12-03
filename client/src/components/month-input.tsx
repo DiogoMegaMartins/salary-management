@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { tr } from "@/i18n/core";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -36,8 +37,8 @@ export function MonthInput({ value, onChange, clearable, className, ...rest }: P
   return (
     <div className="flex min-w-0 items-center gap-1.5" role="group" aria-label={label} data-testid={tid}>
       <Select value={month} onValueChange={(v) => { setMonth(v); emit(v, year); }}>
-        <SelectTrigger className={cn("min-w-0 flex-1", className)} aria-label={`${label}: mês`} data-testid={tid ? `${tid}-month` : undefined}>
-          <SelectValue placeholder="Mês" />
+        <SelectTrigger className={cn("min-w-0 flex-1", className)} aria-label={tr("month_input.label_mes", { label: label })} data-testid={tid ? `${tid}-month` : undefined}>
+          <SelectValue placeholder={tr("inicio_summary.mes")} />
         </SelectTrigger>
         <SelectContent>
           {MONTHS.map((name, i) => (
@@ -48,7 +49,7 @@ export function MonthInput({ value, onChange, clearable, className, ...rest }: P
       <Input
         inputMode="numeric"
         maxLength={4}
-        placeholder="Ano"
+        placeholder={tr("filter_bar.ano")}
         value={year}
         onChange={(e) => {
           const v = e.target.value.replace(/\D/g, "").slice(0, 4);
@@ -62,8 +63,8 @@ export function MonthInput({ value, onChange, clearable, className, ...rest }: P
       {clearable && (value !== "" || month || year) && (
         <button
           type="button"
-          aria-label={`Limpar ${label.toLowerCase()}`}
-          title="Limpar"
+          aria-label={tr("month_input.limpar_v1", { v1: label.toLowerCase() })}
+          title={tr("filter_bar.limpar")}
           data-testid={tid ? `${tid}-clear` : undefined}
           onClick={() => { setMonth(""); setYear(""); onChange(""); }}
           className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border text-muted-foreground hover:bg-accent hover:text-foreground pointer-coarse:h-11 pointer-coarse:w-11"

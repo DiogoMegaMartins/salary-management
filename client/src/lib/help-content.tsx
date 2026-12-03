@@ -664,6 +664,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.44.0</H3>
+        <UL>
+          <li>Se escolheres inglês, o Início, o Plano do mês e os Meses já aparecem em inglês. As restantes páginas e a Ajuda continuam em português por agora e vão sendo traduzidas.</li>
+        </UL>
         <H3>1.43.0</H3>
         <UL>
           <li>Podes mudar o idioma da app entre português (Portugal) e inglês, em Definições › Aparência ou nos botões PT | EN do ecrã de entrada. Por agora estão traduzidos o ecrã de entrada, o menu e a Aparência; o resto aparece em português até ser traduzido.</li>

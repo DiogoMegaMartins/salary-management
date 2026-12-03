@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useState } from "react";
+import { tr } from "@/i18n/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient, setAccessCode } from "./queryClient";
 import type { Allocation, Category, Month, Parcel, Settings, Transaction, Platform, ParcelPlatform, ParcelType, TxType, AllocationPlatform, AllocationAsset, Subgoal, GoalEntry, ContributionLink, FxRate, Valuation } from "@shared/schema";
@@ -207,10 +208,10 @@ export function useSave() {
 export type PeriodPreset = "custom" | "ultimos_3" | "ultimos_6" | "ultimos_12";
 
 export const PERIOD_PRESETS: { value: PeriodPreset; label: string }[] = [
-  { value: "custom", label: "Período personalizado" },
-  { value: "ultimos_3", label: "Últimos 3 meses" },
-  { value: "ultimos_6", label: "Últimos 6 meses" },
-  { value: "ultimos_12", label: "Últimos 12 meses" },
+  { value: "custom", get label() { return tr("period.custom"); } },
+  { value: "ultimos_3", get label() { return tr("period.ultimos_3"); } },
+  { value: "ultimos_6", get label() { return tr("period.ultimos_6"); } },
+  { value: "ultimos_12", get label() { return tr("period.ultimos_12"); } },
 ];
 
 type Filters = {
@@ -321,9 +322,9 @@ export function useDerived(state: AppState | undefined): Derived | null {
     })();
 
     const periodLabel = (() => {
-      if (presetN !== null) return PERIOD_PRESETS.find((p) => p.value === f.preset)?.label ?? "Período";
-      if (months.length === 0) return "Sem meses no período";
-      const yLabel = f.year === "todos" ? "Todos os anos" : String(f.year);
+      if (presetN !== null) return PERIOD_PRESETS.find((p) => p.value === f.preset)?.label ?? tr("filter_bar.periodo");
+      if (months.length === 0) return tr("period.sem_meses");
+      const yLabel = f.year === "todos" ? tr("filter_bar.todos_os_anos") : String(f.year);
       if (f.fromMonth === 1 && f.toMonth === 12) return yLabel;
       return `${MONTH_NAMES[f.fromMonth - 1]}–${MONTH_NAMES[f.toMonth - 1]} ${yLabel}`;
     })();

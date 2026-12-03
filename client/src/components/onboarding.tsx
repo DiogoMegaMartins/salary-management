@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tr } from "@/i18n/core";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -8,9 +9,9 @@ import { featuresFromProfile, profileFromFeatures, type Profile } from "@shared/
 import { errMsg } from "@/components/catalogs";
 
 const OPTIONS: { key: keyof Profile; label: string; help: string }[] = [
-  { key: "invest", label: "Também invisto", help: "Plataformas, carteira e valor de mercado." },
-  { key: "goals", label: "Tenho metas e poupanças", help: "Parcelas, submetas e prazos." },
-  { key: "irsJovem", label: "Tenho IRS Jovem", help: "Mostra os campos de isenção no vencimento." },
+  { key: "invest", label: tr("onboarding.tambem_invisto"), help: "Plataformas, carteira e valor de mercado." },
+  { key: "goals", label: tr("onboarding.tenho_metas_e_poupancas"), help: "Parcelas, submetas e prazos." },
+  { key: "irsJovem", label: tr("onboarding.tenho_irs_jovem"), help: "Mostra os campos de isenção no vencimento." },
 ];
 
 /**
@@ -35,8 +36,8 @@ function OnboardingDialog({ settings }: { settings: AppState["settings"] }) {
     save.settings.mutate(
       { features, onboardingDone: 1 },
       {
-        onSuccess: () => toast({ title, description: "Podes mudar tudo em Definições › Funcionalidades." }),
-        onError: (e) => toast({ title: "Não foi possível guardar", description: errMsg(e), variant: "destructive" }),
+        onSuccess: () => toast({ title, description: tr("onboarding.podes_mudar_tudo_em_definicoes_funcion") }),
+        onError: (e) => toast({ title: tr("platform_distribution.nao_foi_possivel_guardar"), description: errMsg(e), variant: "destructive" }),
       },
     );
 
@@ -49,15 +50,15 @@ function OnboardingDialog({ settings }: { settings: AppState["settings"] }) {
         onInteractOutside={(e) => e.preventDefault()}
       >
         <DialogHeader>
-          <DialogTitle>Bem-vindo ao Personal Salary Management</DialogTitle>
-          <DialogDescription>O que queres acompanhar? Escolhe o que se aplica. Podes mudar tudo mais tarde em Definições › Funcionalidades.</DialogDescription>
+          <DialogTitle>{tr("onboarding.bem_vindo_ao_personal_salary_managemen")}</DialogTitle>
+          <DialogDescription>{tr("onboarding.o_que_queres_acompanhar_escolhe_o_que_")}</DialogDescription>
         </DialogHeader>
-        <fieldset className="space-y-2" aria-label="O que queres acompanhar">
+        <fieldset className="space-y-2" aria-label={tr("onboarding.o_que_queres_acompanhar")}>
           <label className="flex items-start gap-3 rounded-lg border border-primary/40 bg-primary/5 p-3">
-            <Checkbox checked disabled aria-label="Só o meu salário e despesas (sempre incluído)" className="mt-0.5" />
+            <Checkbox checked disabled aria-label={tr("onboarding.so_o_meu_salario_e_despesas_sempre_inc")} className="mt-0.5" />
             <span>
-              <span className="block text-sm font-medium">Só o meu salário e despesas</span>
-              <span className="block text-xs text-muted-foreground">O essencial: quanto recebo e para onde vai. Está sempre incluído.</span>
+              <span className="block text-sm font-medium">{tr("onboarding.so_o_meu_salario_e_despesas")}</span>
+              <span className="block text-xs text-muted-foreground">{tr("onboarding.o_essencial_quanto_recebo_e_para_onde_")}</span>
             </span>
           </label>
           {OPTIONS.map((o) => (
@@ -77,10 +78,10 @@ function OnboardingDialog({ settings }: { settings: AppState["settings"] }) {
         </fieldset>
         <DialogFooter className="gap-2 sm:flex-col sm:space-x-0">
           <Button disabled={save.settings.isPending} onClick={() => finish(featuresFromProfile(profile), "Funcionalidades escolhidas")} data-testid="onboarding-continue">
-            Continuar
+            {tr("onboarding.continuar")}
           </Button>
           <Button variant="outline" disabled={save.settings.isPending} onClick={() => finish("{}", "Tudo ligado")} data-testid="onboarding-all">
-            Ligar tudo (modo completo)
+            {tr("onboarding.ligar_tudo_modo_completo")}
           </Button>
         </DialogFooter>
       </DialogContent>

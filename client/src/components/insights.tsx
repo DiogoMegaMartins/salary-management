@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { tr } from "@/i18n/core";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { Derived } from "@/lib/app";
@@ -25,19 +26,19 @@ export function GoalPaceLine({ pace, money, testId }: { pace: GoalPace; money: (
   let tone: "ok" | "warn" = "ok";
   switch (pace.status) {
     case "no_ritmo":
-      text = `No ritmo: previsto para ${until(pace.projectedMonth)}, dentro do prazo.`;
+      text = tr("insights.pace.no_ritmo", { quando: until(pace.projectedMonth) });
       break;
     case "atrasada":
       tone = "warn";
-      text = `Fora do ritmo: ao ritmo atual chega em ${until(pace.projectedMonth)}, ${pace.delayMonths} ${pace.delayMonths === 1 ? "mês" : "meses"} depois do prazo. Para chegar a tempo seriam precisos ${money(pace.requiredMonthly ?? 0)} por mês.`;
+      text = tr("insights.pace.atrasada", { quando: until(pace.projectedMonth), n: pace.delayMonths ?? 0, mensal: money(pace.requiredMonthly ?? 0) });
       break;
     case "sem_ritmo":
       tone = "warn";
-      text = `Sem contribuições recentes: para chegar ao prazo seriam precisos ${money(pace.requiredMonthly ?? 0)} por mês.`;
+      text = tr("insights.pace.sem_ritmo", { mensal: money(pace.requiredMonthly ?? 0) });
       break;
     case "prazo_passado":
       tone = "warn";
-      text = `O prazo já passou e ainda faltam ${money(pace.missing)}.`;
+      text = tr("insights.pace.prazo_passado", { falta: money(pace.missing) });
       break;
     default:
       return null;
@@ -70,7 +71,7 @@ export function AnomaliesCard({ d, monthId }: { d: Derived; monthId?: number }) 
     return (
       <p className="flex items-start gap-2 py-4 text-xs text-muted-foreground" data-testid="anomalies-nospend">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        Sem despesas registadas no período para comparar com o habitual.
+        {tr("insights.sem_despesas_registadas_no_periodo_par")}
       </p>
     );
   }
@@ -81,7 +82,7 @@ export function AnomaliesCard({ d, monthId }: { d: Derived; monthId?: number }) 
     return (
       <p className="flex items-start gap-2 py-4 text-xs text-muted-foreground" data-testid="anomalies-nohistory">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        São precisos pelo menos 3 meses anteriores a {label} para saber o que é habitual em cada categoria.
+        {tr("insights.sem_historico", { mes: label })}
       </p>
     );
   }
@@ -89,26 +90,26 @@ export function AnomaliesCard({ d, monthId }: { d: Derived; monthId?: number }) 
     return (
       <p className="flex items-start gap-2 py-4 text-xs text-muted-foreground" data-testid="anomalies-none">
         <CheckCircle2 className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", GOOD)} aria-hidden="true" />
-        Nenhuma categoria fugiu ao habitual em {label}.
+        {tr("insights.nenhuma_fugiu", { mes: label })}
       </p>
     );
   }
   return (
     <div className="space-y-2" data-testid="anomalies-list">
       <p className="text-xs text-muted-foreground">
-        Categorias de {label} bem acima do habitual dos meses anteriores (média e dispersão dos até 12 meses antes).
+        {tr("insights.categorias_acima", { mes: label })}
       </p>
       <ul className="space-y-1.5">
         {result.items.map((a) => (
           <li key={a.category} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-t border-border pt-1.5 text-sm" data-testid={`anomaly-${a.category.toLowerCase().replace(/\s+/g, "-")}`}>
             <span className="flex items-center gap-2">
               <span className="font-medium">{a.category}</span>
-              {a.kind === "novo" && <Badge variant="outline" className="text-[10px]">Novo</Badge>}
+              {a.kind === "novo" && <Badge variant="outline" className="text-[10px]">{tr("insights.novo")}</Badge>}
             </span>
             <span className="tnum text-xs">
               <span className={cn("font-semibold", BAD)}>{fmtEur(a.current)}</span>
               <span className="text-muted-foreground">
-                {a.kind === "novo" ? " · sem gasto nos meses anteriores" : ` · habitual ${fmtEur(a.mean)} (${a.ratio!.toFixed(1).replace(".", ",")}×)`}
+                {a.kind === "novo" ? tr("insights.sem_gasto_nos_meses_anteriores") : tr("insights.habitual_v1_v2", { v1: fmtEur(a.mean), v2: a.ratio!.toFixed(1).replace(".", ",") })}
               </span>
             </span>
           </li>

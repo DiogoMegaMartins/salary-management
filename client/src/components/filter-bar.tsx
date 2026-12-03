@@ -1,4 +1,5 @@
 import { useFilters, PERIOD_PRESETS, type Derived } from "@/lib/app";
+import { tr } from "@/i18n/core";
 import { MONTH_NAMES, KINDS } from "@shared/calc";
 import { focusSelection } from "@shared/legend-filter";
 import { Button } from "@/components/ui/button";
@@ -23,11 +24,11 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
   return (
     <div>
     <Button variant="outline" size="sm" className="mb-2 w-full justify-between md:hidden" aria-expanded={mobileOpen} onClick={() => setMobileOpen(v => !v)} data-testid="button-mobile-filters">
-      <span>Filtros · {f.year === "todos" ? "Todos os anos" : f.year}{f.preset === "custom" ? ` · ${MONTH_NAMES[f.fromMonth - 1]} a ${MONTH_NAMES[f.toMonth - 1]}` : ""}</span><ChevronDown className="ml-2 h-4 w-4 shrink-0" />
+      <span>{tr("filter_bar.filtros")} {f.year === "todos" ? tr("filter_bar.todos_os_anos") : f.year}{f.preset === "custom" ? ` · ${MONTH_NAMES[f.fromMonth - 1]} ${tr("filter_bar.a")} ${MONTH_NAMES[f.toMonth - 1]}` : ""}</span><ChevronDown className="ml-2 h-4 w-4 shrink-0" />
     </Button>
     <div className={`${mobileOpen ? "flex" : "hidden"} flex-wrap items-center gap-2 md:flex`}>
       <Select value={f.preset} onValueChange={(v) => f.setPreset(v as any)}>
-        <SelectTrigger aria-label="Período" className="h-8 w-[196px] text-xs" data-testid="select-period-preset">
+        <SelectTrigger aria-label={tr("filter_bar.periodo")} className="h-8 w-[196px] text-xs" data-testid="select-period-preset">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -44,11 +45,11 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
         onValueChange={(v) => f.setYear(v === "todos" ? "todos" : Number(v))}
         disabled={f.preset !== "custom"}
       >
-        <SelectTrigger aria-label="Ano" className="h-8 w-[116px] text-xs" data-testid="select-year">
+        <SelectTrigger aria-label={tr("filter_bar.ano")} className="h-8 w-[116px] text-xs" data-testid="select-year">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="todos">Todos os anos</SelectItem>
+          <SelectItem value="todos">{tr("filter_bar.todos_os_anos")}</SelectItem>
           {d.years.map((y) => (
             <SelectItem key={y} value={String(y)}>
               {y}
@@ -63,7 +64,7 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
           onValueChange={(v) => f.setRange(Number(v), Math.max(f.toMonth, Number(v)))}
           disabled={f.preset !== "custom"}
         >
-          <SelectTrigger aria-label="Mês inicial" className="h-8 w-[112px] text-xs" data-testid="select-from-month">
+          <SelectTrigger aria-label={tr("filter_bar.mes_inicial")} className="h-8 w-[112px] text-xs" data-testid="select-from-month">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -74,13 +75,13 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
             ))}
           </SelectContent>
         </Select>
-        <span className="text-xs text-muted-foreground">até</span>
+        <span className="text-xs text-muted-foreground">{tr("filter_bar.ate")}</span>
         <Select
           value={String(f.toMonth)}
           onValueChange={(v) => f.setRange(Math.min(f.fromMonth, Number(v)), Number(v))}
           disabled={f.preset !== "custom"}
         >
-          <SelectTrigger aria-label="Mês final" className="h-8 w-[112px] text-xs" data-testid="select-to-month">
+          <SelectTrigger aria-label={tr("filter_bar.mes_final")} className="h-8 w-[112px] text-xs" data-testid="select-to-month">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -96,13 +97,13 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" data-testid="button-filter-kinds">
-            Tipo
+            {tr("filter_bar.tipo")}
             {f.kinds && <Badge variant="secondary" className="h-4 px-1 text-[11px]">{f.kinds.length}</Badge>}
             <ChevronDown className="h-3.5 w-3.5 opacity-60" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-44 p-2">
-          <p className="px-2 pb-1.5 text-[11px] leading-snug text-muted-foreground">Carrega num tipo para ver só esse.</p>
+          <p className="px-2 pb-1.5 text-[11px] leading-snug text-muted-foreground">{tr("filter_bar.carrega_num_tipo_para_ver_so_esse")}</p>
           {KINDS.map((k) => {
             const checked = f.kinds === null || f.kinds.includes(k.value);
             return (
@@ -123,13 +124,13 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs" data-testid="button-filter-parcels">
-              Parcelas
+              {tr("filter_bar.parcelas")}
               <Badge variant="secondary" className="h-4 px-1 text-[11px]">{activeParcels}</Badge>
               <ChevronDown className="h-3.5 w-3.5 opacity-60" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-60 p-2">
-            <p className="px-2 pb-1.5 text-[11px] leading-snug text-muted-foreground">Carrega numa parcela para ver só essa.</p>
+            <p className="px-2 pb-1.5 text-[11px] leading-snug text-muted-foreground">{tr("filter_bar.carrega_numa_parcela_para_ver_so_essa")}</p>
             {d.allParcels
               .filter((p) => !p.archived)
               .map((p) => {
@@ -159,7 +160,7 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
           data-testid="button-reset-filters"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          Limpar
+          {tr("filter_bar.limpar")}
         </Button>
       )}
 
@@ -169,7 +170,7 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
       >
         {d.periodLabel}
         <span className="text-muted-foreground font-normal">
-          · {d.months.length} {d.months.length === 1 ? "mês" : "meses"}
+          · {tr("unit.meses", { n: d.months.length })}
         </span>
       </span>
     </div>

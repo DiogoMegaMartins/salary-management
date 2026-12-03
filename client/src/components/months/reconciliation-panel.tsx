@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { tr } from "@/i18n/core";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,10 +11,10 @@ import type { Month } from "@shared/schema";
 import { allocationAmount, availableOf, fmtEur, reconcileMonth, suggestSurplusDistribution } from "@shared/calc";
 
 const DEFICIT_REASONS = [
-  { value: "reducao_saldo", label: "Redução de saldo" },
-  { value: "movimento_parcela", label: "Movimento de parcela" },
-  { value: "credito", label: "Crédito" },
-  { value: "correcao", label: "Correção de registo" },
+  { value: "reducao_saldo", label: tr("reconciliation_panel.reducao_de_saldo") },
+  { value: "movimento_parcela", label: tr("reconciliation_panel.movimento_de_parcela") },
+  { value: "credito", label: tr("reconciliation_panel.credito") },
+  { value: "correcao", label: tr("reconciliation_panel.correcao_de_registo") },
 ];
 
 export function ReconciliationPanel({
@@ -80,7 +81,7 @@ export function ReconciliationPanel({
         value: item.amount,
         parcelId: item.parcelId,
         category: "Distribuição de excedente",
-        note: item.reason === "reserva" ? "Reserva de emergência (sugestão SM-007)" : item.reason === "meta_proxima" ? "Meta próxima (sugestão SM-007)" : "Sugestão de distribuição (SM-007)",
+        note: item.reason === "reserva" ? tr("reconciliation_panel.reserva_de_emergencia_sugestao_sm_007") : item.reason === "meta_proxima" ? tr("reconciliation_panel.meta_proxima_sugestao_sm_007") : tr("reconciliation_panel.sugestao_de_distribuicao_sm_007"),
       } as any)));
     // ficam na sugestão só os que falharam (já mostraram o erro), para não duplicar os que foram criados
     const failed = todo.filter((_, i) => results[i].status === "rejected");
@@ -96,43 +97,43 @@ export function ReconciliationPanel({
 
   return (
     <div className="space-y-3 rounded-lg border border-border bg-muted/20 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Reconciliação do mês</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("reconciliation_panel.reconciliacao_do_mes")}</p>
       <div className="grid grid-cols-1 gap-1.5 text-sm sm:flex sm:flex-wrap sm:items-center sm:gap-2">
         <span className="tnum flex justify-between gap-3 rounded-md border border-border bg-card px-2.5 py-1.5">
-          Disponível <b>{fmtEur(rec.available)}</b>
+          {tr("reconciliation_panel.disponivel")} <b>{fmtEur(rec.available)}</b>
         </span>
         <span className="hidden text-muted-foreground sm:inline">−</span>
         <span className="tnum flex justify-between gap-3 rounded-md border border-border bg-card px-2.5 py-1.5">
-          Despesas <b>{fmtEur(rec.despesas)}</b>
+          {tr("reconciliation_panel.despesas")} <b>{fmtEur(rec.despesas)}</b>
         </span>
         <span className="hidden text-muted-foreground sm:inline">−</span>
         <span className="tnum flex justify-between gap-3 rounded-md border border-border bg-card px-2.5 py-1.5">
-          Alocações <b>{fmtEur(rec.alocacoes)}</b>
+          {tr("reconciliation_panel.alocacoes")} <b>{fmtEur(rec.alocacoes)}</b>
         </span>
         {carryIn > 0 && (
           <span className="tnum flex justify-between gap-3 rounded-md border border-border bg-card px-2.5 py-1.5" data-testid="badge-carry-in">
-            Transporte <b>+{fmtEur(carryIn)}</b>
+            {tr("reconciliation_panel.transporte")} <b>+{fmtEur(carryIn)}</b>
           </span>
         )}
         {isClosedMonth && (
-          <Badge variant="outline" data-testid="badge-month-closed">Mês fechado: reabre em Fecho e planeamento para alterar</Badge>
+          <Badge variant="outline" data-testid="badge-month-closed">{tr("reconciliation_panel.mes_fechado_reabre_em_fecho_e_planeame")}</Badge>
         )}
         <span className="hidden text-muted-foreground sm:inline">=</span>
         <Badge className={`${chipClass} w-fit`} data-testid="badge-por-alocar">
-          <span className="tnum">Por alocar {fmtEur(rec.porAlocar)}</span>
+          <span className="tnum">{tr("reconciliation_panel.por_alocar_valor", { valor: fmtEur(rec.porAlocar) })}</span>
         </Badge>
         {showSuggestButton && !suggestion && (
           <Button size="sm" variant="outline" className="h-8 w-full text-xs sm:w-auto" onClick={computeSuggestion} data-testid="button-suggest-surplus">
-            Sugerir distribuição do excedente
+            {tr("reconciliation_panel.sugerir_distribuicao_do_excedente")}
           </Button>
         )}
       </div>
 
       {suggestion && (
         <div className="space-y-2 rounded-md border border-primary/30 bg-primary/5 p-3">
-          <p className="text-xs font-semibold text-primary">Sugestão de distribuição (SM-007)</p>
+          <p className="text-xs font-semibold text-primary">{tr("reconciliation_panel.sugestao_de_distribuicao_sm_007")}</p>
           {suggestion.length === 0 ? (
-            <p className="text-xs text-muted-foreground">Sem sugestão: não há parcelas de reserva ou metas com folga definida.</p>
+            <p className="text-xs text-muted-foreground">{tr("reconciliation_panel.sem_sugestao_nao_ha_parcelas_de_reserv")}</p>
           ) : (
             <ul className="space-y-1 text-sm">
               {suggestion.map((item, i) => (
@@ -140,7 +141,7 @@ export function ReconciliationPanel({
                   <span>
                     {item.parcelName}{" "}
                     <span className="text-xs text-muted-foreground">
-                      ({item.reason === "reserva" ? "reserva de emergência" : item.reason === "meta_proxima" ? "meta próxima" : item.reason === "outra_parcela" ? "outra parcela" : "saldo livre"})
+                      ({item.reason === "reserva" ? tr("reconciliation_panel.reserva_de_emergencia") : item.reason === "meta_proxima" ? tr("reconciliation_panel.meta_proxima") : item.reason === "outra_parcela" ? tr("reconciliation_panel.outra_parcela") : "saldo livre"})
                     </span>
                   </span>
                   <Input
@@ -160,11 +161,11 @@ export function ReconciliationPanel({
           )}
           <div className="flex gap-2">
             <Button size="sm" variant="ghost" onClick={() => setSuggestion(null)} data-testid="button-cancel-suggestion">
-              Cancelar
+              {tr("platform_distribution.cancelar")}
             </Button>
             {suggestion.length > 0 && (
               <Button size="sm" onClick={applySuggestion} data-testid="button-apply-suggestion">
-                Aplicar como lançamentos
+                {tr("reconciliation_panel.aplicar_como_lancamentos")}
               </Button>
             )}
           </div>
@@ -174,10 +175,10 @@ export function ReconciliationPanel({
       {rec.estado === "defice" && (
         <div className="grid gap-2 sm:grid-cols-[200px_1fr_auto] items-end">
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">Motivo do défice</Label>
+            <Label className="text-xs text-muted-foreground">{tr("reconciliation_panel.motivo_do_defice")}</Label>
             <Select value={reason} onValueChange={setReason}>
-              <SelectTrigger aria-label="Motivo da diferença" className="h-9 text-xs" data-testid="select-deficit-reason">
-                <SelectValue placeholder="Seleciona um motivo" />
+              <SelectTrigger aria-label={tr("reconciliation_panel.motivo_da_diferenca")} className="h-9 text-xs" data-testid="select-deficit-reason">
+                <SelectValue placeholder={tr("reconciliation_panel.seleciona_um_motivo")} />
               </SelectTrigger>
               <SelectContent>
                 {DEFICIT_REASONS.map((r) => (
@@ -187,11 +188,11 @@ export function ReconciliationPanel({
             </Select>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">Nota</Label>
-            <Input value={note} onChange={(e) => setNote(e.target.value)} className="h-9 text-sm" placeholder="Opcional" />
+            <Label className="text-xs text-muted-foreground">{tr("reconciliation_panel.nota")}</Label>
+            <Input value={note} onChange={(e) => setNote(e.target.value)} className="h-9 text-sm" placeholder={tr("reconciliation_panel.opcional")} />
           </div>
           <Button size="sm" className="h-9" onClick={() => onSaveReason(reason, note)} data-testid="button-save-deficit-reason">
-            Guardar
+            {tr("reconciliation_panel.guardar")}
           </Button>
         </div>
       )}

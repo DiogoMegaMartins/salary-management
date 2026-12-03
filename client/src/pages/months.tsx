@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tr } from "@/i18n/core";
 import { useLocation } from "wouter";
 import { CalendarPlus, Copy, Pencil, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/layout";
@@ -28,7 +29,7 @@ export default function Months() {
 
   if (isLoading || !d || !data) {
     return (
-      <AppShell title="Meses" subtitle="A carregar…">
+      <AppShell title={tr("division.meses")} subtitle="A carregar…">
         <Skeleton className="h-[420px] rounded-lg" />
       </AppShell>
     );
@@ -57,8 +58,8 @@ export default function Months() {
 
   return (
     <AppShell
-      title="Meses"
-      subtitle="Vencimento, subsídio de alimentação e divisão em parcelas"
+      title={tr("division.meses")}
+      subtitle={tr("months.subtitulo")}
       filters={<FilterBar d={d} showParcels={false} />}
       actions={
         <Button
@@ -73,14 +74,14 @@ export default function Months() {
           }}
         >
           <CalendarPlus className="h-4 w-4" />
-          Novo mês
+          {tr("months.novo_mes")}
         </Button>
       }
     >
       {rows.length === 0 ? (
         <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-center">
-          <p className="text-sm font-medium">Sem meses neste período</p>
-          <p className="text-xs text-muted-foreground">Ajusta os filtros ou cria um mês novo.</p>
+          <p className="text-sm font-medium">{tr("months.sem_meses_neste_periodo")}</p>
+          <p className="text-xs text-muted-foreground">{tr("months.ajusta_os_filtros_ou_cria_um_mes_novo")}</p>
         </div>
       ) : (
         <>
@@ -90,37 +91,37 @@ export default function Months() {
               <button className="min-w-0 text-left font-semibold" data-testid={`button-mobile-edit-${r.month.id}`} onClick={() => { setCreating(false); setEditing(r.month); }}>
                 {r.month.label} <span className="text-muted-foreground">{r.month.year}</span>
               </button>
-              <Badge variant="secondary">{r.month.status === "fechado" ? "Fechado" : "Aberto"}</Badge>
+              <Badge variant="secondary">{r.month.status === "fechado" ? tr("months.fechado") : tr("months.aberto")}</Badge>
             </div>
             <dl className="my-3 grid grid-cols-2 gap-3 text-sm">
               {[["Disponível", r.available], ["Alocado", r.allocated], ["Líquido", r.net], ["Restante", r.remaining]].map(([label, value]) =>
                 <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="tnum font-medium">{fmtEur(Number(value))}</dd></div>)}
             </dl>
             <div className="flex flex-wrap gap-2">
-              {(features.divisao || features.movimentos) && <Button variant="outline" size="sm" onClick={() => navigate(`/divisao/${r.month.id}`)} data-testid={`button-mobile-division-${r.month.id}`}>Dividir valores</Button>}
-              <Button variant="ghost" size="icon" aria-label={`Duplicar ${r.month.label}`} onClick={() => {
+              {(features.divisao || features.movimentos) && <Button variant="outline" size="sm" onClick={() => navigate(`/divisao/${r.month.id}`)} data-testid={`button-mobile-division-${r.month.id}`}>{tr("months.dividir_valores")}</Button>}
+              <Button variant="ghost" size="icon" aria-label={tr("months.duplicar_label", { label: r.month.label })} onClick={() => {
                 const month = r.month.month === 12 ? 1 : r.month.month + 1;
                 save.duplicateMonth.mutate({ id: r.month.id, year: r.month.year + (r.month.month === 12 ? 1 : 0), month, label: MONTH_NAMES[month - 1] });
               }}><Copy className="h-4 w-4" /></Button>
-              <Button variant="ghost" size="icon" disabled={r.month.status === "fechado"} aria-label={`Eliminar ${r.month.label}`} onClick={() => setDeleting(r.month)}><Trash2 className="h-4 w-4" /></Button>
+              <Button variant="ghost" size="icon" disabled={r.month.status === "fechado"} aria-label={tr("months.eliminar_label", { label: r.month.label })} onClick={() => setDeleting(r.month)}><Trash2 className="h-4 w-4" /></Button>
             </div>
           </article>)}
-          <p className="text-sm text-muted-foreground">Total de {rows.length} meses: <span className="tnum">{fmtEur(totals.available)}</span> disponível.</p>
+          <p className="text-sm text-muted-foreground">{tr("months.total_de_n_meses", { n: rows.length, valor: fmtEur(totals.available) })}</p>
         </div>
         <div className="hidden overflow-x-auto rounded-lg border border-card-border bg-card md:block">
           <table className="w-full min-w-[900px] text-sm">
             <thead className="sticky top-0 z-1 bg-card">
               <tr className="border-b border-border text-xs text-muted-foreground">
-                <th className="px-4 py-2.5 text-left font-medium">Mês</th>
-                <th className="px-3 py-2.5 text-right font-medium">Bruto</th>
-                <th className="px-3 py-2.5 text-right font-medium">Descontos</th>
-                <th className="px-3 py-2.5 text-right font-medium">Líquido</th>
-                <th className="px-3 py-2.5 text-right font-medium">Subsídio</th>
-                <th className="px-3 py-2.5 text-right font-medium">Disponível</th>
-                <th className="px-3 py-2.5 text-right font-medium">Alocado</th>
-                <th className="px-3 py-2.5 text-right font-medium">Restante</th>
-                <th className="px-3 py-2.5 text-right font-medium">Poupança</th>
-                <th className="px-2 py-2.5"><span className="sr-only">Ações</span></th>
+                <th className="px-4 py-2.5 text-left font-medium">{tr("inicio_summary.mes")}</th>
+                <th className="px-3 py-2.5 text-right font-medium">{tr("month_editor.bruto")}</th>
+                <th className="px-3 py-2.5 text-right font-medium">{tr("month_editor.descontos")}</th>
+                <th className="px-3 py-2.5 text-right font-medium">{tr("month_editor.liquido")}</th>
+                <th className="px-3 py-2.5 text-right font-medium">{tr("months.subsidio")}</th>
+                <th className="px-3 py-2.5 text-right font-medium">{tr("reconciliation_panel.disponivel")}</th>
+                <th className="px-3 py-2.5 text-right font-medium">{tr("division_panel.alocado")}</th>
+                <th className="px-3 py-2.5 text-right font-medium">{tr("division_glance.restante")}</th>
+                <th className="px-3 py-2.5 text-right font-medium">{tr("months.poupanca")}</th>
+                <th className="px-2 py-2.5"><span className="sr-only">{tr("months.acoes")}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -147,7 +148,7 @@ export default function Months() {
                   <td className="tnum px-3 py-2.5 text-right text-muted-foreground">
                     {fmtEur(r.descontos)}
                     {r.month.descontosMode === "manual" && (
-                      <span className="ml-1 rounded-sm bg-muted px-1 py-0.5 text-[10px] font-medium uppercase text-muted-foreground" title="Descontos introduzidos à mão (não calculados)">manual</span>
+                      <span className="ml-1 rounded-sm bg-muted px-1 py-0.5 text-[10px] font-medium uppercase text-muted-foreground" title={tr("months.descontos_introduzidos_a_mao_nao_calcu")}>{tr("months.manual")}</span>
                     )}
                   </td>
                   <td className="tnum px-3 py-2.5 text-right font-medium">{fmtEur(r.net)}</td>
@@ -168,7 +169,7 @@ export default function Months() {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8"
-                        title="Editar"
+                        title={tr("months.editar")}
                         onClick={() => {
                           setCreating(false);
                           setEditing(r.month);
@@ -180,7 +181,7 @@ export default function Months() {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8"
-                        title="Duplicar para o mês seguinte"
+                        title={tr("months.duplicar_para_o_mes_seguinte")}
                         data-testid={`button-duplicate-${r.month.id}`}
                         onClick={() => {
                           const month = r.month.month === 12 ? 1 : r.month.month + 1;
@@ -190,7 +191,7 @@ export default function Months() {
                             {
                               onSuccess: () =>
                                 toast({
-                                  title: "Mês duplicado",
+                                  title: tr("months.mes_duplicado"),
                                   description: `${MONTH_NAMES[month - 1]} ${year} criado com os mesmos valores.`,
                                 }),
                             },
@@ -203,7 +204,7 @@ export default function Months() {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                        title="Eliminar"
+                        title={tr("months.eliminar")}
                         data-testid={`button-delete-${r.month.id}`}
                         onClick={() => setDeleting(r.month)}
                       >
@@ -216,7 +217,7 @@ export default function Months() {
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-border bg-muted/70 text-sm font-semibold">
-                <td className="px-4 py-2.5">Total ({rows.length})</td>
+                <td className="px-4 py-2.5">{tr("months.total_n", { n: rows.length })}</td>
                 <td className="tnum px-3 py-2.5 text-right">{fmtEur(totals.gross)}</td>
                 <td className="tnum px-3 py-2.5 text-right">{fmtEur(totals.descontos)}</td>
                 <td className="tnum px-3 py-2.5 text-right">{fmtEur(totals.net)}</td>
@@ -247,13 +248,13 @@ export default function Months() {
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Eliminar {deleting?.label} {deleting?.year}?</AlertDialogTitle>
+            <AlertDialogTitle>{tr("months.eliminar_titulo", { label: deleting?.label ?? "", ano: deleting?.year ?? "" })}</AlertDialogTitle>
             <AlertDialogDescription>
-              O mês e as respetivas alocações são removidos. Esta ação não pode ser desfeita.
+              {tr("months.o_mes_e_as_respetivas_alocacoes_sao_re")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{tr("platform_distribution.cancelar")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               data-testid="button-confirm-delete"
@@ -264,12 +265,12 @@ export default function Months() {
                 const target = deleting;
                 save.deleteMonth.mutate(target.id, {
                   onSuccess: () => {
-                    toast({ title: "Mês eliminado", description: `${target.label} ${target.year}` });
+                    toast({ title: tr("months.mes_eliminado"), description: `${target.label} ${target.year}` });
                     setDeleting(null);
                   },
                   onError: (err: any) => {
                     toast({
-                      title: "Erro ao eliminar o mês",
+                      title: tr("months.erro_ao_eliminar_o_mes"),
                       description: err?.message ?? "Não foi possível eliminar. Tenta novamente.",
                       variant: "destructive",
                     });
@@ -277,7 +278,7 @@ export default function Months() {
                 });
               }}
             >
-              Eliminar
+              {tr("months.eliminar")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

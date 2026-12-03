@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tr } from "@/i18n/core";
 import { FileText } from "lucide-react";
 import {
   Dialog,
@@ -43,25 +44,24 @@ export function MonthlyReportDialog({ d }: { d: Derived }) {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5" data-testid="button-open-report">
           <FileText className="h-3.5 w-3.5" />
-          Relatório
+          {tr("monthly_report_dialog.relatorio")}
         </Button>
       </DialogTrigger>
       <DialogContent data-testid="dialog-monthly-report">
         <DialogHeader>
-          <DialogTitle>Gerar relatório do período</DialogTitle>
+          <DialogTitle>{tr("monthly_report_dialog.gerar_relatorio_do_periodo")}</DialogTitle>
           <DialogDescription>
-            Fotografia em PDF. Escolhe o período filtrado ({d.periodLabel}) ou um ano completo, com resumo,
-            mês a mês, parcelas, despesas por categoria e valor da carteira. A exportação não altera nenhum dado.
+            {tr("monthly_report_dialog.descricao", { periodo: d.periodLabel })}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-1.5">
-          <Label className="text-xs text-muted-foreground">O que incluir</Label>
+          <Label className="text-xs text-muted-foreground">{tr("monthly_report_dialog.o_que_incluir")}</Label>
           <Select value={scope} onValueChange={setScope}>
-            <SelectTrigger aria-label="Âmbito do relatório" className="h-9 text-sm" data-testid="select-report-scope"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={tr("monthly_report_dialog.ambito_do_relatorio")} className="h-9 text-sm" data-testid="select-report-scope"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="periodo">Período filtrado ({d.periodLabel})</SelectItem>
-              {[...d.years].sort((a, b) => b - a).map((y) => <SelectItem key={y} value={String(y)}>Relatório anual de {y}</SelectItem>)}
+              <SelectItem value="periodo">{tr("monthly_report_dialog.periodo_filtrado", { periodo: d.periodLabel })}</SelectItem>
+              {[...d.years].sort((a, b) => b - a).map((y) => <SelectItem key={y} value={String(y)}>{tr("monthly_report_dialog.anual", { ano: y })}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
@@ -69,10 +69,10 @@ export function MonthlyReportDialog({ d }: { d: Derived }) {
         <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
           <div>
             <Label htmlFor="hide-amounts" className="text-sm font-medium">
-              Ocultar valores de património
+              {tr("monthly_report_dialog.ocultar_valores_de_patrimonio")}
             </Label>
             <p className="text-xs text-muted-foreground">
-              Substitui os montantes em euros por marcadores, mantendo percentagens e estrutura.
+              {tr("monthly_report_dialog.substitui_os_montantes_em_euros_por_ma")}
             </p>
           </div>
           <Switch
@@ -85,10 +85,10 @@ export function MonthlyReportDialog({ d }: { d: Derived }) {
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => setOpen(false)}>
-            Cancelar
+            {tr("monthly_report_dialog.cancelar")}
           </Button>
           <Button onClick={generatePdf} data-testid="button-generate-report-pdf">
-            Descarregar PDF
+            {tr("monthly_report_dialog.descarregar_pdf")}
           </Button>
         </DialogFooter>
       </DialogContent>

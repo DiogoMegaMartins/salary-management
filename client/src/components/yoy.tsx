@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from "react";
+import { tr } from "@/i18n/core";
 import { CalendarRange, Info, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -117,7 +118,7 @@ function MonthPicker({
       <PopoverContent align="start" className="w-72 space-y-3 p-3" data-testid={`${testid}-panel`}>
         {header}
         <Button type="button" variant="secondary" size="sm" className="h-7 text-xs" data-testid={`${testid}-toggle-all`} onClick={() => onChange(all ? [] : allKeys)}>
-          {all ? "Limpar seleção" : "Selecionar todos"}
+          {all ? tr("yoy.limpar_selecao") : tr("yoy.selecionar_todos")}
         </Button>
         <div className="max-h-64 space-y-3 overflow-y-auto pr-1">
           {byYear.map(([year, months]) => (
@@ -148,7 +149,7 @@ function MonthPicker({
   );
 }
 
-const countLabel = (n: number) => (n === 0 ? "Nenhum mês" : `${n} ${n === 1 ? "mês" : "meses"}`);
+const countLabel = (n: number) => (n === 0 ? tr("yoy.nenhum_mes") : tr("unit.meses", { n }));
 
 function YoYControls({ d, sel, setSel }: { d: Derived; sel: YoYSelection; setSel: (s: YoYSelection) => void }) {
   // um mês por ano e mês (dois dezembros contam como um)
@@ -185,7 +186,7 @@ function YoYControls({ d, sel, setSel }: { d: Derived; sel: YoYSelection; setSel
       refYear: sel.refYear === y ? "auto" : sel.refYear,
     });
   const yearChips = (
-    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Ano" data-testid="yoy-months-years">
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr("filter_bar.ano")} data-testid="yoy-months-years">
       {years.map((y) => (
         <Button
           key={y}
@@ -206,19 +207,19 @@ function YoYControls({ d, sel, setSel }: { d: Derived; sel: YoYSelection; setSel
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="yoy-controls">
       <Select value={free ? "mes" : "ano"} onValueChange={setType}>
-        <SelectTrigger className="h-8 w-auto min-w-44 gap-2 text-xs" data-testid="yoy-type-select" aria-label="Tipo de comparação">
-          <SelectValue placeholder="Tipo de comparação" />
+        <SelectTrigger className="h-8 w-auto min-w-44 gap-2 text-xs" data-testid="yoy-type-select" aria-label={tr("yoy.tipo_de_comparacao")}>
+          <SelectValue placeholder={tr("yoy.tipo_de_comparacao")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="ano">Comparar com ano</SelectItem>
-          <SelectItem value="mes">Comparar com mês</SelectItem>
+          <SelectItem value="ano">{tr("yoy.comparar_com_ano")}</SelectItem>
+          <SelectItem value="mes">{tr("yoy.comparar_com_mes")}</SelectItem>
         </SelectContent>
       </Select>
 
       {free ? (
         <>
           <Select value={String(year)} onValueChange={setYear}>
-            <SelectTrigger className="h-8 w-auto min-w-24 gap-2 text-xs" data-testid="yoy-year-select" aria-label="Ano dos meses">
+            <SelectTrigger className="h-8 w-auto min-w-24 gap-2 text-xs" data-testid="yoy-year-select" aria-label={tr("yoy.ano_dos_meses")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -234,8 +235,8 @@ function YoYControls({ d, sel, setSel }: { d: Derived; sel: YoYSelection; setSel
             allKeys={yearKeys}
             checked={(key) => sel.compareMonths.includes(key)}
             onChange={(keys) => setSel({ ...sel, compareMonths: keys })}
-            label={`Base (inicial): ${countLabel(sel.compareMonths.length).toLowerCase()}`}
-            ariaLabel="Escolher os meses de base (iniciais)"
+            label={tr("yoy.base_inicial_v1", { v1: countLabel(sel.compareMonths.length).toLowerCase() })}
+            ariaLabel={tr("yoy.escolher_base")}
             testid="yoy-base"
           />
           <MonthPicker
@@ -243,8 +244,8 @@ function YoYControls({ d, sel, setSel }: { d: Derived; sel: YoYSelection; setSel
             allKeys={yearKeys}
             checked={(key) => sel.months.includes(key)}
             onChange={(keys) => setSel({ ...sel, mode: "manual", months: keys })}
-            label={`Comparação (final): ${countLabel(sel.mode === "manual" ? sel.months.length : 0).toLowerCase()}`}
-            ariaLabel="Escolher os meses de comparação (finais)"
+            label={tr("yoy.comparacao_final_v1", { v1: countLabel(sel.mode === "manual" ? sel.months.length : 0).toLowerCase() })}
+            ariaLabel={tr("yoy.escolher_comparacao")}
             testid="yoy-months"
           />
         </>
@@ -256,18 +257,18 @@ function YoYControls({ d, sel, setSel }: { d: Derived; sel: YoYSelection; setSel
             checked={(key) => (sel.mode === "manual" ? sel.months.includes(key) : filterKeys.includes(key))}
             onChange={(keys) => setSel({ ...sel, mode: "manual", year, months: keys })}
             label={sel.mode === "manual" ? `${year}: ${countLabel(sel.months.length).toLowerCase()}` : countLabel(filterKeys.length)}
-            ariaLabel="Escolher o ano e os meses a comparar"
+            ariaLabel={tr("yoy.escolher_ano_meses")}
             testid="yoy-months"
             header={yearChips}
           />
           <Select value={refValue} onValueChange={(v) => setSel({ ...sel, refYear: Number(v) })}>
-            <SelectTrigger className="h-8 w-auto min-w-44 gap-2 text-xs" data-testid="yoy-ref-select" aria-label="Ano de comparação">
-              <SelectValue placeholder="Ano de comparação" />
+            <SelectTrigger className="h-8 w-auto min-w-44 gap-2 text-xs" data-testid="yoy-ref-select" aria-label={tr("yoy.ano_de_comparacao")}>
+              <SelectValue placeholder={tr("yoy.ano_de_comparacao")} />
             </SelectTrigger>
             <SelectContent>
               {otherYears.map((y) => (
                 <SelectItem key={y} value={String(y)}>
-                  Comparar com {y}
+                  {tr("yoy.comparar_com_y", { ano: y })}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -278,7 +279,7 @@ function YoYControls({ d, sel, setSel }: { d: Derived; sel: YoYSelection; setSel
       {(sel.mode !== "filtro" || sel.refYear !== "auto") && (
         <Button type="button" variant="ghost" size="sm" className="h-8 gap-1 text-xs" data-testid="yoy-reset" onClick={() => setSel(DEFAULT_YOY_SELECTION)}>
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          Repor
+          {tr("yoy.repor")}
         </Button>
       )}
     </div>
@@ -290,14 +291,14 @@ function Empty({ manual, noMonths, free, noRef }: { manual: boolean; noMonths: b
     <p className="flex items-start gap-2 py-3 text-xs text-muted-foreground" data-testid="yoy-empty">
       <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       {noRef && !noMonths
-        ? "Escolhe o ano de comparação para ver a tabela."
+        ? tr("yoy.escolhe_o_ano_de_comparacao_para_ver_a")
         : free && noMonths
-        ? "Escolhe pelo menos um mês de cada lado: os meses de base (iniciais) e os de comparação (finais)."
+        ? tr("yoy.escolhe_pelo_menos_um_mes_de_cada_lado")
         : noMonths
-        ? "Não há meses escolhidos. Escolhe pelo menos um mês."
+        ? tr("yoy.nao_ha_meses_escolhidos_escolhe_pelo_m")
         : manual
-          ? "Nenhum dos meses escolhidos tem o mesmo mês no ano de comparação. Muda o ano ou os meses."
-          : "Os meses escolhidos não existem no ano de comparação. Muda o ano ou os meses."}
+          ? tr("yoy.nenhum_dos_meses_escolhidos_tem_o_mesm")
+          : tr("yoy.os_meses_escolhidos_nao_existem_no_ano")}
     </p>
   );
 }
@@ -305,12 +306,12 @@ function Empty({ manual, noMonths, free, noRef }: { manual: boolean; noMonths: b
 function summary(n: number, refYear: number | null, yoy?: { kind?: string; divisor?: { current: number; previous: number }; pairs: { current: unknown[]; previous: unknown[] }[] }) {
   if (yoy?.kind === "livre") {
     const p = yoy.pairs[0];
-    const base = `${p.current.length} ${p.current.length === 1 ? "mês" : "meses"} de comparação face a ${p.previous.length} ${p.previous.length === 1 ? "mês" : "meses"} de base.`;
-    return yoy.divisor ? `${base} Como os lados têm tamanhos diferentes, os valores são médias mensais.` : base;
+    const base = tr("yoy.meses_comparacao_base", { atual: tr("unit.meses", { n: p.current.length }), anterior: tr("unit.meses", { n: p.previous.length }) });
+    return yoy.divisor ? `${base} ${tr("yoy.medias")}` : base;
   }
-  const meses = n === 1 ? "mês comparado" : "meses comparados";
-  const com = refYear == null ? (n === 1 ? "o mesmo mês do ano anterior" : "os mesmos meses do ano anterior") : n === 1 ? `o mesmo mês de ${refYear}` : `os mesmos meses de ${refYear}`;
-  return `${n} ${meses} com ${com}. Meses sem par ficam de fora.`;
+  const meses = n === 1 ? tr("yoy.mes_comparado") : tr("yoy.meses_comparados");
+  const com = refYear == null ? (n === 1 ? tr("yoy.o_mesmo_mes_do_ano_anterior") : tr("yoy.os_mesmos_meses_do_ano_anterior")) : n === 1 ? tr("yoy.o_mesmo_mes_de_ano", { ano: refYear }) : tr("yoy.os_mesmos_meses_de_ano", { ano: refYear });
+  return tr("yoy.resumo_n_com", { n, meses, com });
 }
 
 /* ---------------------------------------------------------------------- cartões */
@@ -319,7 +320,7 @@ type YoYData = NonNullable<ReturnType<typeof useYoYComparison>["yoy"]>;
 const yearsLabel = (ms: { year: number }[]) => Array.from(new Set(ms.map((m) => m.year))).sort().join(", ");
 /** Cabeçalhos e ordem das colunas: base (inicial) antes da comparação (final); no modo ano, cada coluna é o seu ano. */
 function colsOf(yoy: YoYData) {
-  if (yoy.kind === "livre") return { swap: true, first: "Base", second: "Comparação" };
+  if (yoy.kind === "livre") return { swap: true, first: tr("yoy.base"), second: tr("yoy.comparacao") };
   return { swap: false, first: yearsLabel(yoy.pairs.flatMap((p) => p.current)), second: yearsLabel(yoy.pairs.flatMap((p) => p.previous)) };
 }
 
@@ -347,13 +348,13 @@ function MetricsTable({ yoy, parcels }: { yoy: YoYData; parcels: ReturnType<type
   type Row = { id: string; label: string; cur: string; prev: string; delta: number | null; text?: string; upIsGood: boolean };
   const withText = (cur: number, prev: number, pct: number | null) => eurPct(Math.round((cur - prev) * 100) / 100, pct);
   const rows: Row[] = [
-    { id: "net", label: "Líquido", cur: fmtEur(yoy.current.net), prev: fmtEur(yoy.previous.net), delta: yoy.delta.net, text: withText(yoy.current.net, yoy.previous.net, yoy.delta.net), upIsGood: true },
-    { id: "gross", label: "Rendimento bruto", cur: fmtEur(yoy.current.gross), prev: fmtEur(yoy.previous.gross), delta: yoy.delta.gross, text: withText(yoy.current.gross, yoy.previous.gross, yoy.delta.gross), upIsGood: true },
-    { id: "descontos", label: "Descontos (IRS e SS)", cur: fmtEur(yoy.current.descontos), prev: fmtEur(yoy.previous.descontos), delta: yoy.delta.descontos, text: withText(yoy.current.descontos, yoy.previous.descontos, yoy.delta.descontos), upIsGood: false },
-    { id: "tax", label: "Carga fiscal efetiva", cur: fmtPct(yoy.current.taxRate), prev: fmtPct(yoy.previous.taxRate), delta: yoy.taxRateDeltaPP, text: pp(yoy.taxRateDeltaPP), upIsGood: false },
-    { id: "spent", label: "Gastos", cur: fmtEur(yoy.current.spent), prev: fmtEur(yoy.previous.spent), delta: yoy.delta.spent, text: withText(yoy.current.spent, yoy.previous.spent, yoy.delta.spent), upIsGood: false },
-    { id: "saved", label: "Poupança e investimento", cur: fmtEur(yoy.current.saved), prev: fmtEur(yoy.previous.saved), delta: yoy.delta.saved, text: withText(yoy.current.saved, yoy.previous.saved, yoy.delta.saved), upIsGood: true },
-    { id: "rate", label: "Taxa de poupança", cur: fmtPct(yoy.current.savingsRate), prev: fmtPct(yoy.previous.savingsRate), delta: yoy.savingsRateDeltaPP, text: pp(yoy.savingsRateDeltaPP), upIsGood: true },
+    { id: "net", label: tr("login.win.liquido"), cur: fmtEur(yoy.current.net), prev: fmtEur(yoy.previous.net), delta: yoy.delta.net, text: withText(yoy.current.net, yoy.previous.net, yoy.delta.net), upIsGood: true },
+    { id: "gross", label: tr("yoy.rendimento_bruto"), cur: fmtEur(yoy.current.gross), prev: fmtEur(yoy.previous.gross), delta: yoy.delta.gross, text: withText(yoy.current.gross, yoy.previous.gross, yoy.delta.gross), upIsGood: true },
+    { id: "descontos", label: tr("yoy.descontos_irs_e_ss"), cur: fmtEur(yoy.current.descontos), prev: fmtEur(yoy.previous.descontos), delta: yoy.delta.descontos, text: withText(yoy.current.descontos, yoy.previous.descontos, yoy.delta.descontos), upIsGood: false },
+    { id: "tax", label: tr("dashboard.carga_fiscal_efetiva"), cur: fmtPct(yoy.current.taxRate), prev: fmtPct(yoy.previous.taxRate), delta: yoy.taxRateDeltaPP, text: pp(yoy.taxRateDeltaPP), upIsGood: false },
+    { id: "spent", label: tr("login.card.gastos"), cur: fmtEur(yoy.current.spent), prev: fmtEur(yoy.previous.spent), delta: yoy.delta.spent, text: withText(yoy.current.spent, yoy.previous.spent, yoy.delta.spent), upIsGood: false },
+    { id: "saved", label: tr("yoy.poupanca_e_investimento"), cur: fmtEur(yoy.current.saved), prev: fmtEur(yoy.previous.saved), delta: yoy.delta.saved, text: withText(yoy.current.saved, yoy.previous.saved, yoy.delta.saved), upIsGood: true },
+    { id: "rate", label: tr("login.card.taxa_de_poupan_a"), cur: fmtPct(yoy.current.savingsRate), prev: fmtPct(yoy.previous.savingsRate), delta: yoy.savingsRateDeltaPP, text: pp(yoy.savingsRateDeltaPP), upIsGood: true },
   ];
   const allocCur = Math.round(parcels.reduce((a, r) => a + r.current, 0) * 100) / 100;
   const allocPrev = Math.round(parcels.reduce((a, r) => a + r.previous, 0) * 100) / 100;
@@ -363,10 +364,10 @@ function MetricsTable({ yoy, parcels }: { yoy: YoYData; parcels: ReturnType<type
         <ColGroup />
         <thead>
           <tr className="text-xs text-muted-foreground">
-            <th className="py-1 pr-3 text-left font-medium">Indicador</th>
+            <th className="py-1 pr-3 text-left font-medium">{tr("yoy.indicador")}</th>
             <th className="py-1 pr-3 text-left font-medium">{cols.first}</th>
             <th className="py-1 pr-3 text-left font-medium">{cols.second}</th>
-            <th className="py-1 text-left font-medium">Variação</th>
+            <th className="py-1 text-left font-medium">{tr("yoy.variacao")}</th>
           </tr>
         </thead>
         <tbody>
@@ -382,7 +383,7 @@ function MetricsTable({ yoy, parcels }: { yoy: YoYData; parcels: ReturnType<type
         {parcels.length > 0 && (
           <tbody data-testid="yoy-parcels">
             <tr className="border-t border-border" data-testid="yoy-row-alocado">
-              <td className="py-1.5 pr-3">Total alocado por parcela</td>
+              <td className="py-1.5 pr-3">{tr("yoy.total_alocado_por_parcela")}</td>
               <td className="tnum py-1.5 pr-3">{fmtEur(cols.swap ? allocPrev : allocCur)}</td>
               <td className="tnum py-1.5 pr-3 text-muted-foreground">{fmtEur(cols.swap ? allocCur : allocPrev)}</td>
               <td className={cn("tnum py-1.5", tone(allocPrev > 0 ? allocCur / allocPrev - 1 : allocCur - allocPrev, true))}>{eurPct(Math.round((allocCur - allocPrev) * 100) / 100, allocPrev > 0 ? allocCur / allocPrev - 1 : null)}</td>
@@ -433,17 +434,17 @@ export function CategoryYearOverYear({ d }: { d: Derived }) {
         <>
           <p className="text-xs text-muted-foreground">{summary(yoy.pairs.length, refYear, yoy)}</p>
           {rows.length === 0 ? (
-            <p className="py-2 text-xs text-muted-foreground">Sem despesas com categoria nos meses comparados.</p>
+            <p className="py-2 text-xs text-muted-foreground">{tr("yoy.sem_despesas_com_categoria_nos_meses_c")}</p>
           ) : (
             <div className="overflow-x-auto" data-testid="yoy-categories">
               <table className="w-full min-w-120 table-fixed text-left text-sm">
                 <ColGroup />
                 <thead>
                   <tr className="text-left text-xs text-muted-foreground">
-                    <th className="py-1 pr-3 font-medium">Categoria</th>
+                    <th className="py-1 pr-3 font-medium">{tr("yoy.categoria")}</th>
                     <th className="py-1 pr-3 text-left font-medium">{cols.first}</th>
                     <th className="py-1 pr-3 text-left font-medium">{cols.second}</th>
-                    <th className="py-1 text-left font-medium">Variação</th>
+                    <th className="py-1 text-left font-medium">{tr("yoy.variacao")}</th>
                   </tr>
                 </thead>
                 <tbody>

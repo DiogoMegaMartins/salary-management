@@ -1,4 +1,5 @@
 import { localToday } from "@/lib/utils";
+import { tr } from "@/i18n/core";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -65,24 +66,24 @@ export function TransactionsPanel({
   const submit = () => {
     if (type === "transfer" && (!parcelId || !targetParcelId)) {
       toast({
-        title: "Falta origem ou destino",
-        description: "Transferências exigem parcela de origem e de destino.",
+        title: tr("transactions_panel.falta_origem_ou_destino"),
+        description: tr("transactions_panel.transferencias_exigem_parcela_de_orige"),
         variant: "destructive",
       });
       return;
     }
     if (!Number.isFinite(value) || value <= 0) {
       toast({
-        title: "Valor inválido",
-        description: "Indica um valor válido e maior que zero para o lançamento.",
+        title: tr("transactions_panel.valor_invalido"),
+        description: tr("transactions_panel.indica_um_valor_valido_e_maior_que_zer"),
         variant: "destructive",
       });
       return;
     }
     if (!monthId || monthId < 0) {
       toast({
-        title: "Guarda o mês primeiro",
-        description: "Guarda o mês antes de adicionar lançamentos.",
+        title: tr("transactions_panel.guarda_o_mes_primeiro"),
+        description: tr("transactions_panel.guarda_o_mes_antes_de_adicionar_lancam"),
         variant: "destructive",
       });
       return;
@@ -101,12 +102,12 @@ export function TransactionsPanel({
       } as any,
       {
         onSuccess: () => {
-          toast({ title: "Lançamento adicionado" });
+          toast({ title: tr("transactions_panel.lancamento_adicionado") });
           reset();
         },
         onError: (err: any) => {
           toast({
-            title: "Erro ao adicionar lançamento",
+            title: tr("transactions_panel.erro_ao_adicionar_lancamento"),
             description: err?.message ?? "Não foi possível guardar. Tenta novamente.",
             variant: "destructive",
           });
@@ -129,11 +130,11 @@ export function TransactionsPanel({
         />
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lançamentos deste mês</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("transactions_panel.lancamentos_deste_mes")}</p>
         {!adding && (
           <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" onClick={() => setAdding(true)} data-testid="button-add-transaction">
             <Plus className="h-3.5 w-3.5" />
-            Novo lançamento
+            {tr("transactions_panel.novo_lancamento")}
           </Button>
         )}
       </div>
@@ -142,7 +143,7 @@ export function TransactionsPanel({
         <div className="space-y-2 rounded-lg border border-border bg-card p-3">
           <div className="grid gap-2 sm:grid-cols-4">
             <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Tipo</Label>
+              <Label className="text-xs text-muted-foreground">{tr("transactions_panel.tipo")}</Label>
               <Select
                 value={txTypeId ? `t:${txTypeId}` : type}
                 onValueChange={(v) => {
@@ -157,7 +158,7 @@ export function TransactionsPanel({
                   }
                 }}
               >
-                <SelectTrigger aria-label="Tipo de movimento" className="h-9 text-xs" data-testid="select-tx-type">
+                <SelectTrigger aria-label={tr("transactions_panel.tipo_de_movimento")} className="h-9 text-xs" data-testid="select-tx-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -167,23 +168,23 @@ export function TransactionsPanel({
                   {customTypes.map((t) => (
                     <SelectItem key={t.id} value={`t:${t.id}`}>{t.name}</SelectItem>
                   ))}
-                  <SelectItem value="__new__">Criar tipo…</SelectItem>
+                  <SelectItem value="__new__">{tr("transactions_panel.criar_tipo")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Data</Label>
+              <Label className="text-xs text-muted-foreground">{tr("transactions_panel.data")}</Label>
               <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-9 text-sm" />
             </div>
-            <NumberField label="Valor" value={value} onChange={setValue} testId="input-tx-value" />
+            <NumberField label={tr("transactions_panel.valor")} value={value} onChange={setValue} testId="input-tx-value" />
             <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Categoria</Label>
+              <Label className="text-xs text-muted-foreground">{tr("yoy.categoria")}</Label>
               {customCategory || categories.length === 0 ? (
                 <Input
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="h-9 text-sm"
-                  placeholder="Ex.: mercado"
+                  placeholder={tr("transactions_panel.ex_mercado")}
                   data-testid="input-tx-category-custom"
                 />
               ) : (
@@ -191,8 +192,8 @@ export function TransactionsPanel({
                   value={category}
                   onValueChange={(v) => (v === "__custom__" ? setCustomCategory(true) : setCategory(v))}
                 >
-                  <SelectTrigger aria-label="Categoria" className="h-9 text-xs" data-testid="select-tx-category">
-                    <SelectValue placeholder="Seleciona ou escreve" />
+                  <SelectTrigger aria-label={tr("yoy.categoria")} className="h-9 text-xs" data-testid="select-tx-category">
+                    <SelectValue placeholder={tr("transactions_panel.seleciona_ou_escreve")} />
                   </SelectTrigger>
                   <SelectContent>
                     {categories.map((c) => (
@@ -200,7 +201,7 @@ export function TransactionsPanel({
                         {c.name}
                       </SelectItem>
                     ))}
-                    <SelectItem value="__custom__">Escrever outra…</SelectItem>
+                    <SelectItem value="__custom__">{tr("transactions_panel.escrever_outra")}</SelectItem>
                   </SelectContent>
                 </Select>
               )}
@@ -213,17 +214,17 @@ export function TransactionsPanel({
                     setCategory("");
                   }}
                 >
-                  Escolher da lista
+                  {tr("transactions_panel.escolher_da_lista")}
                 </button>
               )}
             </div>
           </div>
           <div className="grid gap-2 sm:grid-cols-3">
             <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">{type === "transfer" ? "Origem" : "Parcela"}</Label>
+              <Label className="text-xs text-muted-foreground">{type === "transfer" ? tr("transactions_panel.origem") : tr("dashboard.parcela")}</Label>
               <Select value={String(parcelId)} onValueChange={(v) => setParcelId(Number(v))}>
-                <SelectTrigger aria-label="Parcela" className="h-9 text-xs" data-testid="select-tx-parcel">
-                  <SelectValue placeholder="Seleciona" />
+                <SelectTrigger aria-label={tr("dashboard.parcela")} className="h-9 text-xs" data-testid="select-tx-parcel">
+                  <SelectValue placeholder={tr("transactions_panel.seleciona")} />
                 </SelectTrigger>
                 <SelectContent>
                   {parcels.map((p) => (
@@ -234,10 +235,10 @@ export function TransactionsPanel({
             </div>
             {type === "transfer" && (
               <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Destino</Label>
+                <Label className="text-xs text-muted-foreground">{tr("transactions_panel.destino")}</Label>
                 <Select value={String(targetParcelId)} onValueChange={(v) => setTargetParcelId(Number(v))}>
-                  <SelectTrigger aria-label="Parcela de destino" className="h-9 text-xs" data-testid="select-tx-target">
-                    <SelectValue placeholder="Seleciona" />
+                  <SelectTrigger aria-label={tr("distribute_leftover_dialog.parcela_de_destino")} className="h-9 text-xs" data-testid="select-tx-target">
+                    <SelectValue placeholder={tr("transactions_panel.seleciona")} />
                   </SelectTrigger>
                   <SelectContent>
                     {parcels.map((p) => (
@@ -248,19 +249,19 @@ export function TransactionsPanel({
               </div>
             )}
             <div className="space-y-1 sm:col-span-2">
-              <Label className="text-xs text-muted-foreground">Nota</Label>
-              <Input value={note} onChange={(e) => setNote(e.target.value)} className="h-9 text-sm" placeholder="Opcional" />
+              <Label className="text-xs text-muted-foreground">{tr("reconciliation_panel.nota")}</Label>
+              <Input value={note} onChange={(e) => setNote(e.target.value)} className="h-9 text-sm" placeholder={tr("reconciliation_panel.opcional")} />
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" size="sm" onClick={reset}>Cancelar</Button>
-            <Button size="sm" onClick={submit} data-testid="button-save-transaction">Adicionar</Button>
+            <Button variant="ghost" size="sm" onClick={reset}>{tr("platform_distribution.cancelar")}</Button>
+            <Button size="sm" onClick={submit} data-testid="button-save-transaction">{tr("transactions_panel.adicionar")}</Button>
           </div>
         </div>
       )}
 
       {transactions.length === 0 ? (
-        <p className="text-xs text-muted-foreground">Sem lançamentos individuais neste mês.</p>
+        <p className="text-xs text-muted-foreground">{tr("transactions_panel.sem_lancamentos_individuais_neste_mes")}</p>
       ) : (
         <div className="space-y-1.5">
           {transactions.map((t) => {
@@ -294,8 +295,8 @@ export function TransactionsPanel({
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                    aria-label={`Eliminar ${label} de ${fmtEur(t.value)}`}
-                    onClick={() => ask(`Eliminar ${label} de ${fmtEur(t.value)}?`, "Esta ação não se pode desfazer.").then((ok) => ok && save.deleteTransaction.mutate(t.id))}
+                    aria-label={tr("transactions_panel.eliminar_label_de_v2", { label: label, v2: fmtEur(t.value) })}
+                    onClick={() => ask(tr("transactions_panel.eliminar_label_de_v2_2", { label: label, v2: fmtEur(t.value) }), tr("transactions_panel.esta_acao_nao_se_pode_desfazer")).then((ok) => ok && save.deleteTransaction.mutate(t.id))}
                     data-testid={`button-delete-transaction-${t.id}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />

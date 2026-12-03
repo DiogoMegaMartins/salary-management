@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tr } from "@/i18n/core";
 import { DashboardSubgoals, formatGoalMoney } from "@/components/dashboard-subgoals";
 import { GoalPaceLine } from "@/components/insights";
 import { cn } from "@/lib/utils";
@@ -25,24 +26,24 @@ function Ring({ pct, color, size }: { pct: number; color: string; size: number }
 
 const hasTarget = (g: Goal) => g.parcel.targetAmount != null && g.parcel.targetAmount > 0;
 const money = (g: Goal) => (n: number) => formatGoalMoney(n, g.parcel.currency || "EUR");
-const amounts = (g: Goal) => `${money(g)(g.acc)}${hasTarget(g) ? ` de ${money(g)(g.parcel.targetAmount!)}` : ""}`;
+const amounts = (g: Goal) => `${money(g)(g.acc)}${hasTarget(g) ? tr("goals_card.de_total", { total: money(g)(g.parcel.targetAmount!) }) : ""}`;
 
 function incompleteNote(g: Goal) {
-  return g.incomplete ? <p className="mt-1 text-xs text-destructive">Acumulado incompleto: falta taxa {g.missingRates.join(", ")}.</p> : null;
+  return g.incomplete ? <p className="mt-1 text-xs text-destructive">{tr("goals_card.acumulado_incompleto", { taxas: g.missingRates.join(", ") })}</p> : null;
 }
 
 /** "~8 meses", "~1 mês" ou, a partir de 2 anos, "~24 anos": 288 meses lê-se mal. */
 function span(months: number) {
-  if (months >= 24) return `~${Math.round(months / 12)} anos`;
-  return `~${months} ${months === 1 ? "mês" : "meses"}`;
+  if (months >= 24) return tr("goals_card.anos", { n: Math.round(months / 12) });
+  return tr("goals_card.meses", { n: months });
 }
 
 function missingLine(g: Goal) {
-  if (!hasTarget(g)) return "Sem objetivo definido para a meta principal";
-  if (g.incomplete) return "O progresso é parcial até definires a taxa de conversão.";
-  if (g.missing <= 0) return "Meta concluída";
+  if (!hasTarget(g)) return tr("goals_card.sem_objetivo_meta_principal");
+  if (g.incomplete) return tr("goals_card.progresso_parcial");
+  if (g.missing <= 0) return tr("goals_card.meta_concluida");
   const m = money(g);
-  return g.monthsLeft ? `Faltam ${m(g.missing)} · ${span(g.monthsLeft)} ao ritmo de ${m(g.pace)}/mês` : `Faltam ${m(g.missing)}`;
+  return g.monthsLeft ? tr("goals_card.faltam_ritmo", { falta: m(g.missing), prazo: span(g.monthsLeft), ritmo: m(g.pace) }) : tr("goals_card.faltam", { falta: m(g.missing) });
 }
 
 /**
@@ -52,15 +53,15 @@ function missingLine(g: Goal) {
 export function GoalsCard({ goals }: { goals: Goal[] }) {
   const [picked, setPicked] = useState<number | null>(null);
   if (goals.length === 0) {
-    return <p className="py-6 text-center text-xs text-muted-foreground">Define uma meta em Parcelas e metas para acompanhar o progresso aqui.</p>;
+    return <p className="py-6 text-center text-xs text-muted-foreground">{tr("goals_card.define_uma_meta_em_parcelas_e_metas_pa")}</p>;
   }
   const selected = goals.find((g) => g.parcel.id === picked) ?? null;
   const pct = (g: Goal) => Math.round(g.pct * 100);
-  const eta = (g: Goal) => (hasTarget(g) && !g.incomplete && g.missing > 0 && g.monthsLeft ? `${span(g.monthsLeft)} para chegar` : null);
+  const eta = (g: Goal) => (hasTarget(g) && !g.incomplete && g.missing > 0 && g.monthsLeft ? tr("goals_card.para_chegar", { prazo: span(g.monthsLeft) }) : null);
 
   return (
     <div className="space-y-4">
-      <div role="group" aria-label="Metas" className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3">
+      <div role="group" aria-label={tr("dashboard.metas")} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3">
         {goals.map((g) => {
           const on = g.parcel.id === selected?.parcel.id;
           return (
@@ -85,9 +86,9 @@ export function GoalsCard({ goals }: { goals: Goal[] }) {
       </div>
 
       {selected == null ? (
-        <p className="text-center text-xs text-muted-foreground" data-testid="goals-pick-hint">Escolhe uma meta para ver o ritmo e as submetas.</p>
+        <p className="text-center text-xs text-muted-foreground" data-testid="goals-pick-hint">{tr("goals_card.escolhe_uma_meta_para_ver_o_ritmo_e_as")}</p>
       ) : (
-      <section aria-label={`Detalhe de ${selected.parcel.name}`} className="space-y-3 rounded-2xl border border-card-border bg-muted/20 p-4" data-testid={`dashboard-goal-detail-${selected.parcel.id}`}>
+      <section aria-label={tr("goals_card.detalhe_de_name", { name: selected.parcel.name })} className="space-y-3 rounded-2xl border border-card-border bg-muted/20 p-4" data-testid={`dashboard-goal-detail-${selected.parcel.id}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex min-w-0 items-center gap-2 text-base font-semibold">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: selected.parcel.color }} aria-hidden />
@@ -105,11 +106,11 @@ export function GoalsCard({ goals }: { goals: Goal[] }) {
         {!selected.incomplete && <GoalPaceLine pace={selected.paceInfo} money={money(selected)} testId={`dashboard-goal-pace-${selected.parcel.id}`} />}
         {selected.subs.length > 0 ? (
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Submetas</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("goals_card.submetas")}</p>
             <DashboardSubgoals subs={selected.subs} />
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground">Esta meta ainda não tem submetas.</p>
+          <p className="text-xs text-muted-foreground">{tr("goals_card.esta_meta_ainda_nao_tem_submetas")}</p>
         )}
       </section>
       )}

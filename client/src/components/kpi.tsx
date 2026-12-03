@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { tr } from "@/i18n/core";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, HelpCircle } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
@@ -117,7 +118,7 @@ export function Kpi({
             href={`/ajuda/${helpSlug}`}
             onClick={(e) => e.stopPropagation()}
             className="absolute right-1.5 top-1.5 inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={`Saber mais sobre ${label}`}
+            aria-label={tr("kpi.saber_mais_sobre_label", { label: label })}
             data-testid={`link-help-${testId}`}
           >
             <HelpCircle className="h-3.5 w-3.5" />

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pt } from "../client/src/i18n/pt";
-import { en } from "../client/src/i18n/en";
+import { pt } from "../shared/i18n/pt";
+import { en } from "../shared/i18n/en";
 import { TOUR_MAX_SCALE, TOUR_MIN_SCALE, TOUR_STEPS, tourScale, validateLogin } from "../client/src/lib/login-tour";
 
 test("visita guiada: cinco passos, cada um com separador e frase", () => {

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { tr } from "@/i18n/core";
 import { Download, Pencil, Trash2, X } from "lucide-react";
 import {
   AlertDialog,
@@ -114,15 +115,14 @@ export function DrillDownView({
             data-testid="button-export-drilldown"
           >
             <Download className="h-3.5 w-3.5" />
-            Exportar CSV deste subconjunto
+            {tr("drill_down_view.exportar_csv_deste_subconjunto")}
           </Button>
         </div>
 
         <div className="mt-4 space-y-2">
           {sorted.length === 0 && (
             <p className="text-sm text-muted-foreground">
-              Sem lançamentos individuais para este valor. Pode tratar-se de meses históricos, cujos
-              dados existem apenas como alocação agregada por parcela (sem detalhe de movimentos).
+              {tr("drill_down_view.sem_lancamentos_individuais_para_este_")}
             </p>
           )}
 
@@ -155,7 +155,7 @@ export function DrillDownView({
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7 text-muted-foreground"
-                        aria-label="Editar movimento"
+                        aria-label={tr("drill_down_view.editar_movimento")}
                         onClick={() => startEdit(t)}
                         data-testid={`button-edit-drilldown-${t.id}`}
                       >
@@ -165,7 +165,7 @@ export function DrillDownView({
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                        aria-label="Eliminar movimento"
+                        aria-label={tr("drill_down_view.eliminar_movimento")}
                         onClick={() => setConfirmDeleteId(t.id)}
                         data-testid={`button-delete-drilldown-${t.id}`}
                       >
@@ -177,7 +177,7 @@ export function DrillDownView({
                   <div className="space-y-2">
                     <div className="responsive-form">
                       <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">Data</Label>
+                        <Label className="text-xs text-muted-foreground">{tr("transactions_panel.data")}</Label>
                         <Input
                           type="date"
                           value={draft.date ?? ""}
@@ -186,7 +186,7 @@ export function DrillDownView({
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">Valor</Label>
+                        <Label className="text-xs text-muted-foreground">{tr("transactions_panel.valor")}</Label>
                         <Input
                           type="number"
                           step="0.01"
@@ -198,13 +198,13 @@ export function DrillDownView({
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">Parcela</Label>
+                      <Label className="text-xs text-muted-foreground">{tr("dashboard.parcela")}</Label>
                       <Select
                         value={draft.parcelId != null ? String(draft.parcelId) : ""}
                         onValueChange={(v) => setDraft((d) => ({ ...d, parcelId: Number(v) }))}
                       >
-                        <SelectTrigger className="h-8 text-xs" aria-label="Parcela">
-                          <SelectValue placeholder="Seleciona" />
+                        <SelectTrigger className="h-8 text-xs" aria-label={tr("dashboard.parcela")}>
+                          <SelectValue placeholder={tr("transactions_panel.seleciona")} />
                         </SelectTrigger>
                         <SelectContent>
                           {parcels.map((p) => (
@@ -214,7 +214,7 @@ export function DrillDownView({
                       </Select>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">Categoria</Label>
+                      <Label className="text-xs text-muted-foreground">{tr("yoy.categoria")}</Label>
                       <Input
                         value={draft.category ?? ""}
                         onChange={(e) => setDraft((d) => ({ ...d, category: e.target.value }))}
@@ -222,7 +222,7 @@ export function DrillDownView({
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">Nota</Label>
+                      <Label className="text-xs text-muted-foreground">{tr("reconciliation_panel.nota")}</Label>
                       <Input
                         value={draft.note ?? ""}
                         onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
@@ -232,10 +232,10 @@ export function DrillDownView({
                     <div className="flex justify-end gap-2 pt-1">
                       <Button variant="ghost" size="sm" onClick={() => setEditingId(null)}>
                         <X className="mr-1 h-3.5 w-3.5" />
-                        Cancelar
+                        {tr("platform_distribution.cancelar")}
                       </Button>
                       <Button size="sm" onClick={saveEdit} data-testid="button-save-edit-drilldown">
-                        Guardar
+                        {tr("reconciliation_panel.guardar")}
                       </Button>
                     </div>
                   </div>
@@ -248,19 +248,19 @@ export function DrillDownView({
       <AlertDialog open={confirmDeleteId != null} onOpenChange={(v) => !v && setConfirmDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Apagar movimento?</AlertDialogTitle>
+            <AlertDialogTitle>{tr("drill_down_view.apagar_movimento")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta ação remove o lançamento permanentemente e não pode ser desfeita.
+              {tr("drill_down_view.esta_acao_remove_o_lancamento_permanen")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{tr("platform_distribution.cancelar")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => confirmDeleteId != null && doDelete(confirmDeleteId)}
               data-testid="button-confirm-delete-drilldown"
             >
-              Apagar
+              {tr("drill_down_view.apagar")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

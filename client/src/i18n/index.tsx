@@ -1,18 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { LANGUAGE_KEY, LANGUAGE_LOCALE, DEFAULT_LANGUAGE, parseLanguage, translate, type Language } from "@shared/language";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAppState } from "@/lib/app";
-import { pt } from "@/i18n/pt";
-import { en } from "@/i18n/en";
 
 /** Idioma da app. A conta é a fonte de verdade; a cache local só evita o piscar ao abrir. Sem escolha, português. */
 
-type PtKey = keyof typeof pt;
-type PluralBase<K> = K extends `${infer B}_one` | `${infer B}_other` ? B : never;
-/** Chave de texto; as de plural ("x_one"/"x_other") usam-se só como "x" com a variável n. */
-export type TKey = PtKey | PluralBase<PtKey>;
-type Vars = Record<string, string | number>;
-const DICTS = { pt, en } as unknown as Record<Language, Record<string, string>>;
+import { DICTS, setCurrentLanguage, type TKey, type Vars } from "@/i18n/core";
+export { tNow, tr, currentLanguage, type TKey } from "@/i18n/core";
 
 type Ctx = {
   lang: Language;
@@ -33,16 +27,11 @@ const lerCache = (): Language => {
 };
 const guardarCache = (l: Language) => { try { localStorage.setItem(LANGUAGE_KEY, l); } catch { /* sem armazenamento */ } };
 
-/** Idioma atual para código fora de componentes (mensagens, ficheiros exportados). */
-let current: Language = "pt";
-export const currentLanguage = () => current;
-export const tNow = (key: TKey, vars?: Vars) => translate(DICTS, current, key, vars);
-
 const Ctx = createContext<Ctx>({ lang: "pt", locale: LANGUAGE_LOCALE.pt, t: (k, v) => translate(DICTS, "pt", k, v), setLanguage: () => {}, setLanguageLocal: () => {}, syncFromAccount: () => {} });
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Language>(lerCache);
-  current = lang;
+  setCurrentLanguage(lang);
 
   useEffect(() => { document.documentElement.lang = LANGUAGE_LOCALE[lang]; }, [lang]);
 
@@ -75,4 +64,10 @@ export function LanguageSync() {
   const l = (data?.settings as { language?: unknown } | undefined)?.language;
   useEffect(() => { if (l !== undefined) syncFromAccount(l); }, [l, syncFromAccount]);
   return null;
+}
+
+/** Volta a desenhar a app quando o idioma muda, para os textos de `t()` (que não são um hook) se atualizarem todos. */
+export function LanguageBoundary({ children }: { children: React.ReactNode }) {
+  const { lang } = useT();
+  return <Fragment key={lang}>{children}</Fragment>;
 }

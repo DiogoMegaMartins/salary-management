@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { tr } from "@/i18n/core";
 import { ChevronRight, Plus, Scale, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -115,11 +116,11 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
     save.setAssets.mutate(
       { monthId, parcelId, platformId, lines },
       {
-        onSuccess: () => { toast({ title: "Ativos guardados", description: "Planeamento apenas: não cria compras nem posições na carteira." }); setOpen(false); },
-        onError: (e) => toast({ title: "Não foi possível guardar", description: errMsg(e), variant: "destructive" }),
+        onSuccess: () => { toast({ title: tr("assets_editor.ativos_guardados"), description: tr("assets_editor.planeamento_apenas_nao_cria_compras_ne") }); setOpen(false); },
+        onError: (e) => toast({ title: tr("platform_distribution.nao_foi_possivel_guardar"), description: errMsg(e), variant: "destructive" }),
       },
     );
-  const label = saved.length === 0 ? "Sem ativos" : `${saved.length} ${saved.length === 1 ? "ativo" : "ativos"}`;
+  const label = saved.length === 0 ? tr("assets_editor.sem_ativos") : `${saved.length} ${saved.length === 1 ? "ativo" : "ativos"}`;
   const incompleteSaved = saved.length > 0 && savedR.remainingCents > 0;
 
   return (
@@ -128,7 +129,7 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
         type="button" disabled={!!disabledReason} title={disabledReason ?? `Ativos de ${platformName}`}
         onClick={() => (beforeOpen ? beforeOpen(begin) : begin())}
         className={`inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-background px-3 text-xs font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 ${incompleteSaved ? "text-warning" : "text-primary"}`}
-        data-testid={`button-assets-${key}`} aria-label={`Ativos de ${platformName}: ${label}`}
+        data-testid={`button-assets-${key}`} aria-label={tr("assets_editor.ativos_de_platformname_label", { platformName: platformName, label: label })}
       >
         {label}{incompleteSaved ? ` · faltam ${savedR.remainingPercent.toFixed(1)} %` : ""}
         <ChevronRight className="h-3.5 w-3.5" aria-hidden />
@@ -140,8 +141,8 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
           style={{ width: "min(46rem, calc(100dvw - 1rem))", maxWidth: "calc(100dvw - 1rem)", maxHeight: "calc(100dvh - 1rem)", overflow: "hidden" }}
         >
           <DialogHeader className="space-y-1 border-b border-border p-5 pr-14 text-left">
-            <DialogTitle>Ativos de {platformName}</DialogTitle>
-            <DialogDescription>{fmtEur(total)} nesta plataforma, repartidos por ativos ou classes. É planeamento: não cria compras nem posições.</DialogDescription>
+            <DialogTitle>{tr("assets_editor.ativos_de", { plataforma: platformName })}</DialogTitle>
+            <DialogDescription>{tr("assets_editor.nesta_plataforma", { valor: fmtEur(total) })}</DialogDescription>
           </DialogHeader>
 
           <div className="min-h-0 flex-1 overflow-y-auto p-5">
@@ -150,10 +151,10 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
                 <Donut size={132} parts={rows.map((_, i) => ({ pct: percents[i] || 0, color: color(i) }))} center={`${(pctSum || 0).toFixed(pctSum % 1 ? 1 : 0)} %`} sub="distribuído" />
                 <p className="text-center text-xs text-muted-foreground">
                   {r.ok
-                    ? <>Distribuído <b className="tnum text-foreground">{fmtEur(r.distributedCents / 100)}</b><br />Por distribuir <b className={`tnum ${r.remainingCents === 0 ? "text-success" : "text-foreground"}`}>{fmtEur(r.remainingCents / 100)}</b></>
+                    ? <>{tr("platform_distribution.distribuido")} <b className="tnum text-foreground">{fmtEur(r.distributedCents / 100)}</b><br />{tr("division_panel.por_distribuir")} <b className={`tnum ${r.remainingCents === 0 ? "text-success" : "text-foreground"}`}>{fmtEur(r.remainingCents / 100)}</b></>
                     : "—"}
                 </p>
-                <div className="flex overflow-hidden rounded-md border text-xs" role="radiogroup" aria-label="Repartir por">
+                <div className="flex overflow-hidden rounded-md border text-xs" role="radiogroup" aria-label={tr("platform_distribution.repartir_por")}>
                   {([["valor", "Valor (€)"], ["percentagem", "Percentagem"]] as const).map(([m, l]) => (
                     <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => switchMode(m)} data-testid={`mode-assets-${key}-${m}`}
                       className={`min-h-9 px-2.5 pointer-coarse:min-h-11 ${mode === m ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted"}`}>{l}</button>
@@ -162,21 +163,21 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
               </div>
 
               <div className="min-w-0 flex-1 space-y-2.5">
-                {rows.length === 0 && <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">Sem ativos: o montante fica todo na plataforma. Adiciona o primeiro ativo.</p>}
+                {rows.length === 0 && <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">{tr("assets_editor.sem_ativos_o_montante_fica_todo_na_pla")}</p>}
                 {rows.map((x, i) => (
                   <div key={`${i}-${rev}`} className="space-y-1.5 rounded-xl border border-card-border bg-card p-3" data-testid={`asset-row-${key}-${i}`}>
                     <div className="flex items-center gap-2">
                       <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: color(i) }} aria-hidden />
-                      <Input value={x.name} onChange={(e) => patch(i, { name: e.target.value })} placeholder="Ativo ou classe" aria-label="Nome do ativo" className="h-10 min-w-0 flex-1 text-sm" data-testid={`input-asset-name-${key}-${i}`} />
-                      <NumberInput value={x.value} onCommit={(v) => patch(i, { value: round(v) })} label={`${mode === "valor" ? "Valor em euros" : "Percentagem"} de ${x.name || "ativo"}`} decimals={mode === "valor" ? 2 : 4} className="h-10 w-24 text-sm" testId={`input-asset-pct-${key}-${i}`} />
+                      <Input value={x.name} onChange={(e) => patch(i, { name: e.target.value })} placeholder={tr("assets_editor.ativo_ou_classe")} aria-label={tr("assets_editor.nome_do_ativo")} className="h-10 min-w-0 flex-1 text-sm" data-testid={`input-asset-name-${key}-${i}`} />
+                      <NumberInput value={x.value} onCommit={(v) => patch(i, { value: round(v) })} label={`${mode === "valor" ? tr("platform_distribution.valor_em_euros") : tr("platform_distribution.percentagem")} de ${x.name || "ativo"}`} decimals={mode === "valor" ? 2 : 4} className="h-10 w-24 text-sm" testId={`input-asset-pct-${key}-${i}`} />
                       <span className="w-4 text-sm text-muted-foreground">{unit}</span>
-                      <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-muted-foreground hover:text-destructive" aria-label={`Remover ${x.name || "ativo"}`} onClick={() => { setRows(rows.filter((_, k) => k !== i)); setRev((n) => n + 1); }}><Trash2 className="h-4 w-4" aria-hidden /></Button>
+                      <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-muted-foreground hover:text-destructive" aria-label={tr("platform_distribution.remover_v1", { v1: x.name || "ativo" })} onClick={() => { setRows(rows.filter((_, k) => k !== i)); setRev((n) => n + 1); }}><Trash2 className="h-4 w-4" aria-hidden /></Button>
                     </div>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                      <div className="min-w-[10rem] flex-1 basis-full sm:basis-0"><Slider value={x.value} scale={mode === "valor" ? total : 100} limit={x.value + left} step={step} onChange={(v) => patch(i, { value: round(v) })} label={`Cursor de ${x.name || "ativo"}`} color={color(i)} /></div>
+                      <div className="min-w-[10rem] flex-1 basis-full sm:basis-0"><Slider value={x.value} scale={mode === "valor" ? total : 100} limit={x.value + left} step={step} onChange={(v) => patch(i, { value: round(v) })} label={tr("platform_distribution.cursor_de_v1", { v1: x.name || "ativo" })} color={color(i)} /></div>
                       <span className="tnum ml-auto text-xs text-muted-foreground sm:w-28 sm:shrink-0 sm:text-right">{mode === "valor" ? `${(percents[i] || 0).toFixed(1)} %` : fmtEur(euros[i] || 0)}</span>
                     </div>
-                    <Input value={x.note} onChange={(e) => patch(i, { note: e.target.value })} placeholder="Nota (opcional)" aria-label={`Nota de ${x.name || "ativo"}`} className="h-8 text-xs" />
+                    <Input value={x.note} onChange={(e) => patch(i, { note: e.target.value })} placeholder={tr("register_expense.nota_opcional")} aria-label={tr("assets_editor.nota_de_v1", { v1: x.name || "ativo" })} className="h-8 text-xs" />
                   </div>
                 ))}
                 {!r.ok && <p className="text-sm font-medium text-destructive" role="alert" data-testid={`error-assets-${key}`}>{r.error}</p>}
@@ -185,12 +186,12 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
           </div>
 
           <DialogFooter className="flex-row flex-wrap items-center gap-2 border-t border-border bg-background p-4 sm:space-x-0">
-            <Button variant="outline" className="min-h-10 gap-1.5" onClick={addRow} data-testid={`button-add-asset-${key}`}><Plus className="h-4 w-4" aria-hidden />Adicionar ativo</Button>
-            <Button variant="ghost" className="min-h-10 gap-1.5" onClick={equalise} disabled={rows.length < 2}><Scale className="h-4 w-4" aria-hidden />Dividir igualmente</Button>
-            <Button variant="ghost" className="min-h-10" onClick={addOthers} disabled={left <= 0} title="Põe o que falta numa linha «Outros»">Completar com «Outros»</Button>
+            <Button variant="outline" className="min-h-10 gap-1.5" onClick={addRow} data-testid={`button-add-asset-${key}`}><Plus className="h-4 w-4" aria-hidden />{tr("assets_editor.adicionar_ativo")}</Button>
+            <Button variant="ghost" className="min-h-10 gap-1.5" onClick={equalise} disabled={rows.length < 2}><Scale className="h-4 w-4" aria-hidden />{tr("platform_distribution.dividir_igualmente")}</Button>
+            <Button variant="ghost" className="min-h-10" onClick={addOthers} disabled={left <= 0} title={tr("assets_editor.poe_o_que_falta_numa_linha_outros")}>{tr("assets_editor.completar_com_outros")}</Button>
             <span className="flex-1" />
-            <Button variant="ghost" className="min-h-10" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button className="min-h-10" disabled={!r.ok || save.setAssets.isPending} onClick={submit} data-testid={`button-save-assets-${key}`}>Guardar ativos</Button>
+            <Button variant="ghost" className="min-h-10" onClick={() => setOpen(false)}>{tr("platform_distribution.cancelar")}</Button>
+            <Button className="min-h-10" disabled={!r.ok || save.setAssets.isPending} onClick={submit} data-testid={`button-save-assets-${key}`}>{tr("assets_editor.guardar_ativos")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

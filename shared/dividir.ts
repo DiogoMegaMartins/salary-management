@@ -1,4 +1,5 @@
 import { fmtEur } from "./calc";
+import { tr } from "./i18n/core";
 
 /**
  * Os três passos do mês na página Plano do mês: Quanto entra (o salário do mês e o que veio do mês anterior), Para onde vai (a divisão pelas parcelas) e Fechar o mês.
@@ -15,14 +16,14 @@ export function dividirSteps(input: { available: number; remaining: number; clos
   const split = hasSalary && Math.abs(input.remaining) < EPS;
   const raw: { key: StepKey; label: string; done: boolean; text: string }[] = [
     {
-      key: "salario", label: "Quanto entra", done: hasSalary,
-      text: !hasSalary ? "Falta o salário deste mês" : (input.carryIn ?? 0) > EPS ? `${fmtEur(input.available)} + ${fmtEur(input.carryIn!)} transportados do mês anterior` : `${fmtEur(input.available)} definido`,
+      key: "salario", label: tr("dividir.quanto_entra"), done: hasSalary,
+      text: !hasSalary ? tr("dividir.falta_salario") : (input.carryIn ?? 0) > EPS ? tr("dividir.com_transporte", { valor: fmtEur(input.available), transporte: fmtEur(input.carryIn!) }) : tr("dividir.definido", { valor: fmtEur(input.available) }),
     },
     {
-      key: "repartir", label: "Para onde vai", done: split,
-      text: !hasSalary ? "Depois do salário" : split ? "Tudo repartido" : input.remaining > 0 ? `Faltam ${fmtEur(input.remaining)} por distribuir` : `Excede ${fmtEur(-input.remaining)}`,
+      key: "repartir", label: tr("dividir.para_onde_vai"), done: split,
+      text: !hasSalary ? tr("dividir.depois_salario") : split ? tr("dividir.tudo_repartido") : input.remaining > 0 ? tr("dividir.faltam_distribuir", { valor: fmtEur(input.remaining) }) : tr("dividir.excede", { valor: fmtEur(-input.remaining) }),
     },
-    { key: "fechar", label: "Fechar o mês", done: input.closed, text: input.closed ? "Mês fechado" : split ? "Pronto para fechar quando o mês acabar" : "Quando o mês acabar" },
+    { key: "fechar", label: tr("dividir.fechar_o_mes"), done: input.closed, text: input.closed ? tr("dividir.mes_fechado") : split ? tr("dividir.pronto_fechar") : tr("dividir.quando_acabar") },
   ];
   const firstOpen = raw.findIndex((s) => !s.done);
   const steps = raw.map<DividirStep>((s, i) => ({ key: s.key, label: s.label, text: s.text, state: s.done ? "done" : i === firstOpen ? "now" : "todo" }));

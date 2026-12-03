@@ -1,4 +1,5 @@
 import * as React from "react";
+import { tr } from "@/i18n/core";
 import { Progress } from "@/components/ui/progress";
 import { fmtPct, type SubBreakdown } from "@shared/calc";
 
@@ -17,7 +18,7 @@ export function DashboardSubgoals({ subs }: { subs: SubBreakdown[] }) {
   if (!subs.length) return null;
 
   return (
-    <ul aria-label="Submetas" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <ul aria-label={tr("goals_card.submetas")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {subs.map(({ sub, balance, remaining, progress }) => {
         const hasTarget = sub.target != null && sub.target > 0;
         const pct = Math.max(0, Math.min(1, progress ?? 0));
@@ -28,26 +29,26 @@ export function DashboardSubgoals({ subs }: { subs: SubBreakdown[] }) {
               {hasTarget && <span className="tnum text-muted-foreground">{fmtPct(pct, 0)}</span>}
             </div>
             <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 text-xs">
-              <dt className="text-muted-foreground">Acumulado</dt>
+              <dt className="text-muted-foreground">{tr("dashboard_subgoals.acumulado")}</dt>
               <dd className="tnum text-right">{formatGoalMoney(balance, sub.currency)}</dd>
               {hasTarget && (
                 <>
-                  <dt className="text-muted-foreground">Objetivo</dt>
+                  <dt className="text-muted-foreground">{tr("dashboard_subgoals.objetivo")}</dt>
                   <dd className="tnum text-right">{formatGoalMoney(sub.target!, sub.currency)}</dd>
                 </>
               )}
             </dl>
             {hasTarget ? (
               <>
-                <Progress value={pct * 100} aria-valuenow={pct * 100} aria-valuetext={fmtPct(pct, 0)} aria-label={`Progresso de ${sub.name}`} className="h-1.5" />
+                <Progress value={pct * 100} aria-valuenow={pct * 100} aria-valuetext={fmtPct(pct, 0)} aria-label={tr("dashboard_subgoals.progresso_de_name", { name: sub.name })} className="h-1.5" />
                 <p className="tnum text-xs text-muted-foreground">
                   {remaining != null && remaining <= 0
-                    ? "Objetivo atingido"
-                    : `Faltam ${formatGoalMoney(Math.max(0, remaining ?? 0), sub.currency)}`}
+                    ? tr("dashboard_subgoals.objetivo_atingido")
+                    : tr("dashboard_subgoals.faltam_v1", { v1: formatGoalMoney(Math.max(0, remaining ?? 0), sub.currency) })}
                 </p>
               </>
             ) : (
-              <p className="text-xs text-muted-foreground">Sem objetivo definido</p>
+              <p className="text-xs text-muted-foreground">{tr("dashboard_subgoals.sem_objetivo_definido")}</p>
             )}
           </li>
         );

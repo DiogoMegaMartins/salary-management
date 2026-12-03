@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tr } from "@/i18n/core";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -43,22 +44,22 @@ export function DistributeLeftoverDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md" data-testid="dialog-distribute-leftover">
         <DialogHeader>
-          <DialogTitle>Distribuir {fmtEur(remaining)}</DialogTitle>
-          <DialogDescription>Escolhe como repartir o que sobra. Vês o resultado antes de aplicar.</DialogDescription>
+          <DialogTitle>{tr("distribute_leftover_dialog.titulo", { valor: fmtEur(remaining) })}</DialogTitle>
+          <DialogDescription>{tr("distribute_leftover_dialog.escolhe_como_repartir_o_que_sobra_ves_")}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-3" role="radiogroup" aria-label="Como distribuir">
+        <div className="space-y-3" role="radiogroup" aria-label={tr("distribute_leftover_dialog.como_distribuir")}>
           <button
             type="button" role="radio" aria-checked={kind === "uma"} onClick={() => setKind("uma")} data-testid="leftover-kind-uma"
             className={`w-full rounded-lg border p-3 text-left ${kind === "uma" ? "border-primary bg-primary/5" : "border-border"}`}
           >
-            <span className="block text-sm font-medium">Tudo para uma parcela</span>
-            <span className="block text-xs text-muted-foreground">Junta o que sobra ao valor de uma parcela.</span>
+            <span className="block text-sm font-medium">{tr("distribute_leftover_dialog.tudo_para_uma_parcela")}</span>
+            <span className="block text-xs text-muted-foreground">{tr("distribute_leftover_dialog.junta_o_que_sobra_ao_valor_de_uma_parc")}</span>
           </button>
           {kind === "uma" && (
             <div className="space-y-1.5 pl-1">
-              <Label className="text-xs text-muted-foreground">Parcela</Label>
+              <Label className="text-xs text-muted-foreground">{tr("dashboard.parcela")}</Label>
               <Select value={String(chosen?.id ?? "")} onValueChange={setTarget}>
-                <SelectTrigger className="h-9 text-sm" data-testid="leftover-target" aria-label="Parcela de destino"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-9 text-sm" data-testid="leftover-target" aria-label={tr("distribute_leftover_dialog.parcela_de_destino")}><SelectValue /></SelectTrigger>
                 <SelectContent>{parts.map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -68,23 +69,23 @@ export function DistributeLeftoverDialog({
             onClick={() => setKind("proporcional")} data-testid="leftover-kind-proporcional"
             className={`w-full rounded-lg border p-3 text-left disabled:opacity-50 ${kind === "proporcional" ? "border-primary bg-primary/5" : "border-border"}`}
           >
-            <span className="block text-sm font-medium">Proporcional ao que já tens</span>
-            <span className="block text-xs text-muted-foreground">{prop ? "Reparte pelas parcelas em € fixo, conforme o peso de cada uma." : "Precisa de parcelas em € fixo com valor."}</span>
+            <span className="block text-sm font-medium">{tr("distribute_leftover_dialog.proporcional_ao_que_ja_tens")}</span>
+            <span className="block text-xs text-muted-foreground">{prop ? tr("distribute_leftover_dialog.reparte_pelas_parcelas_em_fixo_conform") : tr("distribute_leftover_dialog.precisa_de_parcelas_em_fixo_com_valor")}</span>
           </button>
           <div className="rounded-lg bg-muted/40 p-3 text-sm" data-testid="leftover-preview" aria-live="polite">
-            <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Resultado</p>
+            <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{tr("distribute_leftover_dialog.resultado")}</p>
             {changes.length ? (
               <ul className="space-y-0.5">
                 {changes.map((c) => (
                   <li key={c.id} className="flex justify-between gap-3"><span>{nameOf(c.id)}</span><span className="tnum font-medium">+ {fmtEur(gain(c))}</span></li>
                 ))}
               </ul>
-            ) : <p className="text-muted-foreground">Nada a alterar.</p>}
+            ) : <p className="text-muted-foreground">{tr("distribute_leftover_dialog.nada_a_alterar")}</p>}
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Deixar por distribuir</Button>
-          <Button disabled={!changes.length || busy} onClick={() => onApply(changes)} data-testid="button-apply-leftover">Aplicar</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{tr("distribute_leftover_dialog.deixar_por_distribuir")}</Button>
+          <Button disabled={!changes.length || busy} onClick={() => onApply(changes)} data-testid="button-apply-leftover">{tr("distribute_leftover_dialog.aplicar")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
