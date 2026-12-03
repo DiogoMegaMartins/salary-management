@@ -1,5 +1,6 @@
 /** Cálculo do mês: rendimentos, descontos, disponível, reconciliação, formatação e ordenação. */
 import type { Allocation, Month, Parcel, Settings, Transaction } from "../schema";
+import { currentLanguage, currentLocale, tr } from "../i18n/core";
 
 export const MONTH_NAMES = [
   "Janeiro",
@@ -18,10 +19,26 @@ export const MONTH_NAMES = [
 
 const MONTH_SHORT = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const intlMonth = (n: number, style: "long" | "short") => cap(new Intl.DateTimeFormat(currentLocale(), { month: style, timeZone: "UTC" }).format(new Date(Date.UTC(2026, n - 1, 1))).replace(/\.$/, ""));
+
+/** Nome do mês (1 a 12) no idioma atual. Em português são os nomes de sempre. */
+export function monthName(n: number): string {
+  return currentLanguage() === "pt" ? (MONTH_NAMES[n - 1] ?? "") : intlMonth(n, "long");
+}
+/** Os 12 nomes no idioma atual, para listas de escolha. */
+export const monthNames = (): string[] => MONTH_NAMES.map((_, i) => monthName(i + 1));
+/** O nome guardado de um mês é sempre português ("Agosto"); no ecrã segue o idioma. Etiquetas escritas à mão ficam como estão. */
+export function monthLabelOf(m: { label: string; month: number }): string {
+  if (currentLanguage() === "pt") return m.label;
+  const pt = MONTH_NAMES[m.month - 1];
+  return pt && m.label.startsWith(pt) ? monthName(m.month) + m.label.slice(pt.length) : m.label;
+}
+
 export const KINDS = [
-  { value: "gastos", label: "Gastos" },
-  { value: "poupanca", label: "Poupança" },
-  { value: "investimento", label: "Investimento" },
+  { value: "gastos", get label() { return tr("kind.gastos"); } },
+  { value: "poupanca", get label() { return tr("kind.poupanca"); } },
+  { value: "investimento", get label() { return tr("kind.investimento"); } },
 ] as const;
 
 /** Rendimento bruto do mês (tudo o que entra antes de descontos). */
@@ -178,7 +195,7 @@ function stripNegativeZero(n: number, digits: number): number {
 }
 
 export function fmtEur(n: number, digits = 2): string {
-  return new Intl.NumberFormat("pt-PT", {
+  return new Intl.NumberFormat(currentLocale(), {
     style: "currency",
     currency: "EUR",
     minimumFractionDigits: digits,
@@ -188,7 +205,7 @@ export function fmtEur(n: number, digits = 2): string {
 }
 
 export function fmtPct(n: number, digits = 1): string {
-  return new Intl.NumberFormat("pt-PT", {
+  return new Intl.NumberFormat(currentLocale(), {
     style: "percent",
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
@@ -197,7 +214,7 @@ export function fmtPct(n: number, digits = 1): string {
 
 export function monthLabelShort(m: Month): string {
   const extra = m.label.match(/\(([^)]+)\)/);
-  return `${MONTH_SHORT[m.month - 1]}${extra ? " " + extra[1] : ""}`;
+  return `${currentLanguage() === "pt" ? MONTH_SHORT[m.month - 1] : intlMonth(m.month, "short")}${extra ? " " + extra[1] : ""}`;
 }
 
 export function sortMonths<T extends Month>(list: T[]): T[] {

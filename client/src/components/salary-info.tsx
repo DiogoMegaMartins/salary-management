@@ -1,9 +1,10 @@
 import { Link } from "wouter";
+import { monthLabelOf } from "@shared/calc";
 import { tr } from "@/i18n/core";
 import { fmtEur } from "@shared/calc";
 import type { Month } from "@shared/schema";
 
-const nomeMes = (m: { label: string; year: number }) => `${m.label} ${m.year}`;
+const nomeMes = (m: { label: string; month: number; year: number }) => `${monthLabelOf(m)} ${m.year}`;
 
 /**
  * "Quanto entra": o salário do mês e se parte do dinheiro veio do mês anterior (transporte do fecho).

@@ -1,4 +1,4 @@
-import { computeMonth, MONTH_NAMES, allocationAmount, availableOf, fmtEur } from "@shared/calc";
+import { computeMonth, monthName as monthNameOf, allocationAmount, availableOf, fmtEur } from "@shared/calc";
 import { editableMonthPatch } from "@shared/month-patch";
 import { divisionStatus, planLeftover, type LeftoverPart } from "@shared/division";
 import { closingPlan, type ClosingDest } from "@shared/closing";
@@ -30,7 +30,7 @@ export type Ctx = {
   features: Record<FeatureKey, boolean>;
 };
 
-const monthName = (m: { year: number; month: number }) => `${MONTH_NAMES[m.month - 1]} ${m.year}`;
+const monthName = (m: { year: number; month: number }) => `${monthNameOf(m.month)} ${m.year}`;
 const showDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 const home = { label: "Voltar ao início" };
 const fail = (e: unknown): Step => ({ kind: "done", tone: "error", message: `Não foi possível gravar: ${errMsg(e)}`, actions: [home] });

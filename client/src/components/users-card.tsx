@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { tr } from "@/i18n/core";
+import { tr, currentLocale } from "@/i18n/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { errMsg } from "@/components/catalogs";
 type Person = { id: number; email: string; role: string; active: boolean; createdAt: string; lastLoginAt: string };
 type Status = { accounts?: { signedIn?: boolean; role?: string } };
 
-const day = (iso: string) => (iso ? new Date(iso).toLocaleDateString("pt-PT") : "nunca");
+const day = (iso: string) => (iso ? new Date(iso).toLocaleDateString(currentLocale()) : tr("users_card.nunca"));
 
 /**
  * Pessoas com acesso (só o dono). Cada pessoa tem a sua própria base de dados: não vê os dados de mais ninguém e mais

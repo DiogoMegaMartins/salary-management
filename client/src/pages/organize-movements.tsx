@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { monthLabelOf } from "@shared/calc";
 import { tr } from "@/i18n/core";
 import { Search, Tags, Layers, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,7 @@ export function MovementsManager() {
   );
   if (!data) return null;
 
-  const monthLabel = (id: number) => { const m = data.months.find((x) => x.id === id); return m ? `${m.label} ${m.year}` : ""; };
+  const monthLabel = (id: number) => { const m = data.months.find((x) => x.id === id); return m ? `${monthLabelOf(m)} ${m.year}` : ""; };
   const parcelName = (id: number | null) => data.parcels.find((p) => p.id === id)?.name ?? "—";
   const typeLabel = (t: string) => TRANSACTION_TYPES.find((x) => x.value === t)?.label ?? t;
   const categoryNames = Array.from(new Set([...data.categories.filter((c) => c.active).map((c) => c.name), ...data.transactions.map((t) => t.category.trim()).filter(Boolean)])).sort((a, b) => a.localeCompare(b, "pt"));

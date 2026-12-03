@@ -1,6 +1,7 @@
 /** Leituras sobre o histórico: ritmo das metas, comparação com o ano anterior e despesas fora do padrão. */
 import type { Month, Transaction } from "../schema";
-import { MONTH_NAMES, type MonthComputed } from "./month";
+import { monthName, type MonthComputed } from "./month";
+import { tr } from "../i18n/core";
 
 /* ------------------------------------------------------------------ ritmo das metas */
 
@@ -39,7 +40,7 @@ export function parseYearMonth(s: string | null | undefined): { year: number; mo
 /** `2026-12` → `dezembro de 2026` (ou o texto original se não for um mês válido). */
 export function formatYearMonth(ym: string | null | undefined): string {
   const p = parseYearMonth(ym);
-  return p ? `${MONTH_NAMES[p.month - 1].toLowerCase()} de ${p.year}` : String(ym ?? "");
+  return p ? tr("insights.mes_de_ano", { mes: monthName(p.month).toLowerCase(), ano: p.year }) : String(ym ?? "");
 }
 
 const ymKey = (year: number, month: number) => `${year}-${String(month).padStart(2, "0")}`;

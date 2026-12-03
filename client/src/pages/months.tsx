@@ -13,7 +13,7 @@ import { useAppState, useDerived, useSave } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import { blankMonth } from "@/lib/new-month";
 import type { Month } from "@shared/schema";
-import { MONTH_NAMES, computeMonth, fmtEur, fmtPct } from "@shared/calc";
+import { MONTH_NAMES, monthLabelOf, monthName, computeMonth, fmtEur, fmtPct } from "@shared/calc";
 import { MonthEditor } from "@/components/months/month-editor";
 
 export default function Months() {
@@ -89,7 +89,7 @@ export default function Months() {
           {rows.map((r) => <article key={r.month.id} className="rounded-2xl border border-card-border bg-card p-4 sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <button className="min-w-0 text-left font-semibold" data-testid={`button-mobile-edit-${r.month.id}`} onClick={() => { setCreating(false); setEditing(r.month); }}>
-                {r.month.label} <span className="text-muted-foreground">{r.month.year}</span>
+                {monthLabelOf(r.month)} <span className="text-muted-foreground">{r.month.year}</span>
               </button>
               <Badge variant="secondary">{r.month.status === "fechado" ? tr("months.fechado") : tr("months.aberto")}</Badge>
             </div>
@@ -99,11 +99,11 @@ export default function Months() {
             </dl>
             <div className="flex flex-wrap gap-2">
               {(features.divisao || features.movimentos) && <Button variant="outline" size="sm" onClick={() => navigate(`/divisao/${r.month.id}`)} data-testid={`button-mobile-division-${r.month.id}`}>{tr("months.dividir_valores")}</Button>}
-              <Button variant="ghost" size="icon" aria-label={tr("months.duplicar_label", { label: r.month.label })} onClick={() => {
+              <Button variant="ghost" size="icon" aria-label={tr("months.duplicar_label", { label: monthLabelOf(r.month) })} onClick={() => {
                 const month = r.month.month === 12 ? 1 : r.month.month + 1;
                 save.duplicateMonth.mutate({ id: r.month.id, year: r.month.year + (r.month.month === 12 ? 1 : 0), month, label: MONTH_NAMES[month - 1] });
               }}><Copy className="h-4 w-4" /></Button>
-              <Button variant="ghost" size="icon" disabled={r.month.status === "fechado"} aria-label={tr("months.eliminar_label", { label: r.month.label })} onClick={() => setDeleting(r.month)}><Trash2 className="h-4 w-4" /></Button>
+              <Button variant="ghost" size="icon" disabled={r.month.status === "fechado"} aria-label={tr("months.eliminar_label", { label: monthLabelOf(r.month) })} onClick={() => setDeleting(r.month)}><Trash2 className="h-4 w-4" /></Button>
             </div>
           </article>)}
           <p className="text-sm text-muted-foreground">{tr("months.total_de_n_meses", { n: rows.length, valor: fmtEur(totals.available) })}</p>
@@ -140,7 +140,7 @@ export default function Months() {
                       }}
                       data-testid={`button-edit-${r.month.id}`}
                     >
-                      {r.month.label}
+                      {monthLabelOf(r.month)}
                       <span className="ml-1.5 text-xs text-muted-foreground">{r.month.year}</span>
                     </button>
                   </td>
@@ -192,7 +192,7 @@ export default function Months() {
                               onSuccess: () =>
                                 toast({
                                   title: tr("months.mes_duplicado"),
-                                  description: `${MONTH_NAMES[month - 1]} ${year} criado com os mesmos valores.`,
+                                  description: tr("months.mes_duplicado_desc", { mes: monthName(month), ano: year }),
                                 }),
                             },
                           );
@@ -248,7 +248,7 @@ export default function Months() {
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{tr("months.eliminar_titulo", { label: deleting?.label ?? "", ano: deleting?.year ?? "" })}</AlertDialogTitle>
+            <AlertDialogTitle>{tr("months.eliminar_titulo", { label: deleting ? monthLabelOf(deleting) : "", ano: deleting?.year ?? "" })}</AlertDialogTitle>
             <AlertDialogDescription>
               {tr("months.o_mes_e_as_respetivas_alocacoes_sao_re")}
             </AlertDialogDescription>
@@ -265,7 +265,7 @@ export default function Months() {
                 const target = deleting;
                 save.deleteMonth.mutate(target.id, {
                   onSuccess: () => {
-                    toast({ title: tr("months.mes_eliminado"), description: `${target.label} ${target.year}` });
+                    toast({ title: tr("months.mes_eliminado"), description: `${monthLabelOf(target)} ${target.year}` });
                     setDeleting(null);
                   },
                   onError: (err: any) => {

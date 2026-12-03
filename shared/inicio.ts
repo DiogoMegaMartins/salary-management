@@ -1,4 +1,4 @@
-import { tr } from "./i18n/core";
+import { tr, currentLocale } from "./i18n/core";
 /**
  * Regras puras do Início: "Valor disponível" = gastos mensais planeados (parcelas do tipo "gastos" do mês)
  * menos as despesas registadas. Contam as despesas sem parcela e as ligadas a parcelas de gastos; as ligadas a
@@ -92,5 +92,5 @@ export function dayLabel(date: string, today: string): string {
   const d = new Date(`${date}T12:00:00Z`);
   const t = new Date(`${today}T12:00:00Z`);
   if (Math.round((t.getTime() - d.getTime()) / 86400000) === 1) return "Ontem";
-  return d.toLocaleDateString("pt-PT", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  return d.toLocaleDateString(currentLocale(), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 }

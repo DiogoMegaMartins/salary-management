@@ -1,4 +1,5 @@
 import { localToday } from "@/lib/utils";
+import { monthLabelOf } from "@shared/calc";
 import { tr } from "@/i18n/core";
 import { useMemo, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
@@ -163,7 +164,7 @@ export default function ExpensesPage() {
             <Label className="text-xs text-muted-foreground">{tr("expenses.mes")}</Label>
             <Select value={String(month.id)} onValueChange={setMonthSel}>
               <SelectTrigger aria-label={tr("expenses.mes")} className="h-9 w-48 text-sm" data-testid="select-expense-month"><SelectValue /></SelectTrigger>
-              <SelectContent>{sorted.map((m) => <SelectItem key={m.id} value={String(m.id)}>{m.label} {m.year}</SelectItem>)}</SelectContent>
+              <SelectContent>{sorted.map((m) => <SelectItem key={m.id} value={String(m.id)}>{monthLabelOf(m)} {m.year}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="rounded-xl border border-card-border bg-card px-4 py-2" data-testid="expense-month-total">
@@ -335,7 +336,7 @@ export default function ExpensesPage() {
           </div>
         )}
         {detailed && derived && (
-          <SectionCard className="min-h-0" title={tr("expenses.despesas_fora_do_padrao")} description={tr("expenses.contra_habitual", { mes: `${month.label} ${month.year}` })}>
+          <SectionCard className="min-h-0" title={tr("expenses.despesas_fora_do_padrao")} description={tr("expenses.contra_habitual", { mes: `${monthLabelOf(month)} ${month.year}` })}>
             <AnomaliesCard d={derived} monthId={month.id} />
           </SectionCard>
         )}

@@ -1,10 +1,10 @@
 import * as React from "react";
-import { tr } from "@/i18n/core";
+import { tr, currentLocale } from "@/i18n/core";
 import { Progress } from "@/components/ui/progress";
 import { fmtPct, type SubBreakdown } from "@shared/calc";
 
 export function formatGoalMoney(amount: number, currency: string) {
-  return new Intl.NumberFormat("pt-PT", {
+  return new Intl.NumberFormat(currentLocale(), {
     style: "currency",
     currency,
     minimumFractionDigits: 2,

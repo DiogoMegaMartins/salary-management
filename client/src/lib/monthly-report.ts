@@ -1,4 +1,5 @@
 import type { Category, Month } from "@shared/schema";
+import { tr, currentLocale } from "@/i18n/core";
 import { markdownToPdf } from "@shared/pdf";
 import { buildAnnualReportMarkdown } from "@shared/annual-report";
 import { goalTotalOf } from "@/components/goal-panel";
@@ -7,6 +8,7 @@ import {
   budgetVsRealByCategory,
   fmtEur,
   fmtPct,
+  monthLabelOf,
   type MonthComputed,
 } from "@shared/calc";
 
@@ -30,7 +32,7 @@ function buildMonthlyReportMarkdown(
   const { hideAmounts } = opts;
   const eur = (n: number) => mask(fmtEur(n), hideAmounts);
   const now = new Date();
-  const generatedAt = now.toLocaleString("pt-PT", { dateStyle: "long", timeStyle: "short" });
+  const generatedAt = now.toLocaleString(currentLocale(), { dateStyle: "long", timeStyle: "short" });
 
   const c = d.computed;
   const n = c.length || 1;
@@ -60,71 +62,69 @@ function buildMonthlyReportMarkdown(
 
   const md: string[] = [];
 
-  md.push(`# Relatório mensal — Partição do Salário`);
+  md.push(tr("monthly_report.titulo"));
   md.push("");
-  md.push(`**Período:** ${d.periodLabel} · ${d.months.length} ${d.months.length === 1 ? "mês" : "meses"}`);
-  md.push(`**Gerado em:** ${generatedAt}`);
-  if (hideAmounts) md.push(`**Nota:** valores monetários ocultados nesta exportação.`);
+  md.push(tr("monthly_report.periodo", { periodLabel: d.periodLabel, meses: tr("unit.meses", { n: d.months.length }) }));
+  md.push(tr("monthly_report.gerado_em_generatedat", { generatedAt: generatedAt }));
+  if (hideAmounts) md.push(tr("monthly_report.nota_ocultados"));
   md.push("");
   md.push("---");
   md.push("");
 
-  md.push("## Indicadores principais");
+  md.push(tr("report.h.indicadores_principais"));
   md.push("");
-  md.push("| Indicador | Valor | vs. período anterior |");
+  md.push(tr("monthly_report.indicador_valor_vs_periodo_anterior"));
   md.push("|---|---|---|");
-  md.push(`| Líquido total | ${eur(netTotal)} | ${pct(netTotal, prevNetTotal) != null ? `${pct(netTotal, prevNetTotal)}%` : "—"} |`);
-  md.push(`| Média mensal (líquido) | ${eur(netTotal / n)} | — |`);
-  md.push(`| Taxa de poupança | ${fmtPct(savingsRate)} | — |`);
-  md.push(`| Gastos | ${eur(spentTotal)} | ${pct(spentTotal, prevSpentTotal) != null ? `${pct(spentTotal, prevSpentTotal)}%` : "—"} |`);
-  md.push(`| Poupança/investimento | ${eur(savedTotal)} | ${pct(savedTotal, prevSavedTotal) != null ? `${pct(savedTotal, prevSavedTotal)}%` : "—"} |`);
-  md.push(`| Carga fiscal efetiva | ${fmtPct(effectiveTax)} | — |`);
-  md.push(`| Por alocar (restante) | ${eur(remainingTotal)} | — |`);
+  md.push(tr("monthly_report.liquido_total_v1_v2", { v1: eur(netTotal), v2: pct(netTotal, prevNetTotal) != null ? `${pct(netTotal, prevNetTotal)}%` : "—" }));
+  md.push(tr("monthly_report.media_mensal_liquido_v1", { v1: eur(netTotal / n) }));
+  md.push(tr("monthly_report.taxa_de_poupanca_v1", { v1: fmtPct(savingsRate) }));
+  md.push(tr("monthly_report.gastos_v1_v2", { v1: eur(spentTotal), v2: pct(spentTotal, prevSpentTotal) != null ? `${pct(spentTotal, prevSpentTotal)}%` : "—" }));
+  md.push(tr("monthly_report.poupanca_investimento_v1_v2", { v1: eur(savedTotal), v2: pct(savedTotal, prevSavedTotal) != null ? `${pct(savedTotal, prevSavedTotal)}%` : "—" }));
+  md.push(tr("monthly_report.carga_fiscal_efetiva_v1", { v1: fmtPct(effectiveTax) }));
+  md.push(tr("monthly_report.por_alocar_restante_v1", { v1: eur(remainingTotal) }));
   md.push("");
 
   if (alerts.length > 0) {
-    md.push(`> **Alertas:** ${alerts.length} ${alerts.length === 1 ? "mês" : "meses"} com divisão acima do valor disponível — ${alerts
-      .map((a) => `${a.month.label ?? `${a.month.month}/${a.month.year}`} (${eur(a.remaining)})`)
-      .join(", ")}.`);
+    md.push(tr("monthly_report.alertas", { n: alerts.length, lista: alerts.map((a) => `${a.month.label ? monthLabelOf(a.month) : `${a.month.month}/${a.month.year}`} (${eur(a.remaining)})`).join(", ") }));
     md.push("");
   } else {
-    md.push(`> Sem alertas de divisão acima do disponível no período.`);
+    md.push(tr("monthly_report.sem_alertas"));
     md.push("");
   }
 
-  md.push("## Orçamento vs. real por categoria");
+  md.push(tr("report.h.orcamento_vs_real_por_categoria"));
   md.push("");
   if (budgetRows.length === 0) {
-    md.push("_Sem categorias ou despesas registadas no período._");
+    md.push(tr("monthly_report.sem_categorias_ou_despesas_registadas_"));
   } else {
-    md.push("| Categoria | Orçamento | Real | Desvio | Essencial |");
+    md.push(tr("monthly_report.categoria_orcamento_real_desvio_essenc"));
     md.push("|---|---|---|---|---|");
     for (const r of budgetRows) {
       const desvioLabel = `${r.desvioEUR >= 0 ? "+" : ""}${eur(r.desvioEUR)}${r.overBudget ? " ⚠️" : ""}`;
       md.push(
-        `| ${r.categoryName} | ${r.budget > 0 ? eur(r.budget) : "—"} | ${eur(r.real)} | ${desvioLabel} | ${r.essential ? "Sim" : "Não"} |`,
+        `| ${r.categoryName} | ${r.budget > 0 ? eur(r.budget) : "—"} | ${eur(r.real)} | ${desvioLabel} | ${r.essential ? "Sim" : tr("monthly_report.nao")} |`,
       );
     }
   }
   md.push("");
 
-  md.push("## Parcelas no período");
+  md.push(tr("report.h.parcelas_no_periodo"));
   md.push("");
-  md.push("| Parcela | Total | Peso | Meta |");
+  md.push(tr("monthly_report.parcela_total_peso_meta"));
   md.push("|---|---|---|---|");
   for (const p of d.parcels) {
     const total = d.computed.reduce((a, x) => a + (x.byParcel[p.id] ?? 0), 0);
     const weight = availableTotal > 0 ? total / availableTotal : 0;
     const goalLabel = p.targetAmount
-      ? `${eur(p.targetAmount)}${p.targetDate ? ` até ${p.targetDate}` : ""}`
+      ? `${eur(p.targetAmount)}${p.targetDate ? tr("monthly_report.ate_data", { data: p.targetDate }) : ""}`
       : "—";
     md.push(`| ${p.name} | ${eur(total)} | ${fmtPct(weight)} | ${goalLabel} |`);
   }
   md.push("");
 
-  md.push("## Meses incluídos");
+  md.push(tr("report.h.meses_incluidos"));
   md.push("");
-  md.push("| Mês | Bruto | Líquido | Disponível | Alocado | Restante |");
+  md.push(tr("monthly_report.mes_bruto_liquido_disponivel_alocado_r"));
   md.push("|---|---|---|---|---|---|");
   for (let i = 0; i < d.months.length; i++) {
     const m = d.months[i];
@@ -138,14 +138,14 @@ function buildMonthlyReportMarkdown(
   md.push("---");
   md.push("");
   md.push(
-    `_Relatório gerado automaticamente pela aplicação Partição do Salário. Esta exportação é apenas uma fotografia dos dados — não altera nem persiste nada na aplicação._`,
+    tr("monthly_report.rodape_gerado"),
   );
 
   return md.join("\n");
 }
 
 function monthRowLabel(m: Month) {
-  return m.label || `${m.month}/${m.year}`;
+  return m.label ? monthLabelOf(m) : `${m.month}/${m.year}`;
 }
 
 /** PDF do relatório, gerado no navegador (sem pedidos ao servidor). */
@@ -155,8 +155,8 @@ export function buildMonthlyReportPdf(
   opts: ReportOptions,
 ): Uint8Array {
   return markdownToPdf(buildMonthlyReportMarkdown(d, categories, opts), {
-    title: `Relatório mensal — ${d.periodLabel}`,
-    footer: "Partição do Salário",
+    title: tr("monthly_report.relatorio_mensal_periodlabel", { periodLabel: d.periodLabel }),
+    footer: tr("monthly_report.rodape_app"),
   });
 }
 
@@ -176,9 +176,9 @@ export function buildAnnualReportPdf(d: Derived, year: number, opts: ReportOptio
     valuations: d.state.valuations ?? [],
     base,
     hideAmounts: opts.hideAmounts,
-    generatedAt: new Date().toLocaleString("pt-PT", { dateStyle: "long", timeStyle: "short" }),
+    generatedAt: new Date().toLocaleString(currentLocale(), { dateStyle: "long", timeStyle: "short" }),
   });
-  return markdownToPdf(md, { title: `Relatório anual ${year}`, footer: "Partição do Salário" });
+  return markdownToPdf(md, { title: tr("monthly_report.relatorio_anual_year", { year: year }), footer: tr("monthly_report.rodape_app") });
 }
 
 export function downloadPdf(bytes: Uint8Array, filename: string) {

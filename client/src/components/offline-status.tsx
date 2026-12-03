@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { tr } from "@/i18n/core";
+import { tr, currentLocale } from "@/i18n/core";
 import { enableOffline, offlineInfo, syncOffline, forgetOffline, exportOffline, reviewConflict, applyReviewedConflict, type ConflictReview } from "@/lib/offline";
 import { getAccessCode } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ export function OfflineStatus() {
   return <div className="flex flex-wrap items-center gap-2 text-xs" role="status" data-testid="offline-status">
     <span>{!info.online ? tr("offline_status.sem_internet") : info.syncing ? tr("offline_status.a_sincronizar") : info.count ? tr("offline_status.guardado_neste_dispositivo") : tr("offline_status.sincronizado")}
       {info.count > 0 ? ` · ${info.count} alterações por sincronizar` : ""}</span>
-    {info.at && <span className="text-muted-foreground">Cópia: {new Date(info.at).toLocaleString("pt-PT")}</span>}
+    {info.at && <span className="text-muted-foreground">Cópia: {new Date(info.at).toLocaleString(currentLocale())}</span>}
     {info.count > 0 && <Button variant="outline" size="sm" disabled={!info.online || info.syncing} onClick={() => void syncOffline()} data-testid="button-sync">{tr("offline_status.sincronizar_agora")}</Button>}
     {info.conflict && <Button variant="outline" size="sm" disabled={!info.online || busy} data-testid="button-review-conflict" onClick={async () => { setReviewError(""); try { setReview(await reviewConflict()); } catch (e: any) { setReviewError(e.message); } }}>{tr("offline_status.rever_conflito")}</Button>}
     {info.error && <span className="w-full text-destructive" role="alert">{info.error}</span>}

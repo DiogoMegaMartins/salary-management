@@ -1,4 +1,5 @@
 import { Link, useLocation, useRoute } from "wouter";
+import { monthLabelOf } from "@shared/calc";
 import { tr } from "@/i18n/core";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AppShell } from "@/components/layout";
@@ -196,9 +197,9 @@ export default function OrganizePage() {
           text={tr("organize.pontos_de_partida_o_recibo_dos_meses_n")} to="/organizar/modelos" action={tr("organize.gerir_modelos")}>
           <Chips names={[tr("organize.chip.recibo"), tr("organize.chip.divisao"), tr("organize.chip.recorrentes"), tr("organize.chip.paginas")]} />
         </HubCard>
-        <HubCard testId="organizar-movimentos" title={tr("organize.movimentos")} count={latest ? tr("organize.n_em_mes", { n: latestCount, mes: latest.label }) : tr("organize.sem_meses")}
+        <HubCard testId="organizar-movimentos" title={tr("organize.movimentos")} count={latest ? tr("organize.n_em_mes", { n: latestCount, mes: monthLabelOf(latest) }) : tr("organize.sem_meses")}
           text={tr("organize.todas_as_despesas_entradas_e_saidas_2")} to="/organizar/movimentos" action={tr("organize.gerir_movimentos")}>
-          {latest ? (latestCount === 0 ? tr("organize.ainda_sem_movimentos_em", { mes: `${latest.label} ${latest.year}` }) : tr("organize.ultimo_mes", { mes: `${latest.label} ${latest.year}` })) : tr("organize.cria_um_mes_para_comecares_a_registar")}
+          {latest ? (latestCount === 0 ? tr("organize.ainda_sem_movimentos_em", { mes: `${monthLabelOf(latest)} ${latest.year}` }) : tr("organize.ultimo_mes", { mes: `${monthLabelOf(latest)} ${latest.year}` })) : tr("organize.cria_um_mes_para_comecares_a_registar")}
         </HubCard>
       </div>
     </AppShell>
