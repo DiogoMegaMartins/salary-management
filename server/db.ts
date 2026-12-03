@@ -217,6 +217,8 @@ for (const stmt of [
 ]) {
   addColumn(stmt);
 }
+/* idioma da app: português por defeito (a pessoa escolhe em Definições › Aparência) */
+addColumn("ALTER TABLE settings ADD COLUMN language TEXT NOT NULL DEFAULT 'pt'");
 sqlite.exec("CREATE TABLE IF NOT EXISTS ai_usage (day TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0)");
 
 /* ---- EVO-02: catálogos (tabelas novas, aditivas; nada existente é alterado ou apagado) ---- */

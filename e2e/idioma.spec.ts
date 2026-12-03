@@ -1,0 +1,39 @@
+import { expect, test } from "@playwright/test";
+import { cabecalhosApi, clicar, entrar } from "./helpers";
+
+const json = (corpo: unknown, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(corpo) });
+
+test("idioma: no ecrã de entrada muda para inglês e a escolha fica guardada neste aparelho", async ({ page }) => {
+  await page.route("**/api/auth/status", (r) => r.fulfill(json({ enabled: true, managed: false, accounts: { login: true, signedIn: false, reset: true } })));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
+  await clicar(page.getByTestId("language-en"));
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByTestId("button-account-switch")).toHaveText("Forgot it");
+  await expect(page.getByTestId("input-account-password")).toHaveAttribute("placeholder", "Your password");
+  await page.getByTestId("button-account-login").click();
+  await expect(page.getByText("Enter your email.")).toBeVisible();
+  await expect(page.getByTestId("login-tour-sub")).toContainText("See at a glance");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await clicar(page.getByTestId("language-pt"));
+  await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
+});
+
+test("idioma: em Definições › Aparência muda o menu e a conta guarda a escolha", async ({ page, request }) => {
+  try {
+    await entrar(page);
+    await page.goto("/#/dados");
+    await clicar(page.getByTestId("settings-tab-aparencia"));
+    await clicar(page.getByTestId("language-option-en"));
+    await expect(page.getByTestId("link-painel")).toContainText("Home");
+    await expect(page.getByTestId("link-divisão")).toContainText("Monthly plan");
+    await expect(page.getByTestId("language-settings")).toBeVisible();
+    await expect.poll(async () => (await (await request.get("/api/state", { headers: cabecalhosApi() })).json()).settings.language).toBe("en");
+    await page.reload();
+    await expect(page.getByTestId("link-painel")).toContainText("Home");
+  } finally {
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
+  }
+});

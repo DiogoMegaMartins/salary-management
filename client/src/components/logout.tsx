@@ -4,6 +4,7 @@ import { useConfirm } from "@/components/confirm";
 import { lockOffline } from "@/lib/offline";
 import { ACCESS_LOGOUT_URL } from "@/lib/access-session";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 
 /** Termina a sessão: esquece o código guardado neste separador e volta ao ecrã do código (com confirmação). */
 export function endSession() {
@@ -17,6 +18,7 @@ export function endSession() {
  */
 export function LogoutButton({ className, onDone }: { className?: string; onDone?: () => void }) {
   const status = useQuery<{ enabled: boolean; access?: { signedIn?: boolean }; accounts?: { signedIn?: boolean } }>({ queryKey: ["/api/auth/status"], staleTime: 5 * 60_000 });
+  const { t } = useT();
   const { ask, dialog } = useConfirm();
   const conta = status.data?.access?.signedIn;
   const contaApp = status.data?.accounts?.signedIn; // entrou com email e palavra-passe
@@ -29,7 +31,7 @@ export function LogoutButton({ className, onDone }: { className?: string; onDone
           type="button" data-testid="button-logout"
           className={cn("flex items-center gap-3 rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground", className)}
           onClick={() =>
-            ask("Terminar sessão?", "Os dados ficam guardados; voltas a entrar com o email e a palavra-passe quando quiseres.").then(async (ok) => {
+            ask(t("logout.pergunta"), t("logout.contaEmail")).then(async (ok) => {
               if (!ok) return;
               onDone?.();
               lockOffline();
@@ -39,7 +41,7 @@ export function LogoutButton({ className, onDone }: { className?: string; onDone
           }
         >
           <LogOut className="h-4 w-4 shrink-0" />
-          Terminar sessão
+          {t("logout.terminar")}
         </button>
       </>
     );
@@ -52,7 +54,7 @@ export function LogoutButton({ className, onDone }: { className?: string; onDone
           type="button" data-testid="button-logout"
           className={cn("flex items-center gap-3 rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground", className)}
           onClick={() =>
-            ask("Terminar sessão?", "Os dados ficam guardados; voltas a entrar com a tua conta quando quiseres.").then((ok) => {
+            ask(t("logout.pergunta"), t("logout.contaAccess")).then((ok) => {
               if (!ok) return;
               onDone?.();
               lockOffline();
@@ -61,7 +63,7 @@ export function LogoutButton({ className, onDone }: { className?: string; onDone
           }
         >
           <LogOut className="h-4 w-4 shrink-0" />
-          Terminar sessão
+          {t("logout.terminar")}
         </button>
       </>
     );
@@ -74,7 +76,7 @@ export function LogoutButton({ className, onDone }: { className?: string; onDone
         data-testid="button-logout"
         className={cn("flex items-center gap-3 rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground", className)}
         onClick={() =>
-          ask("Terminar sessão?", "Voltas ao ecrã do código de acesso. Os dados ficam guardados; precisas do código para voltar a entrar.").then((ok) => {
+          ask(t("logout.pergunta"), t("logout.codigo")).then((ok) => {
             if (!ok) return;
             onDone?.();
             endSession();
@@ -82,7 +84,7 @@ export function LogoutButton({ className, onDone }: { className?: string; onDone
         }
       >
         <LogOut className="h-4 w-4 shrink-0" />
-        Terminar sessão
+        {t("logout.terminar")}
       </button>
     </>
   );

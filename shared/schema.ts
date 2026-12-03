@@ -122,6 +122,7 @@ export const settings = sqliteTable("settings", {
 
   // modo de utilização: "basico" (o essencial) ou "detalhado" (tudo); quem já usa a app fica no detalhado
   uiMode: text("ui_mode").notNull().default("detalhado"),
+  language: text("language").notNull().default("pt"),
 });
 
 export type Settings = typeof settings.$inferSelect;

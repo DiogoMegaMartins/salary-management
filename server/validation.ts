@@ -4,6 +4,7 @@ import { MIN_CODE_LENGTH } from "./access";
 import { round2 } from "@shared/evo08";
 import { FEATURES } from "@shared/features";
 import { PALETTES, COLOR_MODES } from "@shared/appearance";
+import { LANGUAGES } from "@shared/language";
 import { UI_MODES } from "@shared/ui-mode";
 
 const cents = round2;
@@ -48,6 +49,7 @@ export const settingsPatchSchema = z.strictObject({
   palette: z.enum(PALETTES),
   colorMode: z.enum(COLOR_MODES),
   uiMode: z.enum(UI_MODES),
+  language: z.enum(LANGUAGES),
 }).partial();
 
 export const issueMessage = (e: z.ZodError) => {

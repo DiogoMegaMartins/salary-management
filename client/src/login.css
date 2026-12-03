@@ -109,3 +109,5 @@
 @media (prefers-reduced-motion: reduce) {
   .lg *, .lg *::before, .lg *::after { animation-duration: .001s !important; transition-duration: .001s !important; }
 }
+.lg-lang { align-self: flex-end; margin-bottom: 14px; }
+@media (max-width: 860px) { .lg-lang { align-self: flex-end; margin-bottom: 10px; } }

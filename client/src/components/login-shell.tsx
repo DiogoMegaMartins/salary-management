@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { TKey } from "@/i18n";
 import { Logo } from "@/components/layout";
 import { TOUR_STEPS, tourScale } from "@/lib/login-tour";
+import { useT } from "@/i18n";
+import { LanguagePicker } from "@/components/language-picker";
 import "@/login.css";
 
 const BARS = [46, 52, 49, 61, 55, 58, 63, 54, 66];
@@ -11,43 +14,45 @@ const Ok = ({ children }: { children: ReactNode }) => (
 );
 
 /** Os três cartões e a etiqueta que acompanham cada passo (dados de exemplo). */
-const CARDS: ReactNode[][] = [
-  [<><small>Despesa registada</small><b className="neg">−42,30 €</b><span>Supermercado</span></>, <><small>Meta: férias</small><b>65 %</b><span>faltam 420 €</span></>, <><small>Taxa de poupança</small><b className="pos">52 %</b><Spk /></>, <Ok>Orçamento em dia</Ok>],
-  [<><small>Gastos</small><b>800 €</b><span>49 % do líquido</span></>, <><small>Investir</small><b>194,70 €</b><span>12 % do líquido</span></>, <><small>Salário líquido</small><b>1 644,70 €</b><Bars h={BARS.slice(0, 8)} /></>, <Ok>4 parcelas definidas</Ok>],
-  [<><small>Setembro</small><b className="pos">66 %</b><span>poupança do mês</span></>, <><small>Média de 9 meses</small><b>55 %</b><span>acima da meta de 50 %</span></>, <><small>Poupança por mês</small><b>9 meses</b><Bars /></>, <Ok>Melhor mês do ano</Ok>],
-  [<><small>Modelo guardado</small><b>Recibo</b><span>meses novos preenchidos</span></>, <><small>Parcelas</small><b>7</b><span>com valor ou %</span></>, <><small>Categorias</small><b>12</b><span>ativas, com orçamento</span></>, <Ok>Tudo em ordem</Ok>],
-  [<><small>Valor total</small><b>8 420 €</b><span>exemplo</span></>, <><small>Plataformas</small><b>3</b><span>ligadas à carteira</span></>, <><small>Evolução</small><b className="pos">+3,2 %</b><Spk /></>, <Ok>Atualizado hoje</Ok>],
+const cards = (t: (k: TKey) => string): ReactNode[][] => [
+  [<><small>{t("login.card.despesa_registada")}</small><b className="neg">−42,30 €</b><span>{t("login.card.supermercado")}</span></>, <><small>{t("login.card.meta_f_rias")}</small><b>65 %</b><span>{t("login.card.faltam_420")}</span></>, <><small>{t("login.card.taxa_de_poupan_a")}</small><b className="pos">52 %</b><Spk /></>, <Ok>{t("login.card.or_amento_em_dia")}</Ok>],
+  [<><small>{t("login.card.gastos")}</small><b>800 €</b><span>{t("login.card.49_do_l_quido")}</span></>, <><small>{t("login.card.investir")}</small><b>194,70 €</b><span>{t("login.card.12_do_l_quido")}</span></>, <><small>{t("login.card.sal_rio_l_quido")}</small><b>1 644,70 €</b><Bars h={BARS.slice(0, 8)} /></>, <Ok>{t("login.card.4_parcelas_definidas")}</Ok>],
+  [<><small>{t("login.card.setembro")}</small><b className="pos">66 %</b><span>{t("login.card.poupan_a_do_m_s")}</span></>, <><small>{t("login.card.m_dia_de_9_meses")}</small><b>55 %</b><span>{t("login.card.acima_da_meta_de_50")}</span></>, <><small>{t("login.card.poupan_a_por_m_s")}</small><b>{t("login.card.9_meses")}</b><Bars /></>, <Ok>{t("login.card.melhor_m_s_do_ano")}</Ok>],
+  [<><small>{t("login.card.modelo_guardado")}</small><b>{t("login.card.recibo")}</b><span>{t("login.card.meses_novos_preenchidos")}</span></>, <><small>{t("login.card.parcelas")}</small><b>7</b><span>{t("login.card.com_valor_ou")}</span></>, <><small>{t("login.card.categorias")}</small><b>12</b><span>{t("login.card.ativas_com_or_amento")}</span></>, <Ok>{t("login.card.tudo_em_ordem")}</Ok>],
+  [<><small>{t("login.card.valor_total")}</small><b>8 420 €</b><span>{t("login.card.exemplo")}</span></>, <><small>{t("login.card.plataformas")}</small><b>3</b><span>{t("login.card.ligadas___carteira")}</span></>, <><small>{t("login.card.evolu__o")}</small><b className="pos">+3,2 %</b><Spk /></>, <Ok>{t("login.card.atualizado_hoje")}</Ok>],
 ];
 
 function Screen({ i }: { i: number }) {
+  const { t, locale } = useT();
+  const month = (m: number) => { const n = new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(2026, m, 1)); return n.charAt(0).toUpperCase() + n.slice(1); };
   if (i === 0) return (
-    <><div className="lg-h">Início</div>
-      <div className="lg-k"><div><small>Disponível</small><b>1 240 €</b></div><div><small>Poupança</small><b className="g">52 %</b></div><div><small>Gastos</small><b>800 €</b></div></div>
-      <div className="lg-c"><small>Poupança por mês</small><div className="lg-bars">{BARS.map((v, k) => <i key={k} style={{ height: `${v}%` }} />)}</div></div></>
+    <><div className="lg-h">{t("login.win.inicio")}</div>
+      <div className="lg-k"><div><small>{t("login.win.disponivel")}</small><b>1 240 €</b></div><div><small>{t("login.win.poupanca")}</small><b className="g">52 %</b></div><div><small>{t("login.win.gastos_")}</small><b>800 €</b></div></div>
+      <div className="lg-c"><small>{t("login.win.poupanca_por_mes_")}</small><div className="lg-bars">{BARS.map((v, k) => <i key={k} style={{ height: `${v}%` }} />)}</div></div></>
   );
   if (i === 1) return (
-    <><div className="lg-h">Plano do mês</div>
-      <div className="lg-c"><small>Salário líquido 1 644,70 €</small>
-        {([["Gastos", 100, "213 65% 42%"], ["Emergência", 50, "168 62% 32%"], ["Férias", 31, "38 78% 42%"], ["Investir", 24, "268 46% 50%"]] as const).map(([n, w, c]) => (
-          <div className="lg-r" key={n}><span>{n}</span><i style={{ ["--w" as string]: `${w}%`, ["--c" as string]: `hsl(${c})` }} /></div>
+    <><div className="lg-h">{t("login.tour.1.tab")}</div>
+      <div className="lg-c"><small>{t("login.win.salario_liquido_valor", { valor: "1 644,70 €" })}</small>
+        {([["login.win.gastos_", 100, "213 65% 42%"], ["login.win.emergencia", 50, "168 62% 32%"], ["login.win.ferias", 31, "38 78% 42%"], ["login.win.investir_", 24, "268 46% 50%"]] as const).map(([n, w, c]) => (
+          <div className="lg-r" key={n}><span>{t(n)}</span><i style={{ ["--w" as string]: `${w}%`, ["--c" as string]: `hsl(${c})` }} /></div>
         ))}
       </div></>
   );
   if (i === 2) return (
-    <><div className="lg-h">Meses</div>
-      <table className="lg-t"><thead><tr><th>Mês</th><th>Líquido</th><th>Poupança</th></tr></thead><tbody>
-        <tr><td>Setembro</td><td>1 644,70 €</td><td className="lg-pos">66 %</td></tr><tr><td>Agosto</td><td>1 644,70 €</td><td>54 %</td></tr>
-        <tr><td>Julho</td><td>1 598,20 €</td><td>63 %</td></tr><tr><td>Junho</td><td>1 598,20 €</td><td>58 %</td></tr></tbody></table></>
+    <><div className="lg-h">{t("login.tour.2.tab")}</div>
+      <table className="lg-t"><thead><tr><th>{t("login.win.mes")}</th><th>{t("login.win.liquido")}</th><th>{t("login.win.poupanca")}</th></tr></thead><tbody>
+        <tr><td>{month(8)}</td><td>1 644,70 €</td><td className="lg-pos">66 %</td></tr><tr><td>{month(7)}</td><td>1 644,70 €</td><td>54 %</td></tr>
+        <tr><td>{month(6)}</td><td>1 598,20 €</td><td>63 %</td></tr><tr><td>{month(5)}</td><td>1 598,20 €</td><td>58 %</td></tr></tbody></table></>
   );
   if (i === 3) return (
-    <><div className="lg-h">Organizar</div>
-      <div className="lg-g"><div><b>Parcelas e metas</b><small>7 parcelas</small></div><div><b>Categorias</b><small>12 categorias</small></div><div><b>Plataformas</b><small>3 plataformas</small></div><div><b>Modelos</b><small>4 tipos</small></div></div></>
+    <><div className="lg-h">{t("login.tour.3.tab")}</div>
+      <div className="lg-g"><div><b>{t("login.win.parcelas_e_metas")}</b><small>{t("login.win.n_parcelas", { n: 7 })}</small></div><div><b>{t("login.win.categorias_")}</b><small>{t("login.win.n_categorias", { n: 12 })}</small></div><div><b>{t("login.win.plataformas_")}</b><small>{t("login.win.n_plataformas", { n: 3 })}</small></div><div><b>{t("login.win.modelos")}</b><small>{t("login.win.n_tipos", { n: 4 })}</small></div></div></>
   );
   return (
-    <><div className="lg-h">Carteira</div>
-      <div className="lg-c"><small>Valor total · exemplo</small><div className="lg-big">8 420 €</div>
-        <div className="lg-r"><span>Banco</span><i style={{ ["--w" as string]: "70%", ["--c" as string]: "hsl(213 65% 42%)" }} /></div>
-        <div className="lg-r"><span>Corretora</span><i style={{ ["--w" as string]: "45%", ["--c" as string]: "hsl(168 62% 32%)" }} /></div></div></>
+    <><div className="lg-h">{t("login.tour.4.tab")}</div>
+      <div className="lg-c"><small>{t("login.win.carteira_valor")}</small><div className="lg-big">8 420 €</div>
+        <div className="lg-r"><span>{t("login.win.banco")}</span><i style={{ ["--w" as string]: "70%", ["--c" as string]: "hsl(213 65% 42%)" }} /></div>
+        <div className="lg-r"><span>{t("login.win.corretora")}</span><i style={{ ["--w" as string]: "45%", ["--c" as string]: "hsl(168 62% 32%)" }} /></div></div></>
   );
 }
 
@@ -55,6 +60,7 @@ const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-r
 
 /** Painel esquerdo: título, frase do passo e janela de exemplo com cartões por cima. Ajusta-se ao espaço disponível. */
 function Tour() {
+  const { t } = useT();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [scale, setScale] = useState(1);
@@ -83,33 +89,34 @@ function Tour() {
     parts.current.forEach((c, k) => { if (c) c.style.transform = `translate(${x * -(16 + k * 9)}px,${y * -(12 + k * 7)}px)`; });
   };
 
+  const cs = cards(t);
   const step = TOUR_STEPS[i];
   return (
     <>
       <div className="lg-txt" data-testid="login-tour-text">
-        <h2>Cada euro no sítio certo.</h2>
-        <p key={i} className="lg-swap" data-testid="login-tour-sub">{step.sub}</p>
+        <h2>{t("login.tour.title")}</h2>
+        <p key={i} className="lg-swap" data-testid="login-tour-sub">{t(step.sub)}</p>
       </div>
       <div className="lg-stk" ref={stk} onMouseMove={onMove}>
         <div className="lg-ab" style={{ ["--s" as string]: scale.toFixed(3) }}>
-          <div className={`lg-win${paused ? " lg-paused" : ""}`} ref={win} role="group" aria-label="Visita guiada à aplicação"
+          <div className={`lg-win${paused ? " lg-paused" : ""}`} ref={win} role="group" aria-label={t("login.tour.aria")}
             onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
             <div className="lg-bar"><i /><i /><i /></div>
             <div className="lg-body">
-              <div className="lg-side" role="tablist" aria-label="Menu de exemplo">
+              <div className="lg-side" role="tablist" aria-label={t("login.tour.menuAria")}>
                 {TOUR_STEPS.map((s, k) => (
                   <button key={s.tab} type="button" role="tab" aria-selected={k === i} data-testid={`login-tour-tab-${k}`}
                     onClick={() => setI(k)}
-                    onAnimationEnd={() => { if (k === i && !noMotion.current) setI((i + 1) % TOUR_STEPS.length); }}>{s.tab}</button>
+                    onAnimationEnd={() => { if (k === i && !noMotion.current) setI((i + 1) % TOUR_STEPS.length); }}>{t(s.tab)}</button>
                 ))}
               </div>
               <div className="lg-scrs"><div className="lg-scr on" key={i}><Screen i={i} /></div></div>
             </div>
           </div>
-          <div key={`a${i}`} className="lg-fc lg-fa" ref={(e) => { parts.current[0] = e; }} style={{ animationDelay: "0s" }}>{CARDS[i][0]}</div>
-          <div key={`b${i}`} className="lg-fc lg-fb" ref={(e) => { parts.current[1] = e; }} style={{ animationDelay: ".09s" }}>{CARDS[i][1]}</div>
-          <div key={`c${i}`} className="lg-fc lg-fcc" ref={(e) => { parts.current[2] = e; }} style={{ animationDelay: ".18s" }}>{CARDS[i][2]}</div>
-          <div key={`d${i}`} className="lg-chip" ref={(e) => { parts.current[3] = e; }}>{CARDS[i][3]}</div>
+          <div key={`a${i}`} className="lg-fc lg-fa" ref={(e) => { parts.current[0] = e; }} style={{ animationDelay: "0s" }}>{cs[i][0]}</div>
+          <div key={`b${i}`} className="lg-fc lg-fb" ref={(e) => { parts.current[1] = e; }} style={{ animationDelay: ".09s" }}>{cs[i][1]}</div>
+          <div key={`c${i}`} className="lg-fc lg-fcc" ref={(e) => { parts.current[2] = e; }} style={{ animationDelay: ".18s" }}>{cs[i][2]}</div>
+          <div key={`d${i}`} className="lg-chip" ref={(e) => { parts.current[3] = e; }}>{cs[i][3]}</div>
         </div>
       </div>
     </>
@@ -118,13 +125,15 @@ function Tour() {
 
 /** Estrutura do ecrã de entrada: painel da visita à esquerda e, à direita, o cartão com o formulário. */
 export function LoginShell({ children, note }: { children: ReactNode; note?: ReactNode }) {
+  const { t } = useT();
   return (
     <main className="lg" data-testid="login-shell">
-      <section className="lg-left" aria-label="Apresentação da aplicação">
+      <section className="lg-left" aria-label={t("login.tour.panelAria")}>
         <div className="lg-brand"><Logo className="" /><span>Personal Salary Management</span></div>
         <Tour />
       </section>
       <section className="lg-right">
+        <div className="lg-lang"><LanguagePicker /></div>
         <div className="lg-card">{children}</div>
         {note ? <p className="lg-note">{note}</p> : null}
       </section>
@@ -139,12 +148,13 @@ const EYE_OFF = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 export function PasswordField({ id, label, value, onChange, autoComplete, placeholder, error, testId, eyeTestId, aside, capsHint = true, inputRef }: {
   id: string; label: string; value: string; onChange: (v: string) => void; autoComplete: string; placeholder?: string; error?: string; testId: string; eyeTestId?: string; aside?: ReactNode; capsHint?: boolean; inputRef?: React.RefObject<HTMLInputElement | null>;
 }) {
+  const { t } = useT();
   const [show, setShow] = useState(false);
   const [caps, setCaps] = useState(false);
   const own = useRef<HTMLInputElement>(null);
   const ref = inputRef ?? own;
-  const label2 = show ? "Esconder a palavra-passe" : "Mostrar a palavra-passe";
-  const hint = error ?? (caps && capsHint ? "Caps Lock está ligado." : "");
+  const label2 = show ? t("login.esconderSenha") : t("login.mostrarSenha");
+  const hint = error ?? (caps && capsHint ? t("login.caps") : "");
   return (
     <div className="lg-fld">
       <div className="lg-lab"><label htmlFor={id}>{label}</label>{aside}</div>

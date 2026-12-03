@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.43.0 | 2026-12-03
+
+Idioma da app: português (Portugal) ou inglês. Primeira fase: base, ecrã de entrada, menu e Aparência.
+
+- **Base** (`shared/language.ts`, `client/src/i18n/`): idioma guardado na conta (`settings.language`, coluna nova com «pt» por defeito) e numa cache local para não piscar ao abrir. Os textos ficam em `pt.ts` (a fonte) e `en.ts` (o tipo obriga a ter as mesmas chaves). `useT()` devolve `t(chave, variáveis)`, com plural (`_one`/`_other`) e queda para o português se faltar uma tradução.
+- **Escolha do idioma**: botões PT | EN no ecrã de entrada (muda só neste aparelho) e cartão «Idioma» em Definições › Aparência (fica na conta).
+- **Já traduzido**: ecrã de entrada e visita guiada, ecrã do código, menu, cabeçalho e «Terminar sessão», e Definições › Aparência. O resto da app continua em português por agora; as próximas fases traduzem as páginas, a Ajuda, as mensagens do servidor e as exportações.
+- **Testes** (`tests/idioma.test.ts`): o inglês tem as mesmas chaves e variáveis do português, sem textos vazios.
+
 ## 1.42.0 | 2026-12-03
 
 Movimentos em página própria, metas sem pré-seleção, cartões compactos nas Definições e Ajuda renovada.
