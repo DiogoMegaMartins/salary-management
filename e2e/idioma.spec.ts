@@ -60,3 +60,22 @@ test("idioma: Início, Plano do mês e Meses aparecem em inglês e voltam ao por
     await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
   }
 });
+
+test("idioma: Despesas, Organizar, Orçamento, Carteira e Definições aparecem em inglês", async ({ page, request }) => {
+  try {
+    await entrar(page);
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "en" } });
+    for (const [rota, titulo] of [["#/despesas", "Expenses"], ["#/organizar", "Organise"], ["#/orcamento", "Budget"], ["#/carteira", "Portfolio"], ["#/dados", "Settings"]] as const) {
+      await page.goto("/" + rota);
+      await page.reload();
+      await expect(page.getByTestId("text-page-title")).toHaveText(titulo);
+    }
+    await page.goto("/#/organizar");
+    await expect(page.getByTestId("organizar-parcelas")).toContainText("Manage parcels and goals");
+    await page.goto("/#/dados");
+    await expect(page.getByTestId("settings-tab-calculo")).toHaveText("Calculation");
+    await expect(page.getByTestId("settings-tab-seguranca")).toHaveText("Security");
+  } finally {
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
+  }
+});

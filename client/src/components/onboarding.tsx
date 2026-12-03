@@ -9,9 +9,9 @@ import { featuresFromProfile, profileFromFeatures, type Profile } from "@shared/
 import { errMsg } from "@/components/catalogs";
 
 const OPTIONS: { key: keyof Profile; label: string; help: string }[] = [
-  { key: "invest", label: tr("onboarding.tambem_invisto"), help: "Plataformas, carteira e valor de mercado." },
-  { key: "goals", label: tr("onboarding.tenho_metas_e_poupancas"), help: "Parcelas, submetas e prazos." },
-  { key: "irsJovem", label: tr("onboarding.tenho_irs_jovem"), help: "Mostra os campos de isenção no vencimento." },
+  { key: "invest", get label() { return tr("onboarding.tambem_invisto"); }, get help() { return tr("onb.help.invest"); } },
+  { key: "goals", get label() { return tr("onboarding.tenho_metas_e_poupancas"); }, get help() { return tr("onb.help.goals"); } },
+  { key: "irsJovem", get label() { return tr("onboarding.tenho_irs_jovem"); }, get help() { return tr("onb.help.irs"); } },
 ];
 
 /**

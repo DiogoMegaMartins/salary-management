@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { tr } from "@/i18n/core";
 import { MessageCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -32,7 +33,7 @@ export function AssistantFab() {
         <Button
           size="icon"
           className="fixed! bottom-[calc(8.5rem+env(safe-area-inset-bottom))] right-4 z-40! h-14 w-14 rounded-full shadow-lg lg:bottom-6 lg:right-6"
-          aria-label="Abrir o assistente"
+          aria-label={tr("assistant_fab.abrir_o_assistente")}
           data-testid="assistant-fab"
           onClick={() => setOpen(true)}
         >
@@ -47,10 +48,10 @@ export function AssistantFab() {
         >
           <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
             <div>
-              <SheetTitle className="text-base">Assistente</SheetTitle>
-              <SheetDescription className="text-xs">Ajuda passo a passo. Só grava quando confirmas.</SheetDescription>
+              <SheetTitle className="text-base">{tr("assistant_fab.assistente")}</SheetTitle>
+              <SheetDescription className="text-xs">{tr("assistant_fab.ajuda_passo_a_passo_so_grava_quando_co")}</SheetDescription>
             </div>
-            <Button variant="ghost" size="icon" className="h-11 w-11" aria-label="Fechar o assistente" data-testid="assistant-close" onClick={() => setOpen(false)}>
+            <Button variant="ghost" size="icon" className="h-11 w-11" aria-label={tr("assistant_fab.fechar_o_assistente")} data-testid="assistant-close" onClick={() => setOpen(false)}>
               <X className="h-5 w-5" aria-hidden />
             </Button>
           </div>

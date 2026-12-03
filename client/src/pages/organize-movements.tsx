@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { tr } from "@/i18n/core";
 import { Search, Tags, Layers, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -63,7 +64,7 @@ export function MovementsManager() {
   const toggle = (id: number) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const toggleAll = () => setSelected(allChosen ? new Set() : new Set(ids));
   const fail = (title: string) => (e: unknown) => toast({ title, description: errMsg(e), variant: "destructive" });
-  const done = (text: string) => ({ onSuccess: (r: { count: number }) => { setSelected(new Set()); toast({ title: `${r.count} ${r.count === 1 ? "movimento" : "movimentos"} ${text}` }); } });
+  const done = (text: string) => ({ onSuccess: (r: { count: number }) => { setSelected(new Set()); toast({ title: `${tr("unit.movimentos", { n: r.count })} ${text}` }); } });
 
   const apply = () => {
     const patch = change === "category" ? { category: choice === NO_CATEGORY ? "" : choice } : { parcelId: Number(choice) };
@@ -74,7 +75,7 @@ export function MovementsManager() {
     });
   };
   const remove = async () => {
-    if (!(await ask(`Eliminar ${chosen.length} ${chosen.length === 1 ? "movimento" : "movimentos"}?`, "Esta ação não se desfaz. Se algum estiver num mês fechado, nenhum é eliminado."))) return;
+    if (!(await ask(tr("organize_movements.eliminar_length_v2", { mov: tr("unit.movimentos", { n: chosen.length }) }), tr("organize_movements.esta_acao_nao_se_desfaz_se_algum_estiv")))) return;
     save.bulkTransactions.mutate({ ids: chosen, action: "delete" }, { ...done("eliminados"), onError: fail("Não foi possível eliminar") });
   };
   const open = (kind: "category" | "parcel") => { setChoice(kind === "category" ? (categoryNames[0] ?? NO_CATEGORY) : String(parcels[0]?.id ?? "")); setChange(kind); };
@@ -92,20 +93,20 @@ export function MovementsManager() {
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-0 flex-1 basis-56">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={search} onChange={(e) => { setSearch(e.target.value); setSelected(new Set()); setLimit(LIMIT); }} placeholder="Procurar por nota, categoria ou valor…" aria-label="Procurar movimentos" className="h-10 pl-9" data-testid="mov-search" />
+          <Input value={search} onChange={(e) => { setSearch(e.target.value); setSelected(new Set()); setLimit(LIMIT); }} placeholder={tr("organize_movements.procurar_por_nota_categoria_ou_valor")} aria-label={tr("organize_movements.procurar_movimentos")} className="h-10 pl-9" data-testid="mov-search" />
         </div>
         <div className="grid w-full grid-cols-2 gap-2 sm:contents">
-        {select("Mês", month, setMonth, [{ value: ALL, label: "Todos os meses" }, ...months.map((m) => ({ value: String(m.id), label: `${m.label} ${m.year}` }))], "mov-month")}
-        {select("Categoria", category, setCategory, [{ value: ALL, label: "Todas as categorias" }, { value: NO_CATEGORY, label: "Sem categoria" }, ...categoryNames.map((c) => ({ value: c, label: c }))], "mov-category")}
-        {select("Parcela", parcel, setParcel, [{ value: ALL, label: "Todas as parcelas" }, ...parcels.map((p) => ({ value: String(p.id), label: p.name }))], "mov-parcel")}
-        {select("Tipo", type, setType, [{ value: ALL, label: "Todos os tipos" }, ...TRANSACTION_TYPES.map((t) => ({ value: t.value, label: t.label }))], "mov-type")}
+        {select("Mês", month, setMonth, [{ value: ALL, label: tr("expenses.todos_os_meses") }, ...months.map((m) => ({ value: String(m.id), label: `${m.label} ${m.year}` }))], "mov-month")}
+        {select("Categoria", category, setCategory, [{ value: ALL, label: tr("expenses.todas_as_categorias") }, { value: NO_CATEGORY, label: tr("expenses.sem_categoria") }, ...categoryNames.map((c) => ({ value: c, label: c }))], "mov-category")}
+        {select("Parcela", parcel, setParcel, [{ value: ALL, label: tr("expenses.todas_as_parcelas") }, ...parcels.map((p) => ({ value: String(p.id), label: p.name }))], "mov-parcel")}
+        {select("Tipo", type, setType, [{ value: ALL, label: tr("organize_movements.todos_os_tipos") }, ...TRANSACTION_TYPES.map((t) => ({ value: t.value, label: t.label }))], "mov-type")}
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-card-border bg-card px-4 py-3" data-testid="mov-bar">
         <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={allChosen} onCheckedChange={toggleAll} disabled={rows.length === 0} aria-label="Escolher todos os movimentos da lista" data-testid="mov-select-all" />
-          {chosen.length === 0 ? `${rows.length} ${rows.length === 1 ? "movimento" : "movimentos"}` : `${chosen.length} escolhidos`}
+          <Checkbox checked={allChosen} onCheckedChange={toggleAll} disabled={rows.length === 0} aria-label={tr("organize_movements.escolher_todos_os_movimentos_da_lista")} data-testid="mov-select-all" />
+          {chosen.length === 0 ? tr("unit.movimentos", { n: rows.length }) : tr("organize_movements.escolhidos", { n: chosen.length })}
         </label>
         {chosen.length > 0 && (
           <>
@@ -113,9 +114,9 @@ export function MovementsManager() {
               {sum.out > 0 && `Saídas ${fmtEur(sum.out)}`}{sum.out > 0 && sum.into > 0 && " · "}{sum.into > 0 && `Entradas ${fmtEur(sum.into)}`}
             </span>
             <div className="ml-auto flex flex-wrap gap-2">
-              <Button variant="outline" className="min-h-10 gap-1.5" onClick={() => open("category")} data-testid="mov-change-category"><Tags className="h-4 w-4" aria-hidden />Mudar categoria</Button>
-              <Button variant="outline" className="min-h-10 gap-1.5" onClick={() => open("parcel")} data-testid="mov-change-parcel"><Layers className="h-4 w-4" aria-hidden />Mudar parcela</Button>
-              <Button variant="outline" className="min-h-10 gap-1.5 text-destructive hover:text-destructive" onClick={remove} data-testid="mov-delete"><Trash2 className="h-4 w-4" aria-hidden />Eliminar</Button>
+              <Button variant="outline" className="min-h-10 gap-1.5" onClick={() => open("category")} data-testid="mov-change-category"><Tags className="h-4 w-4" aria-hidden />{tr("organize_movements.mudar_categoria")}</Button>
+              <Button variant="outline" className="min-h-10 gap-1.5" onClick={() => open("parcel")} data-testid="mov-change-parcel"><Layers className="h-4 w-4" aria-hidden />{tr("organize_movements.mudar_parcela")}</Button>
+              <Button variant="outline" className="min-h-10 gap-1.5 text-destructive hover:text-destructive" onClick={remove} data-testid="mov-delete"><Trash2 className="h-4 w-4" aria-hidden />{tr("organize_movements.eliminar")}</Button>
             </div>
           </>
         )}
@@ -124,13 +125,13 @@ export function MovementsManager() {
       <div className="overflow-hidden rounded-2xl border border-card-border bg-card">
         {rows.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-muted-foreground" data-testid="mov-empty">
-            {data.transactions.length === 0 ? "Ainda não há movimentos. Regista a primeira despesa com o botão Registar." : "Nenhum movimento com estes filtros."}
+            {data.transactions.length === 0 ? tr("organize_movements.ainda_nao_ha_movimentos_regista_a_prim") : tr("organize_movements.nenhum_movimento_com_estes_filtros")}
           </p>
         ) : (
           <ul className="divide-y divide-border">
             {shown.map((t) => (
               <li key={t.id} className="flex items-center gap-3 px-4 py-3 sm:px-5" data-testid={`mov-row-${t.id}`}>
-                <Checkbox checked={selected.has(t.id)} onCheckedChange={() => toggle(t.id)} aria-label={`Escolher movimento de ${dia(t.date)}${t.note ? `: ${t.note}` : ""}`} data-testid={`mov-check-${t.id}`} />
+                <Checkbox checked={selected.has(t.id)} onCheckedChange={() => toggle(t.id)} aria-label={tr("organize_movements.escolher_movimento_de_v1_v2", { v1: dia(t.date), v2: t.note ? `: ${t.note}` : "" })} data-testid={`mov-check-${t.id}`} />
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-sm font-medium">{t.note || t.category || typeLabel(t.type)}</p>
                   <p className="text-xs text-muted-foreground">
@@ -145,26 +146,26 @@ export function MovementsManager() {
         )}
       </div>
       {rows.length > shown.length && (
-        <Button variant="ghost" onClick={() => setLimit((l) => l + LIMIT)} className="min-h-10" data-testid="mov-more">Mostrar mais ({rows.length - shown.length})</Button>
+        <Button variant="ghost" onClick={() => setLimit((l) => l + LIMIT)} className="min-h-10" data-testid="mov-more">{tr("organize_movements.mostrar_mais", { n: rows.length - shown.length })}</Button>
       )}
 
       <Dialog open={change !== null} onOpenChange={(o) => !o && setChange(null)}>
         <DialogContent data-testid="mov-dialog">
           <DialogHeader>
-            <DialogTitle>{change === "category" ? "Mudar a categoria" : "Mudar a parcela"}</DialogTitle>
-            <DialogDescription>Aplica-se a {chosen.length} {chosen.length === 1 ? "movimento" : "movimentos"}. Se algum estiver num mês fechado, nenhum muda.</DialogDescription>
+            <DialogTitle>{change === "category" ? tr("organize_movements.mudar_a_categoria") : tr("organize_movements.mudar_a_parcela")}</DialogTitle>
+            <DialogDescription>{tr("organize_movements.aplica_se_a", { mov: tr("unit.movimentos", { n: chosen.length }) })}</DialogDescription>
           </DialogHeader>
           <Select value={choice} onValueChange={setChoice}>
-            <SelectTrigger aria-label={change === "category" ? "Nova categoria" : "Nova parcela"} className="h-10" data-testid="mov-choice"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={change === "category" ? tr("expenses.nova_categoria") : tr("parcels.nova_parcela")} className="h-10" data-testid="mov-choice"><SelectValue /></SelectTrigger>
             <SelectContent>
               {change === "category"
-                ? [<SelectItem key={NO_CATEGORY} value={NO_CATEGORY}>Sem categoria</SelectItem>, ...categoryNames.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)]
+                ? [<SelectItem key={NO_CATEGORY} value={NO_CATEGORY}>{tr("expenses.sem_categoria")}</SelectItem>, ...categoryNames.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)]
                 : parcels.map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
             </SelectContent>
           </Select>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setChange(null)}>Cancelar</Button>
-            <Button onClick={apply} disabled={!choice || save.bulkTransactions.isPending} data-testid="mov-apply">Aplicar</Button>
+            <Button variant="ghost" onClick={() => setChange(null)}>{tr("budget.cancelar")}</Button>
+            <Button onClick={apply} disabled={!choice || save.bulkTransactions.isPending} data-testid="mov-apply">{tr("organize_movements.aplicar")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

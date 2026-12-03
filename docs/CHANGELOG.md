@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.45.0 | 2026-12-03
+
+Idioma da app, 2.ª fase (parte 2): Despesas, Orçamento, Organizar, Carteira, Plano do mês (fecho) e Definições em inglês.
+
+- **Em inglês agora**: Despesas, Orçamento, Organizar (categorias, plataformas, tipos, modelos e movimentos), Parcelas e metas, Carteira, Fecho, recorrências e reservas, Definições (cálculo, funcionalidades, aparência, backups, segurança e histórico), assistente, atalhos de teclado e estado offline.
+- **Textos partilhados**: as listas de funcionalidades e do modo de utilização (`shared/features.ts`, `shared/ui-mode.ts`) e os passos do Plano do mês (`shared/dividir.ts`) passam a traduzir-se; as listas fixas usam `get` para seguirem o idioma.
+- **Ainda em português**: a Ajuda, as mensagens do servidor, os ficheiros exportados (PDF e CSV), o assistente por frases e os nomes dos meses guardados nos dados («Agosto»). O formato de números e datas também ainda segue o português.
+- Teste novo: estas páginas em inglês.
+
 ## 1.44.0 | 2026-12-03
 
 Idioma da app, 2.ª fase (parte 1): Início, Plano do mês e Meses em inglês.

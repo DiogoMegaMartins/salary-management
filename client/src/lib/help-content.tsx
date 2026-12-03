@@ -664,6 +664,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.45.0</H3>
+        <UL>
+          <li>Em inglês já aparecem também Despesas, Orçamento, Organizar, Carteira e Definições. Falta traduzir a Ajuda, as mensagens do servidor e os ficheiros exportados.</li>
+        </UL>
         <H3>1.44.0</H3>
         <UL>
           <li>Se escolheres inglês, o Início, o Plano do mês e os Meses já aparecem em inglês. As restantes páginas e a Ajuda continuam em português por agora e vão sendo traduzidas.</li>

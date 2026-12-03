@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { tr } from "@/i18n/core";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AppShell } from "@/components/layout";
 import { FilterBar } from "@/components/filter-bar";
@@ -82,7 +83,7 @@ export default function Portfolio() {
 
   if (isLoading || !d || !model) {
     return (
-      <AppShell title="Carteira" subtitle="A carregar…">
+      <AppShell title={tr("portfolio.carteira")} subtitle={tr("dashboard.a_carregar")}>
         <Skeleton className="h-[420px] rounded-lg" />
       </AppShell>
     );
@@ -90,30 +91,30 @@ export default function Portfolio() {
 
   return (
     <AppShell
-      title="Carteira"
-      subtitle="Acumulado por parcela ao longo do histórico"
+      title={tr("portfolio.carteira")}
+      subtitle={tr("portfolio.acumulado_por_parcela_ao_longo_do_hist")}
       filters={<FilterBar d={d} />}
     >
       <div className="space-y-4">
         {(() => {
           const kpiNodes: { id: string; title: string; node: React.ReactNode }[] = [
-  { id: "kpi-total", title: "Total distribuído", node: (
-          <Kpi label="Total distribuído" value={model.grandTotal} hint="todo o histórico" testId="kpi-total" />
+  { id: "kpi-total", title: tr("portfolio.total_distribuido"), node: (
+          <Kpi label={tr("portfolio.total_distribuido")} value={model.grandTotal} hint={tr("portfolio.todo_o_historico")} testId="kpi-total" />
   ) },
-  { id: "kpi-invested", title: "Poupado e investido", node: (
+  { id: "kpi-invested", title: tr("portfolio.poupado_e_investido"), node: (
           <Kpi
-            label="Poupado e investido"
+            label={tr("portfolio.poupado_e_investido")}
             value={model.invested}
             tone="primary"
             hint={fmtPct(model.grandTotal > 0 ? model.invested / model.grandTotal : 0)}
             testId="kpi-invested"
           />
   ) },
-  { id: "kpi-spent-total", title: "Gastos acumulados", node: (
-          <Kpi label="Gastos acumulados" value={model.spent} testId="kpi-spent-total" />
+  { id: "kpi-spent-total", title: tr("portfolio.gastos_acumulados"), node: (
+          <Kpi label={tr("portfolio.gastos_acumulados")} value={model.spent} testId="kpi-spent-total" />
   ) },
-  { id: "kpi-carteira-4", title: "Meses registados", node: (
-          <Kpi label="Meses registados" value={d.allMonths.length} kind="raw" hint="no histórico" />
+  { id: "kpi-carteira-4", title: tr("portfolio.meses_registados"), node: (
+          <Kpi label={tr("portfolio.meses_registados")} value={d.allMonths.length} kind="raw" hint={tr("portfolio.no_historico")} />
   ) },
 ];
           const kpiSections: SectionSpec[] = kpiNodes.map((kn, i) => ({
@@ -130,12 +131,12 @@ export default function Portfolio() {
             ...kpiSections,
             {
               id: "evolucao-acumulado",
-              title: "Evolução do acumulado",
+              title: tr("portfolio.evolucao_do_acumulado"),
               defaultLayout: { x: 0, y: 3, w: 12, h: 14 },
               node: (
                 <SectionCard
-                  title="Evolução do acumulado"
-                  description="Soma acumulada das alocações de cada parcela, mês a mês. O gráfico mostra o período filtrado; os indicadores de cima contam todo o histórico."
+                  title={tr("portfolio.evolucao_do_acumulado")}
+                  description={tr("portfolio.soma_acumulada_das_alocacoes_de_cada_p")}
                 >
                 <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
                   <div className="h-[320px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
@@ -171,15 +172,15 @@ export default function Portfolio() {
             },
             {
               id: "por-ano-parcela",
-              title: "Por ano e parcela",
+              title: tr("portfolio.por_ano_e_parcela"),
               defaultLayout: { x: 0, y: 17, w: 12, h: 13 },
               node: (
-                <SectionCard title="Por ano e parcela" description="Quanto entrou em cada parcela em cada ano">
-                  <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Quanto entrou em cada parcela, por ano">
+                <SectionCard title={tr("portfolio.por_ano_e_parcela")} description={tr("portfolio.quanto_entrou_em_cada_parcela_em_cada_")}>
+                  <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={tr("portfolio.quanto_entrou_em_cada_parcela_por_ano")}>
                     <table className="w-full min-w-[720px] text-sm">
                       <thead>
                         <tr className="border-b border-border text-xs text-muted-foreground">
-                          <th className="py-2 pr-3 text-left font-medium">Ano</th>
+                          <th className="py-2 pr-3 text-left font-medium">{tr("portfolio.ano")}</th>
                           {d.parcels.map((p) => (
                             <th key={p.id} className="px-3 py-2 text-right font-medium">
                               <span className="flex items-center justify-end gap-1.5">
@@ -188,7 +189,7 @@ export default function Portfolio() {
                               </span>
                             </th>
                           ))}
-                          <th className="pl-3 py-2 text-right font-medium">Total</th>
+                          <th className="pl-3 py-2 text-right font-medium">{tr("portfolio.total")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -206,14 +207,14 @@ export default function Portfolio() {
                       </tbody>
                       <tfoot>
                         <tr className="text-xs text-muted-foreground" data-testid="row-base">
-                          <td className="py-2 pr-3">Saldos, ajustes e submetas</td>
+                          <td className="py-2 pr-3">{tr("portfolio.saldos_ajustes_e_submetas")}</td>
                           {d.parcels.map((p) => (
                             <td key={p.id} className="tnum px-3 py-2 text-right">{fmtEur(model.base[p.id] ?? 0, 0)}</td>
                           ))}
                           <td className="tnum py-2 pl-3 text-right">{fmtEur(Object.values(model.base).reduce((a, b) => a + b, 0), 0)}</td>
                         </tr>
                         <tr className="border-t border-border text-xs font-medium">
-                          <td className="py-2 pr-3">Acumulado</td>
+                          <td className="py-2 pr-3">{tr("portfolio.acumulado")}</td>
                           {d.parcels.map((p) => (
                             <td key={p.id} className="tnum px-3 py-2 text-right">
                               {fmtEur(model.totals[p.id] ?? 0, 0)}
@@ -229,22 +230,22 @@ export default function Portfolio() {
             },
             {
               id: "valor-carteira",
-              title: "Valor atual e rentabilidade",
+              title: tr("valuations.valor_atual_e_rentabilidade"),
               defaultLayout: { x: 0, y: 30, w: 12, h: 15 },
               node: <ValuationsCard d={d} base={model.base} />,
             },
             {
               id: "exposicao-plataforma",
-              title: "Exposição por plataforma",
+              title: tr("portfolio.exposicao_por_plataforma"),
               defaultLayout: { x: 0, y: 45, w: 12, h: 11 },
               node: (
                 <SectionCard
-                  title="Exposição por plataforma"
-                  description="Estimativa: o valor de cada parcela é dividido igualmente pelas plataformas indicadas"
+                  title={tr("portfolio.exposicao_por_plataforma")}
+                  description={tr("portfolio.estimativa_o_valor_de_cada_parcela_e_d")}
                 >
                   {model.platformRows.length === 0 ? (
                     <p className="py-6 text-center text-xs text-muted-foreground">
-                      Indica as plataformas de cada parcela para ver esta estimativa.
+                      {tr("portfolio.indica_as_plataformas_de_cada_parcela_")}
                     </p>
                   ) : (
                     <div className="space-y-2.5">

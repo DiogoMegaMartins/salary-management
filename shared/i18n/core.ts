@@ -1,4 +1,4 @@
-import { translate, type Language } from "../language";
+import { LANGUAGE_LOCALE, translate, type Language } from "../language";
 import { pt } from "./pt";
 import { en } from "./en";
 
@@ -17,3 +17,5 @@ export const currentLanguage = () => current;
 export const tNow = (key: TKey, vars?: Vars) => translate(DICTS, current, key, vars);
 /** Atalho (nome curto, sem colidir com variáveis `t`) para componentes e código normal. Ao mudar de idioma a app volta a desenhar-se (ver LanguageBoundary). */
 export const tr = tNow;
+/** Código de formato (datas, números) do idioma atual, por exemplo "pt-PT" ou "en-GB". */
+export const currentLocale = () => LANGUAGE_LOCALE[current];

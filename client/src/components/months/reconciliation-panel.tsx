@@ -11,10 +11,10 @@ import type { Month } from "@shared/schema";
 import { allocationAmount, availableOf, fmtEur, reconcileMonth, suggestSurplusDistribution } from "@shared/calc";
 
 const DEFICIT_REASONS = [
-  { value: "reducao_saldo", label: tr("reconciliation_panel.reducao_de_saldo") },
-  { value: "movimento_parcela", label: tr("reconciliation_panel.movimento_de_parcela") },
-  { value: "credito", label: tr("reconciliation_panel.credito") },
-  { value: "correcao", label: tr("reconciliation_panel.correcao_de_registo") },
+  { value: "reducao_saldo", get label() { return tr("reconciliation_panel.reducao_de_saldo"); } },
+  { value: "movimento_parcela", get label() { return tr("reconciliation_panel.movimento_de_parcela"); } },
+  { value: "credito", get label() { return tr("reconciliation_panel.credito"); } },
+  { value: "correcao", get label() { return tr("reconciliation_panel.correcao_de_registo"); } },
 ];
 
 export function ReconciliationPanel({

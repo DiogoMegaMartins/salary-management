@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { tr } from "@/i18n/core";
 import GridLayout, { type Layout } from "react-grid-layout";
 import { GripVertical, RotateCcw, Save, X } from "lucide-react";
 import { layoutEditor } from "@/lib/layout-editor";
@@ -191,7 +192,7 @@ export function EditableSectionGrid({
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
         <span className="flex items-center gap-1.5 text-primary">
           <GripVertical className="h-4 w-4" />
-          {isCompact ? "Layout empilhado: arrasta a barra para mover e usa o canto para redimensionar. Guardar aplica este layout também no computador." : "Modo de edição: arrasta para mover, usa o canto para redimensionar."}
+          {isCompact ? tr("editable_section_grid.layout_empilhado_arrasta_a_barra_para_") : tr("editable_section_grid.modo_de_edicao_arrasta_para_mover_usa_")}
         </span>
         <div className="flex flex-wrap items-center gap-2">
           {hasCustomLayout && (
@@ -203,7 +204,7 @@ export function EditableSectionGrid({
               data-testid={`button-reset-layout-${pageKey}`}
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Repor
+              {tr("editable_section_grid.repor")}
             </Button>
           )}
           <Button
@@ -217,7 +218,7 @@ export function EditableSectionGrid({
             data-testid={`button-cancel-layout-${pageKey}`}
           >
             <X className="h-3.5 w-3.5" />
-            Cancelar
+            {tr("budget.cancelar")}
           </Button>
           <Button
             size="sm"
@@ -233,7 +234,7 @@ export function EditableSectionGrid({
             data-testid={`button-save-layout-${pageKey}`}
           >
             <Save className="h-3.5 w-3.5" />
-            Guardar layout
+            {tr("editable_section_grid.guardar_layout")}
           </Button>
         </div>
       </div>

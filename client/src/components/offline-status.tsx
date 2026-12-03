@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { tr } from "@/i18n/core";
 import { enableOffline, offlineInfo, syncOffline, forgetOffline, exportOffline, reviewConflict, applyReviewedConflict, type ConflictReview } from "@/lib/offline";
 import { getAccessCode } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -16,16 +17,16 @@ export function OfflineStatus() {
   }, []);
   if (!info.enabled && info.online) return null;
   return <div className="flex flex-wrap items-center gap-2 text-xs" role="status" data-testid="offline-status">
-    <span>{!info.online ? "Sem internet" : info.syncing ? "A sincronizar…" : info.count ? "Guardado neste dispositivo" : "Sincronizado"}
+    <span>{!info.online ? tr("offline_status.sem_internet") : info.syncing ? tr("offline_status.a_sincronizar") : info.count ? tr("offline_status.guardado_neste_dispositivo") : tr("offline_status.sincronizado")}
       {info.count > 0 ? ` · ${info.count} alterações por sincronizar` : ""}</span>
     {info.at && <span className="text-muted-foreground">Cópia: {new Date(info.at).toLocaleString("pt-PT")}</span>}
-    {info.count > 0 && <Button variant="outline" size="sm" disabled={!info.online || info.syncing} onClick={() => void syncOffline()} data-testid="button-sync">Sincronizar agora</Button>}
-    {info.conflict && <Button variant="outline" size="sm" disabled={!info.online || busy} data-testid="button-review-conflict" onClick={async () => { setReviewError(""); try { setReview(await reviewConflict()); } catch (e: any) { setReviewError(e.message); } }}>Rever conflito</Button>}
+    {info.count > 0 && <Button variant="outline" size="sm" disabled={!info.online || info.syncing} onClick={() => void syncOffline()} data-testid="button-sync">{tr("offline_status.sincronizar_agora")}</Button>}
+    {info.conflict && <Button variant="outline" size="sm" disabled={!info.online || busy} data-testid="button-review-conflict" onClick={async () => { setReviewError(""); try { setReview(await reviewConflict()); } catch (e: any) { setReviewError(e.message); } }}>{tr("offline_status.rever_conflito")}</Button>}
     {info.error && <span className="w-full text-destructive" role="alert">{info.error}</span>}
     {reviewError && <span className="w-full text-destructive" role="alert">{reviewError}</span>}
     <Dialog open={!!review} onOpenChange={open => !open && setReview(null)}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Rever alterações em conflito</DialogTitle><DialogDescription>O servidor mudou desde a cópia offline. Compara os valores abaixo. Ao confirmar, só os campos listados recebem os valores locais; as restantes alterações do servidor são mantidas. Meses fechados continuam protegidos.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>{tr("offline_status.rever_alteracoes_em_conflito")}</DialogTitle><DialogDescription>{tr("offline_status.o_servidor_mudou_desde_a_copia_offline")}</DialogDescription></DialogHeader>
         <div className="space-y-3" data-testid="conflict-review">
           {review?.operations.map((op, i) => {
             const parts = op.url.split("/");
@@ -48,16 +49,16 @@ export function OfflineStatus() {
             </section>;
           })}
         </div>
-        <p className="text-xs text-muted-foreground">Exporta uma cópia antes de decidir. Se o servidor voltar a mudar, a sincronização será novamente bloqueada.</p>
+        <p className="text-xs text-muted-foreground">{tr("offline_status.exporta_uma_copia_antes_de_decidir_se_")}</p>
         {reviewError && <p role="alert" className="text-sm text-destructive">{reviewError}</p>}
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={exportOffline}>Exportar cópia</Button>
-          <Button variant="ghost" onClick={() => setReview(null)}>Cancelar</Button>
+          <Button variant="outline" onClick={exportOffline}>{tr("offline_status.exportar_copia")}</Button>
+          <Button variant="ghost" onClick={() => setReview(null)}>{tr("budget.cancelar")}</Button>
           <Button disabled={busy} data-testid="button-apply-conflict" onClick={async () => {
             if (!review) return; setBusy(true); setReviewError("");
             try { await applyReviewedConflict(review); setReview(null); } catch (e: any) { setReviewError(e.message); }
             finally { setBusy(false); }
-          }}>{busy ? "A aplicar…" : "Aplicar valores locais listados"}</Button>
+          }}>{busy ? tr("offline_status.a_aplicar") : tr("offline_status.aplicar_valores_locais_listados")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -70,14 +71,14 @@ export function OfflineSettings() {
   useEffect(() => { const update = () => setInfo(offlineInfo()); window.addEventListener("sm:offline", update); return () => window.removeEventListener("sm:offline", update); }, []);
   const run = async (fn: () => Promise<void>) => { setBusy(true); setMessage(""); try { await fn(); } catch (e: any) { setMessage(e.message); } finally { setBusy(false); } };
   return <section className="space-y-3 rounded-2xl border border-card-border bg-card p-4 sm:p-5" data-testid="offline-settings">
-    <h2 className="text-base font-semibold">Aplicação no telemóvel e offline</h2>
-    <p className="text-sm text-muted-foreground">Ativa neste dispositivo para consultar os dados, editar vencimentos e divisões de meses existentes, distribuir por plataformas e ativos, e registar despesas sem internet. Fechar/reabrir meses, criar meses, catálogos e outros movimentos exigem ligação.</p>
-    <p className="text-xs text-muted-foreground">Usa um código forte de pelo menos 8 caracteres. A cópia local é cifrada; não substitui um backup. Para instalar, abre o endereço próprio da aplicação e escolhe “Adicionar ao ecrã principal” no navegador. A pré-visualização incorporada pode não permitir instalação ou armazenamento.</p>
+    <h2 className="text-base font-semibold">{tr("offline_status.aplicacao_no_telemovel_e_offline")}</h2>
+    <p className="text-sm text-muted-foreground">{tr("offline_status.ativa_neste_dispositivo_para_consultar")}</p>
+    <p className="text-xs text-muted-foreground">{tr("offline_status.usa_um_codigo_forte_de_pelo_menos_8_ca")}</p>
     <div className="flex flex-wrap gap-2">
-      {!info.enabled ? <Button disabled={busy} onClick={() => void run(() => enableOffline(getAccessCode()))} data-testid="button-enable-offline">{busy ? "A preparar…" : "Preparar este dispositivo"}</Button> : <>
-        <Button disabled={busy || !info.online || info.syncing} onClick={() => void run(syncOffline)} data-testid="button-settings-sync">Sincronizar agora</Button>
-        <Button variant="outline" onClick={exportOffline} data-testid="button-export-offline">Exportar cópia e alterações</Button>
-        <Button variant="ghost" disabled={busy || info.count > 0} onClick={() => void run(forgetOffline)} data-testid="button-remove-offline">Remover cópia deste dispositivo</Button>
+      {!info.enabled ? <Button disabled={busy} onClick={() => void run(() => enableOffline(getAccessCode()))} data-testid="button-enable-offline">{busy ? tr("offline_status.a_preparar") : tr("offline_status.preparar_este_dispositivo")}</Button> : <>
+        <Button disabled={busy || !info.online || info.syncing} onClick={() => void run(syncOffline)} data-testid="button-settings-sync">{tr("offline_status.sincronizar_agora")}</Button>
+        <Button variant="outline" onClick={exportOffline} data-testid="button-export-offline">{tr("offline_status.exportar_copia_e_alteracoes")}</Button>
+        <Button variant="ghost" disabled={busy || info.count > 0} onClick={() => void run(forgetOffline)} data-testid="button-remove-offline">{tr("offline_status.remover_copia_deste_dispositivo")}</Button>
       </>}
     </div>
     {info.enabled && <p className="text-xs text-muted-foreground">Dispositivo preparado. {info.count} alterações pendentes. A sincronização recusa conflitos e preserva a cópia local para revisão.</p>}

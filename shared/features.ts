@@ -3,16 +3,18 @@
  * Guardadas em `settings.features` como JSON só com o que está desligado (`{"parcelas":false}`).
  * Chave em falta, JSON inválido ou valor que não é booleano = ligada, por isso dados e backups antigos ficam "tudo ligado".
  */
+import { tr } from "./i18n/core";
+
 export type FeatureKey = "divisao" | "movimentos" | "parcelas" | "plataformas" | "irsJovem" | "reconciliacao" | "assistente";
 
 export const FEATURES: { key: FeatureKey; label: string; help: string; requires?: FeatureKey }[] = [
-  { key: "divisao", label: "Divisão do salário", help: "Repartir o vencimento por parcelas" },
-  { key: "movimentos", label: "Movimentos", help: "Entradas, saídas e transferências" },
-  { key: "parcelas", label: "Parcelas e metas", help: "Objetivos, submetas e prazos" },
-  { key: "plataformas", label: "Plataformas e carteira", help: "Investimentos e valor de mercado" },
-  { key: "irsJovem", label: "IRS Jovem", help: "Campos de isenção no vencimento" },
-  { key: "reconciliacao", label: "Reconciliação", help: "Comparar com o extrato do banco", requires: "movimentos" },
-  { key: "assistente", label: "Assistente", help: "Botão de ajuda por conversa, com perguntas e botões" },
+  { key: "divisao", get label() { return tr("feature.divisao.label"); }, get help() { return tr("feature.divisao.help"); } },
+  { key: "movimentos", get label() { return tr("feature.movimentos.label"); }, get help() { return tr("feature.movimentos.help"); } },
+  { key: "parcelas", get label() { return tr("feature.parcelas.label"); }, get help() { return tr("feature.parcelas.help"); } },
+  { key: "plataformas", get label() { return tr("feature.plataformas.label"); }, get help() { return tr("feature.plataformas.help"); } },
+  { key: "irsJovem", get label() { return tr("feature.irsJovem.label"); }, get help() { return tr("feature.irsJovem.help"); } },
+  { key: "reconciliacao", get label() { return tr("feature.reconciliacao.label"); }, get help() { return tr("feature.reconciliacao.help"); }, requires: "movimentos" },
+  { key: "assistente", get label() { return tr("feature.assistente.label"); }, get help() { return tr("feature.assistente.help"); } },
 ];
 
 function rawOff(json: string | null | undefined): Record<string, unknown> {

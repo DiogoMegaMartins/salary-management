@@ -1,4 +1,5 @@
 import { SectionCard } from "@/components/kpi";
+import { tr } from "@/i18n/core";
 import { useToast } from "@/hooks/use-toast";
 import { useSave, type AppState } from "@/lib/app";
 import { UI_MODES, UI_MODE_LABELS, parseUiMode } from "@shared/ui-mode";
@@ -12,8 +13,8 @@ export function UiModeSettings({ settings }: { settings: AppState["settings"] })
   const { toast } = useToast();
   const mode = parseUiMode(settings.uiMode);
   return (
-    <SectionCard className="mb-4 h-auto min-h-0 lg:max-w-3xl" title="Modo de utilização" description="Básico mostra só o essencial. Detalhado mostra tudo. Podes mudar quando quiseres; não apaga dados.">
-      <div role="radiogroup" aria-label="Modo de utilização" className="grid gap-2 sm:grid-cols-2" data-testid="ui-mode-settings">
+    <SectionCard className="mb-4 h-auto min-h-0 lg:max-w-3xl" title={tr("ui_mode_settings.modo_de_utilizacao")} description={tr("ui_mode_settings.basico_mostra_so_o_essencial_detalhado")}>
+      <div role="radiogroup" aria-label={tr("ui_mode_settings.modo_de_utilizacao")} className="grid gap-2 sm:grid-cols-2" data-testid="ui-mode-settings">
         {UI_MODES.map((m) => (
           <label key={m} className={opcao} data-testid={`ui-mode-${m}`}>
             <input
@@ -24,7 +25,7 @@ export function UiModeSettings({ settings }: { settings: AppState["settings"] })
               checked={mode === m}
               aria-label={UI_MODE_LABELS[m].nome}
               aria-describedby={`ui-mode-${m}-desc`}
-              onChange={() => save.settings.mutate({ uiMode: m } as any, { onSuccess: () => toast({ title: `Modo ${UI_MODE_LABELS[m].nome.toLowerCase()}` }) })}
+              onChange={() => save.settings.mutate({ uiMode: m } as any, { onSuccess: () => toast({ title: tr("ui_mode_settings.modo_v1", { v1: UI_MODE_LABELS[m].nome.toLowerCase() }) }) })}
             />
             <span className="min-w-0">
               <span className="block font-medium">{UI_MODE_LABELS[m].nome}</span>
