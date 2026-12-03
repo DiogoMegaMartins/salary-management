@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from "express";
+import { tr } from "@shared/i18n/core";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { authLimiter, globalLimiter, GLOBAL_KEY, ipKey, makeLimiter } from "./access";
 import {
@@ -13,7 +14,7 @@ const emailLimiter = makeLimiter(8, 15 * 60 * 1000, "conta");
 const secureCookie = (req: Request) => process.env.NODE_ENV === "production" || req.headers["x-forwarded-proto"] === "https";
 const sha = (s: string) => createHash("sha256").update(s).digest();
 const sameSecret = (a: string, b: string) => timingSafeEqual(sha(a), sha(b));
-const TOO_MANY = "Demasiadas tentativas. Tenta novamente dentro de alguns minutos.";
+const tooManyText = () => tr("srv_routes.demasiadas_tentativas_tenta_novamente_");
 
 /** Segredo de emergência (só no Worker/ambiente): permite repor a palavra-passe sem email. Desligado se não existir. */
 const resetSecret = () => {
@@ -26,7 +27,7 @@ function waitFor(ip: string, email?: string): number {
 }
 function tooMany(res: Response, wait: number) {
   res.setHeader("Retry-After", String(wait));
-  return res.status(429).json({ ok: false, message: TOO_MANY });
+  return res.status(429).json({ ok: false, message: tooManyText() });
 }
 const text = (v: unknown, max: number) => (typeof v === "string" && v.length <= max ? v : "");
 
@@ -46,7 +47,7 @@ export function registerAccountRoutes(app: Express) {
       authLimiter.fail(ip);
       globalLimiter.fail(GLOBAL_KEY);
       if (email) emailLimiter.fail(email);
-      return res.status(401).json({ ok: false, message: "Email ou palavra-passe incorretos." });
+      return res.status(401).json({ ok: false, message: tr("srv_account_routes.email_ou_palavra_passe_incorretos") });
     }
     authLimiter.reset(ip);
     emailLimiter.reset(email);
@@ -64,7 +65,7 @@ export function registerAccountRoutes(app: Express) {
   /** Reposição de emergência: o segredo `ACCOUNT_RESET_CODE` do Worker repõe (ou cria, se não há contas) a conta do dono. */
   app.post("/api/auth/reset", async (req, res) => {
     const secret = resetSecret();
-    if (!secret) return res.status(404).json({ ok: false, message: "A reposição de emergência não está ativa." });
+    if (!secret) return res.status(404).json({ ok: false, message: tr("srv_account_routes.a_reposicao_de_emergencia_nao_esta_ati") });
     const ip = ipKey(req.ip);
     const wait = waitFor(ip);
     if (wait) return tooMany(res, wait);
@@ -74,25 +75,25 @@ export function registerAccountRoutes(app: Express) {
     if (!code || !sameSecret(code, secret)) {
       authLimiter.fail(ip);
       globalLimiter.fail(GLOBAL_KEY);
-      return res.status(401).json({ ok: false, message: "Código de emergência incorreto." });
+      return res.status(401).json({ ok: false, message: tr("srv_account_routes.codigo_de_emergencia_incorreto") });
     }
-    if (!validEmail(email)) return res.status(400).json({ ok: false, message: "Indica um email válido." });
+    if (!validEmail(email)) return res.status(400).json({ ok: false, message: tr("srv_account_routes.indica_um_email_valido") });
     const problem = passwordProblem(password, email);
     if (problem) return res.status(400).json({ ok: false, message: problem });
     if (accountCount() === 0) await createAccount(email, password, "owner");
-    else if (!(await setPassword(email, password))) return res.status(404).json({ ok: false, message: "Esse email não é o de nenhuma conta." });
+    else if (!(await setPassword(email, password))) return res.status(404).json({ ok: false, message: tr("srv_account_routes.esse_email_nao_e_o_de_nenhuma_conta") });
     authLimiter.reset(ip);
     res.json({ ok: true });
   });
 
   /** Cria a conta do dono (só enquanto não há nenhuma). Chega-se aqui já dentro, pelo código de acesso. */
   app.post("/api/account", async (req, res) => {
-    if (accountCount() > 0) return res.status(409).json({ ok: false, message: "Já existe uma conta." });
+    if (accountCount() > 0) return res.status(409).json({ ok: false, message: tr("srv_account_routes.ja_existe_uma_conta") });
     // sem o segredo de emergência, esquecer a palavra-passe significaria ficar sem acesso: não se deixa criar a conta
-    if (!resetSecret()) return res.status(409).json({ ok: false, message: "Antes de criares a conta, define o segredo ACCOUNT_RESET_CODE no Cloudflare (mínimo 16 caracteres). É ele que te deixa repor a palavra-passe se te esqueceres." });
+    if (!resetSecret()) return res.status(409).json({ ok: false, message: tr("srv_account_routes.antes_de_criares_a_conta_define_o_segr") });
     const email = normalizeEmail(text(req.body?.email, 254));
     const password = text(req.body?.password, 400);
-    if (!validEmail(email)) return res.status(400).json({ ok: false, message: "Indica um email válido." });
+    if (!validEmail(email)) return res.status(400).json({ ok: false, message: tr("srv_account_routes.indica_um_email_valido") });
     const problem = passwordProblem(password, email);
     if (problem) return res.status(400).json({ ok: false, message: problem });
     await createAccount(email, password, "owner");
@@ -108,7 +109,7 @@ export function registerAccountRoutes(app: Express) {
   /** Muda a palavra-passe (exige a atual). Fecha as outras sessões. */
   app.post("/api/account/password", async (req, res) => {
     const account = (req as any).account as { id: number; email: string } | undefined;
-    if (!account) return res.status(409).json({ ok: false, message: "Entra com a tua conta para mudar a palavra-passe." });
+    if (!account) return res.status(409).json({ ok: false, message: tr("srv_account_routes.entra_com_a_tua_conta_para_mudar_a_pal") });
     const current = text(req.body?.current, 400);
     const next = text(req.body?.next, 400);
     const ip = ipKey(req.ip);
@@ -117,7 +118,7 @@ export function registerAccountRoutes(app: Express) {
     if (!(await checkLogin(account.email, current))) {
       authLimiter.fail(ip);
       emailLimiter.fail(account.email);
-      return res.status(401).json({ ok: false, message: "A palavra-passe atual está incorreta." });
+      return res.status(401).json({ ok: false, message: tr("srv_account_routes.a_palavra_passe_atual_esta_incorreta") });
     }
     const problem = passwordProblem(next, account.email);
     if (problem) return res.status(400).json({ ok: false, message: problem });
@@ -132,7 +133,7 @@ export function registerAccountRoutes(app: Express) {
   const dono = (req: Request, res: Response) => {
     const a = (req as any).account as { id: number; role: string } | undefined;
     if (a?.role === "owner") return a;
-    res.status(403).json({ ok: false, message: "Só o dono da conta gere as pessoas." });
+    res.status(403).json({ ok: false, message: tr("srv_account_routes.so_o_dono_da_conta_gere_as_pessoas") });
     return null;
   };
 
@@ -146,7 +147,7 @@ export function registerAccountRoutes(app: Express) {
     if (!dono(req, res)) return;
     const email = normalizeEmail(text(req.body?.email, 254));
     const password = text(req.body?.password, 400);
-    if (!validEmail(email)) return res.status(400).json({ ok: false, message: "Indica um email válido." });
+    if (!validEmail(email)) return res.status(400).json({ ok: false, message: tr("srv_account_routes.indica_um_email_valido") });
     const problem = passwordProblem(password, email);
     if (problem) return res.status(400).json({ ok: false, message: problem });
     await createAccount(email, password, "user");
@@ -157,8 +158,8 @@ export function registerAccountRoutes(app: Express) {
     if (!dono(req, res)) return;
     const id = Number(req.params.id);
     const alvo = Number.isInteger(id) ? accountById(id) : undefined;
-    if (!alvo) return res.status(404).json({ ok: false, message: "Pessoa não encontrada." });
-    if (alvo.role === "owner") return res.status(400).json({ ok: false, message: "A conta do dono não se desativa." });
+    if (!alvo) return res.status(404).json({ ok: false, message: tr("srv_account_routes.pessoa_nao_encontrada") });
+    if (alvo.role === "owner") return res.status(400).json({ ok: false, message: tr("srv_account_routes.a_conta_do_dono_nao_se_desativa") });
     setActive(id, !!req.body?.active);
     res.json({ ok: true });
   });
@@ -168,7 +169,7 @@ export function registerAccountRoutes(app: Express) {
     if (!dono(req, res)) return;
     const id = Number(req.params.id);
     const alvo = Number.isInteger(id) ? accountById(id) : undefined;
-    if (!alvo) return res.status(404).json({ ok: false, message: "Pessoa não encontrada." });
+    if (!alvo) return res.status(404).json({ ok: false, message: tr("srv_account_routes.pessoa_nao_encontrada") });
     if (alvo.role === "owner") return res.status(400).json({ ok: false, message: "A palavra-passe do dono muda-se em Conta de acesso." });
     const password = text(req.body?.password, 400);
     const problem = passwordProblem(password, alvo.email);

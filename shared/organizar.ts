@@ -1,3 +1,4 @@
+import { tr } from "./i18n/core";
 /** Regras puras do menu Organizar: linhas das listas, pesquisa, nomes válidos e uso de cada item. */
 export type ManageRow = { id: number; name: string; archived: boolean; uses: number };
 
@@ -55,10 +56,10 @@ export type NameCheck = { ok: true; name: string } | { ok: false; error: string 
 /** Nome novo ou renomeado: obrigatório, até 60 caracteres e sem repetir outro (ignorando o próprio). */
 export function checkName(input: string, rows: ManageRow[], selfId?: number): NameCheck {
   const name = norm(input);
-  if (!name) return { ok: false, error: "Indica um nome." };
-  if (name.length > 60) return { ok: false, error: "O nome pode ter no máximo 60 caracteres." };
+  if (!name) return { ok: false, error: tr("srv_organizar.indica_um_nome") };
+  if (name.length > 60) return { ok: false, error: tr("srv_organizar.o_nome_pode_ter_no_maximo_60_caractere") };
   const dup = rows.find((r) => r.id !== selfId && same(r.name, name));
-  if (dup) return { ok: false, error: dup.archived ? `Já existe "${dup.name}", arquivada. Restaura-a em vez de criar outra.` : `Já existe "${dup.name}".` };
+  if (dup) return { ok: false, error: dup.archived ? tr("srv_organizar.ja_existe_name_arquivada_restaura_a_em", { name: dup.name }) : tr("srv_organizar.ja_existe_name", { name: dup.name }) };
   return { ok: true, name };
 }
 

@@ -11,11 +11,14 @@ export type Vars = Record<string, string | number>;
 export const DICTS = { pt, en } as unknown as Record<Language, Record<string, string>>;
 
 let current: Language = "pt";
+/** O servidor atende vários pedidos ao mesmo tempo, cada um no seu idioma: quem chama diz de onde ler o idioma do pedido. */
+let resolver: (() => Language | undefined) | null = null;
+export const setLanguageResolver = (fn: (() => Language | undefined) | null) => { resolver = fn; };
 export const setCurrentLanguage = (l: Language) => { current = l; };
 /** Idioma atual para código fora de componentes (mensagens, ficheiros exportados). */
-export const currentLanguage = () => current;
-export const tNow = (key: TKey, vars?: Vars) => translate(DICTS, current, key, vars);
+export const currentLanguage = (): Language => resolver?.() ?? current;
+export const tNow = (key: TKey, vars?: Vars) => translate(DICTS, currentLanguage(), key, vars);
 /** Atalho (nome curto, sem colidir com variáveis `t`) para componentes e código normal. Ao mudar de idioma a app volta a desenhar-se (ver LanguageBoundary). */
 export const tr = tNow;
 /** Código de formato (datas, números) do idioma atual, por exemplo "pt-PT" ou "en-GB". */
-export const currentLocale = () => LANGUAGE_LOCALE[current];
+export const currentLocale = () => LANGUAGE_LOCALE[currentLanguage()];

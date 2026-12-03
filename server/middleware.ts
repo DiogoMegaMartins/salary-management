@@ -1,4 +1,5 @@
 import express from "express";
+import { tr } from "@shared/i18n/core";
 import type { Express } from "express";
 import { storage } from "./storage";
 import { accessConfig, accessMisconfigured, accessTokenFrom, verifyAccessToken, type AccessIdentity } from "./cf-access";
@@ -85,21 +86,21 @@ export function installBase(app: Express) {
       // Worker: um segredo ACCESS_CODE curto não conta como código (secretCode devolve ""); em vez de deixar a app
       // aberta, recusa tudo até o segredo ser corrigido.
       if (process.env.ACCESS_CODE_FROM_SECRET === "1" && (process.env.ACCESS_CODE ?? "").trim() && !secretCode())
-        return res.status(503).json({ ok: false, message: "O segredo ACCESS_CODE é demasiado curto (mínimo 8 caracteres). Corrige-o na Cloudflare." });
+        return res.status(503).json({ ok: false, message: tr("srv_middleware.o_segredo_access_code_e_demasiado_curt") });
       if (isInternalRequest(req.headers["x-sm-interno"])) return next();
       const delegada = delegatedAccount(req.headers);
       if (delegada) { (req as any).account = delegada; return next(); }
       // Login por conta (Cloudflare Access). Meio configurado é erro: melhor recusar do que deixar passar.
       if (accessMisconfigured())
-        return res.status(503).json({ ok: false, message: "O login por conta está mal configurado: faltam variáveis CF_ACCESS_TEAM_DOMAIN, CF_ACCESS_AUD ou CF_ACCESS_EMAILS." });
+        return res.status(503).json({ ok: false, message: tr("srv_middleware.o_login_por_conta_esta_mal_configurado") });
       const acc = await accessState(req);
       if (acc.state === "ok") return next();
-      if (acc.state === "negado") return res.status(401).json({ ok: false, access: "negado", message: "Esta conta não tem permissão para entrar." });
-      if (acc.state === "sem-token" && acc.required) return res.status(401).json({ ok: false, access: "sessao", message: "Entra com a tua conta para continuar." });
+      if (acc.state === "negado") return res.status(401).json({ ok: false, access: "negado", message: tr("srv_middleware.esta_conta_nao_tem_permissao_para_entr") });
+      if (acc.state === "sem-token" && acc.required) return res.status(401).json({ ok: false, access: "sessao", message: tr("srv_middleware.entra_com_a_tua_conta_para_continuar") });
       // Contas com email e palavra-passe: uma sessão válida entra. Havendo contas, o código de acesso deixa de servir.
       const conta = sessionAccount(sessionTokenFrom(req.headers));
       if (conta) { (req as any).account = conta; return next(); }
-      if (accountCount() > 0) return res.status(401).json({ ok: false, login: "conta", message: "Entra com o teu email e palavra-passe." });
+      if (accountCount() > 0) return res.status(401).json({ ok: false, login: "conta", message: tr("srv_routes.entra_com_o_teu_email_e_palavra_passe") });
       // sem token e sem obrigação: segue o código de acesso (alternativa de emergência)
       const code = storage.getAccessCode().trim();
       if (!code) return next();
@@ -111,13 +112,13 @@ export function installBase(app: Express) {
         const wait = Math.max(authLimiter.retryAfterSeconds(ip), globalLimiter.retryAfterSeconds(GLOBAL_KEY));
         if (wait) {
           res.setHeader("Retry-After", String(wait));
-          return res.status(429).json({ ok: false, message: "Demasiadas tentativas. Tenta novamente dentro de alguns minutos." });
+          return res.status(429).json({ ok: false, message: tr("srv_routes.demasiadas_tentativas_tenta_novamente_") });
         }
         if (await verifyCodeAsync(code, given)) return next();
         authLimiter.fail(ip);
         globalLimiter.fail(GLOBAL_KEY);
       }
-      res.status(401).json({ message: "Código de acesso inválido." });
+      res.status(401).json({ message: tr("srv_middleware.codigo_de_acesso_invalido") });
     } catch (e) {
       next(e);
     }
@@ -132,7 +133,7 @@ export function installBase(app: Express) {
   app.use("/api", (req, res, next) => {
     if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS" || req.path === "/auth" || PUBLIC_AUTH.has(req.path)) return next();
     if (req.get("x-sm-client") === "1") return next();
-    res.status(403).json({ message: "Pedido recusado: cabeçalho de cliente em falta." });
+    res.status(403).json({ message: tr("srv_middleware.pedido_recusado_cabecalho_de_cliente_e") });
   });
 
   // Cada pessoa vê só os seus dados: a partir daqui o pedido usa a base dela (no Worker já chega ao objeto dela).

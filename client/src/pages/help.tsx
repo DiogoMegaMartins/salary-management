@@ -1,5 +1,5 @@
 import { AppInfo } from "@/components/data-tools";
-import { tr, type TKey } from "@/i18n/core";
+import { tr, currentLanguage, type TKey } from "@/i18n/core";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useLocation } from "wouter";
 import { Search, Printer, Download, Link2, Check, ArrowLeft, ArrowRight, Rocket, LayoutGrid, Smartphone, BookOpen, Split, PlusCircle, Flag, Save, Lock, WifiOff } from "lucide-react";
@@ -7,6 +7,7 @@ import { AppShell } from "@/components/layout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { HELP_SECTIONS, HELP_VERSION, HELP_UPDATED_AT } from "@/lib/help-content";
+import { HELP_SECTIONS_EN } from "@/lib/help-content-en";
 
 function highlightRanges(text: string, query: string): { text: string; match: boolean }[] {
   if (!query.trim()) return [{ text, match: false }];
@@ -92,7 +93,7 @@ export default function HelpPage() {
   const [taskOpen, setTaskOpen] = useState(0);
   const [toc, setToc] = useState<{ id: string; text: string }[]>([]);
   const articleRef = useRef<HTMLElement>(null);
-  const sectionsWithText = useMemo(() => HELP_SECTIONS.map((s) => ({ ...s, plainText: extractText(s.body) })), []);
+  const sectionsWithText = useMemo(() => (currentLanguage() === "en" ? HELP_SECTIONS_EN : HELP_SECTIONS).map((s) => ({ ...s, plainText: extractText(s.body) })), []);
   const index = sectionsWithText.findIndex((s) => s.slug === params.slug);
   const active = index >= 0 ? sectionsWithText[index] : null;
 

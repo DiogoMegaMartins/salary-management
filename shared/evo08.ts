@@ -3,6 +3,7 @@
  * Precisão: todos os montantes são tratados em cêntimos inteiros nas somas e comparações.
  */
 import { allocationAmount, allocatedTotal, distribute, toCents } from "./calc";
+import { tr } from "./i18n/core";
 
 export const cents = toCents;
 export const euros = (c: number) => c / 100;
@@ -83,12 +84,12 @@ export function checkConsistency(d: CheckInput): Issue[] {
     const al = d.allocations.filter((a) => a.monthId === m.id);
     const total = allocatedTotal(al as any, avail);
     const pct = al.filter((a) => a.mode === "percentagem").reduce((s, a) => s + a.value, 0);
-    if (cents(total) > cents(avail)) out.push({ severity: "erro", code: "dist_excede", where: monthLabel(m.id), message: `A distribuição (${total.toFixed(2)} €) excede o valor disponível (${avail.toFixed(2)} €).`, fix: "Reduz alocações em Meses ou ajusta o rendimento." });
-    else if (avail > 0 && cents(avail) - cents(total) >= 1) out.push({ severity: "aviso", code: "por_distribuir", where: monthLabel(m.id), message: `Por distribuir: ${round2(avail - total).toFixed(2)} €.`, fix: "Atribui o restante a uma parcela ou decide-o no fecho mensal." });
-    if (pct > 100.0001) out.push({ severity: "erro", code: "pct_excede", where: monthLabel(m.id), message: `As percentagens somam ${pct.toFixed(2)} %.`, fix: "Reduz as percentagens para um máximo de 100 %." });
+    if (cents(total) > cents(avail)) out.push({ severity: "erro", code: "dist_excede", where: monthLabel(m.id), message: tr("srv_evo08.a_distribuicao_v1_excede_o_valor_dispo", { v1: total.toFixed(2), v2: avail.toFixed(2) }), fix: tr("srv_evo08.reduz_alocacoes_em_meses_ou_ajusta_o_r") });
+    else if (avail > 0 && cents(avail) - cents(total) >= 1) out.push({ severity: "aviso", code: "por_distribuir", where: monthLabel(m.id), message: tr("srv_evo08.por_distribuir_v1", { v1: round2(avail - total).toFixed(2) }), fix: tr("srv_evo08.atribui_o_restante_a_uma_parcela_ou_de") });
+    if (pct > 100.0001) out.push({ severity: "erro", code: "pct_excede", where: monthLabel(m.id), message: tr("srv_evo08.as_percentagens_somam_v1", { v1: pct.toFixed(2) }), fix: tr("srv_evo08.reduz_as_percentagens_para_um_maximo_d") });
     for (const a of al) {
-      if (a.mode === "percentagem" && (a.value < 0 || a.value > 100)) out.push({ severity: "erro", code: "pct_invalida", where: `${monthLabel(m.id)} / ${pName(a.parcelId)}`, message: `Percentagem inválida (${a.value}).`, fix: "Usa um valor entre 0 e 100." });
-      if (a.value < 0) out.push({ severity: "erro", code: "valor_negativo", where: `${monthLabel(m.id)} / ${pName(a.parcelId)}`, message: "Alocação negativa.", fix: "Corrige o valor." });
+      if (a.mode === "percentagem" && (a.value < 0 || a.value > 100)) out.push({ severity: "erro", code: "pct_invalida", where: `${monthLabel(m.id)} / ${pName(a.parcelId)}`, message: tr("srv_evo08.percentagem_invalida_value", { value: a.value }), fix: tr("srv_evo08.usa_um_valor_entre_0_e_100") });
+      if (a.value < 0) out.push({ severity: "erro", code: "valor_negativo", where: `${monthLabel(m.id)} / ${pName(a.parcelId)}`, message: tr("srv_evo08.alocacao_negativa"), fix: tr("srv_evo08.corrige_o_valor") });
     }
   }
   // a distribuição por plataformas tem de caber no total da parcela (baixar o rendimento pode deixá-la acima)
@@ -97,40 +98,40 @@ export function checkConsistency(d: CheckInput): Issue[] {
     const lines = d.allocationPlatforms.filter((p) => p.allocationId === a.id);
     if (!lines.length) continue;
     const r = distribute(allocationAmount(a as any, d.availableByMonth[a.monthId] ?? 0), lines.map((l) => ({ platformId: l.platformId, mode: l.mode as any, value: l.value })));
-    if (!r.ok) out.push({ severity: "erro", code: "dist_plataformas", where: `${monthLabel(a.monthId)} / ${pName(a.parcelId)}`, message: r.error ?? "Distribuição por plataformas inválida.", fix: "Ajusta a distribuição por plataformas desta parcela." });
+    if (!r.ok) out.push({ severity: "erro", code: "dist_plataformas", where: `${monthLabel(a.monthId)} / ${pName(a.parcelId)}`, message: r.error ?? tr("srv_evo08.distribuicao_por_plataformas_invalida"), fix: tr("srv_evo08.ajusta_a_distribuicao_por_plataformas_") });
   }
   for (const a of d.allocations) {
-    if (!monthIds.has(a.monthId) || !parcelIds.has(a.parcelId)) out.push({ severity: "erro", code: "ref_alocacao", where: `alocação ${a.id}`, message: "Alocação com mês ou parcela inexistente.", fix: "Elimina ou corrige o registo." });
+    if (!monthIds.has(a.monthId) || !parcelIds.has(a.parcelId)) out.push({ severity: "erro", code: "ref_alocacao", where: tr("srv_evo08.alocacao_id", { id: a.id }), message: tr("srv_evo08.alocacao_com_mes_ou_parcela_inexistent"), fix: tr("srv_evo08.elimina_ou_corrige_o_registo") });
   }
   for (const p of d.allocationPlatforms) {
-    if (!allocIds.has(p.allocationId)) out.push({ severity: "erro", code: "ref_distribuicao", where: `distribuição ${p.id}`, message: "Distribuição por plataforma sem alocação.", fix: "Elimina o registo." });
-    if (!d.platforms.some((x) => x.id === p.platformId)) out.push({ severity: "erro", code: "ref_plataforma", where: `distribuição ${p.id}`, message: "Plataforma inexistente.", fix: "Escolhe outra plataforma." });
+    if (!allocIds.has(p.allocationId)) out.push({ severity: "erro", code: "ref_distribuicao", where: tr("srv_evo08.distribuicao_id", { id: p.id }), message: tr("srv_evo08.distribuicao_por_plataforma_sem_alocac"), fix: tr("srv_evo08.elimina_o_registo") });
+    if (!d.platforms.some((x) => x.id === p.platformId)) out.push({ severity: "erro", code: "ref_plataforma", where: tr("srv_evo08.distribuicao_id", { id: p.id }), message: tr("srv_storage_goals.plataforma_inexistente"), fix: tr("srv_evo08.escolhe_outra_plataforma") });
   }
   const assetSum = new Map<string, number>();
   for (const x of d.allocationAssets) {
-    if (x.percent <= 0 || x.percent > 100) out.push({ severity: "erro", code: "pct_ativo", where: `ativo ${x.name}`, message: `Percentagem de ativo inválida (${x.percent}).`, fix: "Usa um valor entre 0 e 100." });
+    if (x.percent <= 0 || x.percent > 100) out.push({ severity: "erro", code: "pct_ativo", where: `ativo ${x.name}`, message: tr("srv_evo08.percentagem_de_ativo_invalida_percent", { percent: x.percent }), fix: tr("srv_evo08.usa_um_valor_entre_0_e_100") });
     const k = `${x.allocationId}:${x.platformId}`;
     assetSum.set(k, (assetSum.get(k) ?? 0) + x.percent);
   }
-  for (const [k, v] of Array.from(assetSum.entries())) if (v > 100.0001) out.push({ severity: "erro", code: "pct_ativos_excede", where: `alocação/plataforma ${k}`, message: `Ativos somam ${v.toFixed(2)} %.`, fix: "Reduz as percentagens dos ativos." });
+  for (const [k, v] of Array.from(assetSum.entries())) if (v > 100.0001) out.push({ severity: "erro", code: "pct_ativos_excede", where: tr("srv_evo08.alocacao_plataforma_k", { k: k }), message: tr("srv_evo08.ativos_somam_v1", { v1: v.toFixed(2) }), fix: tr("srv_evo08.reduz_as_percentagens_dos_ativos") });
   for (const t of d.transactions) {
     const w = `movimento ${t.id} (${t.date})`;
-    if (!monthIds.has(t.monthId)) out.push({ severity: "erro", code: "ref_mes", where: w, message: "Mês inexistente.", fix: "Corrige o mês." });
-    if (t.parcelId != null && !parcelIds.has(t.parcelId)) out.push({ severity: "erro", code: "ref_parcela", where: w, message: "Parcela inexistente.", fix: "Corrige a parcela." });
-    if (t.targetParcelId != null && !parcelIds.has(t.targetParcelId)) out.push({ severity: "erro", code: "ref_destino", where: w, message: "Parcela de destino inexistente.", fix: "Corrige o destino." });
-    if (t.type === "transfer" && (t.parcelId == null || t.targetParcelId == null || t.parcelId === t.targetParcelId)) out.push({ severity: "erro", code: "transferencia", where: w, message: "Transferência sem origem/destino distintos.", fix: "Define origem e destino diferentes." });
-    if (!(t.value > 0)) out.push({ severity: "erro", code: "valor_mov", where: w, message: "Valor não positivo.", fix: "Corrige o valor." });
+    if (!monthIds.has(t.monthId)) out.push({ severity: "erro", code: "ref_mes", where: w, message: tr("srv_storage.mes_inexistente"), fix: tr("srv_evo08.corrige_o_mes") });
+    if (t.parcelId != null && !parcelIds.has(t.parcelId)) out.push({ severity: "erro", code: "ref_parcela", where: w, message: tr("srv_evo08.parcela_inexistente"), fix: tr("srv_evo08.corrige_a_parcela") });
+    if (t.targetParcelId != null && !parcelIds.has(t.targetParcelId)) out.push({ severity: "erro", code: "ref_destino", where: w, message: tr("srv_storage.parcela_de_destino_inexistente"), fix: tr("srv_evo08.corrige_o_destino") });
+    if (t.type === "transfer" && (t.parcelId == null || t.targetParcelId == null || t.parcelId === t.targetParcelId)) out.push({ severity: "erro", code: "transferencia", where: w, message: tr("srv_evo08.transferencia_sem_origem_destino_disti"), fix: tr("srv_evo08.define_origem_e_destino_diferentes") });
+    if (!(t.value > 0)) out.push({ severity: "erro", code: "valor_mov", where: w, message: tr("srv_evo08.valor_nao_positivo"), fix: tr("srv_evo08.corrige_o_valor") });
   }
-  for (const s of d.subgoals) if (!parcelIds.has(s.parcelId)) out.push({ severity: "erro", code: "ref_submeta", where: `submeta ${s.id}`, message: "Submeta sem meta.", fix: "Elimina a submeta." });
+  for (const s of d.subgoals) if (!parcelIds.has(s.parcelId)) out.push({ severity: "erro", code: "ref_submeta", where: `submeta ${s.id}`, message: tr("srv_evo08.submeta_sem_meta"), fix: tr("srv_evo08.elimina_a_submeta") });
   for (const e of d.goalEntries) {
-    if (!parcelIds.has(e.parcelId)) out.push({ severity: "erro", code: "ref_ajuste", where: `ajuste ${e.id}`, message: "Ajuste sem parcela.", fix: "Elimina o ajuste." });
-    if (e.subgoalId != null && !d.subgoals.some((s) => s.id === e.subgoalId)) out.push({ severity: "erro", code: "ref_ajuste_sub", where: `ajuste ${e.id}`, message: "Ajuste com submeta inexistente.", fix: "Elimina ou reatribui o ajuste." });
+    if (!parcelIds.has(e.parcelId)) out.push({ severity: "erro", code: "ref_ajuste", where: `ajuste ${e.id}`, message: tr("srv_evo08.ajuste_sem_parcela"), fix: tr("srv_evo08.elimina_o_ajuste") });
+    if (e.subgoalId != null && !d.subgoals.some((s) => s.id === e.subgoalId)) out.push({ severity: "erro", code: "ref_ajuste_sub", where: `ajuste ${e.id}`, message: tr("srv_evo08.ajuste_com_submeta_inexistente"), fix: tr("srv_evo08.elimina_ou_reatribui_o_ajuste") });
   }
   // duplicados prováveis: mesma data, valor, parcela e categoria (avisos informativos)
   const seen = new Map<string, number>();
   for (const t of d.transactions) {
     const k = [t.date.slice(0, 10), cents(t.value), t.type, t.parcelId, t.targetParcelId, (t.category ?? "").trim().toLowerCase()].join("|");
-    if (seen.has(k)) out.push({ severity: "aviso", code: "duplicado", where: `movimentos ${seen.get(k)} e ${t.id}`, message: "Possível duplicado (mesma data, valor, tipo, parcela e categoria).", fix: "Se for repetido, elimina um dos registos." });
+    if (seen.has(k)) out.push({ severity: "aviso", code: "duplicado", where: `movimentos ${seen.get(k)} e ${t.id}`, message: tr("srv_evo08.possivel_duplicado_mesma_data_valor_ti"), fix: tr("srv_evo08.se_for_repetido_elimina_um_dos_registo") });
     else seen.set(k, t.id);
   }
   return out;
@@ -208,7 +209,7 @@ export type SimResult = { reachable: boolean; monthsToReach: number | null; fina
 
 /** Simulação linear: sem rentabilidade, sem inflação. Não altera dados. */
 export function simulateGoal(i: SimInput): SimResult {
-  const assumptions = ["Sem rentabilidade financeira nem inflação.", "Contribuição mensal constante, salvo pausa e reforços indicados.", "Valores em euros; não altera dados reais."];
+  const assumptions = [tr("srv_evo08.sem_rentabilidade_financeira_nem_infla"), tr("srv_evo08.contribuicao_mensal_constante_salvo_pa"), tr("srv_evo08.valores_em_euros_nao_altera_dados_reai")];
   const H = i.horizon ?? 600;
   let acc = cents(i.current);
   const target = cents(i.target);
@@ -232,8 +233,8 @@ export function simulateGoal(i: SimInput): SimResult {
     required = activeMonths > 0 ? euros(Math.max(0, Math.ceil((target - fixed) / activeMonths))) : null;
   }
   const result: SimResult = { reachable: reach !== null, monthsToReach: reach, finalAtDeadline: atDeadline != null ? euros(atDeadline) : null, shortfallAtDeadline: shortfall, requiredMonthly: required, assumptions };
-  if (reach === null) result.reason = i.monthlyContribution <= 0 ? "Sem contribuição mensal positiva, a meta não é atingível." : `Não é atingida em ${H} meses com os pressupostos indicados.`;
-  else if (dl != null && reach > dl) result.reason = `Atingida em ${reach} meses, depois do prazo (${dl}).`;
+  if (reach === null) result.reason = i.monthlyContribution <= 0 ? tr("srv_evo08.sem_contribuicao_mensal_positiva_a_met") : tr("srv_evo08.nao_e_atingida_em_h_meses_com_os_press", { H: H });
+  else if (dl != null && reach > dl) result.reason = tr("srv_evo08.atingida_em_reach_meses_depois_do_praz", { reach: reach, dl: dl });
   return result;
 }
 
@@ -312,13 +313,13 @@ export function validateCsvRows(rows: string[][], map: CsvMapping, existing: { d
     const r = rows[i];
     const errors: string[] = [];
     const date = parseDatePT(r[map.date] ?? "");
-    if (!date) errors.push(`Data inválida: "${r[map.date] ?? ""}"`);
+    if (!date) errors.push(tr("srv_evo08.data_invalida_v1", { v1: r[map.date] ?? "" }));
     let amt = parseAmount(r[map.amount] ?? "");
-    if (amt === null) errors.push(`Montante inválido: "${r[map.amount] ?? ""}"`);
+    if (amt === null) errors.push(tr("srv_evo08.montante_invalido_v1", { v1: r[map.amount] ?? "" }));
     else {
-      if (amt > 0 && !opts.allowPositive) errors.push("Montante positivo (esperada despesa com valor negativo ou ativa a opção de valores positivos).");
+      if (amt > 0 && !opts.allowPositive) errors.push(tr("srv_evo08.montante_positivo_esperada_despesa_com"));
       amt = Math.abs(amt);
-      if (amt === 0) errors.push("Montante zero.");
+      if (amt === 0) errors.push(tr("srv_evo08.montante_zero"));
     }
     const category = (map.category != null ? r[map.category] ?? "" : "").trim();
     const res: CsvRowResult = { line: i + 1, ok: errors.length === 0, errors, date: date ?? undefined, value: amt ?? undefined, category, note: map.note != null ? (r[map.note] ?? "").trim() : "", parcelName: map.parcel != null ? (r[map.parcel] ?? "").trim() : "" };
@@ -357,11 +358,11 @@ export function composeTotal(
   txs: { type: string; value: number; date: string; note?: string }[],
 ): Composition {
   const lines: CompositionLine[] = [];
-  const flowSources = monthly.filter((m) => toCents(m.amount) !== 0).map((m) => ({ label: `Alocação ${m.label}`, amount: round2(m.amount) }));
-  lines.push({ label: b.hasOpening ? "Alocações desde a data do saldo inicial" : "Histórico de alocações", amount: round2(b.flows), kind: "historico", sources: flowSources });
-  if (b.hasOpening) lines.unshift({ label: "Saldo inicial", amount: round2(b.opening), kind: "inicial", sources: entries.filter((e) => e.kind === "inicial" && e.subgoalId == null).map((e) => ({ label: e.note || "Saldo inicial", amount: round2(e.amount), date: e.date })) });
-  if (toCents(b.txNet) !== 0) lines.push({ label: "Aportes e retiradas", amount: round2(b.txNet), kind: "movimentos", sources: txs.filter((t) => t.type === "contribution" || t.type === "withdrawal").map((t) => ({ label: `${t.type === "withdrawal" ? "Retirada" : "Aporte"}${t.note ? ` ${t.note}` : ""}`, amount: round2(t.type === "withdrawal" ? -t.value : t.value), date: t.date })) });
-  if (toCents(b.adjustments) !== 0) lines.push({ label: "Ajustes da meta", amount: round2(b.adjustments), kind: "ajustes", sources: entries.filter((e) => e.kind === "ajuste" && e.subgoalId == null).map((e) => ({ label: e.note || "Ajuste", amount: round2(e.amount), date: e.date })) });
+  const flowSources = monthly.filter((m) => toCents(m.amount) !== 0).map((m) => ({ label: tr("srv_evo08.alocacao_label", { label: m.label }), amount: round2(m.amount) }));
+  lines.push({ label: b.hasOpening ? tr("srv_evo08.alocacoes_desde_a_data_do_saldo_inicia") : tr("srv_evo08.historico_de_alocacoes"), amount: round2(b.flows), kind: "historico", sources: flowSources });
+  if (b.hasOpening) lines.unshift({ label: tr("srv_evo08.saldo_inicial"), amount: round2(b.opening), kind: "inicial", sources: entries.filter((e) => e.kind === "inicial" && e.subgoalId == null).map((e) => ({ label: e.note || tr("srv_evo08.saldo_inicial"), amount: round2(e.amount), date: e.date })) });
+  if (toCents(b.txNet) !== 0) lines.push({ label: tr("srv_evo08.aportes_e_retiradas"), amount: round2(b.txNet), kind: "movimentos", sources: txs.filter((t) => t.type === "contribution" || t.type === "withdrawal").map((t) => ({ label: `${t.type === "withdrawal" ? "Retirada" : "Aporte"}${t.note ? ` ${t.note}` : ""}`, amount: round2(t.type === "withdrawal" ? -t.value : t.value), date: t.date })) });
+  if (toCents(b.adjustments) !== 0) lines.push({ label: tr("srv_evo08.ajustes_da_meta"), amount: round2(b.adjustments), kind: "ajustes", sources: entries.filter((e) => e.kind === "ajuste" && e.subgoalId == null).map((e) => ({ label: e.note || "Ajuste", amount: round2(e.amount), date: e.date })) });
   for (const s of b.subs) if (s.converted != null && toCents(s.converted) !== 0) lines.push({ label: `Submeta: ${s.sub.name}`, amount: round2(s.converted), kind: "submetas", sources: [] });
   const sum = sumEuros(lines.map((l) => l.amount));
   const periodFlow = sumEuros(monthly.filter((m) => periodKeys.has(m.label)).map((m) => m.amount));

@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.47.0 | 2026-12-03
+
+Idioma da app, 3.ª fase (parte 2): artigos da Ajuda e mensagens do servidor em inglês.
+
+- **Ajuda** (`client/src/lib/help-content-en.tsx`): os 19 artigos têm versão em inglês (mesmos endereços, mesma ordem e mesmos grupos); o diagrama da arquitetura traduz-se com `tr()`. Quem muda um artigo tem de mudar os dois (um teste confere que as listas coincidem).
+- **Mensagens do servidor**: o cliente envia o idioma em cada pedido (`x-sm-lang`, `client/src/lib/language-header.ts`) e o servidor responde nesse idioma (`server/language.ts`, `AsyncLocalStorage`; sem cabeçalho ou com idioma desconhecido, português). Erros de validação, avisos, verificação de dados, importação e fecho do mês passam a seguir o idioma. O que fica guardado nos dados (histórico de alterações, notas de movimentos) continua em português.
+- **Mensagens de validação** (`server/validation.ts`, `server/route-schemas.ts`) passam a ser calculadas no momento do erro, para seguirem o idioma de cada pedido.
+- **Listas e estados partilhados** (`shared/`): estados das metas, textos de «ver só», offline, organizar e distribuição por plataformas.
+- Ainda em português: o assistente por frases (perguntas e respostas da conversa).
+
 ## 1.46.0 | 2026-12-03
 
 Idioma da app, 3.ª fase (parte 1): números, datas, nomes dos meses, relatórios e página da Ajuda.

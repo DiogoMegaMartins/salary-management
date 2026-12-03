@@ -1,4 +1,5 @@
 import { sqlite } from "./db";
+import { tr } from "@shared/i18n/core";
 import { AI_DAILY_LIMIT, AI_MAX_SENTENCE, buildAiRequest, parseAiReply, type AiModelKey, type Intent } from "@shared/ai-intent";
 import { httpError } from "./db";
 
@@ -41,12 +42,12 @@ export function aiStatus(settings: { aiEnabled: number; aiModel: string }): AiSt
 /** Traduz uma frase. Falha com 503 (não configurada ou desligada), 400 (frase inválida), 429 (limite) ou 502 (serviço). */
 export async function parseSentence(opts: { sentence: unknown; clientToday: unknown; categories: string[]; settings: { aiEnabled: number; aiModel: string } }): Promise<{ intent: Intent; remaining: number }> {
   const st = aiStatus(opts.settings);
-  if (!st.configured) throw httpError(503, "A IA não está configurada neste servidor.");
-  if (!st.enabled) throw httpError(503, "O assistente com IA está desligado.");
+  if (!st.configured) throw httpError(503, tr("srv_ai.a_ia_nao_esta_configurada_neste_servid"));
+  if (!st.enabled) throw httpError(503, tr("srv_ai.o_assistente_com_ia_esta_desligado"));
   const sentence = typeof opts.sentence === "string" ? opts.sentence.trim() : "";
-  if (!sentence || sentence.length > AI_MAX_SENTENCE) throw httpError(400, `Escreve uma frase com até ${AI_MAX_SENTENCE} letras.`);
+  if (!sentence || sentence.length > AI_MAX_SENTENCE) throw httpError(400, tr("srv_ai.escreve_uma_frase_com_ate_ai_max_sente", { AI_MAX_SENTENCE: AI_MAX_SENTENCE }));
   const day = typeof opts.clientToday === "string" && /^\d{4}-\d{2}-\d{2}$/.test(opts.clientToday) ? opts.clientToday : today();
-  if (st.used >= st.limit) throw httpError(429, `Atingiste o limite de ${st.limit} pedidos de IA por hoje. Usa as perguntas do assistente ou volta amanhã.`);
+  if (st.used >= st.limit) throw httpError(429, tr("srv_ai.atingiste_o_limite_de_limit_pedidos_de", { limit: st.limit }));
   aiCount(); // conta antes de chamar o serviço: protege o custo mesmo se o serviço falhar
 
   const body = buildAiRequest(sentence, day, opts.categories, st.model);
@@ -66,7 +67,7 @@ export async function parseSentence(opts: { sentence: unknown; clientToday: unkn
   } catch (e) {
     // o motivo vai para os registos sem a chave nem o corpo da resposta; o cliente só vê uma mensagem genérica
     console.warn("IA: o serviço não respondeu:", e instanceof Error ? e.message : "erro");
-    throw httpError(502, "O serviço de IA não respondeu. Tenta outra vez ou usa as perguntas do assistente.");
+    throw httpError(502, tr("srv_ai.o_servico_de_ia_nao_respondeu_tenta_ou"));
   } finally {
     clearTimeout(timer);
   }

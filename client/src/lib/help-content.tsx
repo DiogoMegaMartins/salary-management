@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { APP_VERSION } from "@shared/version";
+import { tr } from "@/i18n/core";
 
 /**
  * SM-011: conteúdo estático do centro de ajuda. Escrito em português de
@@ -15,21 +16,21 @@ export type HelpSection = {
   body: ReactNode;
 };
 
-const P = ({ children }: { children: ReactNode }) => <p className="leading-relaxed text-sm text-foreground/90">{children}</p>;
-const H3 = ({ children }: { children: ReactNode }) => <h3 className="mt-5 text-sm font-semibold">{children}</h3>;
-const UL = ({ children }: { children: ReactNode }) => <ul className="ml-4 list-disc space-y-1.5 text-sm text-foreground/90">{children}</ul>;
-const OL = ({ children }: { children: ReactNode }) => <ol className="ml-4 list-decimal space-y-1.5 text-sm text-foreground/90">{children}</ol>;
-const CODE = ({ children }: { children: ReactNode }) => (
+export const P = ({ children }: { children: ReactNode }) => <p className="leading-relaxed text-sm text-foreground/90">{children}</p>;
+export const H3 = ({ children }: { children: ReactNode }) => <h3 className="mt-5 text-sm font-semibold">{children}</h3>;
+export const UL = ({ children }: { children: ReactNode }) => <ul className="ml-4 list-disc space-y-1.5 text-sm text-foreground/90">{children}</ul>;
+export const OL = ({ children }: { children: ReactNode }) => <ol className="ml-4 list-decimal space-y-1.5 text-sm text-foreground/90">{children}</ol>;
+export const CODE = ({ children }: { children: ReactNode }) => (
   <pre className="mt-2 overflow-x-auto rounded-md border border-border bg-muted/50 p-3 text-xs leading-relaxed tnum">
     <code>{children}</code>
   </pre>
 );
-const KBD = ({ children }: { children: ReactNode }) => (
+export const KBD = ({ children }: { children: ReactNode }) => (
   <code className="rounded-sm bg-muted px-1.5 py-0.5 text-xs font-medium">{children}</code>
 );
 
 /** Diagrama simples da arquitetura; usa as cores do tema para funcionar em claro e escuro. */
-function ArchitectureDiagram() {
+export function ArchitectureDiagram() {
   const box = { fill: "hsl(var(--card))", stroke: "hsl(var(--border))", strokeWidth: 1.5 } as const;
   const pill = { fill: "hsl(var(--muted))", stroke: "none" } as const;
   const accent = { stroke: "hsl(var(--primary))", strokeWidth: 2, fill: "none" } as const;
@@ -39,11 +40,8 @@ function ArchitectureDiagram() {
   return (
     <figure className="mt-3 text-foreground">
       <svg viewBox="0 0 720 350" role="img" aria-labelledby="arq-titulo arq-desc" className="h-auto w-full">
-        <title id="arq-titulo">Arquitetura da aplicação</title>
-        <desc id="arq-desc">
-          O navegador ou telemóvel fala com o servidor por pedidos à API. O servidor valida os pedidos e grava numa base de dados SQLite
-          com cópias automáticas. Com a cópia offline ativa, as alterações feitas sem ligação seguem em lote ao voltar a ligação.
-        </desc>
+        <title id="arq-titulo">{tr("help.diag.titulo")}</title>
+        <desc id="arq-desc">{tr("help.diag.desc")}</desc>
         <defs>
           <marker id="arq-seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" fill="hsl(var(--primary))" />
@@ -51,46 +49,44 @@ function ArchitectureDiagram() {
         </defs>
 
         <rect x="10" y="10" width="290" height="250" rx="10" {...box} />
-        <text x="26" y="34" {...title}>Navegador ou telemóvel</text>
+        <text x="26" y="34" {...title}>{tr("help.diag.navegador")}</text>
         <rect x="26" y="48" width="258" height="34" rx="6" {...pill} />
-        <text x="38" y="70" {...label}>Interface (ecrãs e gráficos)</text>
+        <text x="38" y="70" {...label}>{tr("help.diag.interface")}</text>
         <rect x="26" y="90" width="258" height="34" rx="6" {...pill} />
-        <text x="38" y="112" {...label}>Cálculos dos valores no ecrã</text>
+        <text x="38" y="112" {...label}>{tr("help.diag.calculos")}</text>
         <rect x="26" y="132" width="258" height="34" rx="6" {...pill} />
-        <text x="38" y="154" {...label}>Cópia offline cifrada (opcional)</text>
+        <text x="38" y="154" {...label}>{tr("help.diag.offline")}</text>
         <rect x="26" y="174" width="258" height="34" rx="6" {...pill} />
-        <text x="38" y="196" {...label}>Ficheiros da app guardados</text>
-        <text x="26" y="236" {...small}>Sem dados financeiros nesses ficheiros.</text>
+        <text x="38" y="196" {...label}>{tr("help.diag.ficheiros")}</text>
+        <text x="26" y="236" {...small}>{tr("help.diag.semdados")}</text>
 
         <rect x="420" y="10" width="290" height="160" rx="10" {...box} />
-        <text x="436" y="34" {...title}>Servidor</text>
+        <text x="436" y="34" {...title}>{tr("help.diag.servidor")}</text>
         <rect x="436" y="48" width="258" height="34" rx="6" {...pill} />
-        <text x="448" y="70" {...label}>Código de acesso e limites</text>
+        <text x="448" y="70" {...label}>{tr("help.diag.codigo")}</text>
         <rect x="436" y="90" width="258" height="34" rx="6" {...pill} />
-        <text x="448" y="112" {...label}>Validação dos pedidos</text>
+        <text x="448" y="112" {...label}>{tr("help.diag.validacao")}</text>
         <rect x="436" y="132" width="258" height="26" rx="6" {...pill} />
-        <text x="448" y="150" {...label}>Regras e gravação</text>
+        <text x="448" y="150" {...label}>{tr("help.diag.regras")}</text>
 
         <rect x="420" y="210" width="290" height="100" rx="10" {...box} />
-        <text x="436" y="234" {...title}>Base de dados SQLite</text>
-        <text x="436" y="262" {...label}>Os teus dados (um só ficheiro)</text>
-        <text x="436" y="286" {...label}>Cópias automáticas diárias</text>
+        <text x="436" y="234" {...title}>{tr("help.diag.bd")}</text>
+        <text x="436" y="262" {...label}>{tr("help.diag.dados")}</text>
+        <text x="436" y="286" {...label}>{tr("help.diag.copias")}</text>
 
         <path d="M300 70 H416" {...accent} markerEnd="url(#arq-seta)" />
-        <text x="308" y="62" {...small}>pedidos</text>
+        <text x="308" y="62" {...small}>{tr("help.diag.pedidos")}</text>
         <path d="M416 120 H300" {...accent} markerEnd="url(#arq-seta)" />
-        <text x="318" y="138" {...small}>respostas</text>
+        <text x="318" y="138" {...small}>{tr("help.diag.respostas")}</text>
         <path d="M300 158 H416" {...accent} strokeDasharray="5 4" markerEnd="url(#arq-seta)" />
-        <text x="308" y="180" {...small}>lote sem ligação</text>
+        <text x="308" y="180" {...small}>{tr("help.diag.lote")}</text>
         <path d="M565 170 V206" {...accent} markerEnd="url(#arq-seta)" />
 
         <rect x="10" y="280" width="290" height="60" rx="10" {...box} />
-        <text x="26" y="304" {...title}>Mesmas fórmulas</text>
-        <text x="26" y="324" {...small}>Ecrã e servidor usam o mesmo código.</text>
+        <text x="26" y="304" {...title}>{tr("help.diag.formulas")}</text>
+        <text x="26" y="324" {...small}>{tr("help.diag.mesmocodigo")}</text>
       </svg>
-      <figcaption className="mt-2 text-xs text-muted-foreground">
-        As setas seguem o sentido da informação. A seta tracejada só existe com a cópia offline ativa.
-      </figcaption>
+      <figcaption className="mt-2 text-xs text-muted-foreground">{tr("help.diag.legenda")}</figcaption>
     </figure>
   );
 }
@@ -189,7 +185,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           <li><strong>Líquido total</strong> — soma do vencimento líquido de todos os meses no período filtrado.</li>
           <li><strong>Média mensal</strong> — líquido total dividido pelo número de meses do período.</li>
           <li><strong>Taxa de poupança</strong> — ver <a href="#formulas-e-calculos" className="underline underline-offset-2">Fórmulas e cálculos</a>.</li>
-          <li><strong>Gastos</strong> — soma dos valores alocados/lançados à parcela do tipo "gastos" no período. É clicável: abre um painel lateral com os movimentos individuais que compõem o valor.</li>
+          <li><strong>Gastos</strong> — soma dos valores alocados/lançados à parcela do tipo "gastos" no período. É clicável: abre uma página com os movimentos individuais que compõem o valor.</li>
           <li><strong>Carga fiscal efetiva</strong> — descontos totais (IRS + Segurança Social) a dividir pelo rendimento bruto total.</li>
           <li><strong>Por alocar</strong> — ver fórmula em <a href="#formulas-e-calculos" className="underline underline-offset-2">Fórmulas e cálculos</a>. É clicável para investigar os movimentos do período.</li>
         </UL>
@@ -664,6 +660,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.47.0</H3>
+        <UL>
+          <li>Os artigos da Ajuda e as mensagens do servidor (erros, avisos, verificação de dados) também existem em inglês. Escolhe o idioma em Definições › Aparência ou nos botões PT | EN do ecrã de entrada.</li>
+        </UL>
         <H3>1.46.0</H3>
         <UL>
           <li>Em inglês, os valores passam a aparecer como «€1,255.00», as datas e os nomes dos meses seguem o inglês, e os relatórios em PDF e a lista de movimentos em CSV saem em inglês. A página inicial da Ajuda também está traduzida; o texto dos artigos ainda não.</li>

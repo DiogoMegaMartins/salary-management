@@ -232,7 +232,7 @@ export function expenseByCategory(txs: Transaction[], monthIds: Set<number>): Ma
   const out = new Map<string, { name: string; total: number }>();
   for (const t of txs) {
     if (t.type !== "expense" || !monthIds.has(t.monthId)) continue;
-    const name = (t.category ?? "").trim() || "Sem categoria";
+    const name = (t.category ?? "").trim() || tr("register_expense.sem_categoria");
     const key = name.toLowerCase();
     const row = out.get(key) ?? { name, total: 0 };
     row.total = Math.round((row.total + t.value) * 100) / 100;

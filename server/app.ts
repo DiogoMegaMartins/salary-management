@@ -1,8 +1,10 @@
 import express, { Response, NextFunction } from "express";
+import { tr } from "@shared/i18n/core";
 import type { Request } from "express";
 import { createServer } from "node:http";
 import { registerRoutes } from "./routes";
 import { installBase } from "./middleware";
+import { languageMiddleware } from "./language";
 import { setLimiterStore } from "./access";
 import { sqliteLimiterStore } from "./limiter-store";
 
@@ -27,6 +29,7 @@ export async function buildApp() {
   setLimiterStore(sqliteLimiterStore);
 
   installBase(app);
+  app.use(languageMiddleware);
 
   app.use((req, res, next) => {
     const start = Date.now();
@@ -48,7 +51,7 @@ export async function buildApp() {
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     // erros inesperados (sem estado HTTP) não expõem detalhes internos
-    const message = status >= 500 && !err.status && !err.statusCode ? "Erro interno do servidor." : err.message || "Erro interno do servidor.";
+    const message = status >= 500 && !err.status && !err.statusCode ? tr("srv_app.erro_interno_do_servidor") : err.message || tr("srv_app.erro_interno_do_servidor");
 
     console.error("Internal Server Error:", err);
 
