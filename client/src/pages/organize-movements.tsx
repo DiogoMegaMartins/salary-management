@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { storedText } from "@shared/i18n/stored";
 import { monthLabelOf } from "@shared/calc";
 import { tr } from "@/i18n/core";
 import { Search, Tags, Layers, Trash2 } from "lucide-react";
@@ -134,9 +135,9 @@ export function MovementsManager() {
               <li key={t.id} className="flex items-center gap-3 px-4 py-3 sm:px-5" data-testid={`mov-row-${t.id}`}>
                 <Checkbox checked={selected.has(t.id)} onCheckedChange={() => toggle(t.id)} aria-label={tr("organize_movements.escolher_movimento_de_v1_v2", { v1: dia(t.date), v2: t.note ? `: ${t.note}` : "" })} data-testid={`mov-check-${t.id}`} />
                 <div className="min-w-0 flex-1">
-                  <p className="break-words text-sm font-medium">{t.note || t.category || typeLabel(t.type)}</p>
+                  <p className="break-words text-sm font-medium">{storedText(t.note) || storedText(t.category) || typeLabel(t.type)}</p>
                   <p className="text-xs text-muted-foreground">
-                    {dia(t.date)} · {t.category || "sem categoria"} · {parcelName(t.parcelId)}{t.targetParcelId ? ` → ${parcelName(t.targetParcelId)}` : ""}
+                    {dia(t.date)} · {storedText(t.category) || tr("expenses.sem_categoria")} · {parcelName(t.parcelId)}{t.targetParcelId ? ` → ${parcelName(t.targetParcelId)}` : ""}
                     {month === ALL ? ` · ${monthLabel(t.monthId)}` : ""}
                   </p>
                 </div>

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { describeChange } from "@shared/i18n/change-log";
 import { tr } from "@/i18n/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SectionCard } from "@/components/kpi";
@@ -100,9 +101,10 @@ export function ChangeHistory() {
         {shown && !q.isFetching && rows.length === 0 && <p className="text-sm text-muted-foreground">{tr("data_tools.sem_registos")}</p>}
         {shown && rows.length > 0 && (
           <ul className="max-h-72 space-y-1 overflow-y-auto text-xs" data-testid="history-list">
-            {rows.slice(0, 200).map((l) => (
-              <li key={l.id} className="border-b border-border/50 pb-1"><span className="text-muted-foreground">{l.at.slice(0, 16).replace("T", " ")}</span> · {l.entity} · {l.action}{l.summary ? ` · ${l.summary}` : ""}</li>
-            ))}
+            {rows.slice(0, 200).map((l) => {
+              const d = describeChange(l);
+              return <li key={l.id} className="border-b border-border/50 pb-1"><span className="text-muted-foreground">{l.at.slice(0, 16).replace("T", " ")}</span> · {d.entity} · {d.action}{d.summary ? ` · ${d.summary}` : ""}</li>;
+            })}
           </ul>
         )}
       </div>

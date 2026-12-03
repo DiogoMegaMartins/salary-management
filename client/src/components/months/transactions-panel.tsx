@@ -1,4 +1,5 @@
 import { localToday } from "@/lib/utils";
+import { storedText } from "@shared/i18n/stored";
 import { tr } from "@/i18n/core";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
@@ -279,13 +280,13 @@ export function TransactionsPanel({
                   <div className="min-w-0">
                     <p className="truncate font-medium">
                       {label}
-                      {t.category && <span className="ml-1.5 text-xs text-muted-foreground">· {t.category}</span>}
+                      {t.category && <span className="ml-1.5 text-xs text-muted-foreground">· {storedText(t.category)}</span>}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {t.date}
                       {origin && ` · ${origin}`}
                       {target && ` → ${target}`}
-                      {t.note && ` · ${t.note}`}
+                      {t.note && ` · ${storedText(t.note)}`}
                     </p>
                   </div>
                 </div>

@@ -1,4 +1,5 @@
 import { localToday } from "@/lib/utils";
+import { storedText } from "@shared/i18n/stored";
 import { monthLabelOf } from "@shared/calc";
 import { tr } from "@/i18n/core";
 import { useMemo, useState } from "react";
@@ -299,8 +300,8 @@ export default function ExpensesPage() {
                 {d.items.map((t) => (
                   <div key={t.id} className="flex items-center gap-2 border-b border-border/50 py-1.5 text-sm" data-testid={`row-expense-${t.id}`}>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate">{t.note || <span className="text-muted-foreground">{tr("expenses.sem_descricao")}</span>}{t.type === "withdrawal" && <span className="ml-1.5 text-xs text-muted-foreground">{tr("expenses.retirada")}</span>}</p>
-                      <p className="truncate text-xs text-muted-foreground">{t.category || "sem categoria"}{parcelName(t.parcelId) ? ` · ${parcelName(t.parcelId)}` : ""}</p>
+                      <p className="truncate">{storedText(t.note) || <span className="text-muted-foreground">{tr("expenses.sem_descricao")}</span>}{t.type === "withdrawal" && <span className="ml-1.5 text-xs text-muted-foreground">{tr("expenses.retirada")}</span>}</p>
+                      <p className="truncate text-xs text-muted-foreground">{storedText(t.category) || tr("expenses.sem_categoria")}{parcelName(t.parcelId) ? ` · ${parcelName(t.parcelId)}` : ""}</p>
                     </div>
                     <span className="tnum font-medium">{fmtEur(t.value)}</span>
                     <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={tr("expenses.editar")} data-testid={`button-edit-expense-${t.id}`}
@@ -312,7 +313,7 @@ export default function ExpensesPage() {
                         onError: fail("Não foi possível remover"),
                         onSuccess: () => toast({
                           title: "Despesa removida",
-                          description: `${fmtEur(t.value)}${t.note ? ` · ${t.note}` : ""}`,
+                          description: `${fmtEur(t.value)}${t.note ? ` · ${storedText(t.note)}` : ""}`,
                           action: (
                             <ToastAction
                               altText="Desfazer a remoção"
