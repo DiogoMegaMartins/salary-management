@@ -112,7 +112,6 @@ function Tour() {
           <div key={`d${i}`} className="lg-chip" ref={(e) => { parts.current[3] = e; }}>{CARDS[i][3]}</div>
         </div>
       </div>
-      <small className="lg-exn">Dados de exemplo.</small>
     </>
   );
 }

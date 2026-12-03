@@ -53,7 +53,6 @@ test("contas: a visita guiada muda de passo ao escolher um separador", async ({ 
   await page.getByTestId("login-tour-tab-3").click();
   await expect(page.getByTestId("login-tour-tab-3")).toHaveAttribute("aria-selected", "true");
   await expect(sub).not.toHaveText(antes ?? "");
-  await expect(page.getByText("Dados de exemplo.")).toBeVisible();
 });
 
 test("contas: dados errados mostram o erro e limpam a palavra-passe; os certos entram", async ({ page }) => {

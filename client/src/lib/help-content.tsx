@@ -664,6 +664,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.41.1</H3>
+        <UL>
+          <li>Ecrã de entrada: os cartões da visita já não cortam o texto e a janela de exemplo ficou arrumada. Saiu o texto «Dados de exemplo».</li>
+        </UL>
         <H3>1.41.0</H3>
         <UL>
           <li>Ecrã de entrada novo: à esquerda uma pequena visita à app com dados de exemplo, à direita o formulário. Podes mostrar ou esconder a palavra-passe com o botão do olho, e o ecrã avisa quando o Caps Lock está ligado e diz o que falta preencher.</li>
