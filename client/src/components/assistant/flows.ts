@@ -3,6 +3,7 @@ import { editableMonthPatch } from "@shared/month-patch";
 import { divisionStatus, planLeftover, type LeftoverPart } from "@shared/division";
 import { closingPlan, type ClosingDest } from "@shared/closing";
 import { monthRemainder, nextMonthKey } from "@shared/evo08";
+import { tr } from "@/i18n/core";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { latestOpenMonth, monthOfDate, parseAmount, parseDate, shiftDate, targetMonth } from "@shared/assistant";
 import type { Month } from "@shared/schema";
@@ -32,8 +33,8 @@ export type Ctx = {
 
 const monthName = (m: { year: number; month: number }) => `${monthNameOf(m.month)} ${m.year}`;
 const showDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
-const home = { label: "Voltar ao início" };
-const fail = (e: unknown): Step => ({ kind: "done", tone: "error", message: `Não foi possível gravar: ${errMsg(e)}`, actions: [home] });
+const home = { get label() { return tr("flows.voltar_inicio"); } };
+const fail = (e: unknown): Step => ({ kind: "done", tone: "error", message: tr("flows.erro_gravar", { erro: errMsg(e) }), actions: [home] });
 
 /** Começa uma tarefa pelo nome (usado pelos botões do fim de uma tarefa). */
 export function flowStep(name: "despesa", ctx: Ctx): Step {
@@ -46,14 +47,14 @@ export function flowStep(name: "despesa", ctx: Ctx): Step {
  */
 export function stepFromIntent(intent: Intent, ctx: Ctx): Step {
   const f = ctx.features;
-  const desligada = (on: boolean): Step | null => (on ? null : { kind: "done", message: "Essa tarefa está desligada em Definições › Funcionalidades.", actions: [home] });
+  const desligada = (on: boolean): Step | null => (on ? null : { kind: "done", message: tr("flows.tarefa_desligada"), actions: [home] });
   switch (intent.task) {
     case "mes": return mesFlow(ctx, intent.amount);
     case "despesa": return desligada(f.movimentos) ?? despesaFlow(ctx, { amount: intent.amount, category: intent.category, date: intent.date });
     case "sobra": return desligada(f.divisao) ?? sobraFlow(ctx);
     case "fechar": return fecharFlow(ctx);
     case "resumo": return desligada(f.divisao || f.movimentos) ?? resumoFlow(ctx);
-    default: return { kind: "done", message: "Não percebi o que queres fazer. Escolhe uma das tarefas, ou escreve de outra maneira.", actions: [home] };
+    default: return { kind: "done", message: tr("flows.nao_percebi_tarefa"), actions: [home] };
   }
 }
 
@@ -61,15 +62,15 @@ export function stepFromIntent(intent: Intent, ctx: Ctx): Step {
 export function menuStep(ctx: Ctx): Step {
   const f = ctx.features;
   const choices = [
-    { label: "Registar o mês", value: "mes" },
-    ...(f.movimentos ? [{ label: "Registar uma despesa", value: "despesa" }] : []),
-    ...(f.divisao ? [{ label: "Distribuir o que sobra", value: "sobra" }] : []),
-    { label: "Fechar o mês", value: "fechar" },
-    ...(f.divisao || f.movimentos ? [{ label: "Como estou este mês?", value: "resumo" }] : []),
+    { label: tr("flows.registar_mes"), value: "mes" },
+    ...(f.movimentos ? [{ label: tr("flows.registar_despesa"), value: "despesa" }] : []),
+    ...(f.divisao ? [{ label: tr("flows.distribuir_sobra"), value: "sobra" }] : []),
+    { label: tr("flows.fechar_mes"), value: "fechar" },
+    ...(f.divisao || f.movimentos ? [{ label: tr("flows.como_estou"), value: "resumo" }] : []),
   ];
   return {
     kind: "choices",
-    ask: "Olá! O que queres fazer?",
+    ask: tr("flows.ola"),
     choices,
     next: (v) => ({ mes: mesFlow, despesa: despesaFlow, sobra: sobraFlow, fechar: fecharFlow, resumo: resumoFlow } as Record<string, (c: Ctx) => Step>)[v](ctx),
   };
@@ -86,13 +87,13 @@ function mesFlow(ctx: Ctx, preAmount?: number): Step {
       const c = computeMonth(month, [], [], state.settings);
       return {
         kind: "confirm",
-        ask: "Vou registar:",
+        ask: tr("flows.vou_registar"),
         rows: [
-          { label: "Mês", value: name },
-          { label: "Vencimento base (bruto)", value: fmtEur(base) },
-          { label: "Líquido calculado", value: fmtEur(c.net) },
-          { label: "Disponível", value: fmtEur(c.available) },
-          { label: "Divisão", value: t.existing ? "Mantém a que já tens" : "Com o modelo das parcelas (se houver)" },
+          { label: tr("flows.l_mes"), value: name },
+          { label: tr("flows.l_base"), value: fmtEur(base) },
+          { label: tr("flows.l_liquido"), value: fmtEur(c.net) },
+          { label: tr("flows.l_disponivel"), value: fmtEur(c.available) },
+          { label: tr("flows.l_divisao"), value: t.existing ? tr("flows.div_mantem") : tr("flows.div_modelo") },
         ],
         run: async () => {
           try {
@@ -108,8 +109,8 @@ function mesFlow(ctx: Ctx, preAmount?: number): Step {
             }
             return {
               kind: "done",
-              message: `${name} registado.`,
-              actions: [...(ctx.features.divisao ? [{ label: "Abrir a Divisão", to: `/divisao/${id}` }] : []), home],
+              message: tr("flows.mes_registado", { mes: name }),
+              actions: [...(ctx.features.divisao ? [{ label: tr("flows.abrir_divisao"), to: `/divisao/${id}` }] : []), home],
             };
           } catch (e) {
             return fail(e);
@@ -120,12 +121,12 @@ function mesFlow(ctx: Ctx, preAmount?: number): Step {
   if (preAmount != null) return confirmBase(preAmount);
   return {
     kind: "text",
-    ask: `Qual é o vencimento base (bruto) de ${name}? A app calcula o líquido.`,
-    placeholder: "Ex.: 1450 ou 1 450,50",
+    ask: tr("flows.ask_base", { mes: name }),
+    placeholder: tr("flows.ph_base"),
     inputMode: "decimal",
     parse: (text) => {
       const v = parseAmount(text);
-      return v == null ? { ok: false, error: "Não percebi o valor. Escreve só o número, por exemplo 1450 ou 1 450,50." } : { ok: true, value: v, label: fmtEur(v) };
+      return v == null ? { ok: false, error: tr("flows.err_base") } : { ok: true, value: v, label: fmtEur(v) };
     },
     next: confirmBase,
   };
@@ -140,40 +141,40 @@ function despesaFlow(ctx: Ctx, pre?: { amount?: number; category?: string; date?
       const cats = (state.categories ?? []).filter((c) => c.active).sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name)).slice(0, 6);
       const afterCategory = (category: string, isNew: boolean): Step => (pre?.date ? confirmar(category, isNew, pre.date) : {
         kind: "choices",
-        ask: "Quando foi?",
-        choices: [{ label: "Hoje", value: "hoje" }, { label: "Ontem", value: "ontem" }, { label: "Outra data…", value: "outra" }],
+        ask: tr("flows.quando"),
+        choices: [{ label: tr("flows.hoje"), value: "hoje" }, { label: tr("flows.ontem"), value: "ontem" }, { label: tr("flows.outra_data"), value: "outra" }],
         next: (v) => (v === "outra" ? askDate(category, isNew) : confirmar(category, isNew, v === "hoje" ? today : shiftDate(today, -1))),
       });
       const askDate = (category: string, isNew: boolean): Step => ({
         kind: "text",
-        ask: "Em que data? Escreve, por exemplo, 22/11 ou 22/11/2026.",
-        placeholder: "dd/mm ou dd/mm/aaaa",
+        ask: tr("flows.ask_data"),
+        placeholder: tr("flows.ph_data"),
         parse: (text) => {
           const d = parseDate(text, today);
-          return d ? { ok: true, value: d, label: showDate(d) } : { ok: false, error: "Não percebi a data. Usa o formato 22/11 ou 22/11/2026." };
+          return d ? { ok: true, value: d, label: showDate(d) } : { ok: false, error: tr("flows.err_data") };
         },
         next: (d: string) => confirmar(category, isNew, d),
       });
       const confirmar = (category: string, isNew: boolean, date: string): Step => {
         const month = monthOfDate(state.months, date);
         if (!month)
-          return { kind: "done", tone: "error", message: `Não existe o mês ${date.slice(5, 7)}/${date.slice(0, 4)}. Regista esse mês primeiro.`, actions: [home] };
+          return { kind: "done", tone: "error", message: tr("flows.sem_mes", { mes: `${date.slice(5, 7)}/${date.slice(0, 4)}` }), actions: [home] };
         if (month.status === "fechado")
-          return { kind: "done", tone: "error", message: `${monthName(month)} está fechado. Reabre-o em Fecho e planeamento para registar despesas.`, actions: [home] };
+          return { kind: "done", tone: "error", message: tr("flows.mes_fechado", { mes: monthName(month) }), actions: [home] };
         return {
           kind: "confirm",
-          ask: "Vou registar:",
+          ask: tr("flows.vou_registar"),
           rows: [
-            { label: "Despesa", value: fmtEur(value) },
-            { label: "Categoria", value: isNew ? `${category} (nova)` : category },
-            { label: "Data", value: showDate(date) },
-            { label: "Mês", value: monthName(month) },
+            { label: tr("flows.l_despesa"), value: fmtEur(value) },
+            { label: tr("flows.l_categoria"), value: isNew ? tr("flows.categoria_nova", { nome: category }) : category },
+            { label: tr("flows.l_data"), value: showDate(date) },
+            { label: tr("flows.l_mes"), value: monthName(month) },
           ],
           run: async () => {
             try {
               if (isNew) await save.createCategory.mutateAsync({ name: category });
               await save.createTransaction.mutateAsync({ monthId: month.id, date, type: "expense", value, category, note: "" });
-              return { kind: "done", message: `Despesa de ${fmtEur(value)} registada em ${category}.`, actions: [{ label: "Registar outra despesa", flow: "despesa" }, home] };
+              return { kind: "done", message: tr("flows.despesa_registada", { valor: fmtEur(value), categoria: category }), actions: [{ label: tr("flows.outra_despesa"), flow: "despesa" }, home] };
             } catch (e) {
               return fail(e);
             }
@@ -186,18 +187,18 @@ function despesaFlow(ctx: Ctx, pre?: { amount?: number; category?: string; date?
       }
       return {
         kind: "choices",
-        ask: "Em que categoria?",
-        choices: [...cats.map((c) => ({ label: c.name, value: `c:${c.name}` })), { label: "Outra…", value: "outra" }],
+        ask: tr("flows.ask_cat"),
+        choices: [...cats.map((c) => ({ label: c.name, value: `c:${c.name}` })), { label: tr("flows.outra"), value: "outra" }],
         next: (v) =>
           v === "outra"
             ? {
                 kind: "text",
-                ask: "Como se chama a categoria nova?",
-                placeholder: "Ex.: Saúde",
+                ask: tr("flows.ask_cat_nova"),
+                placeholder: tr("flows.ph_cat"),
                 parse: (text) => {
                   const n = text.trim();
-                  if (!n) return { ok: false, error: "Escreve um nome para a categoria." };
-                  if (n.length > 60) return { ok: false, error: "O nome é demasiado grande (máximo 60 letras)." };
+                  if (!n) return { ok: false, error: tr("flows.err_cat_vazia") };
+                  if (n.length > 60) return { ok: false, error: tr("flows.err_cat_longa") };
                   const same = (state.categories ?? []).find((c) => c.name.trim().toLowerCase() === n.toLowerCase());
                   return { ok: true, value: same ? same.name : n, label: same ? same.name : n };
                 },
@@ -209,12 +210,12 @@ function despesaFlow(ctx: Ctx, pre?: { amount?: number; category?: string; date?
   if (pre?.amount != null) return afterAmount(pre.amount);
   return {
     kind: "text",
-    ask: "Qual foi o valor?",
-    placeholder: "Ex.: 40 ou 12,99",
+    ask: tr("flows.ask_valor"),
+    placeholder: tr("flows.ph_valor"),
     inputMode: "decimal",
     parse: (text) => {
       const v = parseAmount(text);
-      return v == null ? { ok: false, error: "Não percebi o valor. Escreve só o número, por exemplo 40 ou 12,99." } : { ok: true, value: v, label: fmtEur(v) };
+      return v == null ? { ok: false, error: tr("flows.err_valor") } : { ok: true, value: v, label: fmtEur(v) };
     },
     next: afterAmount,
   };
@@ -241,20 +242,20 @@ function divisionOf(ctx: Ctx) {
 
 function sobraFlow(ctx: Ctx): Step {
   const d = divisionOf(ctx);
-  if (!d) return { kind: "done", message: "Ainda não há nenhum mês aberto. Começa por registar o mês.", actions: [home] };
+  if (!d) return { kind: "done", message: tr("flows.sem_mes_aberto"), actions: [home] };
   const name = monthName(d.month);
-  if (d.status === "completo") return { kind: "done", message: `${name}: já está tudo distribuído.`, actions: [home] };
-  if (d.status === "excede") return { kind: "done", tone: "error", message: `${name}: a divisão excede o disponível em ${fmtEur(-d.remaining)}. Corrige-a na Divisão.`, actions: [{ label: "Abrir a Divisão", to: `/divisao/${d.month.id}` }, home] };
+  if (d.status === "completo") return { kind: "done", message: tr("flows.tudo_distribuido", { mes: name }), actions: [home] };
+  if (d.status === "excede") return { kind: "done", tone: "error", message: tr("flows.excede", { mes: name, valor: fmtEur(-d.remaining) }), actions: [{ label: tr("flows.abrir_divisao"), to: `/divisao/${d.month.id}` }, home] };
   const parts: LeftoverPart[] = d.rows.filter((r) => r.included).map((r) => ({ id: r.p.id, name: r.p.name, amount: r.amount, fixed: r.mode === "fixo" }));
   const hasFixed = parts.some((p) => p.fixed && p.amount > 0);
   const confirmar = (changes: ReturnType<typeof planLeftover>): Step => ({
     kind: "confirm",
-    ask: "Vou alterar:",
+    ask: tr("flows.vou_alterar"),
     rows: changes.map((c) => ({ label: parts.find((p) => p.id === c.id)?.name ?? "", value: `+ ${fmtEur(c.amount - (parts.find((p) => p.id === c.id)?.amount ?? 0))}` })),
     run: async () => {
       try {
         for (const c of changes) await ctx.save.allocation.mutateAsync({ monthId: d.month.id, parcelId: c.id, mode: "fixo", value: c.amount });
-        return { kind: "done", message: `${fmtEur(d.remaining)} distribuídos em ${name}.`, actions: [{ label: "Abrir a Divisão", to: `/divisao/${d.month.id}` }, home] };
+        return { kind: "done", message: tr("flows.distribuidos", { valor: fmtEur(d.remaining), mes: name }), actions: [{ label: tr("flows.abrir_divisao"), to: `/divisao/${d.month.id}` }, home] };
       } catch (e) {
         return fail(e);
       }
@@ -262,18 +263,18 @@ function sobraFlow(ctx: Ctx): Step {
   });
   return {
     kind: "choices",
-    ask: `${name}: sobram ${fmtEur(d.remaining)}. Como queres distribuir?`,
+    ask: tr("flows.ask_sobra", { mes: name, valor: fmtEur(d.remaining) }),
     choices: [
-      { label: "Tudo para uma parcela", value: "uma" },
-      ...(hasFixed ? [{ label: "Proporcional ao que já tens", value: "proporcional" }] : []),
-      { label: "Deixar por distribuir", value: "deixar" },
+      { label: tr("flows.c_uma"), value: "uma" },
+      ...(hasFixed ? [{ label: tr("flows.c_prop"), value: "proporcional" }] : []),
+      { label: tr("flows.c_deixar"), value: "deixar" },
     ],
     next: (v) => {
-      if (v === "deixar") return { kind: "done", message: "Está bem, fica por distribuir.", actions: [home] };
+      if (v === "deixar") return { kind: "done", message: tr("flows.deixar_ok"), actions: [home] };
       if (v === "proporcional") return confirmar(planLeftover("proporcional", d.remaining, parts));
       return {
         kind: "choices",
-        ask: "Para que parcela?",
+        ask: tr("flows.ask_parcela"),
         choices: parts.map((p) => ({ label: p.name, value: String(p.id) })),
         next: (id) => confirmar(planLeftover("uma", d.remaining, parts, Number(id))),
       };
@@ -285,19 +286,19 @@ function sobraFlow(ctx: Ctx): Step {
 
 function resumoFlow(ctx: Ctx): Step {
   const d = divisionOf(ctx);
-  if (!d) return { kind: "done", message: "Ainda não há nenhum mês aberto. Começa por registar o mês.", actions: [home] };
+  if (!d) return { kind: "done", message: tr("flows.sem_mes_aberto"), actions: [home] };
   const spent = ctx.state.transactions.filter((t) => t.monthId === d.month.id && t.type === "expense").reduce((s, t) => s + t.value, 0);
   return {
     kind: "done",
     message: `${monthName(d.month)}:`,
     rows: [
-      { label: "Disponível", value: fmtEur(d.available) },
-      ...(d.carry > 0 ? [{ label: "Transporte recebido", value: fmtEur(d.carry) }] : []),
-      { label: "Alocado", value: fmtEur(d.allocated) },
-      { label: d.status === "excede" ? "Excede em" : "Por distribuir", value: fmtEur(Math.abs(d.remaining)) },
-      { label: "Despesas registadas", value: fmtEur(spent) },
+      { label: tr("flows.l_disponivel"), value: fmtEur(d.available) },
+      ...(d.carry > 0 ? [{ label: tr("flows.l_transporte"), value: fmtEur(d.carry) }] : []),
+      { label: tr("flows.l_alocado"), value: fmtEur(d.allocated) },
+      { label: d.status === "excede" ? tr("flows.l_excede_em") : tr("flows.l_por_distribuir"), value: fmtEur(Math.abs(d.remaining)) },
+      { label: tr("flows.l_despesas_reg"), value: fmtEur(spent) },
     ],
-    actions: [...(ctx.features.divisao || ctx.features.movimentos ? [{ label: "Abrir a Divisão", to: `/divisao/${d.month.id}` }] : []), home],
+    actions: [...(ctx.features.divisao || ctx.features.movimentos ? [{ label: tr("flows.abrir_divisao"), to: `/divisao/${d.month.id}` }] : []), home],
   };
 }
 
@@ -307,7 +308,7 @@ function resumoFlow(ctx: Ctx): Step {
 function fecharFlow(ctx: Ctx): Step {
   const { state } = ctx;
   const open = state.months.filter((m) => m.status !== "fechado").sort((a, b) => a.year - b.year || a.month - b.month);
-  if (!open.length) return { kind: "done", message: "Não há nenhum mês aberto para fechar.", actions: [home] };
+  if (!open.length) return { kind: "done", message: tr("flows.nenhum_aberto"), actions: [home] };
   const forMonth = (month: Month): Step => {
     const available = availableOf(month, state.settings);
     const allocs = state.allocations.filter((a) => a.monthId === month.id);
@@ -319,45 +320,45 @@ function fecharFlow(ctx: Ctx): Step {
     const plan = closingPlan(remainder, !!next && next.status !== "fechado");
     const name = monthName(month);
     const rows: Row[] = [
-      { label: "Mês", value: name },
-      { label: "Disponível", value: fmtEur(available) },
-      ...(carry > 0 ? [{ label: "Transporte recebido", value: fmtEur(carry) }] : []),
-      { label: "Restante", value: fmtEur(remainder) },
+      { label: tr("flows.l_mes"), value: name },
+      { label: tr("flows.l_disponivel"), value: fmtEur(available) },
+      ...(carry > 0 ? [{ label: tr("flows.l_transporte"), value: fmtEur(carry) }] : []),
+      { label: tr("flows.l_restante"), value: fmtEur(remainder) },
     ];
     const confirmar = (dest: ClosingDest, parcelId: number | null, what: string): Step => ({
       kind: "confirm",
-      ask: "Vou fechar o mês:",
-      rows: [...rows, { label: "Destino do restante", value: what }],
+      ask: tr("flows.vou_fechar"),
+      rows: [...rows, { label: tr("flows.l_destino"), value: what }],
       run: async () => {
         try {
           await apiRequest("POST", `/api/months/${month.id}/close`, { destination: dest, targetParcelId: parcelId, note: "" });
           await queryClient.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("/api/") });
-          return { kind: "done", message: `${name} fechado.`, actions: [home] };
+          return { kind: "done", message: tr("flows.mes_fechado_ok", { mes: name }), actions: [home] };
         } catch (e) {
           return fail(e);
         }
       },
     });
     if (!plan.needsDestination)
-      return confirmar("manter", null, plan.kind === "deficit" ? `Mês em défice de ${fmtEur(-remainder)}: fecha sem transportar` : "Sem restante: não há nada a decidir");
+      return confirmar("manter", null, plan.kind === "deficit" ? tr("flows.deficit", { valor: fmtEur(-remainder) }) : tr("flows.sem_restante"));
     const choices = [
-      ...(plan.canCarry ? [{ label: `Transportar para ${monthName(next!)}`, value: "transportar" }] : []),
-      { label: "Reforçar uma parcela", value: "reforcar" },
-      { label: "Manter como não atribuído", value: "manter" },
+      ...(plan.canCarry ? [{ label: tr("flows.c_transportar", { mes: monthName(next!) }), value: "transportar" }] : []),
+      { label: tr("flows.c_reforcar"), value: "reforcar" },
+      { label: tr("flows.d_manter"), value: "manter" },
     ];
     return {
       kind: "choices",
-      ask: `${name}: restam ${fmtEur(remainder)}. O que fazemos ao restante?${plan.canCarry ? "" : " (Para o transportar, cria primeiro o mês seguinte.)"}`,
+      ask: tr("flows.ask_restam", { mes: name, valor: fmtEur(remainder) }) + (plan.canCarry ? "" : " " + tr("flows.ask_restam_sem")),
       choices,
       next: (v) => {
-        if (v === "transportar") return confirmar("transportar", null, `Transportar para ${monthName(next!)}`);
-        if (v === "manter") return confirmar("manter", null, "Manter como não atribuído");
+        if (v === "transportar") return confirmar("transportar", null, tr("flows.c_transportar", { mes: monthName(next!) }));
+        if (v === "manter") return confirmar("manter", null, tr("flows.d_manter"));
         const parcels = state.parcels.filter((p) => !p.archived).sort((a, b) => a.sortOrder - b.sortOrder);
         return {
           kind: "choices",
-          ask: "Que parcela queres reforçar?",
+          ask: tr("flows.ask_parcela_reforcar"),
           choices: parcels.map((p) => ({ label: p.name, value: String(p.id) })),
-          next: (id) => confirmar("reforcar", Number(id), `Reforçar ${parcels.find((p) => String(p.id) === id)?.name ?? ""}`),
+          next: (id) => confirmar("reforcar", Number(id), tr("flows.d_reforcar", { nome: parcels.find((p) => String(p.id) === id)?.name ?? "" })),
         };
       },
     };
@@ -365,7 +366,7 @@ function fecharFlow(ctx: Ctx): Step {
   if (open.length === 1) return forMonth(open[0]);
   return {
     kind: "choices",
-    ask: "Que mês queres fechar?",
+    ask: tr("flows.ask_mes_fechar"),
     choices: open.slice(0, 5).map((m) => ({ label: monthName(m), value: String(m.id) })),
     next: (id) => forMonth(open.find((m) => String(m.id) === id)!),
   };

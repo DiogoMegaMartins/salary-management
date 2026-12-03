@@ -572,6 +572,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.49.0</H3>
+        <UL>
+          <li>The assistant now asks, confirms and warns in the chosen language, and understands «today» and «yesterday» as dates.</li>
+        </UL>
         <H3>1.48.0</H3>
         <UL>
           <li>The change history and the categories and notes the app itself records (for example «Surplus distribution») appear in the chosen language, old records too. What you wrote yourself stays as you wrote it.</li>

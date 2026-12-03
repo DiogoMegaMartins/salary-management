@@ -35,11 +35,11 @@ export function shiftDate(date: string, days: number): string {
   return iso(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
 }
 
-/** "hoje", "ontem", "dd/mm", "dd/mm/aaaa", "dd-mm-aaaa" ou "aaaa-mm-dd" (data ISO) → `AAAA-MM-DD`, ou `null`. */
+/** "hoje"/"today", "ontem"/"yesterday", "dd/mm", "dd/mm/aaaa", "dd-mm-aaaa" ou "aaaa-mm-dd" (data ISO) → `AAAA-MM-DD`, ou `null`. */
 export function parseDate(text: string, today: string): string | null {
   const t = text.trim().toLowerCase();
-  if (t === "hoje") return today;
-  if (t === "ontem") return shiftDate(today, -1);
+  if (t === "hoje" || t === "today") return today;
+  if (t === "ontem" || t === "yesterday") return shiftDate(today, -1);
   if (t === "anteontem") return shiftDate(today, -2);
   let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
   if (m) return validDate(+m[1], +m[2], +m[3]) ? iso(+m[1], +m[2], +m[3]) : null;
