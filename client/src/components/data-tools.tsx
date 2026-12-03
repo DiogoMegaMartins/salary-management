@@ -82,19 +82,30 @@ export function VerifyData() {
 export function ChangeHistory() {
   const q = useQuery<any[]>({ queryKey: ["/api/change-log"], staleTime: 0, enabled: false });
   const [shown, setShown] = useState(false);
+  const rows = q.data ?? [];
   return (
-    <SectionCard title="Histórico de alterações" description="Registo das alterações financeiras relevantes (movimentos, alocações, fechos, importações).">
-      <div className="space-y-2">
-        <Button size="sm" variant="outline" onClick={() => { setShown(true); q.refetch(); }} data-testid="button-history">Ver histórico</Button>
-        {shown && (q.data ?? []).length === 0 && <p className="text-sm text-muted-foreground">Sem registos.</p>}
-        {shown && (q.data ?? []).length > 0 && (
+    <SectionCard
+      className="h-auto min-h-0 lg:max-w-3xl"
+      title="Histórico de alterações"
+      description="Registo das alterações financeiras relevantes (movimentos, alocações, fechos, importações)."
+      actions={
+        <Button size="sm" variant="outline" aria-expanded={shown} aria-controls="history-panel" data-testid="button-history" onClick={() => { if (shown) setShown(false); else { setShown(true); q.refetch(); } }}>
+          {shown ? "Esconder histórico" : "Mostrar histórico"}
+        </Button>
+      }
+    >
+      <div id="history-panel" className="space-y-2" hidden={!shown}>
+        {shown && q.isFetching && rows.length === 0 && <p className="text-sm text-muted-foreground">A carregar…</p>}
+        {shown && !q.isFetching && rows.length === 0 && <p className="text-sm text-muted-foreground">Sem registos.</p>}
+        {shown && rows.length > 0 && (
           <ul className="max-h-72 space-y-1 overflow-y-auto text-xs" data-testid="history-list">
-            {(q.data ?? []).slice(0, 200).map((l) => (
+            {rows.slice(0, 200).map((l) => (
               <li key={l.id} className="border-b border-border/50 pb-1"><span className="text-muted-foreground">{l.at.slice(0, 16).replace("T", " ")}</span> · {l.entity} · {l.action}{l.summary ? ` · ${l.summary}` : ""}</li>
             ))}
           </ul>
         )}
       </div>
+      {!shown && <p className="text-sm text-muted-foreground">O histórico está escondido.</p>}
     </SectionCard>
   );
 }

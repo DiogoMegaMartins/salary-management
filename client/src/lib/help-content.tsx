@@ -413,7 +413,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           <li><strong>Desvio</strong> — real menos orçamento, em euros e em percentagem.</li>
           <li><strong>Alerta</strong> — assinalado quando o desvio percentual atinge ou excede o limite configurado (10% por defeito).</li>
         </UL>
-        <P>Para investigar um desvio, use o drill-down do Painel a partir do KPI de Gastos ou de uma parcela.</P>
+        <P>Para investigar um desvio, use a página de movimentos do período, que abre ao carregar no cartão de Gastos ou de Por alocar do Início, ou numa parcela.</P>
         <H3>Comparação mensal e anual</H3>
         <P>
           Em baixo, o Orçamento mostra a despesa por categoria contra os mesmos meses do ano que escolheres (com a variação em euros e em
@@ -664,6 +664,13 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.42.0</H3>
+        <UL>
+          <li>Ao carregar em «Gastos» ou «Por alocar» no Início, abre uma página completa com os movimentos do período e o botão «Voltar ao Início».</li>
+          <li>Nas metas do Início, nenhuma vem escolhida: escolhe uma para ver o ritmo e as submetas. O texto dos cartões está mais arrumado.</li>
+          <li>Em Definições, as fórmulas e o histórico de alterações abrem e fecham com um botão. Os cartões do modo de utilização e do modo claro/escuro ficaram mais pequenos.</li>
+          <li>A Ajuda tem agora uma página de entrada com pesquisa, «O que queres fazer?» e os temas. Cada artigo mostra «Nesta página» e tem Anterior e Seguinte.</li>
+        </UL>
         <H3>1.41.1</H3>
         <UL>
           <li>Ecrã de entrada: os cartões da visita já não cortam o texto e a janela de exemplo ficou arrumada. Saiu o texto «Dados de exemplo».</li>

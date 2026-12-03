@@ -49,10 +49,10 @@ export function AppearanceSettings() {
           })}
         </div>
       </SectionCard>
-      <SectionCard title="Modo" description="Automático segue o claro ou escuro do teu telemóvel ou computador.">
-        <div role="radiogroup" aria-label="Modo" className="grid gap-3 sm:grid-cols-3">
+      <SectionCard className="h-auto min-h-0 lg:max-w-xl" title="Modo" description="Automático segue o claro ou escuro do teu telemóvel ou computador.">
+        <div role="radiogroup" aria-label="Modo" className="grid grid-cols-3 gap-2">
           {COLOR_MODES.map((m) => (
-            <label key={m} className={opcao} data-testid={`mode-${m}`}>
+            <label key={m} className={`${opcao} justify-center px-2 py-2 text-center`} data-testid={`mode-${m}`}>
               <input type="radio" name="color-mode" value={m} className="sr-only" checked={mode === m} onChange={() => setMode(m)} aria-label={MODE_LABELS[m]} />
               <span className="font-medium">{MODE_LABELS[m]}</span>
             </label>

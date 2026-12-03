@@ -120,17 +120,17 @@ export function DivisionPanel({ month }: { month: Month }) {
           ))}
         </ul>
         {isClosedMonth && <p role="status" className="text-sm text-muted-foreground">Mês fechado. Reabre-o em Fecho e planeamento para alterar a divisão.</p>}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" className="h-9 gap-1.5" disabled={isClosedMonth || status !== "livre"} onClick={() => setLeftoverOpen(true)} data-testid="button-distribute-leftover">
+        <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <Button size="sm" className="h-9 w-full gap-1.5 sm:w-auto" disabled={isClosedMonth || status !== "livre"} onClick={() => setLeftoverOpen(true)} data-testid="button-distribute-leftover">
             <Scale className="h-4 w-4" aria-hidden />
             Distribuir o que sobra
           </Button>
-          <Button variant="outline" size="sm" className="h-9 gap-1.5" data-testid="button-apply-rules" disabled={isClosedMonth || save.applyRules.isPending} onClick={applyModel}>
+          <Button variant="outline" size="sm" className="h-9 w-full gap-1.5 sm:w-auto" data-testid="button-apply-rules" disabled={isClosedMonth || save.applyRules.isPending} onClick={applyModel}>
             <Wand2 className="h-4 w-4" aria-hidden />
             Aplicar modelo
           </Button>
           <Button
-            variant="ghost" size="sm" className="h-9 gap-1.5" data-testid="button-save-as-rules"
+            variant="outline" size="sm" className="h-9 w-full gap-1.5 sm:w-auto" data-testid="button-save-as-rules"
             disabled={isClosedMonth || save.saveAsRules.isPending}
             onClick={() => save.saveAsRules.mutate(month.id, { onSuccess: () => toast({ title: "Modelo guardado", description: "Esta divisão passou a ser o modelo das parcelas: os meses novos começam com ela." }) })}
           >
@@ -140,7 +140,7 @@ export function DivisionPanel({ month }: { month: Month }) {
         </div>
       </section>
 
-      <p className="text-xs text-muted-foreground">Os valores são guardados ao sair de cada campo ou ao usar − e +. A divisão é planeamento, não cria movimentos.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">Os valores são guardados ao sair de cada campo ou ao usar − e +. A divisão é planeamento, não cria movimentos.</p>
 
       {/* parcelas */}
       <div className="grid items-start gap-3 lg:grid-cols-2">

@@ -18,6 +18,7 @@ const OrganizePage = lazy(() => import("@/pages/organize"));
 const RedirectDividir = lazy(() => import("@/pages/redirect-dividir"));
 const DataPage = lazy(() => import("@/pages/data"));
 const HelpPage = lazy(() => import("@/pages/help"));
+const PeriodMovementsPage = lazy(() => import("@/pages/movimentos-periodo"));
 import { useFeatures } from "@/lib/features";
 import type { FeatureKey } from "@shared/features";
 import { AssistantFab } from "@/components/assistant/assistant-fab";
@@ -44,6 +45,7 @@ function AppRouter() {
       <Route path="/carteira">{() => <FeatureRoute feature="plataformas" component={Portfolio} />}</Route>
       <Route path="/orcamento" component={BudgetPage} />
       <Route path="/dados" component={DataPage} />
+      <Route path="/movimentos/:tipo" component={PeriodMovementsPage} />
       <Route path="/ajuda/:slug" component={HelpPage} />
       <Route path="/ajuda" component={HelpPage} />
       <Route component={NotFound} />

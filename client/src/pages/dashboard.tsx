@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useLocation } from "wouter";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Area,
@@ -26,7 +27,6 @@ import { useAppState, useDerived } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import { GoalsCard } from "@/components/goals-card";
 import { fmtEur, fmtPct, monthLabelShort } from "@shared/calc";
-import { DrillDownSheet } from "@/components/drill-down-sheet";
 import { MonthlyReportDialog } from "@/components/monthly-report-dialog";
 import { EditableSectionGrid, type SectionSpec } from "@/components/editable-section-grid";
 import { usePageLayout } from "@/lib/page-layout";
@@ -39,27 +39,17 @@ import { parseUiMode } from "@shared/ui-mode";
 export default function Dashboard() {
   const features = useFeatures();
   const isMobile = useIsMobile();
+  const [, navigate] = useLocation();
   const { data, isLoading } = useAppState();
   const d = useDerived(data);
   const yoyEmpty = useYoYEmpty(d);
   const pageLayout = usePageLayout(data?.settings ?? ({} as any), "painel");
   const legend = useLegendFilter(); // séries escondidas em cada gráfico (carregar na legenda)
-  const [drillDown, setDrillDown] = useState<{ title: string; description: string; filter: (t: any) => boolean } | null>(
-    null,
-  );
   const { ref: donutFitRef, size: donutSize } = useSquareFit(0.45);
 
   const model = useMemo(() => buildDashboardModel(d, data), [d, data]);
 
-  const openParcelDrill = (parcel: { id: number; name: string }) => {
-    const ms = d?.months ?? [];
-    const monthIds = new Set(ms.map((m) => m.id));
-    setDrillDown({
-      title: `Movimentos · ${parcel.name}`,
-      description: `Lançamentos individuais desta parcela nos ${ms.length} meses do período filtrado.`,
-      filter: (t) => monthIds.has(t.monthId) && (t.parcelId === parcel.id || t.targetParcelId === parcel.id),
-    });
-  };
+  const openParcelDrill = (parcel: { id: number; name: string }) => navigate(`/movimentos/parcela-${parcel.id}`);
 
   if (isLoading || !d || !model) {
     return (
@@ -162,14 +152,7 @@ export default function Dashboard() {
               hint={`${fmtPct(model.availableTotal > 0 ? model.spentTotal / model.availableTotal : 0)} do disponível`}
               testId="kpi-spent"
               helpSlug="painel"
-              onClick={() => {
-                const monthIds = new Set(d.months.map((m) => m.id));
-                setDrillDown({
-                  title: "Gastos do período",
-                  description: `Movimentos do tipo despesa nos ${d.months.length} meses do período filtrado.`,
-                  filter: (t) => t.type === "expense" && monthIds.has(t.monthId),
-                });
-              }}
+              onClick={() => navigate("/movimentos/gastos")}
             />
   ) },
   { id: "kpi-tax", title: "Carga fiscal efetiva", node: (
@@ -190,14 +173,7 @@ export default function Dashboard() {
               hint={model.remainingTotal < -0.5 ? "acima do disponível" : "sobra acumulada"}
               testId="kpi-remaining"
               helpSlug="formulas-e-calculos"
-              onClick={() => {
-                const monthIds = new Set(d.months.map((m) => m.id));
-                setDrillDown({
-                  title: "Movimentos do período",
-                  description: `Todos os lançamentos individuais nos ${d.months.length} meses do período filtrado, para investigar o valor por alocar.`,
-                  filter: (t) => monthIds.has(t.monthId),
-                });
-              }}
+              onClick={() => navigate("/movimentos/todos")}
             />
   ) },
 ];
@@ -588,16 +564,6 @@ export default function Dashboard() {
           })()}
         </div>
       )}
-
-      <DrillDownSheet
-        open={drillDown != null}
-        onOpenChange={(v) => !v && setDrillDown(null)}
-        title={drillDown?.title ?? ""}
-        description={drillDown?.description}
-        transactions={drillDown ? data!.transactions.filter(drillDown.filter) : []}
-        parcels={d.parcels}
-        months={d.months}
-      />
     </AppShell>
   );
 }

@@ -1,0 +1,74 @@
+import { useMemo } from "react";
+import { useLocation, useParams } from "wouter";
+import { ArrowLeft } from "lucide-react";
+import { AppShell } from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { DrillDownView } from "@/components/drill-down-view";
+import { FilterBar } from "@/components/filter-bar";
+import { useAppState, useDerived } from "@/lib/app";
+
+/**
+ * Movimentos do período filtrado, numa página própria (antes era um painel que abria por cima do Início).
+ * /movimentos/gastos · /movimentos/todos · /movimentos/parcela-<id>
+ */
+export default function PeriodMovementsPage() {
+  const { tipo = "todos" } = useParams<{ tipo?: string }>();
+  const [, navigate] = useLocation();
+  const { data, isLoading } = useAppState();
+  const d = useDerived(data);
+
+  const view = useMemo(() => {
+    if (!d) return null;
+    const ms = d.months;
+    const monthIds = new Set(ms.map((m) => m.id));
+    if (tipo === "gastos") {
+      return {
+        title: "Gastos do período",
+        description: `Movimentos do tipo despesa nos ${ms.length} meses do período filtrado.`,
+        filter: (t: any) => t.type === "expense" && monthIds.has(t.monthId),
+      };
+    }
+    if (tipo.startsWith("parcela-")) {
+      const id = Number(tipo.slice(8));
+      const parcel = d.parcels.find((p) => p.id === id);
+      return {
+        title: `Movimentos · ${parcel?.name ?? "parcela"}`,
+        description: `Lançamentos individuais desta parcela nos ${ms.length} meses do período filtrado.`,
+        filter: (t: any) => monthIds.has(t.monthId) && (t.parcelId === id || t.targetParcelId === id),
+      };
+    }
+    return {
+      title: "Movimentos do período",
+      description: `Todos os lançamentos individuais nos ${ms.length} meses do período filtrado, para investigar o valor por alocar.`,
+      filter: (t: any) => monthIds.has(t.monthId),
+    };
+  }, [d, tipo]);
+
+  const back = (
+    <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate("/")} data-testid="button-drilldown-back">
+      <ArrowLeft className="h-4 w-4" />
+      Voltar ao Início
+    </Button>
+  );
+
+  if (isLoading || !d || !view) {
+    return (
+      <AppShell title="Movimentos do período" subtitle="A carregar…" actions={back}>
+        <Skeleton className="h-[320px] rounded-lg" />
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell title={view.title} subtitle="Período escolhido no Início" actions={back} filters={<FilterBar d={d} />}>
+      <DrillDownView
+        title={view.title}
+        description={view.description}
+        transactions={data!.transactions.filter(view.filter)}
+        parcels={d.parcels}
+        months={d.months}
+      />
+    </AppShell>
+  );
+}

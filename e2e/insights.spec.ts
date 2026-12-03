@@ -28,6 +28,8 @@ test.describe("Leituras sobre o histórico", () => {
       await page.goto("/#/");
       await page.reload(); // os dados foram alterados pela API: recarrega o estado
       await expect(page.getByTestId("goals-off-pace")).toBeVisible();
+      await expect(page.getByTestId("goals-pick-hint")).toBeVisible(); // nenhuma meta vem escolhida
+      await clicar(page.getByTestId(`dashboard-goal-${meta.id}`));
       const linha = page.getByTestId(`dashboard-goal-pace-${meta.id}`);
       await expect(linha).toBeVisible();
       await expect(linha).toHaveAttribute("data-pace", "prazo_passado");
