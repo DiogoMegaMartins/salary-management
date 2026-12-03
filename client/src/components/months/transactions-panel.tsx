@@ -128,7 +128,7 @@ export function TransactionsPanel({
           }}
         />
       )}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lançamentos deste mês</p>
         {!adding && (
           <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" onClick={() => setAdding(true)} data-testid="button-add-transaction">

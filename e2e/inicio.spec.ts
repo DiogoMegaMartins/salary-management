@@ -178,6 +178,8 @@ test("início: metas em cartões; escolher uma abre o ritmo e as submetas por ba
     await page.reload();
     const cartaoB = page.getByTestId(`dashboard-goal-${b.id}`);
     await cartaoB.scrollIntoViewIfNeeded();
+    await expect(page.getByTestId("goals-pick-hint")).toBeVisible(); // nenhuma meta vem escolhida
+    await expect(page.locator('[data-testid^="dashboard-goal-detail-"]')).toHaveCount(0);
     await clicar(cartaoB);
     await expect(cartaoB).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId(`dashboard-goal-${a.id}`)).toHaveAttribute("aria-pressed", "false");
@@ -187,6 +189,8 @@ test("início: metas em cartões; escolher uma abre o ritmo e as submetas por ba
     await clicar(page.getByTestId(`dashboard-goal-${a.id}`));
     await expect(page.getByTestId(`dashboard-goal-detail-${a.id}`)).toBeVisible();
     await expect(page.getByTestId(`dashboard-goal-detail-${b.id}`)).toHaveCount(0);
+    await clicar(page.getByTestId(`dashboard-goal-${a.id}`)); // carregar outra vez fecha o detalhe
+    await expect(page.getByTestId(`dashboard-goal-detail-${a.id}`)).toHaveCount(0);
   } finally {
     if (sub?.id) await request.delete(`/api/subgoals/${sub.id}`, { headers: cabecalhosApi() });
     for (const o of orig) await request.patch(`/api/parcels/${o.id}`, { headers: cabecalhosApi(), data: { targetAmount: o.targetAmount, targetDate: o.targetDate } });

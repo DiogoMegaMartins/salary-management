@@ -1,13 +1,6 @@
 import { useMemo, useState } from "react";
 import { Download, Pencil, Trash2, X } from "lucide-react";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "@/components/ui/sheet";
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -27,22 +20,18 @@ import { TRANSACTION_TYPES } from "@shared/constants";
 import type { Transaction } from "@shared/schema";
 
 /**
- * SM-009: painel lateral de drill-down. Recebe um subconjunto de transações
+ * SM-009: lista de drill-down (agora numa página própria, ver pages/movimentos-periodo.tsx). Recebe um subconjunto de transações
  * já filtrado pelo chamador (ex.: gastos do período filtrado, ou de uma
  * parcela específica) e permite investigar, editar, apagar e exportar esse
- * subconjunto sem saír do contexto onde o KPI foi clicado.
+ * subconjunto a partir do cartão que foi clicado.
  */
-export function DrillDownSheet({
-  open,
-  onOpenChange,
+export function DrillDownView({
   title,
   description,
   transactions,
   parcels,
   months,
 }: {
-  open: boolean;
-  onOpenChange: (v: boolean) => void;
   title: string;
   description?: string;
   transactions: Transaction[];
@@ -105,12 +94,8 @@ export function DrillDownSheet({
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg" data-testid="sheet-drilldown">
-        <SheetHeader>
-          <SheetTitle>{title}</SheetTitle>
-          {description && <SheetDescription>{description}</SheetDescription>}
-        </SheetHeader>
+    <div className="mx-auto w-full max-w-3xl" data-testid="page-drilldown">
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
 
         <div className="mt-4 flex items-center justify-between rounded-md border border-border bg-muted/40 px-3 py-2">
           <span className="text-xs text-muted-foreground">
@@ -259,7 +244,6 @@ export function DrillDownSheet({
             );
           })}
         </div>
-      </SheetContent>
 
       <AlertDialog open={confirmDeleteId != null} onOpenChange={(v) => !v && setConfirmDeleteId(null)}>
         <AlertDialogContent>
@@ -281,6 +265,6 @@ export function DrillDownSheet({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Sheet>
+    </div>
   );
 }

@@ -4,7 +4,7 @@ import { useSave, type AppState } from "@/lib/app";
 import { UI_MODES, UI_MODE_LABELS, parseUiMode } from "@shared/ui-mode";
 
 const opcao =
-  "relative flex cursor-pointer items-start gap-3 rounded-lg border bg-card p-3 text-sm transition-colors hover:bg-muted has-[:checked]:border-primary has-[:checked]:ring-2 has-[:checked]:ring-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring";
+  "relative flex cursor-pointer items-start gap-3 rounded-lg border bg-card px-3 py-2.5 text-sm transition-colors hover:bg-muted has-[:checked]:border-primary has-[:checked]:ring-2 has-[:checked]:ring-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring";
 
 /** Modo de utilização: Básico (o essencial, com o botão Registar despesa) ou Detalhado (tudo). Guardado na conta. */
 export function UiModeSettings({ settings }: { settings: AppState["settings"] }) {
@@ -12,8 +12,8 @@ export function UiModeSettings({ settings }: { settings: AppState["settings"] })
   const { toast } = useToast();
   const mode = parseUiMode(settings.uiMode);
   return (
-    <SectionCard className="mb-4" title="Modo de utilização" description="Básico mostra só o essencial. Detalhado mostra tudo. Podes mudar quando quiseres; não apaga dados.">
-      <div role="radiogroup" aria-label="Modo de utilização" className="grid gap-3 sm:grid-cols-2" data-testid="ui-mode-settings">
+    <SectionCard className="mb-4 h-auto min-h-0 lg:max-w-3xl" title="Modo de utilização" description="Básico mostra só o essencial. Detalhado mostra tudo. Podes mudar quando quiseres; não apaga dados.">
+      <div role="radiogroup" aria-label="Modo de utilização" className="grid gap-2 sm:grid-cols-2" data-testid="ui-mode-settings">
         {UI_MODES.map((m) => (
           <label key={m} className={opcao} data-testid={`ui-mode-${m}`}>
             <input

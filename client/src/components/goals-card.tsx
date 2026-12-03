@@ -2,7 +2,7 @@ import { useState } from "react";
 import { DashboardSubgoals, formatGoalMoney } from "@/components/dashboard-subgoals";
 import { GoalPaceLine } from "@/components/insights";
 import { cn } from "@/lib/utils";
-import { featuredGoalId, goalChip } from "@shared/goals-view";
+import { goalChip } from "@shared/goals-view";
 import type { buildDashboardModel } from "@/lib/dashboard-model";
 
 type Goal = NonNullable<ReturnType<typeof buildDashboardModel>>["goals"][number];
@@ -46,48 +46,47 @@ function missingLine(g: Goal) {
 }
 
 /**
- * Cartão de Metas do Início: cada meta é um cartão pequeno com o anel de progresso; a escolhida (por defeito, a que mais
- * precisa de atenção) abre por baixo com o ritmo e as submetas, uma por cartão.
+ * Cartão de Metas do Início: cada meta é um cartão pequeno com o anel de progresso; nenhuma vem escolhida. Ao escolher
+ * uma, abre por baixo com o ritmo e as submetas; carregar outra vez na mesma fecha o detalhe.
  */
 export function GoalsCard({ goals }: { goals: Goal[] }) {
-  const featuredId = goals.length ? featuredGoalId(goals.map((g) => ({ id: g.parcel.id, status: g.paceInfo.status, pct: g.pct }))) : null;
   const [picked, setPicked] = useState<number | null>(null);
   if (goals.length === 0) {
     return <p className="py-6 text-center text-xs text-muted-foreground">Define uma meta em Parcelas e metas para acompanhar o progresso aqui.</p>;
   }
-  const selected = goals.find((g) => g.parcel.id === picked) ?? goals.find((g) => g.parcel.id === featuredId)!;
+  const selected = goals.find((g) => g.parcel.id === picked) ?? null;
   const pct = (g: Goal) => Math.round(g.pct * 100);
   const eta = (g: Goal) => (hasTarget(g) && !g.incomplete && g.missing > 0 && g.monthsLeft ? `${span(g.monthsLeft)} para chegar` : null);
 
   return (
     <div className="space-y-4">
-      <div role="group" aria-label="Metas" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div role="group" aria-label="Metas" className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3">
         {goals.map((g) => {
-          const on = g.parcel.id === selected.parcel.id;
+          const on = g.parcel.id === selected?.parcel.id;
           return (
             <button
-              key={g.parcel.id} type="button" aria-pressed={on} onClick={() => setPicked(g.parcel.id)}
+              key={g.parcel.id} type="button" aria-pressed={on} onClick={() => setPicked(on ? null : g.parcel.id)}
               className={cn(
                 "flex h-full min-w-0 items-center gap-3 rounded-2xl border p-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11",
                 on ? "border-primary bg-primary/5 ring-1 ring-primary/40" : "border-card-border bg-background/60",
               )}
               data-testid={`dashboard-goal-${g.parcel.id}`}
             >
-              <Ring pct={pct(g)} color={g.parcel.color} size={64} />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2 text-sm font-semibold"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: g.parcel.color }} aria-hidden /><span className="min-w-0 wrap-break-word">{g.parcel.name}</span></span>
-                <span className="tnum block text-xs text-muted-foreground">{amounts(g)}</span>
-                <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <Chip status={g.paceInfo.status} />
-                  {eta(g) && <span className="text-[11px] text-muted-foreground">{eta(g)}</span>}
-                </span>
-                {g.subs.length > 0 && <span className="mt-0.5 block text-[11px] text-muted-foreground">{g.subs.length} {g.subs.length === 1 ? "submeta" : "submetas"}</span>}
+              <Ring pct={pct(g)} color={g.parcel.color} size={60} />
+              <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="flex items-start gap-2 text-sm font-semibold leading-tight"><span className="mt-1 h-2 w-2 shrink-0 rounded-full" style={{ background: g.parcel.color }} aria-hidden /><span className="min-w-0 wrap-break-word">{g.parcel.name}</span></span>
+                <span className="tnum text-xs leading-snug text-muted-foreground">{amounts(g)}</span>
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1"><Chip status={g.paceInfo.status} />{g.subs.length > 0 && <span className="text-[11px] text-muted-foreground">{g.subs.length} {g.subs.length === 1 ? "submeta" : "submetas"}</span>}</span>
+                {eta(g) && <span className="text-[11px] leading-tight text-muted-foreground">{eta(g)}</span>}
               </span>
             </button>
           );
         })}
       </div>
 
+      {selected == null ? (
+        <p className="text-center text-xs text-muted-foreground" data-testid="goals-pick-hint">Escolhe uma meta para ver o ritmo e as submetas.</p>
+      ) : (
       <section aria-label={`Detalhe de ${selected.parcel.name}`} className="space-y-3 rounded-2xl border border-card-border bg-muted/20 p-4" data-testid={`dashboard-goal-detail-${selected.parcel.id}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex min-w-0 items-center gap-2 text-base font-semibold">
@@ -113,6 +112,7 @@ export function GoalsCard({ goals }: { goals: Goal[] }) {
           <p className="text-xs text-muted-foreground">Esta meta ainda não tem submetas.</p>
         )}
       </section>
+      )}
     </div>
   );
 }

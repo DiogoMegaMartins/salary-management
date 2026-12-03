@@ -97,32 +97,32 @@ export function ReconciliationPanel({
   return (
     <div className="space-y-3 rounded-lg border border-border bg-muted/20 p-3">
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Reconciliação do mês</p>
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="tnum rounded-md border border-border bg-card px-2.5 py-1.5">
+      <div className="grid grid-cols-1 gap-1.5 text-sm sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+        <span className="tnum flex justify-between gap-3 rounded-md border border-border bg-card px-2.5 py-1.5">
           Disponível <b>{fmtEur(rec.available)}</b>
         </span>
-        <span className="text-muted-foreground">−</span>
-        <span className="tnum rounded-md border border-border bg-card px-2.5 py-1.5">
+        <span className="hidden text-muted-foreground sm:inline">−</span>
+        <span className="tnum flex justify-between gap-3 rounded-md border border-border bg-card px-2.5 py-1.5">
           Despesas <b>{fmtEur(rec.despesas)}</b>
         </span>
-        <span className="text-muted-foreground">−</span>
-        <span className="tnum rounded-md border border-border bg-card px-2.5 py-1.5">
+        <span className="hidden text-muted-foreground sm:inline">−</span>
+        <span className="tnum flex justify-between gap-3 rounded-md border border-border bg-card px-2.5 py-1.5">
           Alocações <b>{fmtEur(rec.alocacoes)}</b>
         </span>
         {carryIn > 0 && (
-          <span className="tnum rounded-md border border-border bg-card px-2.5 py-1.5" data-testid="badge-carry-in">
+          <span className="tnum flex justify-between gap-3 rounded-md border border-border bg-card px-2.5 py-1.5" data-testid="badge-carry-in">
             Transporte <b>+{fmtEur(carryIn)}</b>
           </span>
         )}
         {isClosedMonth && (
           <Badge variant="outline" data-testid="badge-month-closed">Mês fechado: reabre em Fecho e planeamento para alterar</Badge>
         )}
-        <span className="text-muted-foreground">=</span>
-        <Badge className={chipClass} data-testid="badge-por-alocar">
+        <span className="hidden text-muted-foreground sm:inline">=</span>
+        <Badge className={`${chipClass} w-fit`} data-testid="badge-por-alocar">
           <span className="tnum">Por alocar {fmtEur(rec.porAlocar)}</span>
         </Badge>
         {showSuggestButton && !suggestion && (
-          <Button size="sm" variant="outline" className="h-8 text-xs" onClick={computeSuggestion} data-testid="button-suggest-surplus">
+          <Button size="sm" variant="outline" className="h-8 w-full text-xs sm:w-auto" onClick={computeSuggestion} data-testid="button-suggest-surplus">
             Sugerir distribuição do excedente
           </Button>
         )}

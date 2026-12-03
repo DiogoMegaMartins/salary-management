@@ -43,6 +43,7 @@ export default function DataPage() {
   const save = useSave();
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
+  const [showFormulas, setShowFormulas] = useState(false);
   const [pending, setPending] = useState<any | null>(null);
   const [preview, setPreview] = useState<any | null>(null);
   const [previewError, setPreviewError] = useState("");
@@ -236,7 +237,13 @@ export default function DataPage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="Fórmulas usadas" description="Para que saibas exatamente o que a aplicação calcula" className="xl:col-span-2">
+        <SectionCard
+          title="Fórmulas usadas"
+          description="Para que saibas exatamente o que a aplicação calcula"
+          className="h-auto min-h-0 xl:col-span-2"
+          actions={<Button size="sm" variant="outline" aria-expanded={showFormulas} aria-controls="formulas-panel" onClick={() => setShowFormulas((v) => !v)} data-testid="button-toggle-formulas">{showFormulas ? "Esconder fórmulas" : "Mostrar fórmulas"}</Button>}
+        >
+          <div id="formulas-panel" hidden={!showFormulas}>
           <div className="space-y-2 font-mono text-xs leading-relaxed text-muted-foreground">
             <p>bruto = base + extraordinária + outros(IRS+SS) + outros(IRS) + isentos</p>
             <p>
@@ -257,6 +264,8 @@ export default function DataPage() {
             </span>{" "}
             em alocações de valor fixo, em {data.months.length} meses e {data.parcels.length} parcelas.
           </p>
+          </div>
+          {!showFormulas && <p className="text-sm text-muted-foreground">As fórmulas estão escondidas.</p>}
         </SectionCard>
 
         </div></TabsContent>
