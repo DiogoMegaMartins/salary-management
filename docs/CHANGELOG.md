@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.49.0 | 2026-12-03
+
+O assistente passa a perguntar e a confirmar no idioma escolhido.
+
+- **Fluxos do assistente** (`client/src/components/assistant/flows.ts`): perguntas, botões, linhas de confirmação, avisos e erros usam o dicionário (chaves `flows.*`), em português e inglês.
+- **Datas escritas à mão**: «today» e «yesterday» também se percebem, além de «hoje» e «ontem».
+- **Frase com IA**: o pedido ao serviço diz que a frase pode estar em português ou inglês.
+- Testes novos: datas em inglês e o assistente em inglês na interface.
+
 ## 1.48.0 | 2026-12-03
 
 Histórico de alterações e textos guardados passam a traduzir-se ao mostrar.

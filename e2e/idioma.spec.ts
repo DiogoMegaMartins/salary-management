@@ -138,3 +138,22 @@ test("idioma: o histórico de alterações traduz-se ao mostrar (e fica gravado 
     await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
   }
 });
+
+test("idioma: o assistente pergunta e confirma em inglês", async ({ page, request }) => {
+  try {
+    await entrar(page);
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "en" } });
+    await page.goto("/#/");
+    await page.reload();
+    await expect(page.getByTestId("text-page-title")).toHaveText("Home");
+    await page.getByTestId("assistant-fab").click();
+    await expect(page.getByTestId("assistant-chat")).toContainText("Hi! What do you want to do?");
+    await page.getByTestId("assistant-choice-despesa").click();
+    await expect(page.getByTestId("assistant-chat")).toContainText("How much was it?");
+    await page.getByTestId("assistant-input").fill("abc");
+    await page.getByTestId("assistant-send").click();
+    await expect(page.getByTestId("assistant-error")).toContainText("I did not understand the amount");
+  } finally {
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
+  }
+});

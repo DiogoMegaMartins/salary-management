@@ -67,3 +67,8 @@ test("registar: data por defeito é hoje se o mês existe, senão o fim do últi
   assert.equal(defaultRegisterDate(meses.slice(0, 1), "2026-11-25"), "2026-11-25"); // só fechados: hoje, e o diálogo explica
   assert.equal(defaultRegisterDate([], "2026-11-25"), "2026-11-25");
 });
+
+test("datas: 'today' e 'yesterday' também se percebem (assistente em inglês)", () => {
+  assert.equal(parseDate("Today", "2026-11-23"), "2026-11-23");
+  assert.equal(parseDate("yesterday", "2026-11-23"), "2026-11-22");
+});
