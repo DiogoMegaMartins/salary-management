@@ -188,12 +188,17 @@ jobs:
           # na main o job do telemóvel não existe (as partes já o incluem)
           [ "$TELEMOVEL" = "success" ] || [ "$TELEMOVEL" = "skipped" ] || exit 1
   # O servidor Node (Express) também é suportado (correr em local, Docker): só se testa na main, depois do merge.
-  e2e-node:
-    name: e2e-node
+  # Divide-se em 4 partes ao mesmo tempo, como a interface do Worker (antes era um único job de cerca de 15 minutos).
+  e2e-node-parte:
+    name: e2e-node (parte ${{ matrix.shard }}/4)
     needs: [changes, build]
     if: github.ref == 'refs/heads/main' && needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -205,25 +210,42 @@ jobs:
         with:
           name: dist
           path: dist
-      - run: npx playwright test
+      - run: npx playwright test --shard=${{ matrix.shard }}/4
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report-node
+          name: playwright-report-node-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           retention-days: 7
-  # Deploy automático (opcional): dispara o workflow "Deploy (Cloudflare)" depois do merge, só se tudo passou e
+  # Junta as partes numa única verificação chamada "e2e-node".
+  e2e-node:
+    name: e2e-node
+    needs: [changes, e2e-node-parte]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Resultado do servidor Node
+        env:
+          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+          PARTES: ${{ needs.e2e-node-parte.result }}
+        run: |
+          echo "partes=$PARTES docs_only=$DOCS_ONLY"
+          # fora da main ou só documentação: as partes não correm e não há nada a verificar
+          [ "$PARTES" = "success" ] || [ "$PARTES" = "skipped" ] || exit 1
+  # Deploy automático (opcional): dispara o workflow "Deploy (Cloudflare)" depois do merge, só se o essencial passou
+  # (tipos, testes, compilação e interface do Worker, que é o que vai para produção; o e2e-node não bloqueia) e
   # se existir a variável de repositório AUTO_DEPLOY = true. Sem a variável, este job fica "skipped" e nada é
   # disparado. O deploy espera pela aprovação do ambiente "production" (Required reviewers).
   auto-deploy:
     name: auto-deploy
-    needs: [check, test, build, e2e, e2e-node]
+    needs: [check, test, build, e2e]
     if: >-
       github.ref == 'refs/heads/main' && vars.AUTO_DEPLOY == 'true' &&
       needs.check.result == 'success' && needs.test.result == 'success' && needs.build.result == 'success' &&
-      needs.e2e.result == 'success' && needs.e2e-node.result == 'success'
+      needs.e2e.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
