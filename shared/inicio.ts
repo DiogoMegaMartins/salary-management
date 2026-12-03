@@ -1,3 +1,4 @@
+import { tr } from "./i18n/core";
 /**
  * Regras puras do Início: "Valor disponível" = gastos mensais planeados (parcelas do tipo "gastos" do mês)
  * menos as despesas registadas. Contam as despesas sem parcela e as ligadas a parcelas de gastos; as ligadas a
@@ -61,7 +62,7 @@ export function defaultExpenseParcel(parcels: { id: number; kind: string; archiv
 
 /** Título do número principal: muda quando já se gastou mais do que o planeado. */
 export function inicioLabel(state: InicioState): string {
-  return state === "excedido" ? "Gasto acima do planeado" : "Valor disponível";
+  return state === "excedido" ? tr("inicio.gasto_acima") : tr("inicio.valor_disponivel");
 }
 
 /** Quanto se pode gastar por dia até ao fim do mês (hoje conta). Sem valor se não há saldo ou não é o mês de hoje. */

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { tr } from "@/i18n/core";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,27 +61,27 @@ export function ValuationsCard({ d, base }: { d: Derived; base: Record<number, n
 
   return (
     <SectionCard
-      title="Valor atual e rentabilidade"
-      description="Escreve quanto vale cada parcela numa data; a app compara com o que lá puseste"
+      title={tr("valuations.valor_atual_e_rentabilidade")}
+      description={tr("valuations.escreve_quanto_vale_cada_parcela_numa_")}
       actions={
         <Button size="sm" onClick={() => open()} disabled={rows.length === 0} data-testid="button-add-valuation">
-          <Plus className="mr-1 h-3.5 w-3.5" />Registar valor
+          <Plus className="mr-1 h-3.5 w-3.5" />{tr("valuations.registar_valor")}
         </Button>
       }
     >
       {confirmDialog}
       {rows.length === 0 ? (
-        <p className="py-6 text-center text-xs text-muted-foreground">Não há parcelas de poupança ou investimento.</p>
+        <p className="py-6 text-center text-xs text-muted-foreground">{tr("valuations.nao_ha_parcelas_de_poupanca_ou_investi")}</p>
       ) : (
         <div className="space-y-4">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-left text-sm" data-testid="valuations-table">
               <thead>
                 <tr className="border-b border-border text-xs text-muted-foreground">
-                  <th className="py-2 pr-3 font-medium">Parcela</th>
-                  <th className="px-3 py-2 text-right font-medium">Posto</th>
-                  <th className="px-3 py-2 text-right font-medium">Valor</th>
-                  <th className="px-3 py-2 text-right font-medium">Ganho ou perda</th>
+                  <th className="py-2 pr-3 font-medium">{tr("dashboard.parcela")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{tr("valuations.posto")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{tr("transactions_panel.valor")}</th>
+                  <th className="px-3 py-2 text-right font-medium">{tr("valuations.ganho_ou_perda")}</th>
                   <th className="py-2 pl-3 text-right font-medium">%</th>
                 </tr>
               </thead>
@@ -98,11 +99,11 @@ export function ValuationsCard({ d, base }: { d: Derived; base: Record<number, n
                       {ret.latest ? (
                         <>
                           {fmtEur(ret.latest.value)}
-                          <span className="block text-[11px] text-muted-foreground">em {ret.latest.date.split("-").reverse().join("/")}</span>
+                          <span className="block text-[11px] text-muted-foreground">{tr("valuations.em_data", { data: ret.latest.date.split("-").reverse().join("/") })}</span>
                         </>
                       ) : (
                         <button type="button" className="text-xs text-primary underline-offset-2 hover:underline" onClick={() => open(parcel.id)}>
-                          Registar valor
+                          {tr("valuations.registar_valor")}
                         </button>
                       )}
                     </td>
@@ -114,7 +115,7 @@ export function ValuationsCard({ d, base }: { d: Derived; base: Record<number, n
               {hasAny && (
                 <tfoot>
                   <tr className="border-t border-border text-xs font-medium" data-testid="valuations-total">
-                    <td className="py-2 pr-3">Total das parcelas com valor</td>
+                    <td className="py-2 pr-3">{tr("valuations.total_das_parcelas_com_valor")}</td>
                     <td className="tnum px-3 py-2 text-right text-muted-foreground">{fmtEur(totals.contributed)}</td>
                     <td className="tnum px-3 py-2 text-right">{fmtEur(totals.value)}</td>
                     <td className={cn("tnum px-3 py-2 text-right", gainTone(totalGain))}>{gainText(totalGain)}</td>
@@ -125,12 +126,12 @@ export function ValuationsCard({ d, base }: { d: Derived; base: Record<number, n
             </table>
           </div>
           <p className="text-xs text-muted-foreground">
-            “Posto” é o saldo de partida mais as alocações até ao mês do último valor registado. O ganho não conta o tempo (não é uma rentabilidade anualizada).
+            {tr("valuations.posto_e_o_saldo_de_partida_mais_as_alo")}
           </p>
 
           {history.length > 0 && (
             <div data-testid="valuations-history">
-              <h3 className="mb-1 text-xs font-semibold text-muted-foreground">Valores registados</h3>
+              <h3 className="mb-1 text-xs font-semibold text-muted-foreground">{tr("valuations.valores_registados")}</h3>
               <ul className="divide-y divide-border/60 text-sm">
                 {history.map((v) => (
                   <li key={v.id} className="flex items-center gap-2 py-1.5" data-testid={`valuation-${v.id}`}>
@@ -141,10 +142,10 @@ export function ValuationsCard({ d, base }: { d: Derived; base: Record<number, n
                       variant="ghost"
                       size="icon"
                       className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                      aria-label={`Remover o valor de ${parcelName(v.parcelId)} em ${v.date}`}
+                      aria-label={tr("valuations.remover_o_valor_de_v1_em_date", { v1: parcelName(v.parcelId), date: v.date })}
                       data-testid={`button-delete-valuation-${v.id}`}
                       onClick={() =>
-                        ask(`Remover o valor de ${fmtEur(v.value)} (${parcelName(v.parcelId)}, ${v.date})?`).then(
+                        ask(tr("valuations.remover_o_valor_de_v1_v2_date", { v1: fmtEur(v.value), v2: parcelName(v.parcelId), date: v.date })).then(
                           (ok) =>
                             ok &&
                             save.deleteValuation.mutate(v.id, {
@@ -206,14 +207,14 @@ export function ValuationDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm" data-testid="dialog-valuation">
         <DialogHeader>
-          <DialogTitle>Registar valor de mercado</DialogTitle>
-          <DialogDescription>Quanto vale a parcela nesta data, por exemplo o saldo que vês na corretora. Não muda o acumulado: mostra o ganho ou a perda.</DialogDescription>
+          <DialogTitle>{tr("valuations.registar_valor_de_mercado")}</DialogTitle>
+          <DialogDescription>{tr("valuations.quanto_vale_a_parcela_nesta_data_por_e")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Parcela</Label>
+            <Label className="text-xs text-muted-foreground">{tr("dashboard.parcela")}</Label>
             <Select value={chosen} onValueChange={setChosen}>
-              <SelectTrigger aria-label="Parcela" className="h-9 text-sm" data-testid="select-valuation-parcel"><SelectValue placeholder="Escolher parcela" /></SelectTrigger>
+              <SelectTrigger aria-label={tr("dashboard.parcela")} className="h-9 text-sm" data-testid="select-valuation-parcel"><SelectValue placeholder={tr("valuations.escolher_parcela")} /></SelectTrigger>
               <SelectContent>
                 {parcels.map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
               </SelectContent>
@@ -221,11 +222,11 @@ export function ValuationDialog({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="valuation-date" className="text-xs text-muted-foreground">Data</Label>
+              <Label htmlFor="valuation-date" className="text-xs text-muted-foreground">{tr("transactions_panel.data")}</Label>
               <Input id="valuation-date" type="date" value={date} max={localToday()} onChange={(e) => setDate(e.target.value)} className="h-9 text-sm" data-testid="input-valuation-date" />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="valuation-value" className="text-xs text-muted-foreground">Valor (€)</Label>
+              <Label htmlFor="valuation-value" className="text-xs text-muted-foreground">{tr("register_expense.valor")}</Label>
               <Input
                 id="valuation-value"
                 inputMode="decimal"
@@ -237,12 +238,12 @@ export function ValuationDialog({
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="valuation-note" className="text-xs text-muted-foreground">Nota</Label>
-            <Input id="valuation-note" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="Opcional" className="h-9 text-sm" />
+            <Label htmlFor="valuation-note" className="text-xs text-muted-foreground">{tr("reconciliation_panel.nota")}</Label>
+            <Input id="valuation-note" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder={tr("reconciliation_panel.opcional")} className="h-9 text-sm" />
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{tr("platform_distribution.cancelar")}</Button>
           <Button
             disabled={!valid || save.createValuation.isPending}
             data-testid="button-save-valuation"
@@ -250,13 +251,13 @@ export function ValuationDialog({
               save.createValuation.mutate(
                 { parcelId: Number(chosen), date, value: parsed!, note: note.trim() || undefined },
                 {
-                  onSuccess: () => { onOpenChange(false); toast({ title: "Valor registado" }); },
-                  onError: (e) => toast({ title: "Não foi possível registar", description: errMsg(e), variant: "destructive" }),
+                  onSuccess: () => { onOpenChange(false); toast({ title: tr("valuations.valor_registado") }); },
+                  onError: (e) => toast({ title: tr("valuations.nao_foi_possivel_registar"), description: errMsg(e), variant: "destructive" }),
                 },
               )
             }
           >
-            Guardar
+            {tr("reconciliation_panel.guardar")}
           </Button>
         </DialogFooter>
       </DialogContent>

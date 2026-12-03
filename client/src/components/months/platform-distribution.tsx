@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { tr } from "@/i18n/core";
 import { Plus, Scale, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -54,7 +55,7 @@ export function PlatformDistribution({
   const usable = (current: number) => platforms.filter((x) => (!x.archived || x.id === current) && (x.id === current || !lines.some((l) => l.platformId === x.id)));
   const addLine = () => {
     const free = platforms.find((x) => !x.archived && !lines.some((l) => l.platformId === x.id));
-    if (!free) { toast({ title: "Sem plataformas disponíveis", description: "Cria plataformas em Organizar › Plataformas ou arquiva menos.", variant: "destructive" }); return; }
+    if (!free) { toast({ title: tr("platform_distribution.sem_plataformas_disponiveis"), description: tr("platform_distribution.cria_plataformas_em_organizar_platafor"), variant: "destructive" }); return; }
     setLines([...lines, { platformId: free.id, mode, value: 0 }]);
   };
   const patchLine = (i: number, patch: Partial<DistLine>) => setLines(lines.map((l, k) => (k === i ? { ...l, ...patch } : l)));
@@ -73,16 +74,16 @@ export function PlatformDistribution({
     save.setDistribution.mutate({ monthId, parcelId, lines }, {
       onSuccess: () => {
         if (after) { setTimeout(after, 80); return; } // guardou para poder abrir os ativos: a janela fica aberta
-        toast({ title: lines.length ? "Detalhe guardado" : "Detalhe removido", description: "Planeamento apenas: saldos e movimentos não foram alterados." });
+        toast({ title: lines.length ? tr("platform_distribution.detalhe_guardado") : "Detalhe removido", description: tr("platform_distribution.planeamento_apenas_saldos_e_movimentos") });
         setOpen(false);
       },
-      onError: (e) => toast({ title: "Não foi possível guardar", description: errMsg(e), variant: "destructive" }),
+      onError: (e) => toast({ title: tr("platform_distribution.nao_foi_possivel_guardar"), description: errMsg(e), variant: "destructive" }),
     });
   };
   // os ativos dependem do montante guardado de cada plataforma: se a linha mudou, guarda primeiro e só depois abre
   const sameAsSaved = (l: DistLine) => savedLines.some((s) => s.platformId === l.platformId && s.mode === l.mode && Math.abs(s.value - l.value) < 0.005) && savedLines.length === lines.length;
   const withAssets = (l: DistLine) => (go: () => void) => {
-    if (!r.ok) { toast({ title: "Corrige o detalhe primeiro", description: r.error, variant: "destructive" }); return; }
+    if (!r.ok) { toast({ title: tr("platform_distribution.corrige_o_detalhe_primeiro"), description: r.error, variant: "destructive" }); return; }
     if (sameAsSaved(l)) go(); else submit(go);
   };
 
@@ -97,18 +98,18 @@ export function PlatformDistribution({
       <div className="space-y-2" data-testid={`detail-${parcelId}`}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <Button variant="ghost" size="sm" className="h-8 gap-1 px-2 text-xs font-semibold text-primary" onClick={begin} disabled={allocationId == null}
-            title={allocationId == null ? "Guarda a divisão do mês primeiro" : undefined} data-testid={`button-distribute-${parcelId}`}>
-            {saved.length ? `Detalhe por plataforma (${saved.length})` : "＋ Detalhar por plataforma"}
+            title={allocationId == null ? tr("platform_distribution.guarda_a_divisao_do_mes_primeiro") : undefined} data-testid={`button-distribute-${parcelId}`}>
+            {saved.length ? tr("platform_distribution.detalhe_por_plataforma_length", { length: saved.length }) : tr("platform_distribution.detalhar_por_plataforma")}
           </Button>
           {saved.length > 0 && savedResult.ok && (
             <span className="text-xs text-muted-foreground" data-testid={`detail-status-${parcelId}`}>
               {saved.map((l) => nameOf(l.platformId)).join(" · ")}
               {savedResult.remainingCents > 0
-                ? <> · <span className="font-medium text-warning">Por detalhar {fmtEur(savedResult.remainingCents / 100)}</span></>
-                : <> · <span className="font-medium text-success">✔ Detalhe completo</span></>}
+                ? <> · <span className="font-medium text-warning">{tr("platform_distribution.por_detalhar", { valor: fmtEur(savedResult.remainingCents / 100) })}</span></>
+                : <> · <span className="font-medium text-success">{tr("platform_distribution.detalhe_completo")}</span></>}
             </span>
           )}
-          {saved.length > 0 && !savedResult.ok && <span className="text-xs font-medium text-destructive" role="alert">Excede o total da parcela: corrige o detalhe.</span>}
+          {saved.length > 0 && !savedResult.ok && <span className="text-xs font-medium text-destructive" role="alert">{tr("platform_distribution.excede_o_total_da_parcela_corrige_o_de")}</span>}
         </div>
         {saved.length > 0 && savedResult.ok && (
           <>
@@ -134,8 +135,8 @@ export function PlatformDistribution({
           style={{ width: "min(62rem, calc(100dvw - 1rem))", maxWidth: "calc(100dvw - 1rem)", maxHeight: "calc(100dvh - 1rem)", overflow: "hidden" }}
         >
           <DialogHeader className="space-y-1 border-b border-border p-5 pr-14 text-left">
-            <DialogTitle>Detalhar {parcelName ?? "parcela"} · {fmtEur(total)}</DialogTitle>
-            <DialogDescription>Por plataforma e, dentro de cada uma, por ativo. É planeamento: não cria movimentos nem altera saldos.</DialogDescription>
+            <DialogTitle>{tr("platform_distribution.detalhar_titulo", { parcela: parcelName ?? tr("platform_distribution.parcela_generica"), total: fmtEur(total) })}</DialogTitle>
+            <DialogDescription>{tr("platform_distribution.por_plataforma_e_dentro_de_cada_uma_po")}</DialogDescription>
           </DialogHeader>
 
           <div className="min-h-0 flex-1 overflow-y-auto p-5">
@@ -147,19 +148,19 @@ export function PlatformDistribution({
                 </div>
                 <div className="md:hidden"><SplitBar parts={lines.map((l, i) => ({ cents: r.ok ? r.amountsCents[i] ?? 0 : 0, color: colorOf(i), label: nameOf(l.platformId) }))} total={total} /></div>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm md:flex-col md:items-center md:gap-0.5">
-                  <span>Distribuído <b className="tnum">{fmtEur(r.distributedCents / 100)}</b></span>
-                  <span>Restante <b className={`tnum ${r.remainingCents < 0 ? "text-destructive" : r.remainingCents === 0 && lines.length > 0 ? "text-success" : ""}`}>{fmtEur(r.remainingCents / 100)}</b></span>
-                  {mode === "percentagem" && lines.length > 0 && <span className="text-xs text-muted-foreground">{r.percentSum.toFixed(2)} % distribuído</span>}
+                  <span>{tr("platform_distribution.distribuido")} <b className="tnum">{fmtEur(r.distributedCents / 100)}</b></span>
+                  <span>{tr("division_glance.restante")} <b className={`tnum ${r.remainingCents < 0 ? "text-destructive" : r.remainingCents === 0 && lines.length > 0 ? "text-success" : ""}`}>{fmtEur(r.remainingCents / 100)}</b></span>
+                  {mode === "percentagem" && lines.length > 0 && <span className="text-xs text-muted-foreground">{tr("platform_distribution.percent_distribuido", { valor: r.percentSum.toFixed(2) })}</span>}
                 </div>
                 {!r.ok && <p className="text-center text-xs font-medium text-destructive" role="alert" data-testid={`error-dist-${parcelId}`}>{r.error}</p>}
-                <div className="flex overflow-hidden rounded-md border text-xs" role="radiogroup" aria-label="Repartir por" data-testid={`select-dist-mode-${parcelId}`}>
+                <div className="flex overflow-hidden rounded-md border text-xs" role="radiogroup" aria-label={tr("platform_distribution.repartir_por")} data-testid={`select-dist-mode-${parcelId}`}>
                   {([["fixo", "Valor (€)"], ["percentagem", "Percentagem"]] as const).map(([m, label]) => (
                     <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => switchMode(m)} data-testid={`mode-dist-${parcelId}-${m}`}
                       className={`min-h-9 flex-1 px-2.5 pointer-coarse:min-h-11 ${mode === m ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted"}`}>{label}</button>
                   ))}
                 </div>
                 <Button variant="outline" size="sm" className="min-h-9 gap-1.5" onClick={equalise} disabled={lines.length < 2} data-testid={`button-equalise-${parcelId}`}>
-                  <Scale className="h-4 w-4" aria-hidden />Dividir igualmente
+                  <Scale className="h-4 w-4" aria-hidden />{tr("platform_distribution.dividir_igualmente")}
                 </Button>
               </div>
 
@@ -167,7 +168,7 @@ export function PlatformDistribution({
               <div className="min-w-0 flex-1 space-y-2.5">
                 {lines.length === 0 && (
                   <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-                    Sem plataformas: o valor fica integralmente na parcela. Carrega em «Adicionar plataforma» para o repartir.
+                    {tr("platform_distribution.sem_plataformas_o_valor_fica_integralm")}
                   </p>
                 )}
                 {lines.map((l, i) => {
@@ -178,32 +179,32 @@ export function PlatformDistribution({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: colorOf(i) }} aria-hidden />
                         <Select value={String(l.platformId)} onValueChange={(v) => patchLine(i, { platformId: Number(v) })}>
-                          <SelectTrigger className="h-10 min-w-0 flex-1 basis-40 text-sm" aria-label="Plataforma" data-testid={`select-dist-platform-${parcelId}-${i}`}><SelectValue /></SelectTrigger>
+                          <SelectTrigger className="h-10 min-w-0 flex-1 basis-40 text-sm" aria-label={tr("platform_distribution.plataforma")} data-testid={`select-dist-platform-${parcelId}-${i}`}><SelectValue /></SelectTrigger>
                           <SelectContent>
                             {usable(l.platformId).map((x) => <SelectItem key={x.id} value={String(x.id)}>{x.name}{x.archived ? " (arquivada)" : ""}</SelectItem>)}
                           </SelectContent>
                         </Select>
-                        <NumberInput value={l.value} onCommit={(v) => patchLine(i, { value: v })} label={`${mode === "fixo" ? "Valor em euros" : "Percentagem"} de ${nameOf(l.platformId)}`} className="h-10 w-24 text-sm" testId={`input-dist-value-${parcelId}-${i}`} />
+                        <NumberInput value={l.value} onCommit={(v) => patchLine(i, { value: v })} label={`${mode === "fixo" ? tr("platform_distribution.valor_em_euros") : tr("platform_distribution.percentagem")} de ${nameOf(l.platformId)}`} className="h-10 w-24 text-sm" testId={`input-dist-value-${parcelId}-${i}`} />
                         <span className="w-4 text-sm text-muted-foreground">{mode === "fixo" ? "€" : "%"}</span>
                         {allocationId != null && (
                           <AssetsEditor
                             monthId={monthId} parcelId={parcelId} allocationId={allocationId} platformId={l.platformId} platformName={nameOf(l.platformId)}
                             amount={savedIdx >= 0 && savedResult.ok ? (savedResult.amountsCents[savedIdx] ?? 0) / 100 : amount}
-                            disabledReason={amount <= 0 ? "Indica primeiro um valor para esta plataforma" : null}
+                            disabledReason={amount <= 0 ? tr("platform_distribution.indica_primeiro_um_valor_para_esta_pla") : null}
                             beforeOpen={withAssets(l)}
                           />
                         )}
-                        <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-muted-foreground hover:text-destructive" aria-label={`Remover ${nameOf(l.platformId)}`} onClick={() => setLines(lines.filter((_, k) => k !== i))}>
+                        <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-muted-foreground hover:text-destructive" aria-label={tr("platform_distribution.remover_v1", { v1: nameOf(l.platformId) })} onClick={() => setLines(lines.filter((_, k) => k !== i))}>
                           <Trash2 className="h-4 w-4" aria-hidden />
                         </Button>
                       </div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                        <div className="min-w-[10rem] flex-1 basis-full sm:basis-0"><Slider value={l.value} scale={mode === "fixo" ? total : 100} limit={l.value + Math.max(0, remainingUnits)} step={sliderStep} onChange={(v) => patchLine(i, { value: Math.round(v * 100) / 100 })} label={`Cursor de ${nameOf(l.platformId)}`} color={colorOf(i)} /></div>
+                        <div className="min-w-[10rem] flex-1 basis-full sm:basis-0"><Slider value={l.value} scale={mode === "fixo" ? total : 100} limit={l.value + Math.max(0, remainingUnits)} step={sliderStep} onChange={(v) => patchLine(i, { value: Math.round(v * 100) / 100 })} label={tr("platform_distribution.cursor_de_v1", { v1: nameOf(l.platformId) })} color={colorOf(i)} /></div>
                         <span className="tnum ml-auto text-xs text-muted-foreground sm:w-36 sm:shrink-0 sm:text-right">
                           {mode === "percentagem" ? fmtEur(amount) : `${pctOf(r.amountsCents[i] ?? 0).toFixed(1)} % da parcela`}
                         </span>
                         {r.remainingCents > 0 && (
-                          <button type="button" onClick={() => fillRest(i)} className="shrink-0 text-xs font-medium text-primary hover:underline" title="Põe nesta plataforma o que falta distribuir">+ restante</button>
+                          <button type="button" onClick={() => fillRest(i)} className="shrink-0 text-xs font-medium text-primary hover:underline" title={tr("platform_distribution.poe_nesta_plataforma_o_que_falta_distr")}>{tr("platform_distribution.restante")}</button>
                         )}
                       </div>
                     </section>
@@ -214,10 +215,10 @@ export function PlatformDistribution({
           </div>
 
           <DialogFooter className="flex-row flex-wrap items-center gap-2 border-t border-border bg-background p-4 sm:space-x-0">
-            <Button variant="outline" className="min-h-10 gap-1.5" onClick={addLine} data-testid={`button-add-dist-line-${parcelId}`}><Plus className="h-4 w-4" aria-hidden />Adicionar plataforma</Button>
+            <Button variant="outline" className="min-h-10 gap-1.5" onClick={addLine} data-testid={`button-add-dist-line-${parcelId}`}><Plus className="h-4 w-4" aria-hidden />{tr("platform_distribution.adicionar_plataforma")}</Button>
             <span className="flex-1" />
-            <Button variant="ghost" className="min-h-10" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button className="min-h-10" disabled={!r.ok || save.setDistribution.isPending} onClick={() => submit()} data-testid={`button-save-dist-${parcelId}`}>Guardar detalhe</Button>
+            <Button variant="ghost" className="min-h-10" onClick={() => setOpen(false)}>{tr("platform_distribution.cancelar")}</Button>
+            <Button className="min-h-10" disabled={!r.ok || save.setDistribution.isPending} onClick={() => submit()} data-testid={`button-save-dist-${parcelId}`}>{tr("platform_distribution.guardar_detalhe")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

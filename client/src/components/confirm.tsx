@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from "react";
+import { tr } from "@/i18n/core";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -32,8 +33,8 @@ export function useConfirm(): { ask: (title: string, description?: string) => Pr
           {state?.description && <AlertDialogDescription>{state.description}</AlertDialogDescription>}
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel data-testid="button-confirm-cancel">Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={() => close(true)} data-testid="button-confirm-ok">Confirmar</AlertDialogAction>
+          <AlertDialogCancel data-testid="button-confirm-cancel">{tr("platform_distribution.cancelar")}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => close(true)} data-testid="button-confirm-ok">{tr("confirm.confirmar")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

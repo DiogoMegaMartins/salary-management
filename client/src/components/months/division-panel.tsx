@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { tr } from "@/i18n/core";
 import { Minus, Plus, Save, Wand2, Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,26 +65,26 @@ export function DivisionPanel({ month }: { month: Month }) {
         await save.allocation.mutateAsync({ monthId: month.id, parcelId: c.id, mode: "fixo", value: c.amount });
       }
       setLeftoverOpen(false);
-      toast({ title: "Divisão atualizada", description: `${fmtEur(remaining)} distribuídos.` });
+      toast({ title: tr("division_panel.divisao_atualizada"), description: tr("division_panel.v1_distribuidos", { v1: fmtEur(remaining) }) });
     } catch (e) {
-      toast({ title: "Não foi possível distribuir", description: errMsg(e), variant: "destructive" });
+      toast({ title: tr("division_panel.nao_foi_possivel_distribuir"), description: errMsg(e), variant: "destructive" });
     }
   };
 
   const hasData = allocations.some((a) => a.value !== 0);
   const applyModel = async () => {
-    if (hasData && !(await ask("Aplicar o modelo a este mês?", "Substitui a divisão atual das parcelas que têm modelo (valor, se entram, plataformas e ativos). As outras ficam como estão."))) return;
+    if (hasData && !(await ask(tr("division_panel.aplicar_o_modelo_a_este_mes"), tr("division_panel.substitui_a_divisao_atual_das_parcelas")))) return;
     save.applyRules.mutate(month.id, {
       onSuccess: (res: any) => {
         const sem: number[] = res?.modelo?.semDetalhe ?? [];
         toast({
-          title: "Modelo aplicado",
+          title: tr("division_panel.modelo_aplicado"),
           description: sem.length
-            ? `Sem detalhe por plataforma (não cabia no valor do mês): ${sem.map((id) => parcels.find((p) => p.id === id)?.name ?? "").filter(Boolean).join(", ")}.`
-            : "A divisão deste mês passou a seguir o modelo das parcelas.",
+            ? tr("division_panel.sem_detalhe_por_plataforma_nao_cabia_n", { v1: sem.map((id) => parcels.find((p) => p.id === id)?.name ?? "").filter(Boolean).join(", ") })
+            : tr("division_panel.a_divisao_deste_mes_passou_a_seguir_o_"),
         });
       },
-      onError: (e) => toast({ title: "Não foi possível aplicar o modelo", description: errMsg(e), variant: "destructive" }),
+      onError: (e) => toast({ title: tr("division_panel.nao_foi_possivel_aplicar_o_modelo"), description: errMsg(e), variant: "destructive" }),
     });
   };
 
@@ -92,24 +93,24 @@ export function DivisionPanel({ month }: { month: Month }) {
     <div className="space-y-4" data-testid="division-panel">
       {/* visão de relance */}
       <section
-        aria-label="Resumo da divisão"
+        aria-label={tr("division_panel.resumo_da_divisao")}
         className={`space-y-4 rounded-2xl border p-4 sm:p-5 ${status === "completo" ? "border-primary/30 bg-primary/5" : status === "excede" ? "border-destructive/30 bg-destructive/5" : "border-card-border bg-card"}`}
         data-testid="division-summary"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between">
           <div>
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Disponível este mês</p>
+            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{tr("division_panel.disponivel_este_mes")}</p>
             <p className="tnum text-2xl font-semibold" data-testid="division-available">{fmtEur(total)}</p>
-            {carry > 0 && <p className="text-xs text-muted-foreground" data-testid="division-carry">Inclui {fmtEur(carry)} transportados do mês anterior (não são rendimento).</p>}
+            {carry > 0 && <p className="text-xs text-muted-foreground" data-testid="division-carry">{tr("division_panel.inclui_transportado", { valor: fmtEur(carry) })}</p>}
           </div>
           <div className="sm:text-right" role="status" aria-live="polite" data-testid="division-status">
-            {status === "completo" && <p className="text-sm font-medium text-success">✔ Tudo distribuído</p>}
-            {status === "livre" && <p className="text-sm font-medium">Por distribuir <span className="tnum text-warning">{fmtEur(remaining)}</span></p>}
-            {status === "excede" && <p className="text-sm font-medium text-destructive">Excede em <span className="tnum">{fmtEur(-remaining)}</span></p>}
-            <p className="text-xs text-muted-foreground">Alocado <span className="tnum">{fmtEur(allocated)}</span> · Restante <span className="tnum" data-testid="badge-remaining">{fmtEur(remaining)}</span></p>
+            {status === "completo" && <p className="text-sm font-medium text-success">{tr("division_panel.tudo_distribuido")}</p>}
+            {status === "livre" && <p className="text-sm font-medium">{tr("division_panel.por_distribuir")} <span className="tnum text-warning">{fmtEur(remaining)}</span></p>}
+            {status === "excede" && <p className="text-sm font-medium text-destructive">{tr("division_panel.excede_em")} <span className="tnum">{fmtEur(-remaining)}</span></p>}
+            <p className="text-xs text-muted-foreground">{tr("division_panel.alocado")} <span className="tnum">{fmtEur(allocated)}</span> {tr("division_panel.restante")} <span className="tnum" data-testid="badge-remaining">{fmtEur(remaining)}</span></p>
           </div>
         </div>
-        <div className="flex h-4 overflow-hidden rounded-full bg-muted" role="img" aria-label={`Divisão: ${counted.map((r) => `${r.p.name} ${fmtEur(r.amount)}`).join(", ") || "sem valores"}`} data-testid="division-bar">
+        <div className="flex h-4 overflow-hidden rounded-full bg-muted" role="img" aria-label={tr("division_panel.divisao_v1", { v1: counted.map((r) => `${r.p.name} ${fmtEur(r.amount)}`).join(", ") || "sem valores" })} data-testid="division-bar">
           {total > 0 && counted.map((r) => (
             <span key={r.p.id} style={{ width: `${Math.min(100, (r.amount / total) * 100)}%`, background: r.p.color }} />
           ))}
@@ -119,28 +120,28 @@ export function DivisionPanel({ month }: { month: Month }) {
             <li key={r.p.id} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: r.p.color }} aria-hidden />{r.p.name} <span className="tnum">{fmtEur(r.amount)}</span></li>
           ))}
         </ul>
-        {isClosedMonth && <p role="status" className="text-sm text-muted-foreground">Mês fechado. Reabre-o em Fecho e planeamento para alterar a divisão.</p>}
+        {isClosedMonth && <p role="status" className="text-sm text-muted-foreground">{tr("division_panel.mes_fechado_reabre_o_em_fecho_e_planea")}</p>}
         <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <Button size="sm" className="h-9 w-full gap-1.5 sm:w-auto" disabled={isClosedMonth || status !== "livre"} onClick={() => setLeftoverOpen(true)} data-testid="button-distribute-leftover">
             <Scale className="h-4 w-4" aria-hidden />
-            Distribuir o que sobra
+            {tr("division_panel.distribuir_o_que_sobra")}
           </Button>
           <Button variant="outline" size="sm" className="h-9 w-full gap-1.5 sm:w-auto" data-testid="button-apply-rules" disabled={isClosedMonth || save.applyRules.isPending} onClick={applyModel}>
             <Wand2 className="h-4 w-4" aria-hidden />
-            Aplicar modelo
+            {tr("division_panel.aplicar_modelo")}
           </Button>
           <Button
             variant="outline" size="sm" className="h-9 w-full gap-1.5 sm:w-auto" data-testid="button-save-as-rules"
             disabled={isClosedMonth || save.saveAsRules.isPending}
-            onClick={() => save.saveAsRules.mutate(month.id, { onSuccess: () => toast({ title: "Modelo guardado", description: "Esta divisão passou a ser o modelo das parcelas: os meses novos começam com ela." }) })}
+            onClick={() => save.saveAsRules.mutate(month.id, { onSuccess: () => toast({ title: tr("login.card.modelo_guardado"), description: tr("division_panel.esta_divisao_passou_a_ser_o_modelo_das") }) })}
           >
             <Save className="h-4 w-4" aria-hidden />
-            Guardar como modelo
+            {tr("division_panel.guardar_como_modelo")}
           </Button>
         </div>
       </section>
 
-      <p className="text-xs leading-relaxed text-muted-foreground">Os valores são guardados ao sair de cada campo ou ao usar − e +. A divisão é planeamento, não cria movimentos.</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">{tr("division_panel.os_valores_sao_guardados_ao_sair_de_ca")}</p>
 
       {/* parcelas */}
       <div className="grid items-start gap-3 lg:grid-cols-2">
@@ -154,11 +155,11 @@ export function DivisionPanel({ month }: { month: Month }) {
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: r.p.color }} aria-hidden />
               <span className={`min-w-0 flex-1 wrap-break-word text-sm font-medium ${r.included ? "" : "text-muted-foreground"}`}>{r.p.name}</span>
-              {!r.included && <span className="text-xs text-muted-foreground">fora deste mês</span>}
+              {!r.included && <span className="text-xs text-muted-foreground">{tr("division_panel.fora_deste_mes")}</span>}
               <Switch
                 checked={r.included}
                 disabled={isClosedMonth}
-                aria-label={`${r.p.name} entra neste mês`}
+                aria-label={tr("division_panel.name_entra_neste_mes", { name: r.p.name })}
                 data-testid={`switch-include-${r.p.id}`}
                 onCheckedChange={(v) => write(r, { included: v })}
               />
@@ -166,7 +167,7 @@ export function DivisionPanel({ month }: { month: Month }) {
             {r.included && (
               <>
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex overflow-hidden rounded-md border text-xs" role="radiogroup" aria-label={`Modo de ${r.p.name}`}>
+                  <div className="flex overflow-hidden rounded-md border text-xs" role="radiogroup" aria-label={tr("division_panel.modo_de_name", { name: r.p.name })}>
                     {(["fixo", "percentagem"] as const).map((m) => (
                       <button
                         key={m} type="button" role="radio" aria-checked={r.mode === m} disabled={isClosedMonth}
@@ -176,11 +177,11 @@ export function DivisionPanel({ month }: { month: Month }) {
                       >{m === "fixo" ? "€" : "%"}</button>
                     ))}
                   </div>
-                  <Button type="button" variant="outline" size="icon" className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11" aria-label={`Diminuir ${r.p.name}`} data-testid={`alloc-minus-${r.p.id}`} onClick={() => nudge(r, -1)}><Minus className="h-4 w-4" /></Button>
+                  <Button type="button" variant="outline" size="icon" className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11" aria-label={tr("division_panel.diminuir_name", { name: r.p.name })} data-testid={`alloc-minus-${r.p.id}`} onClick={() => nudge(r, -1)}><Minus className="h-4 w-4" /></Button>
                   <Input
                     type="text"
                     inputMode="decimal"
-                    aria-label={`Valor de ${r.p.name}`}
+                    aria-label={tr("division_panel.valor_de_name", { name: r.p.name })}
                     defaultValue={formatNumberForInput(r.value)}
                     key={`${r.p.id}-${r.mode}-${r.value}`}
                     onChange={(e) => {
@@ -196,10 +197,10 @@ export function DivisionPanel({ month }: { month: Month }) {
                     className="tnum h-9 min-w-0 flex-1 text-center text-sm pointer-coarse:h-11"
                     data-testid={`input-alloc-${r.p.id}`}
                   />
-                  <Button type="button" variant="outline" size="icon" className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11" aria-label={`Aumentar ${r.p.name}`} data-testid={`alloc-plus-${r.p.id}`} onClick={() => nudge(r, 1)}><Plus className="h-4 w-4" /></Button>
+                  <Button type="button" variant="outline" size="icon" className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11" aria-label={tr("division_panel.aumentar_name", { name: r.p.name })} data-testid={`alloc-plus-${r.p.id}`} onClick={() => nudge(r, 1)}><Plus className="h-4 w-4" /></Button>
                 </div>
                 <div className="flex items-baseline justify-between text-sm">
-                  <span className="text-xs text-muted-foreground">{r.mode === "fixo" ? `${shareOf(r.amount, total)}% do disponível` : "Valor calculado"}</span>
+                  <span className="text-xs text-muted-foreground">{r.mode === "fixo" ? tr("division_panel.v1_do_disponivel", { v1: shareOf(r.amount, total) }) : tr("division_panel.valor_calculado")}</span>
                   <span className="tnum font-medium" data-testid={`text-alloc-${r.p.id}`}>{fmtEur(r.amount)}</span>
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
@@ -213,8 +214,8 @@ export function DivisionPanel({ month }: { month: Month }) {
           </fieldset>
         ))}
       </div>
-      {save.allocation.isPending && <p role="status" className="text-xs text-muted-foreground">A guardar divisão…</p>}
-      {save.allocation.isError && <p role="alert" className="text-sm text-destructive">A divisão não foi guardada: {errMsg(save.allocation.error)}. Tenta novamente.</p>}
+      {save.allocation.isPending && <p role="status" className="text-xs text-muted-foreground">{tr("division_panel.a_guardar_divisao")}</p>}
+      {save.allocation.isError && <p role="alert" className="text-sm text-destructive">{tr("division_panel.nao_guardada", { erro: errMsg(save.allocation.error) })}</p>}
 
       <DistributeLeftoverDialog
         open={leftoverOpen}

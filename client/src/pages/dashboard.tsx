@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { tr } from "@/i18n/core";
 import { useLocation } from "wouter";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -53,7 +54,7 @@ export default function Dashboard() {
 
   if (isLoading || !d || !model) {
     return (
-      <AppShell title="Início" subtitle="A carregar…">
+      <AppShell title={tr("dashboard.inicio")} subtitle="A carregar…">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-[104px] rounded-lg" />
@@ -69,8 +70,8 @@ export default function Dashboard() {
 
   return (
     <AppShell
-      title="Início"
-      subtitle={detailed ? "Visão geral do rendimento e da divisão em parcelas" : "O teu mês de relance"}
+      title={tr("dashboard.inicio")}
+      subtitle={detailed ? tr("dashboard.visao_geral_do_rendimento_e_da_divisao") : tr("dashboard.o_teu_mes_de_relance")}
       filters={detailed ? <FilterBar d={d} /> : undefined}
       actions={detailed ? <MonthlyReportDialog d={d} /> : undefined}
     >
@@ -80,9 +81,9 @@ export default function Dashboard() {
       {!detailed ? null : empty ? (
         <div className="flex h-[60vh] flex-col items-center justify-center gap-2 text-center">
           <TrendingUp className="h-8 w-8 text-muted-foreground" />
-          <p className="text-sm font-medium">Sem meses no período selecionado</p>
+          <p className="text-sm font-medium">{tr("dashboard.sem_meses_no_periodo_selecionado")}</p>
           <p className="max-w-sm text-xs text-muted-foreground">
-            Ajusta os filtros no topo ou adiciona um mês novo na página Meses.
+            {tr("dashboard.ajusta_os_filtros_no_topo_ou_adiciona_")}
           </p>
         </div>
       ) : (
@@ -91,7 +92,7 @@ export default function Dashboard() {
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm">
               <AlertTriangle className="h-4 w-4 text-destructive" />
               <span className="font-medium">
-                {model.alerts.length} {model.alerts.length === 1 ? "mês" : "meses"} com divisão acima do valor disponível:
+                {tr("dashboard.alertas_divisao", { n: model.alerts.length })}
               </span>
               <span className="text-muted-foreground">
                 {model.alerts.map((a) => `${monthLabelShort(a.month)} (${fmtEur(a.remaining)})`).join(", ")}
@@ -106,7 +107,7 @@ export default function Dashboard() {
               <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm" data-testid="goals-off-pace">
                 <AlertTriangle className="h-4 w-4 text-warning" />
                 <span className="font-medium">
-                  {offPace.length} {offPace.length === 1 ? "meta fora do ritmo" : "metas fora do ritmo"}:
+                  {tr("dashboard.metas_fora_ritmo", { n: offPace.length })}
                 </span>
                 <span className="text-muted-foreground">{offPace.map((g) => g.parcel.name).join(", ")}</span>
               </div>
@@ -115,26 +116,26 @@ export default function Dashboard() {
 
           {(() => {
             const kpiNodes: { id: string; title: string; node: React.ReactNode }[] = [
-  { id: "kpi-net", title: "Líquido total", node: (
+  { id: "kpi-net", title: tr("dashboard.liquido_total"), node: (
             <Kpi
-              label="Líquido total"
+              label={tr("dashboard.liquido_total")}
               value={model.netTotal}
               delta={model.comparison.hasData ? model.comparison.netDelta : null}
               hint={
                 model.comparison.hasData
-                  ? `vs. ${model.comparison.n} ${model.comparison.n === 1 ? "mês" : "meses"} anteriores`
-                  : `${model.n} meses`
+                  ? tr("dashboard.vs_meses_anteriores", { n: model.comparison.n })
+                  : tr("unit.meses", { n: model.n })
               }
               testId="kpi-net"
               helpSlug="painel"
             />
   ) },
-  { id: "kpi-avg", title: "Média mensal", node: (
-            <Kpi label="Média mensal" value={model.avgNet} hint="líquido por mês" testId="kpi-avg" />
+  { id: "kpi-avg", title: tr("dashboard.media_mensal"), node: (
+            <Kpi label={tr("dashboard.media_mensal")} value={model.avgNet} hint={tr("dashboard.liquido_por_mes")} testId="kpi-avg" />
   ) },
-  { id: "kpi-savings", title: "Taxa de poupança", node: (
+  { id: "kpi-savings", title: tr("login.card.taxa_de_poupan_a"), node: (
             <Kpi
-              label="Taxa de poupança"
+              label={tr("dashboard.taxa_de_poupanca")}
               value={model.savingsRate}
               kind="pct"
               delta={model.comparison.hasData ? model.comparison.savingsRateDeltaPP : null}
@@ -143,34 +144,34 @@ export default function Dashboard() {
               helpSlug="formulas-e-calculos"
             />
   ) },
-  { id: "kpi-spent", title: "Gastos", node: (
+  { id: "kpi-spent", title: tr("login.card.gastos"), node: (
             <Kpi
-              label="Gastos"
+              label={tr("dashboard.gastos")}
               deltaTone="up-bad"
               value={model.spentTotal}
               delta={model.comparison.hasData ? model.comparison.spentDelta : null}
-              hint={`${fmtPct(model.availableTotal > 0 ? model.spentTotal / model.availableTotal : 0)} do disponível`}
+              hint={tr("dashboard.v1_do_disponivel", { v1: fmtPct(model.availableTotal > 0 ? model.spentTotal / model.availableTotal : 0) })}
               testId="kpi-spent"
               helpSlug="painel"
               onClick={() => navigate("/movimentos/gastos")}
             />
   ) },
-  { id: "kpi-tax", title: "Carga fiscal efetiva", node: (
+  { id: "kpi-tax", title: tr("dashboard.carga_fiscal_efetiva"), node: (
             <Kpi
-              label="Carga fiscal efetiva"
+              label={tr("dashboard.carga_fiscal_efetiva")}
               value={model.effectiveTax}
               kind="pct"
-              hint={`${fmtEur(model.descontosTotal)} de descontos`}
+              hint={tr("dashboard.valor_de_descontos", { valor: fmtEur(model.descontosTotal) })}
               testId="kpi-tax"
               helpSlug="formulas-e-calculos"
             />
   ) },
-  { id: "kpi-remaining", title: "Por alocar", node: (
+  { id: "kpi-remaining", title: tr("dashboard.por_alocar"), node: (
             <Kpi
-              label="Por alocar"
+              label={tr("dashboard.por_alocar")}
               value={model.remainingTotal}
               tone={model.remainingTotal < -0.5 ? "negative" : "neutral"}
-              hint={model.remainingTotal < -0.5 ? "acima do disponível" : "sobra acumulada"}
+              hint={model.remainingTotal < -0.5 ? tr("dashboard.acima_do_disponivel") : tr("dashboard.sobra_acumulada")}
               testId="kpi-remaining"
               helpSlug="formulas-e-calculos"
               onClick={() => navigate("/movimentos/todos")}
@@ -182,7 +183,7 @@ export default function Dashboard() {
             const sections: SectionSpec[] = [
               {
                 id: "inicio-resumo",
-                title: "Resumo do mês",
+                title: tr("dashboard.resumo_do_mes"),
                 group: "kpis",
                 groupClass: KPI_GROUP,
                 itemClass: "col-span-2 lg:row-span-3",
@@ -204,12 +205,12 @@ export default function Dashboard() {
             ];
             sections.push({
               id: "rendimento-poupanca",
-              title: "Rendimento e poupança",
+              title: tr("dashboard.rendimento_e_poupanca"),
               defaultLayout: { x: 0, y: 10, w: 7, h: 11 },
               node: (
             <SectionCard
-              title="Rendimento e poupança"
-              description="Líquido, subsídio de alimentação e taxa de poupança mês a mês"
+              title={tr("dashboard.rendimento_e_poupanca")}
+              description={tr("dashboard.liquido_subsidio_de_alimentacao_e_taxa")}
             >
             <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
               <div className="h-[300px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
@@ -236,19 +237,19 @@ export default function Dashboard() {
                     <Area
                       type="linear"
                       dataKey="liquido"
-                      name="Líquido"
-                      hide={legend.isHidden("rendimento", "Líquido")}
+                      name={tr("chart.liquido")}
+                      hide={legend.isHidden("rendimento", tr("chart.liquido"))}
                       stroke="hsl(var(--chart-1))"
                       strokeWidth={2}
                       fill="url(#fillNet)"
                     />
-                    <Bar dataKey="subsidio" name="Subsídio alimentação" hide={legend.isHidden("rendimento", "Subsídio alimentação")} fill="hsl(var(--chart-4))" radius={[3, 3, 0, 0]} barSize={14} />
+                    <Bar dataKey="subsidio" name={tr("chart.subsidio_alimentacao")} hide={legend.isHidden("rendimento", tr("chart.subsidio_alimentacao"))} fill="hsl(var(--chart-4))" radius={[3, 3, 0, 0]} barSize={14} />
                     <Line
                       yAxisId="pct"
                       type="linear"
                       dataKey="taxa"
-                      name="Taxa de poupança"
-                      hide={legend.isHidden("rendimento", "Taxa de poupança")}
+                      name={tr("chart.taxa_de_poupanca")}
+                      hide={legend.isHidden("rendimento", tr("chart.taxa_de_poupanca"))}
                       stroke="hsl(var(--chart-3))"
                       strokeWidth={2}
                       dot={{ r: 2.5 }}
@@ -262,9 +263,9 @@ export default function Dashboard() {
                   chart="rendimento"
                   filter={legend}
                   items={[
-                    { name: "Líquido", color: "hsl(var(--chart-1))" },
-                    { name: "Subsídio alimentação", color: "hsl(var(--chart-4))" },
-                    { name: "Taxa de poupança", color: "hsl(var(--chart-3))" },
+                    { name: tr("chart.liquido"), color: "hsl(var(--chart-1))" },
+                    { name: tr("chart.subsidio_alimentacao"), color: "hsl(var(--chart-4))" },
+                    { name: tr("chart.taxa_de_poupanca"), color: "hsl(var(--chart-3))" },
                   ]}
                 />
               </div>
@@ -274,10 +275,10 @@ export default function Dashboard() {
             });
             sections.push({
               id: "distribuicao-media",
-              title: "Distribuição média",
+              title: tr("dashboard.distribuicao_media"),
               defaultLayout: { x: 7, y: 10, w: 5, h: 11 },
               node: (
-            <SectionCard title="Distribuição média" description="Peso de cada parcela no período filtrado">
+            <SectionCard title={tr("dashboard.distribuicao_media")} description={tr("dashboard.peso_de_cada_parcela_no_periodo_filtra")}>
               <div className="donut-layout flex h-full min-h-[260px] min-w-0 items-center">
                 <div ref={donutFitRef} className="donut-disc relative shrink-0" style={{ width: donutSize || undefined, height: donutSize || undefined, minWidth: donutSize ? undefined : 180, minHeight: donutSize ? undefined : 180 }}>
                   <ResponsiveContainer width="100%" height="100%">
@@ -312,7 +313,7 @@ export default function Dashboard() {
                     <span className="tnum text-base font-semibold leading-tight sm:text-lg">
                       {fmtEur(model.perParcel.filter((p) => p.total > 0 && !legend.isHidden("donut", p.parcel.name)).reduce((a, p) => a + p.avg, 0))}
                     </span>
-                    <span className="text-xs text-muted-foreground">por mês</span>
+                    <span className="text-xs text-muted-foreground">{tr("dashboard.por_mes")}</span>
                   </div>
                 </div>
                 <div className="donut-legend flex min-w-0 flex-1 flex-col justify-center space-y-2 pl-2">
@@ -343,12 +344,12 @@ export default function Dashboard() {
             });
             sections.push({
               id: "divisao-por-parcela",
-              title: "Divisão por parcela",
+              title: tr("dashboard.divisao_por_parcela"),
               defaultLayout: { x: 0, y: 21, w: 12, h: 11 },
               node: (
           <SectionCard
-            title="Divisão por parcela"
-            description="Como cada mês foi repartido, com o valor disponível como referência"
+            title={tr("dashboard.divisao_por_parcela")}
+            description={tr("dashboard.como_cada_mes_foi_repartido_com_o_valo")}
           >
           <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
             <div className="h-[320px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
@@ -372,8 +373,8 @@ export default function Dashboard() {
                   <Line
                     type="monotone"
                     dataKey="disponivel"
-                    name="Disponível"
-                    hide={legend.isHidden("divisao", "Disponível")}
+                    name={tr("chart.disponivel")}
+                    hide={legend.isHidden("divisao", tr("chart.disponivel"))}
                     stroke="hsl(var(--foreground))"
                     strokeWidth={1.5}
                     strokeDasharray="4 3"
@@ -383,7 +384,7 @@ export default function Dashboard() {
               </ResponsiveContainer>
             </div>
             <div className="mt-3 shrink-0">
-              <LegendDots chart="divisao" filter={legend} items={[...d.parcels.map((p) => ({ name: p.name, color: p.color })), { name: "Disponível", color: "hsl(var(--foreground))" }]} />
+              <LegendDots chart="divisao" filter={legend} items={[...d.parcels.map((p) => ({ name: p.name, color: p.color })), { name: tr("chart.disponivel"), color: "hsl(var(--foreground))" }]} />
             </div>
           </div>
           </SectionCard>
@@ -391,18 +392,18 @@ export default function Dashboard() {
             });
             sections.push({
               id: "parcelas-periodo",
-              title: "Parcelas no período",
+              title: tr("dashboard.parcelas_no_periodo"),
               defaultLayout: { x: 0, y: 32, w: 6, h: 11 },
               node: (
-            <SectionCard title="Parcelas no período" description="Total, média e tendência da segunda metade do período">
+            <SectionCard title={tr("dashboard.parcelas_no_periodo")} description={tr("dashboard.total_media_e_tendencia_da_segunda_met")}>
               {/* sem rolagem lateral: a média passa para a linha de baixo do nome, e a tabela cabe sempre no cartão */}
               <table className="w-full table-fixed text-sm">
                 <thead>
                   <tr className="border-b border-border text-xs text-muted-foreground">
-                    <th className="py-2 text-left font-medium">Parcela</th>
-                    <th className="w-[5.5rem] py-2 text-right font-medium sm:w-24">Total</th>
-                    <th className="w-12 py-2 text-right font-medium sm:w-14">Peso</th>
-                    <th className="w-16 py-2 pl-2 text-right font-medium sm:w-20">Tendência</th>
+                    <th className="py-2 text-left font-medium">{tr("dashboard.parcela")}</th>
+                    <th className="w-[5.5rem] py-2 text-right font-medium sm:w-24">{tr("dashboard.total")}</th>
+                    <th className="w-12 py-2 text-right font-medium sm:w-14">{tr("dashboard.peso")}</th>
+                    <th className="w-16 py-2 pl-2 text-right font-medium sm:w-20">{tr("dashboard.tendencia")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -411,7 +412,7 @@ export default function Dashboard() {
                       key={p.parcel.id}
                       role="button"
                       tabIndex={0}
-                      aria-label={`Ver movimentos de ${p.parcel.name}`}
+                      aria-label={tr("dashboard.ver_movimentos_de_name", { name: p.parcel.name })}
                       className="cursor-pointer border-b border-border/60 last:border-0 transition-colors hover:bg-muted/40 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
                       onClick={() => openParcelDrill(p.parcel)}
                       onKeyDown={(e) => {
@@ -427,7 +428,7 @@ export default function Dashboard() {
                           <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: p.parcel.color }} />
                           <span className="min-w-0">
                             <span className="block truncate">{p.parcel.name}</span>
-                            <span className="tnum block truncate text-xs text-muted-foreground">média {fmtEur(p.avg)}</span>
+                            <span className="tnum block truncate text-xs text-muted-foreground">{tr("dashboard.media_valor", { valor: fmtEur(p.avg) })}</span>
                           </span>
                         </span>
                       </td>
@@ -459,12 +460,12 @@ export default function Dashboard() {
             });
             sections.push({
               id: "metas",
-              title: "Metas",
+              title: tr("dashboard.metas"),
               defaultLayout: { x: 6, y: 32, w: 6, h: 11 },
               node: (
             <SectionCard
-              title="Metas"
-              description="Metas e submetas com base em todo o histórico; ritmo das metas nos últimos 3 meses"
+              title={tr("dashboard.metas")}
+              description={tr("dashboard.metas_e_submetas_com_base_em_todo_o_hi")}
             >
               <GoalsCard goals={model.goals} />
             </SectionCard>
@@ -472,10 +473,10 @@ export default function Dashboard() {
             });
             sections.push({
               id: "bruto-descontos",
-              title: "Bruto vs. descontos",
+              title: tr("dashboard.bruto_vs_descontos"),
               defaultLayout: { x: 0, y: 43, w: 6, h: 9 },
               node: (
-            <SectionCard title="Bruto vs. descontos" description="Quanto do rendimento bruto fica retido">
+            <SectionCard title={tr("dashboard.bruto_vs_descontos")} description={tr("dashboard.quanto_do_rendimento_bruto_fica_retido")}>
             <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
               <div className="h-[240px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
                 <ResponsiveContainer width="100%" height="100%">
@@ -484,8 +485,8 @@ export default function Dashboard() {
                     <XAxis dataKey="name" {...axisProps} />
                     <YAxis {...axisProps} tickFormatter={eurAxis} width={44} />
                     <Tooltip trigger={isMobile ? "click" : "hover"} content={<ChartTooltip />} />
-                    <Bar dataKey="liquido" name="Líquido" hide={legend.isHidden("bruto", "Líquido")} stackId="b" fill="hsl(var(--chart-1))" />
-                    <Bar dataKey="descontos" name="Descontos" hide={legend.isHidden("bruto", "Descontos")} stackId="b" fill="hsl(var(--chart-5))" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="liquido" name={tr("chart.liquido")} hide={legend.isHidden("bruto", tr("chart.liquido"))} stackId="b" fill="hsl(var(--chart-1))" />
+                    <Bar dataKey="descontos" name={tr("chart.descontos")} hide={legend.isHidden("bruto", tr("chart.descontos"))} stackId="b" fill="hsl(var(--chart-5))" radius={[3, 3, 0, 0]} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
@@ -494,8 +495,8 @@ export default function Dashboard() {
                   chart="bruto"
                   filter={legend}
                   items={[
-                    { name: "Líquido", color: "hsl(var(--chart-1))" },
-                    { name: "Descontos", color: "hsl(var(--chart-5))" },
+                    { name: tr("chart.liquido"), color: "hsl(var(--chart-1))" },
+                    { name: tr("chart.descontos"), color: "hsl(var(--chart-5))" },
                   ]}
                 />
               </div>
@@ -505,10 +506,10 @@ export default function Dashboard() {
             });
             sections.push({
               id: "gastos-poupanca-investimento",
-              title: "Gastos, poupança e investimento",
+              title: tr("dashboard.gastos_poupanca_e_investimento"),
               defaultLayout: { x: 6, y: 43, w: 6, h: 9 },
               node: (
-            <SectionCard title="Gastos, poupança e investimento" description="Divisão por tipo de parcela">
+            <SectionCard title={tr("dashboard.gastos_poupanca_e_investimento")} description={tr("dashboard.divisao_por_tipo_de_parcela")}>
             <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
               <div className="h-[240px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
                 <ResponsiveContainer width="100%" height="100%">
@@ -517,9 +518,9 @@ export default function Dashboard() {
                     <XAxis dataKey="name" {...axisProps} />
                     <YAxis {...axisProps} tickFormatter={eurAxis} width={44} />
                     <Tooltip trigger={isMobile ? "click" : "hover"} content={<ChartTooltip total />} />
-                    <Bar dataKey="gastos" name="Gastos" hide={legend.isHidden("tipos", "Gastos")} stackId="c" fill="hsl(var(--chart-5))" />
-                    <Bar dataKey="poupanca" name="Poupança" hide={legend.isHidden("tipos", "Poupança")} stackId="c" fill="hsl(var(--chart-2))" />
-                    <Bar dataKey="investimento" name="Investimento" hide={legend.isHidden("tipos", "Investimento")} stackId="c" fill="hsl(var(--chart-1))" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="gastos" name={tr("chart.gastos")} hide={legend.isHidden("tipos", tr("chart.gastos"))} stackId="c" fill="hsl(var(--chart-5))" />
+                    <Bar dataKey="poupanca" name={tr("chart.poupanca")} hide={legend.isHidden("tipos", tr("chart.poupanca"))} stackId="c" fill="hsl(var(--chart-2))" />
+                    <Bar dataKey="investimento" name={tr("chart.investimento")} hide={legend.isHidden("tipos", tr("chart.investimento"))} stackId="c" fill="hsl(var(--chart-1))" radius={[3, 3, 0, 0]} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
@@ -528,13 +529,13 @@ export default function Dashboard() {
                   chart="tipos"
                   filter={legend}
                   items={[
-                    { name: "Gastos", color: "hsl(var(--chart-5))" },
-                    { name: "Poupança", color: "hsl(var(--chart-2))" },
-                    { name: "Investimento", color: "hsl(var(--chart-1))" },
+                    { name: tr("chart.gastos"), color: "hsl(var(--chart-5))" },
+                    { name: tr("chart.poupanca"), color: "hsl(var(--chart-2))" },
+                    { name: tr("chart.investimento"), color: "hsl(var(--chart-1))" },
                   ]}
                 />
                 <span className="text-xs text-muted-foreground tnum">
-                  Reserva ≈ {model.runway.toFixed(1)} meses de gastos
+                  {tr("dashboard.reserva_meses", { n: model.runway.toFixed(1) })}
                 </span>
               </div>
             </div>
@@ -543,11 +544,11 @@ export default function Dashboard() {
             });
             sections.push({
               id: "ano-anterior",
-              title: "Comparação mensal e anual",
+              title: tr("dashboard.comparacao_mensal_e_anual"),
               defaultLayout: { x: 0, y: 52, w: 12, h: 16 },
               collapsedH: yoyEmpty ? 5 : undefined,
               node: (
-                <SectionCard className={yoyEmpty ? "min-h-0" : undefined} title="Comparação mensal e anual" description="Compara com um ano ou com outros meses do mesmo ano">
+                <SectionCard className={yoyEmpty ? "min-h-0" : undefined} title={tr("dashboard.comparacao_mensal_e_anual")} description={tr("dashboard.compara_com_um_ano_ou_com_outros_meses")}>
                   <YearOverYearCard d={d} />
                 </SectionCard>
               ),

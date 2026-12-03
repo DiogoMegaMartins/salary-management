@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { tr } from "@/i18n/core";
 import { fmtEur, fmtPct } from "@shared/calc";
 import { focusSeries, legendAction, legendActionText } from "@shared/legend-filter";
 import { cn } from "@/lib/utils";
@@ -73,7 +74,7 @@ export function ChartTooltip({
         ))}
         {total && rows.length > 1 && (
           <div className="mt-1 flex items-center gap-2 border-t border-border pt-1">
-            <span className="text-muted-foreground">Total</span>
+            <span className="text-muted-foreground">{tr("dashboard.total")}</span>
             <span className="tnum ml-auto font-semibold text-popover-foreground">{fmtEur(sum)}</span>
           </div>
         )}
@@ -104,7 +105,7 @@ export type LegendFilter = ReturnType<typeof useLegendFilter>;
 export function LegendDots({ items, chart, filter }: { items: { name: string; color: string }[]; chart?: string; filter?: LegendFilter }) {
   const all = items.map((i) => i.name);
   return (
-    <div className="flex flex-wrap items-center gap-x-1 gap-y-1" role={filter ? "group" : undefined} aria-label={filter ? "Legenda do gráfico: carrega num item para ver só esse; carrega noutro para o juntar" : undefined}>
+    <div className="flex flex-wrap items-center gap-x-1 gap-y-1" role={filter ? "group" : undefined} aria-label={filter ? tr("charts.legenda_do_grafico_carrega_num_item_pa") : undefined}>
       {items.map((i) => {
         const off = !!(filter && chart && filter.isHidden(chart, i.name));
         const inner = (

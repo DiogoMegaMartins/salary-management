@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { tr } from "@/i18n/core";
 import { Link, useLocation, useRoute } from "wouter";
 import { AppShell } from "@/components/layout";
 import { SectionCard } from "@/components/kpi";
@@ -40,20 +41,20 @@ export default function DivisionPage() {
 
   if (isLoading || !d || !data) {
     return (
-      <AppShell title="Plano do mês" subtitle="A carregar…">
+      <AppShell title={tr("division.plano_do_mes")} subtitle="A carregar…">
         <Skeleton className="h-[360px] rounded-lg" />
       </AppShell>
     );
   }
 
   const months = d.allMonths;
-  const subtitle = "O teu mês em 3 passos";
+  const subtitle = tr("dividir_steps.o_teu_mes_em_3_passos");
   if (!months.length) {
     return (
-      <AppShell title="Plano do mês" subtitle={subtitle}>
-        <SectionCard description="Ainda não há meses.">
+      <AppShell title={tr("division.plano_do_mes")} subtitle={subtitle}>
+        <SectionCard description={tr("division.ainda_nao_ha_meses")}>
           <p className="text-sm" data-testid="division-empty">
-            Cria primeiro um mês em <Link href="/meses" className="font-medium text-primary underline-offset-4 hover:underline">Meses</Link> para o dividires aqui.
+            {tr("division.cria_primeiro_um_mes_em")} <Link href="/meses" className="font-medium text-primary underline-offset-4 hover:underline">{tr("division.meses")}</Link> {tr("division.para_o_dividires_aqui")}
           </p>
         </SectionCard>
       </AppShell>
@@ -72,11 +73,11 @@ export default function DivisionPage() {
   const previous = months.find((m) => (month.month === 1 ? m.year === month.year - 1 && m.month === 12 : m.year === month.year && m.month === month.month - 1)) ?? null;
 
   const tools: { key: View; label: string; testId: string; show: boolean }[] = [
-    { key: "gastos", label: "Gastos do mês", testId: "tool-gastos", show: features.movimentos && features.divisao },
-    { key: "parcelas", label: "Parcelas e metas", testId: "tool-parcelas", show: features.parcelas },
-    { key: "recorrencias", label: "Recorrências e reservas", testId: "tool-recorrencias", show: detailed },
-    { key: "simulador", label: "Simulador de metas", testId: "tool-simulador", show: detailed },
-    { key: "composicao", label: "Composição dos totais", testId: "tool-composicao", show: detailed },
+    { key: "gastos", label: tr("division.gastos_do_mes"), testId: "tool-gastos", show: features.movimentos && features.divisao },
+    { key: "parcelas", label: tr("login.win.parcelas_e_metas"), testId: "tool-parcelas", show: features.parcelas },
+    { key: "recorrencias", label: tr("division.recorrencias_e_reservas"), testId: "tool-recorrencias", show: detailed },
+    { key: "simulador", label: tr("division.simulador_de_metas"), testId: "tool-simulador", show: detailed },
+    { key: "composicao", label: tr("division.composicao_dos_totais"), testId: "tool-composicao", show: detailed },
   ];
   const shownTools = tools.filter((t) => t.show);
   openedAt.current[month.id] ??= current;
@@ -88,22 +89,22 @@ export default function DivisionPage() {
   const hasSalary = computed.available > 0.005;
   const split = hasSalary && Math.abs(computed.remaining) < 0.005;
   const checklist: ChecklistItem[] = [
-    { key: "salario", done: hasSalary, text: hasSalary ? "Salário definido" : "Falta definir o salário deste mês" },
-    { key: "repartido", done: split, text: split ? "Todo o valor repartido" : computed.remaining > 0.005 ? `Falta repartir ${fmtEur(computed.remaining)}` : computed.remaining < -0.005 ? `A divisão excede o disponível em ${fmtEur(-computed.remaining)}` : "Falta repartir o valor" },
+    { key: "salario", done: hasSalary, text: hasSalary ? tr("division.salario_definido") : tr("division.falta_definir_o_salario_deste_mes") },
+    { key: "repartido", done: split, text: split ? tr("division.todo_o_valor_repartido") : computed.remaining > 0.005 ? tr("division.falta_repartir_valor", { valor: fmtEur(computed.remaining) }) : computed.remaining < -0.005 ? tr("division.a_divisao_excede_o_disponivel_em_v1", { v1: fmtEur(-computed.remaining) }) : tr("division.falta_repartir_o_valor") },
     month.status === "fechado"
-      ? { key: "fim", done: true, text: "Mês fechado" }
+      ? { key: "fim", done: true, text: tr("division.mes_fechado") }
       : daysLeft === 0
-        ? { key: "fim", done: true, text: "O mês já acabou" }
-        : { key: "fim", done: false, text: `O mês ainda não acabou (${daysLeft === 1 ? "falta 1 dia" : `faltam ${daysLeft} dias`}). Podes fechar antes, se quiseres.` },
+        ? { key: "fim", done: true, text: tr("division.o_mes_ja_acabou") }
+        : { key: "fim", done: false, text: tr("division.o_mes_ainda_nao_acabou_v1_podes_fechar", { v1: tr("inicio_summary.dias_restantes", { n: daysLeft }) }) },
   ];
 
   return (
     <AppShell
-      title="Plano do mês"
+      title={tr("division.plano_do_mes")}
       subtitle={subtitle}
       actions={
         <Select value={String(month.id)} onValueChange={(v) => navigate(`/divisao/${v}`, { replace: true })}>
-          <SelectTrigger className="h-9 w-48 text-sm" aria-label="Mês" data-testid="select-division-month">
+          <SelectTrigger className="h-9 w-48 text-sm" aria-label={tr("inicio_summary.mes")} data-testid="select-division-month">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -120,8 +121,8 @@ export default function DivisionPage() {
             <DividirSteps steps={steps} shown={["salario", "repartir", "fechar"].includes(view) ? view : null} onShow={setView} />
           </div>
           {shownTools.length > 0 && (
-            <nav className="rounded-2xl border border-card-border bg-card p-3" aria-label="Mais ferramentas" data-testid="dividir-tools">
-              <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mais ferramentas</p>
+            <nav className="rounded-2xl border border-card-border bg-card p-3" aria-label={tr("division.mais_ferramentas")} data-testid="dividir-tools">
+              <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{tr("division.mais_ferramentas")}</p>
               <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
                 {shownTools.map((t) => (
                   <li key={t.key} className="shrink-0 lg:shrink">

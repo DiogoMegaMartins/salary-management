@@ -37,3 +37,26 @@ test("idioma: em Definições › Aparência muda o menu e a conta guarda a esco
     await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
   }
 });
+
+test("idioma: Início, Plano do mês e Meses aparecem em inglês e voltam ao português", async ({ page, request }) => {
+  try {
+    await entrar(page);
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "en" } });
+    await page.goto("/#/");
+    await page.reload();
+    await expect(page.getByTestId("text-page-title")).toHaveText("Home");
+    await expect(page.getByTestId("kpi-net")).toContainText(/total net/i);
+    await expect(page.getByTestId("kpi-remaining")).toContainText(/unallocated/i);
+    await page.goto("/#/divisao");
+    await expect(page.getByTestId("text-page-title")).toHaveText("Monthly plan");
+    await expect(page.getByText("Where it goes").first()).toBeVisible();
+    await page.goto("/#/meses");
+    await expect(page.getByTestId("text-page-title")).toHaveText("Months");
+    await expect(page.getByRole("button", { name: /new month/i })).toBeVisible();
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
+    await page.reload();
+    await expect(page.getByTestId("text-page-title")).toHaveText("Meses");
+  } finally {
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
+  }
+});

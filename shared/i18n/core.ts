@@ -1,0 +1,19 @@
+import { translate, type Language } from "../language";
+import { pt } from "./pt";
+import { en } from "./en";
+
+/** Núcleo dos textos (sem React nem rede): permite usar `tr()` em qualquer ficheiro, também nos testes. */
+type PtKey = keyof typeof pt;
+type PluralBase<K> = K extends `${infer B}_one` | `${infer B}_other` ? B : never;
+/** Chave de texto; as de plural ("x_one"/"x_other") usam-se só como "x" com a variável n. */
+export type TKey = PtKey | PluralBase<PtKey>;
+export type Vars = Record<string, string | number>;
+export const DICTS = { pt, en } as unknown as Record<Language, Record<string, string>>;
+
+let current: Language = "pt";
+export const setCurrentLanguage = (l: Language) => { current = l; };
+/** Idioma atual para código fora de componentes (mensagens, ficheiros exportados). */
+export const currentLanguage = () => current;
+export const tNow = (key: TKey, vars?: Vars) => translate(DICTS, current, key, vars);
+/** Atalho (nome curto, sem colidir com variáveis `t`) para componentes e código normal. Ao mudar de idioma a app volta a desenhar-se (ver LanguageBoundary). */
+export const tr = tNow;

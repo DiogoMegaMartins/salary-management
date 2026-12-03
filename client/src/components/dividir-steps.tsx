@@ -1,11 +1,12 @@
 import { Check } from "lucide-react";
+import { tr } from "@/i18n/core";
 import { cn } from "@/lib/utils";
 import type { DividirStep, StepKey } from "@shared/dividir";
 
 /** Os 3 passos do mês, em coluna: onde estás e qual é o passo seguinte. Cada passo pode ser aberto. */
 export function DividirSteps({ steps, shown, onShow }: { steps: DividirStep[]; shown: string | null; onShow: (k: StepKey) => void }) {
   return (
-    <ol className="flex flex-col gap-1" aria-label="O teu mês em 3 passos" data-testid="dividir-steps">
+    <ol className="flex flex-col gap-1" aria-label={tr("dividir_steps.o_teu_mes_em_3_passos")} data-testid="dividir-steps">
       {steps.map((s, i) => (
         <li key={s.key}>
           <button

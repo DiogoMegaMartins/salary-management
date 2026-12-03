@@ -1,8 +1,8 @@
 // Idiomas: o inglês tem exatamente as mesmas chaves e variáveis do português; a escolha e a substituição funcionam.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pt } from "../client/src/i18n/pt";
-import { en } from "../client/src/i18n/en";
+import { pt } from "../shared/i18n/pt";
+import { en } from "../shared/i18n/en";
 import { LANGUAGES, interpolate, parseLanguage, translate } from "../shared/language";
 
 const vars = (s: string) => Array.from(s.matchAll(/\{(\w+)\}/g)).map((m) => m[1]).sort().join(",");

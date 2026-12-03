@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.44.0 | 2026-12-03
+
+Idioma da app, 2.ª fase (parte 1): Início, Plano do mês e Meses em inglês.
+
+- **Início, Plano do mês e Meses** passam a poder ser vistos em inglês (cartões, gráficos, filtros, divisão, movimentos, editor do mês, relatório em PDF, registar despesa e arranque). Os textos que ainda não estão traduzidos (Despesas, Organizar, Orçamento, Carteira, Definições, Ajuda) continuam em português.
+- **Textos partilhados** (`shared/i18n/`): os dicionários passaram para `shared/`, para o servidor e o cliente usarem os mesmos; `tr()` traduz em qualquer ficheiro (também nas regras de `shared/`). `useT()` fica para o menu e o ecrã de entrada. A app volta a desenhar-se ao mudar de idioma (`LanguageBoundary`).
+- **Por traduzir ainda**: nomes dos meses (o que está guardado nos dados, como «Agosto»), formato de números e datas, e os restantes ecrãs, a Ajuda, as mensagens do servidor e as exportações.
+- Teste novo: Início, Plano do mês e Meses em inglês e de volta ao português.
+
 ## 1.43.0 | 2026-12-03
 
 Idioma da app: português (Portugal) ou inglês. Primeira fase: base, ecrã de entrada, menu e Aparência.

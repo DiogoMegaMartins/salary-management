@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tr } from "@/i18n/core";
 import { Link } from "wouter";
 import { InicioSummary, useInicioData } from "@/components/inicio-summary";
 import { EditableSectionGrid, type SectionSpec } from "@/components/editable-section-grid";
@@ -24,9 +25,9 @@ function Mini({ label, value, hint, testId }: { label: string; value: string; hi
 function CategoryRing({ categories, spent }: { categories: { name: string; value: number; pct: number }[]; spent: number }) {
   if (categories.length === 0) {
     return (
-      <section className="h-full rounded-2xl border border-card-border bg-card p-5" aria-label="Para onde vai o dinheiro">
-        <h2 className="text-sm font-semibold">Para onde vai o dinheiro</h2>
-        <p className="mt-2 text-sm text-muted-foreground" data-testid="inicio-categories">Ainda não registaste despesas neste mês.</p>
+      <section className="h-full rounded-2xl border border-card-border bg-card p-5" aria-label={tr("inicio_basico.para_onde_vai_o_dinheiro")}>
+        <h2 className="text-sm font-semibold">{tr("inicio_basico.para_onde_vai_o_dinheiro")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground" data-testid="inicio-categories">{tr("inicio_basico.ainda_nao_registaste_despesas_neste_me")}</p>
       </section>
     );
   }
@@ -36,14 +37,14 @@ function CategoryRing({ categories, spent }: { categories: { name: string; value
   let acc = 0;
   const stops = parts.map((p) => { const from = acc; acc += (p.value / spent) * 100; return `${p.color} ${from}% ${Math.min(100, acc)}%`; }).join(", ");
   return (
-    <section className="flex h-full flex-col gap-4 rounded-2xl border border-card-border bg-card p-5 sm:flex-row sm:items-center" aria-label="Para onde vai o dinheiro">
+    <section className="flex h-full flex-col gap-4 rounded-2xl border border-card-border bg-card p-5 sm:flex-row sm:items-center" aria-label={tr("inicio_basico.para_onde_vai_o_dinheiro")}>
       <div className="grid h-36 w-36 shrink-0 place-items-center self-center rounded-full" style={{ background: `conic-gradient(${stops})` }} aria-hidden data-testid="inicio-ring">
         <div className="grid h-24 w-24 place-items-center rounded-full bg-card text-center">
-          <span><span className="tnum block text-base font-semibold">{fmtEur(spent)}</span><span className="block text-xs text-muted-foreground">gastos</span></span>
+          <span><span className="tnum block text-base font-semibold">{fmtEur(spent)}</span><span className="block text-xs text-muted-foreground">{tr("inicio_basico.gastos")}</span></span>
         </div>
       </div>
       <div className="min-w-0 flex-1">
-        <h2 className="text-sm font-semibold">Para onde vai o dinheiro</h2>
+        <h2 className="text-sm font-semibold">{tr("inicio_basico.para_onde_vai_o_dinheiro")}</h2>
         <ul className="mt-2 divide-y divide-border" data-testid="inicio-categories">
           {parts.map((p) => (
             <li key={p.name} className="flex items-center gap-2.5 py-1.5 text-sm">
@@ -78,18 +79,18 @@ export function InicioBasico({ state }: { state: AppState }) {
   const TOPO = "grid items-stretch gap-4 lg:grid-cols-2";
   const NUMEROS = "grid gap-3 sm:grid-cols-3";
   const sections: SectionSpec[] = [
-    { id: "basico-resumo", title: "Valor disponível", group: "basico-topo", groupClass: TOPO, minW: 4, minH: 6, defaultLayout: { x: 0, y: 0, w: 6, h: 8 }, node: <InicioSummary state={state} detailed={false} hideCategories pick={pick} onPick={setPick} /> },
-    { id: "basico-categorias", title: "Para onde vai o dinheiro", group: "basico-topo", groupClass: TOPO, minW: 4, minH: 6, defaultLayout: { x: 6, y: 0, w: 6, h: 8 }, node: <CategoryRing categories={s.categories} spent={spent} /> },
-    { id: "basico-gasto", title: "Gasto este mês", group: "basico-numeros", groupClass: NUMEROS, minW: 3, minH: 3, defaultLayout: { x: 0, y: 8, w: 4, h: 3 }, node: <Mini testId="inicio-mini-gasto" label="Gasto este mês" value={fmtEur(s.spent)} hint={s.state === "sem-plano" ? "sem plano de gastos" : `${s.pctSpent}% do planeado`} /> },
-    { id: "basico-dia", title: "Podes gastar por dia", group: "basico-numeros", groupClass: NUMEROS, minW: 3, minH: 3, defaultLayout: { x: 4, y: 8, w: 4, h: 3 }, node: <Mini testId="inicio-mini-dia" label="Podes gastar por dia" value={porDia == null ? "—" : fmtEur(porDia)} hint={porDia == null ? (s.daysLeft == null ? "só no mês de hoje" : "sem valor disponível") : "até ao fim do mês"} /> },
-    { id: "basico-ultima", title: "Última despesa", group: "basico-numeros", groupClass: NUMEROS, minW: 3, minH: 3, defaultLayout: { x: 8, y: 8, w: 4, h: 3 }, node: <Mini testId="inicio-mini-ultima" label="Última despesa" value={ultima ? fmtEur(ultima.value) : "—"} hint={ultima ? `${ultima.category} · ${dayLabel(ultima.date, hojeStr)}` : "ainda sem registos"} /> },
+    { id: "basico-resumo", title: tr("inicio_basico.valor_disponivel"), group: "basico-topo", groupClass: TOPO, minW: 4, minH: 6, defaultLayout: { x: 0, y: 0, w: 6, h: 8 }, node: <InicioSummary state={state} detailed={false} hideCategories pick={pick} onPick={setPick} /> },
+    { id: "basico-categorias", title: tr("inicio_basico.para_onde_vai_o_dinheiro"), group: "basico-topo", groupClass: TOPO, minW: 4, minH: 6, defaultLayout: { x: 6, y: 0, w: 6, h: 8 }, node: <CategoryRing categories={s.categories} spent={spent} /> },
+    { id: "basico-gasto", title: tr("inicio_basico.gasto_este_mes"), group: "basico-numeros", groupClass: NUMEROS, minW: 3, minH: 3, defaultLayout: { x: 0, y: 8, w: 4, h: 3 }, node: <Mini testId="inicio-mini-gasto" label={tr("inicio_basico.gasto_este_mes")} value={fmtEur(s.spent)} hint={s.state === "sem-plano" ? "sem plano de gastos" : `${s.pctSpent}% do planeado`} /> },
+    { id: "basico-dia", title: tr("inicio_basico.podes_gastar_por_dia"), group: "basico-numeros", groupClass: NUMEROS, minW: 3, minH: 3, defaultLayout: { x: 4, y: 8, w: 4, h: 3 }, node: <Mini testId="inicio-mini-dia" label={tr("inicio_basico.podes_gastar_por_dia")} value={porDia == null ? "—" : fmtEur(porDia)} hint={porDia == null ? (s.daysLeft == null ? tr("inicio_basico.so_no_mes_de_hoje") : tr("inicio_basico.sem_valor_disponivel")) : tr("inicio_basico.ate_ao_fim_do_mes")} /> },
+    { id: "basico-ultima", title: tr("inicio_basico.ultima_despesa"), group: "basico-numeros", groupClass: NUMEROS, minW: 3, minH: 3, defaultLayout: { x: 8, y: 8, w: 4, h: 3 }, node: <Mini testId="inicio-mini-ultima" label={tr("inicio_basico.ultima_despesa")} value={ultima ? fmtEur(ultima.value) : "—"} hint={ultima ? `${ultima.category} · ${dayLabel(ultima.date, hojeStr)}` : "ainda sem registos"} /> },
     {
-      id: "basico-ultimas", title: "Últimas despesas", minW: 4, minH: 6, defaultLayout: { x: 0, y: 11, w: 12, h: 10 },
+      id: "basico-ultimas", title: tr("inicio_basico.ultimas_despesas"), minW: 4, minH: 6, defaultLayout: { x: 0, y: 11, w: 12, h: 10 },
       node: (
-        <section className="h-full overflow-auto rounded-2xl border border-card-border bg-card" aria-label="Últimas despesas" data-testid="inicio-ultimas">
-          <h2 className="px-5 pt-4 text-sm font-semibold">Últimas despesas</h2>
+        <section className="h-full overflow-auto rounded-2xl border border-card-border bg-card" aria-label={tr("inicio_basico.ultimas_despesas")} data-testid="inicio-ultimas">
+          <h2 className="px-5 pt-4 text-sm font-semibold">{tr("inicio_basico.ultimas_despesas")}</h2>
           {lista.length === 0 ? (
-            <p className="px-5 py-4 text-sm text-muted-foreground">Ainda não registaste despesas neste mês. Usa o botão &quot;Registar despesa&quot; aqui por baixo.</p>
+            <p className="px-5 py-4 text-sm text-muted-foreground">{tr("inicio_basico.ainda_nao_registaste_despesas_neste_me_2")}</p>
           ) : (
             <ul className="mt-1 divide-y divide-border">
               {lista.map((e) => (
@@ -104,7 +105,7 @@ export function InicioBasico({ state }: { state: AppState }) {
             </ul>
           )}
           <div className="border-t border-border px-5 py-3">
-            <Link href="/despesas" className="text-sm font-medium text-primary underline-offset-4 hover:underline" data-testid="inicio-ver-despesas">Ver todas as despesas</Link>
+            <Link href="/despesas" className="text-sm font-medium text-primary underline-offset-4 hover:underline" data-testid="inicio-ver-despesas">{tr("inicio_basico.ver_todas_as_despesas")}</Link>
           </div>
         </section>
       ),
