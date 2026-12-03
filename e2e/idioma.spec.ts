@@ -45,8 +45,8 @@ test("idioma: Início, Plano do mês e Meses aparecem em inglês e voltam ao por
     await page.goto("/#/");
     await page.reload();
     await expect(page.getByTestId("text-page-title")).toHaveText("Home");
-    await expect(page.getByTestId("kpi-net")).toContainText(/total net/i);
-    await expect(page.getByTestId("kpi-remaining")).toContainText(/unallocated/i);
+    await expect(page.getByText("Total net", { exact: true })).toBeVisible();
+    await expect(page.getByText("Unallocated", { exact: true })).toBeVisible();
     await page.goto("/#/divisao");
     await expect(page.getByTestId("text-page-title")).toHaveText("Monthly plan");
     await expect(page.getByText("Where it goes").first()).toBeVisible();
