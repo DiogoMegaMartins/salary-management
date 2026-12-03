@@ -86,8 +86,8 @@ test("idioma: em inglês os meses e os valores seguem o formato inglês, e a Aju
     await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "en" } });
     await page.goto("/#/meses");
     await page.reload();
-    await expect(page.getByText("August", { exact: false }).first()).toBeVisible();
-    await expect(page.getByText("€1,255.00").first()).toBeVisible();
+    await expect(page.getByText("August", { exact: false }).locator("visible=true").first()).toBeVisible();
+    await expect(page.getByText("€1,255.00").locator("visible=true").first()).toBeVisible();
     await page.goto("/#/ajuda");
     await expect(page.getByText("How can we help?")).toBeVisible();
     await expect(page.getByTestId("help-task-steps")).toContainText("Monthly plan");
