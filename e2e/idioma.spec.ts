@@ -110,3 +110,31 @@ test("idioma: o servidor responde nas mensagens do idioma pedido (cabeçalho x-s
   expect(await em("en")).toBe("Parcel not found.");
   expect(await em("fr")).toBe("Parcela não encontrada."); // idioma desconhecido: português
 });
+
+test("idioma: o histórico de alterações traduz-se ao mostrar (e fica gravado em português)", async ({ page, request }) => {
+  let id: number | undefined;
+  try {
+    await entrar(page);
+    const estado = await (await request.get("/api/state", { headers: cabecalhosApi() })).json();
+    const mes = estado.months.find((m: any) => m.status !== "fechado");
+    const parcela = estado.parcels.find((p: any) => !p.archived);
+    const criado = await request.post("/api/transactions", {
+      headers: { ...cabecalhosApi(), "x-sm-lang": "en" }, // criado num pedido em inglês: o registo grava-se na mesma em português
+      data: { monthId: mes.id, date: `${mes.year}-${String(mes.month).padStart(2, "0")}-15`, type: "expense", value: 12.34, parcelId: parcela.id, category: "", note: "Teste do histórico" },
+    });
+    expect(criado.ok()).toBe(true);
+    id = (await criado.json()).id;
+    const log = await (await request.get("/api/change-log", { headers: cabecalhosApi() })).json();
+    expect(log[0]).toMatchObject({ entity: "movimento", action: "criar" });
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "en" } });
+    await page.goto("/#/dados");
+    await page.reload();
+    await clicar(page.getByTestId("settings-tab-historico"));
+    await clicar(page.getByTestId("button-history"));
+    const lista = page.getByTestId("history-list");
+    await expect(lista).toContainText("transaction · create · Expense €12.34");
+  } finally {
+    if (id) await request.delete(`/api/transactions/${id}`, { headers: cabecalhosApi() });
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
+  }
+});

@@ -660,6 +660,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.48.0</H3>
+        <UL>
+          <li>O histórico de alterações e as categorias e notas que a própria app grava (por exemplo «Distribuição de excedente») aparecem no idioma escolhido, também os registos antigos. O que escreveste tu continua como escreveste.</li>
+        </UL>
         <H3>1.47.0</H3>
         <UL>
           <li>Os artigos da Ajuda e as mensagens do servidor (erros, avisos, verificação de dados) também existem em inglês. Escolhe o idioma em Definições › Aparência ou nos botões PT | EN do ecrã de entrada.</li>

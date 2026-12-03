@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { storedText } from "@shared/i18n/stored";
 import { tr } from "@/i18n/core";
 import { Download, Pencil, Trash2, X } from "lucide-react";
 import {
@@ -76,11 +77,11 @@ export function DrillDownView({
       t.date,
       monthLabel(t.monthId),
       TRANSACTION_TYPES.find((x) => x.value === t.type)?.label ?? t.type,
-      t.category,
+      storedText(t.category),
       parcelName(t.parcelId) ?? "",
       parcelName(t.targetParcelId) ?? "",
       t.value.toFixed(2).replace(".", ","),
-      t.note,
+      storedText(t.note),
     ]);
     const csv = [header, ...rows]
       .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";"))
@@ -140,13 +141,13 @@ export function DrillDownView({
                     <div className="min-w-0 flex-[1_1_10rem]">
                       <p className="truncate font-medium">
                         {label}
-                        {t.category && <span className="ml-1.5 text-xs text-muted-foreground">· {t.category}</span>}
+                        {t.category && <span className="ml-1.5 text-xs text-muted-foreground">· {storedText(t.category)}</span>}
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
                         {t.date} · {monthLabel(t.monthId)}
                         {parcelName(t.parcelId) && ` · ${parcelName(t.parcelId)}`}
                         {parcelName(t.targetParcelId) && ` → ${parcelName(t.targetParcelId)}`}
-                        {t.note && ` · ${t.note}`}
+                        {t.note && ` · ${storedText(t.note)}`}
                       </p>
                     </div>
                     <div className="ml-auto flex shrink-0 items-center gap-1">

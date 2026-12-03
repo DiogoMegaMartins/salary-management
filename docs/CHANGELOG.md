@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.48.0 | 2026-12-03
+
+Histórico de alterações e textos guardados passam a traduzir-se ao mostrar.
+
+- **Histórico de alterações** (`shared/i18n/change-log.ts`): o servidor grava sempre em português (é um registo e não muda com o idioma); ao mostrar, a entidade, a ação e o resumo traduzem-se, também nos registos antigos (mesmo formato). Nomes escritos pela pessoa nunca se traduzem.
+- **Correção**: o nome da entidade «mês» deixou de gravar-se com o idioma do pedido (em inglês gravava «month»). O ecrã mostra bem os registos já gravados assim.
+- **Textos que a app grava nos movimentos** (`shared/i18n/stored.ts`): a categoria «Distribuição de excedente» e as notas das sugestões e dos pagamentos de reservas ficam em português nos dados e traduzem-se ao mostrar (movimentos, despesas, lista de Organizar).
+- Testes novos: histórico e textos guardados em português e inglês, e o histórico em inglês na interface (gravado em português mesmo quando o pedido vem em inglês).
+- Ainda em português: o assistente por frases.
+
 ## 1.47.0 | 2026-12-03
 
 Idioma da app, 3.ª fase (parte 2): artigos da Ajuda e mensagens do servidor em inglês.

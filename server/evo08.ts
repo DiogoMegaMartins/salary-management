@@ -74,11 +74,11 @@ export function installGuards() {
     if (keys.some((k) => k !== "notes" && k !== "deficitReason" && k !== "deficitNote")) assertMonthOpen(id);
     if ("status" in (patch ?? {}) || "carryIn" in (patch ?? {})) throw httpError(400, tr("srv_evo08.estado_e_transporte_alteram_se_apenas_"));
     const r = origUpdMonth(id, patch);
-    logChange(tr("dashboard.mes"), id, "alterar", `campos: ${keys.join(", ")}`);
+    logChange("mês", id, "alterar", `campos: ${keys.join(", ")}`);
     return r;
   };
   const origDelMonth = s.deleteMonth.bind(s);
-  s.deleteMonth = (id: number) => { assertMonthOpen(id); const r = origDelMonth(id); logChange(tr("dashboard.mes"), id, "eliminar", `mês ${id}`); return r; };
+  s.deleteMonth = (id: number) => { assertMonthOpen(id); const r = origDelMonth(id); logChange("mês", id, "eliminar", `mês ${id}`); return r; };
   const goalSummary = (x: any) => (x ? JSON.stringify({ kind: x.kind, amount: x.amount, name: x.name }) : "{}");
   for (const [fn, label] of [["createGoalEntry", "criar"], ["updateGoalEntry", "alterar"], ["deleteGoalEntry", "eliminar"], ["createSubgoal", "criar"], ["updateSubgoal", "alterar"], ["deleteSubgoal", "eliminar"]] as const) {
     const orig = s[fn].bind(s);
@@ -141,7 +141,7 @@ export function closeMonth(monthId: number, d: { destination: string; targetParc
   };
   // o reforço grava um movimento: tem de acontecer antes de fechar (mês ainda aberto)
   (db as any).$client.transaction(run)();
-  logChange(tr("dashboard.mes"), monthId, "fechar", `restante ${rem} € → ${dest}`);
+  logChange("mês", monthId, "fechar", `restante ${rem} € → ${dest}`);
   return monthSummary(monthId);
 }
 
@@ -160,7 +160,7 @@ export function reopenMonth(monthId: number, note: string) {
     db.update(months).set({ status: "aberto" }).where(eq(months.id, monthId)).run();
     db.insert(monthClosures).values({ monthId, action: "reabertura", remainder: last?.remainder ?? 0, destination: "manter", note, at: new Date().toISOString() }).run();
   })();
-  logChange(tr("dashboard.mes"), monthId, "reabrir", note.slice(0, 200));
+  logChange("mês", monthId, "reabrir", note.slice(0, 200));
   return monthSummary(monthId);
 }
 export const closureHistory = (monthId?: number) => db.select().from(monthClosures).all().filter((c) => monthId == null || c.monthId === monthId);
