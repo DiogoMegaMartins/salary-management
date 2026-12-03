@@ -1,6 +1,8 @@
 import { SectionCard } from "@/components/kpi";
 import { useAppearance } from "@/lib/appearance";
-import { COLOR_MODES, MODE_LABELS, PALETTES, PALETTE_LABELS, type Palette } from "@shared/appearance";
+import { COLOR_MODES, PALETTES, type Palette } from "@shared/appearance";
+import { LANGUAGES, LANGUAGE_NAMES } from "@shared/language";
+import { useT } from "@/i18n";
 
 /** Cores de amostra (fundo, cartão, destaque) de cada paleta, em modo claro. Só para mostrar; as cores reais vêm do CSS. */
 const SWATCH: Record<Palette, [string, string, string]> = {
@@ -16,13 +18,26 @@ const opcao =
 
 /** Escolha da cor da app e do modo claro/escuro. Fica guardada na conta. */
 export function AppearanceSettings() {
+  const { t, lang, setLanguage } = useT();
   const { palette, mode, setPalette, setMode } = useAppearance();
   return (
     <div className="space-y-4" data-testid="appearance-settings">
-      <SectionCard title="Cor da app" description="Escolhe a cor que achas mais agradável. A cor e o modo ficam guardados na tua conta.">
-        <div role="radiogroup" aria-label="Cor da app" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <SectionCard className="h-auto min-h-0 lg:max-w-xl" title={t("ap.idioma.titulo")} description={t("ap.idioma.texto")}>
+        <div role="radiogroup" aria-label={t("ap.idioma.titulo")} className="grid grid-cols-2 gap-2" data-testid="language-settings">
+          {LANGUAGES.map((l) => (
+            <label key={l} className={`${opcao} justify-center px-2 py-2 text-center`} data-testid={`language-option-${l}`}>
+              <input type="radio" name="language" value={l} className="sr-only" checked={lang === l} onChange={() => setLanguage(l)} aria-label={LANGUAGE_NAMES[l]} lang={l} />
+              <span className="font-medium" lang={l}>{LANGUAGE_NAMES[l]}</span>
+            </label>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">{t("ap.idioma.aviso")}</p>
+      </SectionCard>
+      <SectionCard title={t("ap.cor.titulo")} description={t("ap.cor.texto")}>
+        <div role="radiogroup" aria-label={t("ap.cor.titulo")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {PALETTES.map((p) => {
-            const { nome, descricao } = PALETTE_LABELS[p];
+            const nome = t(`ap.pal.${p}.nome` as const);
+            const descricao = t(`ap.pal.${p}.desc` as const);
             const [fundo, cartao, destaque] = SWATCH[p];
             return (
               <label key={p} className={opcao} data-testid={`palette-${p}`}>
@@ -49,12 +64,12 @@ export function AppearanceSettings() {
           })}
         </div>
       </SectionCard>
-      <SectionCard className="h-auto min-h-0 lg:max-w-xl" title="Modo" description="Automático segue o claro ou escuro do teu telemóvel ou computador.">
-        <div role="radiogroup" aria-label="Modo" className="grid grid-cols-3 gap-2">
+      <SectionCard className="h-auto min-h-0 lg:max-w-xl" title={t("ap.modo.titulo")} description={t("ap.modo.texto")}>
+        <div role="radiogroup" aria-label={t("ap.modo.titulo")} className="grid grid-cols-3 gap-2">
           {COLOR_MODES.map((m) => (
             <label key={m} className={`${opcao} justify-center px-2 py-2 text-center`} data-testid={`mode-${m}`}>
-              <input type="radio" name="color-mode" value={m} className="sr-only" checked={mode === m} onChange={() => setMode(m)} aria-label={MODE_LABELS[m]} />
-              <span className="font-medium">{MODE_LABELS[m]}</span>
+              <input type="radio" name="color-mode" value={m} className="sr-only" checked={mode === m} onChange={() => setMode(m)} aria-label={t(`ap.modo.${m === "auto" ? "auto" : m === "claro" ? "claro" : "escuro"}` as const)} />
+              <span className="font-medium">{t(`ap.modo.${m === "auto" ? "auto" : m === "claro" ? "claro" : "escuro"}` as const)}</span>
             </label>
           ))}
         </div>

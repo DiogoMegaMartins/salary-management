@@ -1,10 +1,10 @@
-/** Passos da visita guiada do ecrã de entrada: separador, frase por baixo do título e valores de exemplo. */
+/** Passos da visita guiada do ecrã de entrada: chaves de texto do separador e da frase por baixo do título. */
 export const TOUR_STEPS = [
-  { tab: "Início", sub: "Vê num relance quanto tens disponível e quanto já poupaste." },
-  { tab: "Plano do mês", sub: "Reparte o salário por parcelas e decide quanto vai para cada uma." },
-  { tab: "Meses", sub: "Compara os meses e percebe se estás a poupar mais ou menos." },
-  { tab: "Organizar", sub: "Mantém parcelas, categorias, plataformas e modelos em ordem." },
-  { tab: "Carteira", sub: "Acompanha o valor do que já juntaste, em cada plataforma." },
+  { tab: "login.tour.0.tab", sub: "login.tour.0.sub" },
+  { tab: "login.tour.1.tab", sub: "login.tour.1.sub" },
+  { tab: "login.tour.2.tab", sub: "login.tour.2.sub" },
+  { tab: "login.tour.3.tab", sub: "login.tour.3.sub" },
+  { tab: "login.tour.4.tab", sub: "login.tour.4.sub" },
 ] as const;
 
 /** Tamanho da composição de base (a prancheta ajusta-se ao painel com uma escala entre estes limites). */
@@ -19,12 +19,14 @@ export function tourScale(width: number, height: number): number {
   return Math.max(TOUR_MIN_SCALE, Math.min(k, TOUR_MAX_SCALE));
 }
 
-/** Palavra-passe: caracteres a mostrar/esconder e mensagens de validação do formulário. */
-export function validateLogin(email: string, password: string): { email?: string; password?: string } {
-  const out: { email?: string; password?: string } = {};
+export type LoginErrors = { email?: "login.val.emailVazio" | "login.val.emailInvalido"; password?: "login.val.senhaVazia" };
+
+/** Validação do formulário de entrada. Devolve chaves de texto (a tradução faz-se no ecrã). */
+export function validateLogin(email: string, password: string): LoginErrors {
+  const out: LoginErrors = {};
   const e = email.trim();
-  if (!e) out.email = "Indica o teu email.";
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) out.email = "Escreve um email completo, por exemplo ana@exemplo.pt.";
-  if (!password) out.password = "Indica a palavra-passe.";
+  if (!e) out.email = "login.val.emailVazio";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) out.email = "login.val.emailInvalido";
+  if (!password) out.password = "login.val.senhaVazia";
   return out;
 }

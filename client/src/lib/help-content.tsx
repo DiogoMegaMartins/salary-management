@@ -664,6 +664,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.43.0</H3>
+        <UL>
+          <li>Podes mudar o idioma da app entre português (Portugal) e inglês, em Definições › Aparência ou nos botões PT | EN do ecrã de entrada. Por agora estão traduzidos o ecrã de entrada, o menu e a Aparência; o resto aparece em português até ser traduzido.</li>
+        </UL>
         <H3>1.42.0</H3>
         <UL>
           <li>Ao carregar em «Gastos» ou «Por alocar» no Início, abre uma página completa com os movimentos do período e o botão «Voltar ao Início».</li>

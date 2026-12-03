@@ -13,6 +13,7 @@ import { OfflineStatus } from "@/components/offline-status";
 import { KeyboardShortcuts } from "@/components/shortcuts";
 import { RegisterBar } from "@/components/register-expense";
 import { LogoutButton } from "@/components/logout";
+import { useT } from "@/i18n";
 import { offlineInfo } from "@/lib/offline";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 
@@ -37,6 +38,7 @@ export function Logo({ className }: { className?: string }) {
 const MORE_KEY = "sm.nav.more";
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  const { t } = useT();
   const [location] = useLocation();
   const features = useFeatures();
   const link = (item: NavItem) => {
@@ -57,7 +59,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         )}
       >
         <Icon className="h-4 w-4 shrink-0" />
-        <span className="truncate">{item.label}</span>
+        <span className="truncate">{t(item.labelKey)}</span>
       </Link>
     );
   };
@@ -74,7 +76,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     try { localStorage.setItem(MORE_KEY, next ? "1" : "0"); } catch { /* sem armazenamento: só vale nesta sessão */ }
   };
   return (
-    <nav className="flex flex-col gap-1" aria-label="Navegação principal">
+    <nav className="flex flex-col gap-1" aria-label={t("nav.principal")}>
       {visible(MAIN_NAV, features).map(link)}
       <button
         type="button"
@@ -85,7 +87,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         className="mt-3 flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
       >
         <Ellipsis className="h-4 w-4 shrink-0" aria-hidden />
-        <span className="flex-1 text-left" data-testid="nav-more-heading">Mais</span>
+        <span className="flex-1 text-left" data-testid="nav-more-heading">{t("nav.mais")}</span>
         <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none", moreOpen && "rotate-180")} aria-hidden />
       </button>
       {moreOpen && (
@@ -99,6 +101,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
 /** Barra de separadores no fundo do ecrã (telemóvel). Esconde-se com o teclado aberto. */
 function BottomNav() {
+  const { t: tr } = useT();
   const [location] = useLocation();
   const features = useFeatures();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -124,7 +127,7 @@ function BottomNav() {
   return (
     <>
       {!typing && (
-        <nav aria-label="Navegação principal" data-testid="bottom-nav" className="lg:hidden col-start-1 z-30 flex border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm">
+        <nav aria-label={tr("nav.principal")} data-testid="bottom-nav" className="lg:hidden col-start-1 z-30 flex border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm">
           {visible(MAIN_NAV, features).map((t) => {
             const active = isActive(t.href, location);
             return (
@@ -132,30 +135,30 @@ function BottomNav() {
                 <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors", active && "bg-primary/12")}>
                   <t.icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.8} />
                 </span>
-                {t.label}
+                {tr(t.labelKey)}
               </Link>
             );
           })}
           <button type="button" onClick={() => setMoreOpen(true)} aria-haspopup="dialog" aria-expanded={moreOpen} data-testid="tab-mais" className={cn(item, moreActive ? "text-primary" : "text-muted-foreground")}>
             <span className={cn("relative flex h-7 w-12 items-center justify-center rounded-full transition-colors", moreActive && "bg-primary/12")}>
               <Ellipsis className="h-5 w-5" strokeWidth={moreActive ? 2.4 : 1.8} />
-              {alert && <span className="absolute right-2.5 top-0.5 h-2 w-2 rounded-full bg-destructive" data-testid="tab-mais-alert" aria-label="Há alterações por sincronizar" />}
+              {alert && <span className="absolute right-2.5 top-0.5 h-2 w-2 rounded-full bg-destructive" data-testid="tab-mais-alert" aria-label={tr("layout.porSincronizar")} />}
             </span>
-            Mais
+            {tr("nav.mais")}
           </button>
         </nav>
       )}
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
         <SheetContent side="bottom" className="rounded-t-2xl pb-[max(1.5rem,env(safe-area-inset-bottom))]" data-testid="sheet-mais">
           <SheetHeader className="text-left">
-            <SheetTitle>Mais áreas</SheetTitle>
+            <SheetTitle>{tr("nav.maisAreas")}</SheetTitle>
             <SheetDescription>{alert ? "Há alterações guardadas só neste dispositivo. Vê o estado em cada página." : "Outras áreas da aplicação."}</SheetDescription>
           </SheetHeader>
           <div className="mt-3 grid grid-cols-1 gap-1">
             {visible(MORE_NAV, features).map((n) => (
               <Link key={n.href} href={n.href} data-testid={`more-${n.href.slice(1)}`} className={cn("flex min-h-12 items-center gap-3 rounded-lg px-3 text-base", isActive(n.href, location) ? "bg-primary/10 font-medium text-primary" : "hover:bg-muted")}>
                 <n.icon className="h-5 w-5 shrink-0" />
-                {n.label}
+                {tr(n.labelKey)}
               </Link>
             ))}
             <LogoutButton className="min-h-12 px-3 text-base text-foreground hover:bg-muted [&>svg]:h-5 [&>svg]:w-5" onDone={() => setMoreOpen(false)} />
@@ -179,6 +182,7 @@ export function AppShell({
   filters?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const { t } = useT();
   const { theme, toggle } = useTheme();
   const layoutState = useLayoutEditor();
   const { hidden, toggle: togglePrivacy } = usePrivacy();
@@ -193,9 +197,9 @@ export function AppShell({
         onClick={() => mainRef.current?.focus()}
         className="sr-only focus:not-sr-only focus:fixed! focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg"
       >
-        Saltar para o conteúdo
+        {t("layout.saltar")}
       </button>
-      <aside aria-label="Menu" className="hidden lg:flex lg:row-span-2 flex-col gap-6 border-r border-sidebar-border bg-sidebar p-4 overflow-y-auto overscroll-contain">
+      <aside aria-label={t("layout.menu")} className="hidden lg:flex lg:row-span-2 flex-col gap-6 border-r border-sidebar-border bg-sidebar p-4 overflow-y-auto overscroll-contain">
         <div className="flex items-center gap-2.5 px-1 pt-1">
           <Logo className="h-6 w-6 text-primary" />
           <div className="leading-tight">
@@ -220,7 +224,7 @@ export function AppShell({
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {actions}
-            <Button variant="ghost" size="icon" onClick={togglePrivacy} data-testid="button-privacy" aria-pressed={hidden} aria-label={hidden ? "Mostrar montantes" : "Ocultar montantes"} title="Ocultar montantes no ecrã (não é controlo de acesso)">
+            <Button variant="ghost" size="icon" onClick={togglePrivacy} data-testid="button-privacy" aria-pressed={hidden} aria-label={hidden ? t("layout.mostrarMontantes") : t("layout.ocultarMontantes")} title={t("layout.ocultarTitle")}>
               {hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
             {layoutState.available && (
@@ -230,14 +234,14 @@ export function AppShell({
                 onClick={() => layoutEditor.requestEdit()}
                 disabled={layoutState.editing}
                 aria-pressed={layoutState.editing}
-                aria-label="Editar layout"
-                title="Editar layout: mover e redimensionar as secções desta página"
+                aria-label={t("layout.editarLayout")}
+                title={t("layout.editarLayoutTitle")}
                 data-testid="button-edit-layout"
               >
                 <LayoutGrid className="h-4 w-4" />
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={toggle} data-testid="button-theme" aria-label="Alternar tema">
+            <Button variant="ghost" size="icon" onClick={toggle} data-testid="button-theme" aria-label={t("layout.alternarTema")}>
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
           </div>
@@ -250,10 +254,10 @@ export function AppShell({
       <main ref={mainRef} tabIndex={-1} className="min-h-0 min-w-0 col-start-1 lg:col-start-2 outline-hidden overflow-y-auto overscroll-contain px-4 py-5 md:px-6 md:py-6">
         {failed ? (
           <div role="alert" className="mx-auto mt-10 max-w-md space-y-3 rounded-lg border border-border bg-card p-5 text-center" data-testid="state-error">
-            <p className="font-medium">Não foi possível carregar os dados.</p>
-            <p className="text-sm text-muted-foreground">Verifica a ligação e tenta de novo. Os teus dados no servidor não foram alterados.</p>
+            <p className="font-medium">{t("layout.erroDados")}</p>
+            <p className="text-sm text-muted-foreground">{t("layout.erroDadosAjuda")}</p>
             <Button onClick={() => state.refetch()} disabled={state.isFetching} data-testid="button-retry-state">
-              {state.isFetching ? "A tentar…" : "Tentar de novo"}
+              {state.isFetching ? t("layout.tentar") : t("layout.tentarDeNovo")}
             </Button>
           </div>
         ) : (

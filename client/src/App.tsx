@@ -6,6 +6,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { FiltersProvider } from "@/lib/app";
 import { AppearanceProvider, AppearanceSync } from "@/lib/appearance";
+import { LanguageProvider, LanguageSync } from "@/i18n";
 import NotFound from "@/pages/not-found";
 // cada ecrã é um ficheiro à parte, descarregado só quando se abre (o SW pré-guarda-os todos para uso offline)
 const Dashboard = lazy(() => import("@/pages/dashboard"));
@@ -57,10 +58,12 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AppearanceProvider>
+       <LanguageProvider>
         <FiltersProvider>
           <Toaster />
           <AccessGate>
             <AppearanceSync />
+            <LanguageSync />
             <Onboarding />
             <Router hook={useHashLocation}>
               <Suspense fallback={<div className="p-6 text-sm text-muted-foreground" role="status">A carregar…</div>}>
@@ -70,6 +73,7 @@ function App() {
             </Router>
           </AccessGate>
         </FiltersProvider>
+       </LanguageProvider>
       </AppearanceProvider>
     </QueryClientProvider>
   );
