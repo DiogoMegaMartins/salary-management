@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tr } from "@/i18n/core";
 import { AlertTriangle, CheckCircle2, Info, Plus, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { SectionCard } from "@/components/kpi";
@@ -53,7 +54,7 @@ export default function BudgetPage() {
 
   if (isLoading || !d || !data) {
     return (
-      <AppShell title="Orçamento" subtitle="A carregar…">
+      <AppShell title={tr("budget.orcamento")} subtitle={tr("dashboard.a_carregar")}>
         <Skeleton className="h-[420px] rounded-lg" />
       </AppShell>
     );
@@ -112,8 +113,8 @@ export default function BudgetPage() {
 
   return (
     <AppShell
-      title="Orçamento"
-      subtitle="Orçamento vs. real, projeção anual e reserva de emergência"
+      title={tr("budget.orcamento")}
+      subtitle={tr("budget.orcamento_vs_real_projecao_anual_e_res")}
       filters={<FilterBar d={d} showParcels={false} />}
       actions={<MonthlyReportDialog d={d} />}
     >
@@ -121,87 +122,86 @@ export default function BudgetPage() {
         const sections: SectionSpec[] = [
           {
             id: "orc-projecao",
-            title: "Projeção de final de ano",
+            title: tr("budget.projecao_de_final_de_ano"),
             group: "orc-topo",
             groupClass: "grid gap-4 lg:grid-cols-2",
             defaultLayout: { x: 0, y: 0, w: 6, h: 11 },
             node: (
         <SectionCard
-          title="Projeção de final de ano"
-          description={`Estimativa para ${year}, com base em meses concluídos`}
+          title={tr("budget.projecao_de_final_de_ano")}
+          description={tr("budget.estimativa_para_year_com_base_em_meses", { year: year })}
           actions={
             <Select value={projMethod} onValueChange={(v) => setProjMethod(v as ProjectionMethod)}>
-              <SelectTrigger aria-label="Método de projeção" className="w-44" data-testid="select-projection-method">
+              <SelectTrigger aria-label={tr("budget.metodo_de_projecao")} className="w-44" data-testid="select-projection-method">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="media_simples">Média simples</SelectItem>
-                <SelectItem value="media_3m">Média últimos 3 meses</SelectItem>
-                <SelectItem value="orcamento">Orçamento planeado</SelectItem>
+                <SelectItem value="media_simples">{tr("budget.media_simples")}</SelectItem>
+                <SelectItem value="media_3m">{tr("budget.media_ultimos_3_meses")}</SelectItem>
+                <SelectItem value="orcamento">{tr("budget.orcamento_planeado")}</SelectItem>
               </SelectContent>
             </Select>
           }
         >
           <div className="grid grid-cols-2 gap-3">
-            <Stat label="Projeção" value={fmtEur(projection.projecaoAnual)} testId="stat-projecao" />
-            <Stat label="Meta" value={fmtEur(projection.meta)} testId="stat-meta" />
+            <Stat label={tr("budget.projecao")} value={fmtEur(projection.projecaoAnual)} testId="stat-projecao" />
+            <Stat label={tr("budget.meta")} value={fmtEur(projection.meta)} testId="stat-meta" />
             <Stat
-              label="Diferença"
+              label={tr("budget.diferenca")}
               value={fmtEur(projection.diferenca)}
               tone={projection.diferenca >= 0 ? "positive" : "negative"}
               testId="stat-diferenca"
             />
-            <Stat label="Meses restantes" value={String(projection.mesesRestantes)} testId="stat-meses-restantes" />
+            <Stat label={tr("budget.meses_restantes")} value={String(projection.mesesRestantes)} testId="stat-meses-restantes" />
           </div>
           <p className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            Estimativa baseada em {projection.mesesConsiderados.length} mês(es) concluído(s). O mês
-            corrente é excluído por defeito. Ajusta a meta anual em Definições, separador Cálculo.
+            {tr("budget.estimativa_nota", { n: projection.mesesConsiderados.length })}
           </p>
         </SectionCard>
             ),
           },
           {
             id: "orc-reserva",
-            title: "Reserva de emergência",
+            title: tr("budget.reserva_de_emergencia"),
             group: "orc-topo",
             groupClass: "grid gap-4 lg:grid-cols-2",
             defaultLayout: { x: 6, y: 0, w: 6, h: 11 },
             node: (
         <SectionCard
-          title="Reserva de emergência"
+          title={tr("budget.reserva_de_emergencia")}
           description={
             emergencyParcels.length
-              ? `Parcela(s): ${emergencyParcels.map((p) => p.name).join(", ")}`
-              : "Nenhuma parcela definida como reserva"
+              ? tr("budget.parcela_s_v1", { v1: emergencyParcels.map((p) => p.name).join(", ") })
+              : tr("budget.nenhuma_parcela_definida_como_reserva")
           }
           actions={
             <Select value={String(runwayWindow)} onValueChange={(v) => setRunwayWindow(Number(v) as 3 | 6 | 12)}>
-              <SelectTrigger aria-label="Janela da reserva de emergência" className="w-44" data-testid="select-runway-window">
+              <SelectTrigger aria-label={tr("budget.janela_da_reserva_de_emergencia")} className="w-44" data-testid="select-runway-window">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="3">Média 3 meses</SelectItem>
-                <SelectItem value="6">Média 6 meses</SelectItem>
-                <SelectItem value="12">Média 12 meses</SelectItem>
+                <SelectItem value="3">{tr("budget.media_3_meses")}</SelectItem>
+                <SelectItem value="6">{tr("budget.media_6_meses")}</SelectItem>
+                <SelectItem value="12">{tr("budget.media_12_meses")}</SelectItem>
               </SelectContent>
             </Select>
           }
         >
           <div className="grid grid-cols-2 gap-3">
-            <Stat label="Saldo reserva" value={fmtEur(runway.saldoReservaElegivel)} testId="stat-saldo-reserva" />
+            <Stat label={tr("budget.saldo_reserva")} value={fmtEur(runway.saldoReservaElegivel)} testId="stat-saldo-reserva" />
             <Stat
-              label="Despesa essencial média"
+              label={tr("budget.despesa_essencial_media")}
               value={fmtEur(runway.mediaDespesasEssenciais)}
               testId="stat-despesa-essencial"
             />
             <Stat
-              label="Meses de cobertura"
+              label={tr("budget.meses_de_cobertura")}
               value={runway.mediaDespesasEssenciais > 0 ? runway.runwayMeses.toFixed(1) : "—"}
               testId="stat-runway"
             />
             <Stat
-              label="Categorias essenciais"
+              label={tr("budget.categorias_essenciais")}
               value={String(categories.filter((c) => c.essential).length)}
               testId="stat-categorias-essenciais"
             />
@@ -209,7 +209,7 @@ export default function BudgetPage() {
           {categories.filter((c) => c.essential).length === 0 && (
             <p className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              Marca categorias como essenciais abaixo para calcular a despesa essencial média.
+              {tr("budget.marca_categorias_como_essenciais_abaix")}
             </p>
           )}
         </SectionCard>
@@ -217,14 +217,14 @@ export default function BudgetPage() {
           },
           {
             id: "orc-categorias",
-            title: "Orçamento vs. real por categoria",
+            title: tr("budget.orcamento_vs_real_por_categoria"),
             defaultLayout: { x: 0, y: 11, w: 12, h: budgetEmpty ? 8 : 18 },
             collapsedH: budgetEmpty ? 5 : undefined,
             node: (
       <SectionCard
         className={budgetEmpty ? "min-h-0" : undefined}
-        title="Orçamento vs. real por categoria"
-        description={`${d.periodLabel} · alerta a partir de ${alertThreshold}% acima do orçamento`}
+        title={tr("budget.orcamento_vs_real_por_categoria")}
+        description={tr("budget.periodlabel_alerta_a_partir_de_alertth", { periodLabel: d.periodLabel, alertThreshold: alertThreshold })}
         actions={
           <div className="flex items-center gap-2">
             <div className="relative">
@@ -233,35 +233,35 @@ export default function BudgetPage() {
                 value={alertThreshold}
                 onChange={(e) => setAlertThreshold(Number(e.target.value) || 0)}
                 className="w-24 pr-7"
-                aria-label="Limite de alerta em percentagem"
+                aria-label={tr("budget.limite_de_alerta_em_percentagem")}
                 data-testid="input-alert-threshold"
               />
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
             </div>
             <Button size="sm" onClick={() => setAddingCategory(true)} data-testid="button-add-category">
               <Plus className="mr-1 h-3.5 w-3.5" />
-              Categoria
+              {tr("expenses.categoria")}
             </Button>
           </div>
         }
       >
         {categories.length === 0 && budgetRows.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            Ainda não há categorias. Cria a primeira para começar a comparar orçamento com despesa real.
+            {tr("budget.ainda_nao_ha_categorias_cria_a_primeir")}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-card-border text-left text-xs text-muted-foreground">
-                  <th className="py-2 pr-3 font-medium">Categoria</th>
-                  <th className="py-2 pr-3 font-medium">Orçamento</th>
-                  <th className="py-2 pr-3 font-medium">Real</th>
-                  <th className="py-2 pr-3 font-medium">Desvio (€)</th>
-                  <th className="py-2 pr-3 font-medium">Desvio (%)</th>
-                  <th className="py-2 pr-3 font-medium">Estado</th>
-                  <th className="py-2 pr-3 font-medium">Essencial</th>
-                  <th className="py-2 pr-1 font-medium"><span className="sr-only">Ações</span></th>
+                  <th className="py-2 pr-3 font-medium">{tr("expenses.categoria")}</th>
+                  <th className="py-2 pr-3 font-medium">{tr("budget.orcamento")}</th>
+                  <th className="py-2 pr-3 font-medium">{tr("budget.real")}</th>
+                  <th className="py-2 pr-3 font-medium">{tr("budget.desvio")}</th>
+                  <th className="py-2 pr-3 font-medium">{tr("budget.desvio_2")}</th>
+                  <th className="py-2 pr-3 font-medium">{tr("budget.estado")}</th>
+                  <th className="py-2 pr-3 font-medium">{tr("budget.essencial")}</th>
+                  <th className="py-2 pr-1 font-medium"><span className="sr-only">{tr("budget.acoes")}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -281,24 +281,24 @@ export default function BudgetPage() {
                     <td className="tnum py-2 pr-3">{row.budget > 0 ? fmtPct(row.desvioPercentual / 100) : "—"}</td>
                     <td className="py-2 pr-3">
                       {row.category === null ? (
-                        <Badge variant="outline">sem categoria gerida</Badge>
+                        <Badge variant="outline">{tr("budget.sem_categoria_gerida")}</Badge>
                       ) : row.overBudget ? (
                         <Badge className="gap-1 bg-destructive/15 text-destructive hover:bg-destructive/15">
-                          <AlertTriangle className="h-3 w-3" /> Acima do orçamento
+                          <AlertTriangle className="h-3 w-3" /> {tr("budget.acima_do_orcamento")}
                         </Badge>
                       ) : row.budget > 0 ? (
                         <Badge className="gap-1 bg-primary/15 text-primary hover:bg-primary/15">
-                          <CheckCircle2 className="h-3 w-3" /> Dentro do orçamento
+                          <CheckCircle2 className="h-3 w-3" /> {tr("budget.dentro_do_orcamento")}
                         </Badge>
                       ) : (
-                        <Badge variant="outline">sem limite</Badge>
+                        <Badge variant="outline">{tr("budget.sem_limite")}</Badge>
                       )}
                     </td>
                     <td className="py-2 pr-3">
                       {row.category && (
                         <Switch
                           checked={row.essential}
-                          aria-label={`Essencial: ${row.categoryName}`}
+                          aria-label={tr("budget.essencial_categoryname", { categoryName: row.categoryName })}
                           onCheckedChange={(v) =>
                             save.updateCategory.mutate({ id: row.category!.id, patch: { essential: v } as any })
                           }
@@ -312,8 +312,8 @@ export default function BudgetPage() {
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                          aria-label={`Eliminar a categoria ${row.categoryName}`}
-                          onClick={() => ask(`Eliminar a categoria ${row.categoryName}?`).then((ok) => ok && save.deleteCategory.mutate(row.category!.id))}
+                          aria-label={tr("budget.eliminar_a_categoria_categoryname", { categoryName: row.categoryName })}
+                          onClick={() => ask(tr("budget.eliminar_a_categoria_categoryname_2", { categoryName: row.categoryName })).then((ok) => ok && save.deleteCategory.mutate(row.category!.id))}
                           data-testid={`button-delete-category-${row.category.id}`}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -333,11 +333,11 @@ export default function BudgetPage() {
         sections.push(
           {
             id: "orc-ano-anterior",
-            title: "Comparação mensal e anual",
+            title: tr("budget.comparacao_mensal_e_anual"),
             defaultLayout: { x: 0, y: 29, w: 12, h: 12 },
             collapsedH: yoyEmpty ? 5 : undefined,
             node: (
-              <SectionCard className={yoyEmpty ? "min-h-0" : undefined} title="Comparação mensal e anual" description="Despesa por categoria; a escolha é a mesma do Painel">
+              <SectionCard className={yoyEmpty ? "min-h-0" : undefined} title={tr("budget.comparacao_mensal_e_anual")} description={tr("budget.despesa_por_categoria_a_escolha_e_a_me")}>
                 <CategoryYearOverYear d={d} />
               </SectionCard>
             ),
@@ -357,21 +357,21 @@ export default function BudgetPage() {
       <Dialog open={addingCategory} onOpenChange={setAddingCategory}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nova categoria</DialogTitle>
+            <DialogTitle>{tr("expenses.nova_categoria")}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-3">
             <div>
-              <Label htmlFor="cat-name">Nome</Label>
+              <Label htmlFor="cat-name">{tr("budget.nome")}</Label>
               <Input
                 id="cat-name"
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                placeholder="Ex.: mercado"
+                placeholder={tr("budget.ex_mercado")}
                 data-testid="input-category-name"
               />
             </div>
             <div>
-              <Label htmlFor="cat-budget">Orçamento mensal (€)</Label>
+              <Label htmlFor="cat-budget">{tr("budget.orcamento_mensal")}</Label>
               <Input
                 id="cat-budget"
                 type="number"
@@ -383,7 +383,7 @@ export default function BudgetPage() {
             </div>
             <div className="flex items-center justify-between rounded-md border border-card-border px-3 py-2">
               <Label htmlFor="cat-essential" className="text-sm">
-                Despesa essencial
+                {tr("budget.despesa_essencial")}
               </Label>
               <Switch
                 id="cat-essential"
@@ -395,10 +395,10 @@ export default function BudgetPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setAddingCategory(false)}>
-              Cancelar
+              {tr("budget.cancelar")}
             </Button>
             <Button onClick={saveCategory} data-testid="button-save-category">
-              Adicionar
+              {tr("budget.adicionar")}
             </Button>
           </DialogFooter>
         </DialogContent>

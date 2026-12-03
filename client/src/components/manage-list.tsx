@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tr } from "@/i18n/core";
 import { Archive, ArchiveRestore, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,16 +52,16 @@ export function ManageList({
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-0 flex-1 basis-56">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Procurar ${noun}…`} aria-label={`Procurar ${noun}`} className="h-10 pl-9" data-testid={`${testPrefix}-search`} />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("manage_list.procurar_noun", { noun: noun })} aria-label={tr("manage_list.procurar_noun_2", { noun: noun })} className="h-10 pl-9" data-testid={`${testPrefix}-search`} />
         </div>
         <Button onClick={() => { setAdding(true); setError(null); }} className="min-h-10 gap-1.5" data-testid={`${testPrefix}-add`}>
-          <Plus className="h-4 w-4" aria-hidden /> Nova
+          <Plus className="h-4 w-4" aria-hidden /> {tr("manage_list.nova")}
         </Button>
       </div>
 
       {adding && (
         <div className="rounded-2xl border border-card-border bg-card p-4" data-testid={`${testPrefix}-new`}>
-          <label htmlFor={`${testPrefix}-new-name`} className="text-sm font-medium">Nome</label>
+          <label htmlFor={`${testPrefix}-new-name`} className="text-sm font-medium">{tr("budget.nome")}</label>
           <div className="mt-1.5 flex flex-wrap gap-2">
             <Input
               id={`${testPrefix}-new-name`} autoFocus value={newName} maxLength={80} placeholder={placeholderNew} className="h-10 min-w-0 flex-1 basis-48"
@@ -68,8 +69,8 @@ export function ManageList({
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); create(); } if (e.key === "Escape") { setAdding(false); setError(null); } }}
               data-testid={`${testPrefix}-new-input`}
             />
-            <Button onClick={create} className="min-h-10" data-testid={`${testPrefix}-new-save`}>Criar</Button>
-            <Button variant="ghost" onClick={() => { setAdding(false); setError(null); }} className="min-h-10">Cancelar</Button>
+            <Button onClick={create} className="min-h-10" data-testid={`${testPrefix}-new-save`}>{tr("expenses.criar")}</Button>
+            <Button variant="ghost" onClick={() => { setAdding(false); setError(null); }} className="min-h-10">{tr("budget.cancelar")}</Button>
           </div>
         </div>
       )}
@@ -78,7 +79,7 @@ export function ManageList({
       <div className="overflow-hidden rounded-2xl border border-card-border bg-card">
         {shown.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-muted-foreground" data-testid={`${testPrefix}-empty`}>
-            {query ? "Nada encontrado para esta pesquisa." : rows.length === 0 ? `Ainda não há ${noun}. Carrega em "Nova" para criar a primeira.` : `Não há ${noun} para mostrar.`}
+            {query ? tr("manage_list.nada_encontrado_para_esta_pesquisa") : rows.length === 0 ? `Ainda não há ${noun}. Carrega em "Nova" para criar a primeira.` : `Não há ${noun} para mostrar.`}
           </p>
         ) : (
           <ul className="divide-y divide-border">
@@ -87,30 +88,30 @@ export function ManageList({
                 {editing === r.id ? (
                   <div className="flex min-w-0 flex-1 flex-wrap gap-2">
                     <Input
-                      autoFocus value={editName} maxLength={80} aria-label={`Novo nome de ${r.name}`} className="h-10 min-w-0 flex-1 basis-48"
+                      autoFocus value={editName} maxLength={80} aria-label={tr("manage_list.novo_nome_de_name", { name: r.name })} className="h-10 min-w-0 flex-1 basis-48"
                       onChange={(e) => { setEditName(e.target.value); setError(null); }}
                       onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); rename(r.id); } if (e.key === "Escape") { setEditing(null); setError(null); } }}
                       data-testid={`${testPrefix}-rename-input`}
                     />
-                    <Button onClick={() => rename(r.id)} className="min-h-10" data-testid={`${testPrefix}-rename-save`}>Guardar</Button>
-                    <Button variant="ghost" onClick={() => { setEditing(null); setError(null); }} className="min-h-10">Cancelar</Button>
+                    <Button onClick={() => rename(r.id)} className="min-h-10" data-testid={`${testPrefix}-rename-save`}>{tr("expenses.guardar")}</Button>
+                    <Button variant="ghost" onClick={() => { setEditing(null); setError(null); }} className="min-h-10">{tr("budget.cancelar")}</Button>
                   </div>
                 ) : (
                   <>
                     <div className="min-w-0 flex-1">
                       <p className={cn("break-words text-sm font-medium", r.archived && "text-muted-foreground")}>{r.name}</p>
-                      <p className="text-xs text-muted-foreground">{r.archived ? "Arquivada · " : ""}{usesLabel(r.uses)}</p>
+                      <p className="text-xs text-muted-foreground">{r.archived ? tr("manage_list.arquivada") : ""}{usesLabel(r.uses)}</p>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="icon" className="h-10 w-10" aria-label={`Renomear ${r.name}`} title="Renomear" onClick={() => { setEditing(r.id); setEditName(r.name); setError(null); }} data-testid={`${testPrefix}-rename-${r.id}`}>
+                      <Button variant="ghost" size="icon" className="h-10 w-10" aria-label={tr("manage_list.renomear_name", { name: r.name })} title={tr("manage_list.renomear")} onClick={() => { setEditing(r.id); setEditName(r.name); setError(null); }} data-testid={`${testPrefix}-rename-${r.id}`}>
                         <Pencil className="h-4 w-4" aria-hidden />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-10 w-10" aria-label={`${r.archived ? "Restaurar" : "Arquivar"} ${r.name}`} title={r.archived ? "Restaurar" : "Arquivar"} onClick={() => onArchive(r.id, !r.archived)} data-testid={`${testPrefix}-archive-${r.id}`}>
+                      <Button variant="ghost" size="icon" className="h-10 w-10" aria-label={`${r.archived ? tr("manage_list.restaurar") : tr("catalogs.arquivar")} ${r.name}`} title={r.archived ? tr("manage_list.restaurar") : tr("catalogs.arquivar")} onClick={() => onArchive(r.id, !r.archived)} data-testid={`${testPrefix}-archive-${r.id}`}>
                         {r.archived ? <ArchiveRestore className="h-4 w-4" aria-hidden /> : <Archive className="h-4 w-4" aria-hidden />}
                       </Button>
                       <Button
                         variant="ghost" size="icon" className="h-10 w-10 text-destructive hover:text-destructive" disabled={r.uses > 0}
-                        aria-label={`Eliminar ${r.name}`} title={r.uses > 0 ? "Está em uso: arquiva em vez de eliminar" : "Eliminar"}
+                        aria-label={tr("manage_list.eliminar_name", { name: r.name })} title={r.uses > 0 ? tr("manage_list.esta_em_uso_arquiva_em_vez_de_eliminar") : tr("organize_movements.eliminar")}
                         onClick={() => onDelete(r.id)} data-testid={`${testPrefix}-delete-${r.id}`}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden />
@@ -126,7 +127,7 @@ export function ManageList({
 
       {archivedCount > 0 && (
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Switch checked={showArchived} onCheckedChange={setShowArchived} aria-label="Mostrar arquivadas" data-testid={`${testPrefix}-show-archived`} />
+          <Switch checked={showArchived} onCheckedChange={setShowArchived} aria-label={tr("manage_list.mostrar_arquivadas")} data-testid={`${testPrefix}-show-archived`} />
           Mostrar arquivadas ({archivedCount})
         </label>
       )}

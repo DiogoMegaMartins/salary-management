@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from "react";
+import { tr } from "@/i18n/core";
 import { useLocation } from "wouter";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 /** Atalhos de navegação: `g` e depois uma letra (como no GitHub). */
 export const GO_SHORTCUTS: { key: string; href: string; label: string }[] = [
-  { key: "p", href: "/", label: "Início" },
-  { key: "m", href: "/meses", label: "Meses" },
-  { key: "d", href: "/despesas", label: "Despesas" },
-  { key: "f", href: "/fecho", label: "Fechar o mês" },
-  { key: "a", href: "/parcelas", label: "Parcelas e metas" },
-  { key: "c", href: "/carteira", label: "Carteira" },
-  { key: "o", href: "/orcamento", label: "Orçamento" },
-  { key: "s", href: "/dados", label: "Definições" },
-  { key: "h", href: "/ajuda", label: "Ajuda" },
+  { key: "p", href: "/", get label() { return tr("closing.inicio"); } },
+  { key: "m", href: "/meses", get label() { return tr("expenses.meses"); } },
+  { key: "d", href: "/despesas", get label() { return tr("expenses.despesas"); } },
+  { key: "f", href: "/fecho", get label() { return tr("dividir.fechar_o_mes"); } },
+  { key: "a", href: "/parcelas", get label() { return tr("organize.parcelas_e_metas"); } },
+  { key: "c", href: "/carteira", get label() { return tr("portfolio.carteira"); } },
+  { key: "o", href: "/orcamento", get label() { return tr("budget.orcamento"); } },
+  { key: "s", href: "/dados", get label() { return tr("data.definicoes"); } },
+  { key: "h", href: "/ajuda", get label() { return tr("shortcuts.ajuda"); } },
 ];
 
 /** Escrever num campo ou ter um diálogo aberto nunca dispara atalhos. */
@@ -54,8 +55,8 @@ export function KeyboardShortcuts() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-sm" data-testid="dialog-shortcuts">
         <DialogHeader>
-          <DialogTitle>Atalhos de teclado</DialogTitle>
-          <DialogDescription>Não funcionam enquanto escreves num campo.</DialogDescription>
+          <DialogTitle>{tr("shortcuts.atalhos_de_teclado")}</DialogTitle>
+          <DialogDescription>{tr("shortcuts.nao_funcionam_enquanto_escreves_num_ca")}</DialogDescription>
         </DialogHeader>
         <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 text-sm">
           {GO_SHORTCUTS.map((s) => (
@@ -66,11 +67,11 @@ export function KeyboardShortcuts() {
           ))}
           <div className="contents">
             <dt><kbd className="rounded-sm border border-border bg-muted px-1.5 py-0.5 text-xs">/</kbd></dt>
-            <dd className="text-muted-foreground">Pesquisar (em Despesas)</dd>
+            <dd className="text-muted-foreground">{tr("shortcuts.pesquisar_em_despesas")}</dd>
           </div>
           <div className="contents">
             <dt><kbd className="rounded-sm border border-border bg-muted px-1.5 py-0.5 text-xs">?</kbd></dt>
-            <dd className="text-muted-foreground">Mostrar ou fechar esta lista</dd>
+            <dd className="text-muted-foreground">{tr("shortcuts.mostrar_ou_fechar_esta_lista")}</dd>
           </div>
         </dl>
       </DialogContent>

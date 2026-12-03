@@ -55,14 +55,14 @@ export default function PeriodMovementsPage() {
 
   if (isLoading || !d || !view) {
     return (
-      <AppShell title={tr("movimentos_periodo.movimentos_do_periodo")} subtitle="A carregar…" actions={back}>
+      <AppShell title={tr("movimentos_periodo.movimentos_do_periodo")} subtitle={tr("dashboard.a_carregar")} actions={back}>
         <Skeleton className="h-[320px] rounded-lg" />
       </AppShell>
     );
   }
 
   return (
-    <AppShell title={view.title} subtitle="Período escolhido no Início" actions={back} filters={<FilterBar d={d} />}>
+    <AppShell title={view.title} subtitle={tr("movimentos_periodo.periodo_escolhido_no_inicio")} actions={back} filters={<FilterBar d={d} />}>
       <DrillDownView
         title={view.title}
         description={view.description}

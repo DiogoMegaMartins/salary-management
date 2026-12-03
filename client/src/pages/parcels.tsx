@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tr } from "@/i18n/core";
 import { ArchiveRestore, ArrowLeft, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -83,25 +84,25 @@ export function ParcelsPanel() {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground" data-testid="parcels-rules-summary">
           {percentSum === 0 && fixedSum === 0
-          ? "Nenhuma parcela tem regra de divisão"
-          : `Regras: ${fmtPct(percentSum / 100, 1)} do disponível · ${fmtEur(fixedSum)} fixos`}
+          ? tr("parcels.nenhuma_parcela_tem_regra_de_divisao")
+          : tr("parcels.regras_v1_do_disponivel_v2_fixos", { v1: fmtPct(percentSum / 100, 1), v2: fmtEur(fixedSum) })}
         </p>
         <Button size="sm" className="gap-1.5" onClick={() => setAdding(true)} data-testid="button-new-parcel">
           <Plus className="h-4 w-4" />
-          Nova parcela
+          {tr("parcels.nova_parcela")}
         </Button>
       </div>
       {percentSum > 100 && (
         <p className="mb-3 rounded-md border border-destructive/40 px-3 py-2 text-sm text-destructive" data-testid="rules-over">
-          A soma das percentagens passa dos 100% do disponível.
+          {tr("parcels.a_soma_das_percentagens_passa_dos_100_")}
         </p>
       )}
       <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]">
         <div className="min-w-0 overflow-hidden rounded-lg border border-card-border bg-card" data-testid="parcels-list">
           {active.length === 0 ? (
-            <p className="p-6 text-center text-sm text-muted-foreground">Ainda não há parcelas. Cria a primeira com "Nova parcela".</p>
+            <p className="p-6 text-center text-sm text-muted-foreground">{tr("parcels.ainda_nao_ha_parcelas_cria_a_primeira_")}</p>
           ) : (
-            <ul aria-label="Parcelas" className="divide-y divide-border/60">
+            <ul aria-label={tr("parcels.parcelas")} className="divide-y divide-border/60">
               {active.map((p) => {
                 const f = figures(p);
                 const on = sel?.id === p.id;
@@ -135,13 +136,13 @@ export function ParcelsPanel() {
                       <span className="col-span-2 min-w-0 sm:col-span-1">
                         {f.target > 0 ? (
                           <>
-                            <Progress value={f.pct * 100} className="h-1.5" aria-label={`Progresso de ${p.name}`} />
+                            <Progress value={f.pct * 100} className="h-1.5" aria-label={tr("dashboard_subgoals.progresso_de_name", { name: p.name })} />
                             <span className="mt-1 block truncate text-[11px] text-muted-foreground">
-                              {fmtPct(f.pct, 0)} de {fmtEur(f.target, 0)}{p.targetDate ? ` · até ${p.targetDate.split("-").reverse().join("/")}` : ""}
+                              {tr("parcels.pct_de_alvo", { pct: fmtPct(f.pct, 0), alvo: fmtEur(f.target, 0) })}{p.targetDate ? tr("parcels.ate_data", { data: p.targetDate.split("-").reverse().join("/") }) : ""}
                             </span>
                           </>
                         ) : (
-                          <span className="hidden text-xs text-muted-foreground sm:block">sem meta</span>
+                          <span className="hidden text-xs text-muted-foreground sm:block">{tr("parcels.sem_meta")}</span>
                         )}
                       </span>
                     </button>
@@ -152,13 +153,13 @@ export function ParcelsPanel() {
           )}
           {archived.length > 0 && (
             <details className="border-t border-border px-4 py-3 text-sm" data-testid="parcels-archived">
-              <summary className="cursor-pointer text-muted-foreground">Arquivadas ({archived.length})</summary>
+              <summary className="cursor-pointer text-muted-foreground">{tr("parcels.arquivadas_n", { n: archived.length })}</summary>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {archived.map((p) => (
                   <li key={p.id} className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1 text-xs">
                     <span className="h-2 w-2 rounded-full" style={{ background: p.color }} />
                     {p.name}
-                    <Button variant="ghost" size="icon" className="h-7 w-7" title="Reativar" aria-label={`Reativar ${p.name}`} onClick={() => save.parcel.mutate({ id: p.id, patch: { archived: 0 } })}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" title={tr("parcels.reativar")} aria-label={tr("parcels.reativar_name", { name: p.name })} onClick={() => save.parcel.mutate({ id: p.id, patch: { archived: 0 } })}>
                       <ArchiveRestore className="h-3.5 w-3.5" />
                     </Button>
                   </li>
@@ -166,11 +167,11 @@ export function ParcelsPanel() {
               </ul>
             </details>
           )}
-          <p className="border-t border-border px-4 py-2.5 text-xs text-muted-foreground">Usa "Aplicar regras das parcelas" no editor de cada mês para dividir o disponível com estas regras.</p>
+          <p className="border-t border-border px-4 py-2.5 text-xs text-muted-foreground">{tr("parcels.usa_aplicar_regras_das_parcelas_no_edi")}</p>
         </div>
 
         {!isMobile && sel && (
-          <section className="min-w-0 self-start rounded-2xl border border-card-border bg-card p-4 sm:p-5 2xl:sticky 2xl:top-0" aria-label={`Detalhe de ${sel.name}`}>
+          <section className="min-w-0 self-start rounded-2xl border border-card-border bg-card p-4 sm:p-5 2xl:sticky 2xl:top-0" aria-label={tr("goals_card.detalhe_de_name", { name: sel.name })}>
             {header(sel)}
             <div className="mt-3">{detail}</div>
           </section>
@@ -181,11 +182,11 @@ export function ParcelsPanel() {
         <Sheet open={!!sel} onOpenChange={(o) => !o && setSelected(null)}>
           <SheetContent side="bottom" className="flex h-dvh! max-h-dvh! flex-col gap-0 overflow-hidden rounded-none border-0 p-0 [&>button.absolute]:hidden" data-testid="sheet-parcel">
             <SheetHeader className="flex shrink-0 flex-row items-center gap-1 space-y-0 border-b border-border px-2 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-left">
-              <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={() => setSelected(null)} aria-label="Voltar às parcelas" data-testid="button-parcel-back">
+              <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={() => setSelected(null)} aria-label={tr("parcels.voltar_as_parcelas")} data-testid="button-parcel-back">
                 <ArrowLeft className="h-5 w-5" />
               </Button>
               <SheetTitle className="min-w-0 flex-1 truncate">{sel && header(sel)}</SheetTitle>
-              <SheetDescription className="sr-only">Meta, submetas, histórico e definições da parcela</SheetDescription>
+              <SheetDescription className="sr-only">{tr("parcels.meta_submetas_historico_e_definicoes_d")}</SheetDescription>
             </SheetHeader>
             <div className="min-h-0 flex-1 px-4">{detail}</div>
           </SheetContent>
@@ -195,21 +196,21 @@ export function ParcelsPanel() {
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Nova parcela</DialogTitle>
+            <DialogTitle>{tr("parcels.nova_parcela")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">Nome</Label>
+              <Label className="text-xs text-muted-foreground">{tr("budget.nome")}</Label>
               <Input
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                placeholder="Ex.: Obrigações"
-                aria-label="Nome da nova parcela"
+                placeholder={tr("parcels.ex_obrigacoes")}
+                aria-label={tr("parcels.nome_da_nova_parcela")}
                 data-testid="input-new-parcel-name"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">Tipo</Label>
+              <Label className="text-xs text-muted-foreground">{tr("parcels.tipo")}</Label>
               <Select
                 value={draft.typeId ? `t:${draft.typeId}` : draft.kind}
                 onValueChange={(v) => {
@@ -220,7 +221,7 @@ export function ParcelsPanel() {
                   } else setDraft({ ...draft, kind: v, typeId: null });
                 }}
               >
-                <SelectTrigger aria-label="Tipo da parcela"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={tr("parcels.tipo_da_parcela")}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {KINDS.map((k) => (
                     <SelectItem key={k.value} value={k.value}>{k.label}</SelectItem>
@@ -228,16 +229,16 @@ export function ParcelsPanel() {
                   {(data.parcelTypes ?? []).filter((t) => !t.archived).map((t) => (
                     <SelectItem key={t.id} value={`t:${t.id}`}>{t.name}</SelectItem>
                   ))}
-                  <SelectItem value="__new__">Criar tipo…</SelectItem>
+                  <SelectItem value="__new__">{tr("parcels.criar_tipo")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">Plataformas</Label>
+              <Label className="text-xs text-muted-foreground">{tr("organize.plataformas")}</Label>
               <PlatformPicker state={data} value={draftPlatforms} onChange={setDraftPlatforms} testId="input-draft-platforms" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">Cor</Label>
+              <Label className="text-xs text-muted-foreground">{tr("parcels.cor")}</Label>
               <div className="flex flex-wrap gap-1.5">
                 {PALETTE.map((c) => (
                   <button
@@ -253,7 +254,7 @@ export function ParcelsPanel() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setAdding(false)}>Cancelar</Button>
+            <Button variant="ghost" onClick={() => setAdding(false)}>{tr("budget.cancelar")}</Button>
             <Button
               disabled={!draft.name.trim()}
               data-testid="button-create-parcel"
@@ -263,7 +264,7 @@ export function ParcelsPanel() {
                   {
                     onSuccess: (created: any) => {
                       if (created?.id) { setSelected(created.id); setTab("definicoes"); }
-                      toast({ title: "Parcela criada", description: draft.name });
+                      toast({ title: tr("parcels.parcela_criada"), description: draft.name });
                       setDraft({ name: "", kind: "investimento", color: PALETTE[0], typeId: null });
                       setDraftPlatforms([]);
                       setAdding(false);
@@ -272,7 +273,7 @@ export function ParcelsPanel() {
                 );
               }}
             >
-              Criar
+              {tr("expenses.criar")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -293,21 +294,21 @@ export function ParcelsPanel() {
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Eliminar “{deleting?.name}”?</AlertDialogTitle>
+            <AlertDialogTitle>{tr("parcels.eliminar_nome", { nome: deleting?.name ?? "" })}</AlertDialogTitle>
             <AlertDialogDescription>
-              Todas as alocações desta parcela são removidas do histórico. Se só queres deixar de a usar, arquiva-a.
+              {tr("parcels.todas_as_alocacoes_desta_parcela_sao_r")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{tr("budget.cancelar")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => {
-                if (deleting) save.deleteParcel.mutate(deleting.id, { onError: (e: any) => toast({ title: "Não foi possível eliminar a parcela", description: e?.message, variant: "destructive" }) });
+                if (deleting) save.deleteParcel.mutate(deleting.id, { onError: (e: any) => toast({ title: tr("parcels.nao_foi_possivel_eliminar_a_parcela"), description: e?.message, variant: "destructive" }) });
                 setDeleting(null);
               }}
             >
-              Eliminar
+              {tr("organize_movements.eliminar")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

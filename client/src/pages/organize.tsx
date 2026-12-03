@@ -1,4 +1,5 @@
 import { Link, useLocation, useRoute } from "wouter";
+import { tr } from "@/i18n/core";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { ManageList } from "@/components/manage-list";
@@ -52,7 +53,7 @@ export default function OrganizePage() {
 
   if (isLoading || !data) {
     return (
-      <AppShell title="Organizar" subtitle="A carregar…">
+      <AppShell title={tr("organize.organizar")} subtitle={tr("dashboard.a_carregar")}>
         <Skeleton className="h-[240px] rounded-2xl" />
       </AppShell>
     );
@@ -63,24 +64,24 @@ export default function OrganizePage() {
   const parcs = parcelRows(data.parcels, data.transactions, data.recurringExpenses ?? [], data.reserves ?? []);
   const back = (
     <Link href="/organizar" className="mb-4 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline" data-testid="organizar-voltar">
-      <ArrowLeft className="h-4 w-4" aria-hidden /> Organizar
+      <ArrowLeft className="h-4 w-4" aria-hidden /> {tr("organize.organizar")}
     </Link>
   );
 
   if (secao === "categorias") {
     return (
-      <AppShell title="Categorias" subtitle="Para saberes em que gastas">
+      <AppShell title={tr("organize.categorias")} subtitle={tr("organize.para_saberes_em_que_gastas")}>
         {dialog}
         {back}
         <ManageList
-          testPrefix="cat" noun="categorias" rows={cats} placeholderNew="Por exemplo: Alimentação"
+          testPrefix="cat" noun={tr("organize.categorias")} rows={cats} placeholderNew="Por exemplo: Alimentação"
           usesLabel={(n) => usesText(n, "movimento", "movimentos")}
           onCreate={(name) => save.createCategory.mutate({ name } as any, { onError: fail("Não foi possível criar a categoria") })}
           onRename={(id, name) => save.updateCategory.mutate({ id, patch: { name } }, { onError: fail("Não foi possível renomear") })}
           onArchive={(id, archived) => save.updateCategory.mutate({ id, patch: { active: archived ? 0 : 1 } as any }, { onError: fail("Não foi possível alterar") })}
           onDelete={async (id) => {
             const c = cats.find((x) => x.id === id);
-            if (await ask(`Eliminar a categoria "${c?.name}"?`, "Não tem movimentos. Esta ação não se desfaz.")) save.deleteCategory.mutate(id, { onError: fail("Não foi possível eliminar") });
+            if (await ask(tr("organize.eliminar_a_categoria_v1", { v1: c?.name ?? "" }), tr("organize.nao_tem_movimentos_esta_acao_nao_se_de"))) save.deleteCategory.mutate(id, { onError: fail("Não foi possível eliminar") });
           }}
         />
       </AppShell>
@@ -89,7 +90,7 @@ export default function OrganizePage() {
 
   if (secao === "movimentos") {
     return (
-      <AppShell title="Movimentos" subtitle="Todas as despesas, entradas e saídas">
+      <AppShell title={tr("organize.movimentos")} subtitle={tr("organize.todas_as_despesas_entradas_e_saidas")}>
         {back}
         <MovementsManager />
       </AppShell>
@@ -98,9 +99,9 @@ export default function OrganizePage() {
 
   if (secao === "tipos") {
     return (
-      <AppShell title="Tipos" subtitle="Tipos de parcela e meta e tipos de movimento">
+      <AppShell title={tr("organize.tipos")} subtitle={tr("organize.tipos_de_parcela_e_meta_e_tipos_de_mov")}>
         {back}
-        <p className="mb-4 max-w-prose text-sm text-muted-foreground">Os tipos organizam as parcelas e os movimentos. Renomear mantém as ligações; o que está em uso só se pode arquivar.</p>
+        <p className="mb-4 max-w-prose text-sm text-muted-foreground">{tr("organize.os_tipos_organizam_as_parcelas_e_os_mo")}</p>
         <TypesSection state={data} />
       </AppShell>
     );
@@ -108,7 +109,7 @@ export default function OrganizePage() {
 
   if (secao === "modelos") {
     return (
-      <AppShell title="Modelos" subtitle="Os pontos de partida que a app usa nos meses novos e nas páginas">
+      <AppShell title={tr("organize.modelos")} subtitle={tr("organize.os_pontos_de_partida_que_a_app_usa_nos")}>
         {back}
         <div className="space-y-4" data-testid="organizar-modelos-pagina">
           <ModelsManager onOpenCalculo={() => { try { sessionStorage.setItem("sm.settings.tab", "calculo"); } catch { /* sem armazenamento */ } navigate("/dados"); }} />
@@ -119,23 +120,23 @@ export default function OrganizePage() {
 
   if (secao === "parcelas" && features.parcelas) {
     return (
-      <AppShell title="Parcelas e metas" subtitle="Para onde vai o teu salário e o que queres alcançar">
+      <AppShell title={tr("organize.parcelas_e_metas")} subtitle={tr("organize.para_onde_vai_o_teu_salario_e_o_que_qu")}>
         {dialog}
         {back}
         <ManageList
-          testPrefix="parc" noun="parcelas" rows={parcs} placeholderNew="Por exemplo: Férias"
+          testPrefix="parc" noun={tr("organize.parcelas")} rows={parcs} placeholderNew="Por exemplo: Férias"
           usesLabel={(n) => usesText(n, "movimento ou reserva", "movimentos ou reservas")}
           onCreate={(name) => save.createParcel.mutate({ name }, { onError: fail("Não foi possível criar a parcela") })}
           onRename={(id, name) => save.parcel.mutate({ id, patch: { name } }, { onError: fail("Não foi possível renomear") })}
           onArchive={(id, archived) => save.parcel.mutate({ id, patch: { archived: archived ? 1 : 0 } }, { onError: fail("Não foi possível alterar") })}
           onDelete={async (id) => {
             const p = parcs.find((x) => x.id === id);
-            if (await ask(`Eliminar a parcela "${p?.name}"?`, "Não tem movimentos nem reservas. Esta ação não se desfaz.")) save.deleteParcel.mutate(id, { onError: fail("Não foi possível eliminar") });
+            if (await ask(tr("organize.eliminar_a_parcela_v1", { v1: p?.name ?? "" }), tr("organize.nao_tem_movimentos_nem_reservas_esta_a"))) save.deleteParcel.mutate(id, { onError: fail("Não foi possível eliminar") });
           }}
         />
         <p className="mt-4 text-sm text-muted-foreground">
-          Valores, metas, submetas e tipos editam-se no ecrã completo:{" "}
-          <Link href="/parcelas" className="font-medium text-primary underline-offset-4 hover:underline" data-testid="organizar-parcelas-editor">abrir Parcelas e metas</Link>.
+          {tr("organize.valores_metas_ecra_completo")}{" "}
+          <Link href="/parcelas" className="font-medium text-primary underline-offset-4 hover:underline" data-testid="organizar-parcelas-editor">{tr("organize.abrir_parcelas_e_metas")}</Link>.
         </p>
       </AppShell>
     );
@@ -143,18 +144,18 @@ export default function OrganizePage() {
 
   if (secao === "plataformas" && features.plataformas) {
     return (
-      <AppShell title="Plataformas" subtitle="Bancos e corretoras onde o dinheiro está">
+      <AppShell title={tr("organize.plataformas")} subtitle={tr("organize.bancos_e_corretoras_onde_o_dinheiro_es")}>
         {dialog}
         {back}
         <ManageList
-          testPrefix="plat" noun="plataformas" rows={plats} placeholderNew="Por exemplo: Banco ou corretora"
+          testPrefix="plat" noun={tr("organize.plataformas")} rows={plats} placeholderNew="Por exemplo: Banco ou corretora"
           usesLabel={(n) => usesText(n, "parcela", "parcelas")}
           onCreate={(name) => save.createPlatform.mutate({ name }, { onError: fail("Não foi possível criar a plataforma") })}
           onRename={(id, name) => save.updatePlatform.mutate({ id, patch: { name } }, { onError: fail("Não foi possível renomear") })}
           onArchive={(id, archived) => save.updatePlatform.mutate({ id, patch: { archived: archived ? 1 : 0 } }, { onError: fail("Não foi possível alterar") })}
           onDelete={async (id) => {
             const p = plats.find((x) => x.id === id);
-            if (await ask(`Eliminar a plataforma "${p?.name}"?`, "Não está ligada a nenhuma parcela. Esta ação não se desfaz.")) save.deletePlatform.mutate(id, { onError: fail("Não foi possível eliminar") });
+            if (await ask(tr("organize.eliminar_a_plataforma_v1", { v1: p?.name ?? "" }), tr("organize.nao_esta_ligada_a_nenhuma_parcela_esta"))) save.deletePlatform.mutate(id, { onError: fail("Não foi possível eliminar") });
           }}
         />
       </AppShell>
@@ -169,35 +170,35 @@ export default function OrganizePage() {
   const latestCount = latest ? data.transactions.filter((t) => t.monthId === latest.id).length : 0;
 
   return (
-    <AppShell title="Organizar" subtitle="Tudo o que a app usa, num só sítio">
+    <AppShell title={tr("organize.organizar")} subtitle={tr("organize.tudo_o_que_a_app_usa_num_so_sitio")}>
       <div className="grid gap-4 md:grid-cols-2" data-testid="page-organizar">
         {features.parcelas && (
-          <HubCard testId="organizar-parcelas" title="Parcelas e metas" count={`${parcels.length} ${parcels.length === 1 ? "parcela" : "parcelas"} · ${goals} ${goals === 1 ? "meta" : "metas"}`}
-            text="Para onde vai o teu salário e o que queres alcançar." to="/organizar/parcelas" action="Gerir parcelas e metas">
+          <HubCard testId="organizar-parcelas" title={tr("organize.parcelas_e_metas")} count={`${tr("unit.parcelas", { n: parcels.length })} · ${tr("unit.metas", { n: goals })}`}
+            text={tr("organize.para_onde_vai_o_teu_salario_e_o_que_qu_2")} to="/organizar/parcelas" action={tr("organize.gerir_parcelas_e_metas")}>
             <Chips names={parcels.slice(0, 4).map((p) => p.name)} />
           </HubCard>
         )}
-        <HubCard testId="organizar-categorias" title="Categorias" count={`${activeCats.length} ${activeCats.length === 1 ? "categoria" : "categorias"}`}
-          text="Para saberes em que gastas." to="/organizar/categorias" action="Gerir categorias">
-          {activeCats.length === 0 ? "Ainda não há categorias." : <Chips names={activeCats.slice(0, 4).map((c) => c.name)} />}
+        <HubCard testId="organizar-categorias" title={tr("organize.categorias")} count={tr("unit.categorias", { n: activeCats.length })}
+          text={tr("organize.para_saberes_em_que_gastas_2")} to="/organizar/categorias" action={tr("organize.gerir_categorias")}>
+          {activeCats.length === 0 ? tr("organize.ainda_nao_ha_categorias") : <Chips names={activeCats.slice(0, 4).map((c) => c.name)} />}
         </HubCard>
         {features.plataformas && (
-          <HubCard testId="organizar-plataformas" title="Plataformas" count={`${activePlats.length} ${activePlats.length === 1 ? "plataforma" : "plataformas"}`}
-            text="Bancos e corretoras onde o dinheiro está." to="/organizar/plataformas" action="Gerir plataformas">
-            {activePlats.length === 0 ? "Ainda não há plataformas." : <Chips names={activePlats.slice(0, 4).map((p) => p.name)} />}
+          <HubCard testId="organizar-plataformas" title={tr("organize.plataformas")} count={tr("unit.plataformas", { n: activePlats.length })}
+            text={tr("organize.bancos_e_corretoras_onde_o_dinheiro_es_2")} to="/organizar/plataformas" action={tr("organize.gerir_plataformas")}>
+            {activePlats.length === 0 ? tr("organize.ainda_nao_ha_plataformas") : <Chips names={activePlats.slice(0, 4).map((p) => p.name)} />}
           </HubCard>
         )}
-        <HubCard testId="organizar-tipos" title="Tipos" count={`${(data.parcelTypes ?? []).filter((t) => !t.archived).length + (data.txTypes ?? []).filter((t) => !t.archived).length} tipos`}
-          text="Tipos de parcela e meta, e tipos de movimento." to="/organizar/tipos" action="Gerir tipos">
-          <Chips names={["Parcelas e metas", "Movimentos"]} />
+        <HubCard testId="organizar-tipos" title={tr("organize.tipos")} count={tr("unit.tipos", { n: (data.parcelTypes ?? []).filter((t) => !t.archived).length + (data.txTypes ?? []).filter((t) => !t.archived).length })}
+          text={tr("organize.tipos_de_parcela_e_meta_e_tipos_de_mov_2")} to="/organizar/tipos" action={tr("organize.gerir_tipos")}>
+          <Chips names={[tr("organize.chip.parcelas_e_metas"), tr("organize.chip.movimentos")]} />
         </HubCard>
-        <HubCard testId="organizar-modelos" title="Modelos" count="4 tipos"
-          text="Pontos de partida: o recibo dos meses novos, a divisão pelas parcelas, as despesas que se repetem e a disposição das páginas." to="/organizar/modelos" action="Gerir modelos">
-          <Chips names={["Recibo do mês", "Divisão", "Despesas recorrentes", "Páginas"]} />
+        <HubCard testId="organizar-modelos" title={tr("organize.modelos")} count={tr("unit.tipos", { n: 4 })}
+          text={tr("organize.pontos_de_partida_o_recibo_dos_meses_n")} to="/organizar/modelos" action={tr("organize.gerir_modelos")}>
+          <Chips names={[tr("organize.chip.recibo"), tr("organize.chip.divisao"), tr("organize.chip.recorrentes"), tr("organize.chip.paginas")]} />
         </HubCard>
-        <HubCard testId="organizar-movimentos" title="Movimentos" count={latest ? `${latestCount} em ${latest.label}` : "sem meses"}
-          text="Todas as despesas, entradas e saídas." to="/organizar/movimentos" action="Gerir movimentos">
-          {latest ? (latestCount === 0 ? `Ainda sem movimentos em ${latest.label} ${latest.year}.` : `Último mês: ${latest.label} ${latest.year}.`) : "Cria um mês para começares a registar."}
+        <HubCard testId="organizar-movimentos" title={tr("organize.movimentos")} count={latest ? tr("organize.n_em_mes", { n: latestCount, mes: latest.label }) : tr("organize.sem_meses")}
+          text={tr("organize.todas_as_despesas_entradas_e_saidas_2")} to="/organizar/movimentos" action={tr("organize.gerir_movimentos")}>
+          {latest ? (latestCount === 0 ? tr("organize.ainda_sem_movimentos_em", { mes: `${latest.label} ${latest.year}` }) : tr("organize.ultimo_mes", { mes: `${latest.label} ${latest.year}` })) : tr("organize.cria_um_mes_para_comecares_a_registar")}
         </HubCard>
       </div>
     </AppShell>

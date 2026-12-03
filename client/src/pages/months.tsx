@@ -29,7 +29,7 @@ export default function Months() {
 
   if (isLoading || !d || !data) {
     return (
-      <AppShell title={tr("division.meses")} subtitle="A carregar…">
+      <AppShell title={tr("division.meses")} subtitle={tr("dashboard.a_carregar")}>
         <Skeleton className="h-[420px] rounded-lg" />
       </AppShell>
     );

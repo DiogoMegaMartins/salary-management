@@ -54,7 +54,7 @@ export default function Dashboard() {
 
   if (isLoading || !d || !model) {
     return (
-      <AppShell title={tr("dashboard.inicio")} subtitle="A carregar…">
+      <AppShell title={tr("dashboard.inicio")} subtitle={tr("dashboard.a_carregar")}>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-[104px] rounded-lg" />

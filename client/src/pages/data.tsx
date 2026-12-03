@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import { tr, currentLocale } from "@/i18n/core";
 import { Download, FileSpreadsheet, Lock, ShieldCheck, Upload } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -52,7 +53,7 @@ export default function DataPage() {
 
   if (isLoading || !data) {
     return (
-      <AppShell title="Definições" subtitle="A carregar…">
+      <AppShell title={tr("data.definicoes")} subtitle={tr("dashboard.a_carregar")}>
         <Skeleton className="h-[360px] rounded-lg" />
       </AppShell>
     );
@@ -85,29 +86,29 @@ export default function DataPage() {
       setTimeout(() => URL.revokeObjectURL(url), 10000);
       markBackup();
     } catch (e) {
-      toast({ title: "Não foi possível exportar", description: errMsg(e), variant: "destructive" });
+      toast({ title: tr("data.nao_foi_possivel_exportar"), description: errMsg(e), variant: "destructive" });
     }
   };
 
   return (
-    <AppShell title="Definições" subtitle="Cálculo, catálogos, backups, segurança e histórico">
+    <AppShell title={tr("data.definicoes")} subtitle={tr("data.calculo_catalogos_backups_seguranca_e_")}>
       <Tabs value={activeTab} onValueChange={setTab} className="space-y-4" data-testid="settings-tabs">
         <TabsList className="sticky-tabs" data-testid="settings-tablist">
-          {shown.includes("calculo") && <TabsTrigger value="calculo" data-testid="settings-tab-calculo">Cálculo</TabsTrigger>}
-          {shown.includes("funcionalidades") && <TabsTrigger value="funcionalidades" data-testid="settings-tab-funcionalidades">Funcionalidades</TabsTrigger>}
-          {shown.includes("aparencia") && <TabsTrigger value="aparencia" data-testid="settings-tab-aparencia">Aparência</TabsTrigger>}
-          {shown.includes("backups") && <TabsTrigger value="backups" data-testid="settings-tab-backups">Backups e importação</TabsTrigger>}
-          {shown.includes("seguranca") && <TabsTrigger value="seguranca" data-testid="settings-tab-seguranca">Segurança</TabsTrigger>}
-          {shown.includes("historico") && <TabsTrigger value="historico" data-testid="settings-tab-historico">Histórico</TabsTrigger>}
+          {shown.includes("calculo") && <TabsTrigger value="calculo" data-testid="settings-tab-calculo">{tr("data.calculo")}</TabsTrigger>}
+          {shown.includes("funcionalidades") && <TabsTrigger value="funcionalidades" data-testid="settings-tab-funcionalidades">{tr("data.funcionalidades")}</TabsTrigger>}
+          {shown.includes("aparencia") && <TabsTrigger value="aparencia" data-testid="settings-tab-aparencia">{tr("data.aparencia")}</TabsTrigger>}
+          {shown.includes("backups") && <TabsTrigger value="backups" data-testid="settings-tab-backups">{tr("data.backups_e_importacao")}</TabsTrigger>}
+          {shown.includes("seguranca") && <TabsTrigger value="seguranca" data-testid="settings-tab-seguranca">{tr("data.seguranca")}</TabsTrigger>}
+          {shown.includes("historico") && <TabsTrigger value="historico" data-testid="settings-tab-historico">{tr("data.historico")}</TabsTrigger>}
         </TabsList>
         <TabsContent value="calculo" className="mt-0"><div className="grid gap-4 xl:grid-cols-2">
-        <SectionCard title="Regras de cálculo" description="Definem como o líquido e o valor disponível são apurados">
+        <SectionCard title={tr("data.regras_de_calculo")} description={tr("data.definem_como_o_liquido_e_o_valor_dispo")}>
           <div className="space-y-4">
             <label className="flex items-start justify-between gap-4">
               <span>
-                <span className="block text-sm font-medium">Incluir subsídio de alimentação no disponível</span>
+                <span className="block text-sm font-medium">{tr("data.incluir_subsidio_de_alimentacao_no_dis")}</span>
                 <span className="block text-xs text-muted-foreground">
-                  Ativa se dividires também o cartão de refeição em parcelas.
+                  {tr("data.ativa_se_dividires_tambem_o_cartao_de_")}
                 </span>
               </span>
               <Switch
@@ -119,9 +120,9 @@ export default function DataPage() {
 
             <label className="flex items-start justify-between gap-4">
               <span>
-                <span className="block text-sm font-medium">Excluir “Outros rend. suj. a IRS” do líquido</span>
+                <span className="block text-sm font-medium">{tr("data.excluir_outros_rend_suj_a_irs_do_liqui")}</span>
                 <span className="block text-xs text-muted-foreground">
-                  Replica a fórmula da tua folha de cálculo, onde este valor é somado e depois subtraído.
+                  {tr("data.replica_a_formula_da_tua_folha_de_calc")}
                 </span>
               </span>
               <Switch
@@ -133,27 +134,27 @@ export default function DataPage() {
 
             <div className="grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
               <Field
-                label="Subsídio diário por omissão"
+                label={tr("data.subsidio_diario_por_omissao")}
                 value={s.defaultMealDaily}
                 suffix="€"
                 onSave={(v) => save.settings.mutate({ defaultMealDaily: v })}
               />
               <Field
-                label="Taxa Segurança Social"
+                label={tr("data.taxa_seguranca_social")}
                 value={s.defaultTaxaSs * 100}
                 suffix="%"
                 step={0.001}
                 onSave={(v) => save.settings.mutate({ defaultTaxaSs: v / 100 })}
               />
               <Field
-                label="Taxa IRS base"
+                label={tr("data.taxa_irs_base")}
                 value={s.defaultTaxaIrsBase * 100}
                 suffix="%"
                 step={0.0001}
                 onSave={(v) => save.settings.mutate({ defaultTaxaIrsBase: v / 100 })}
               />
               <Field
-                label="Taxa IRS extra"
+                label={tr("data.taxa_irs_extra")}
                 value={s.defaultTaxaIrsExtra * 100}
                 suffix="%"
                 step={0.0001}
@@ -164,12 +165,12 @@ export default function DataPage() {
         </SectionCard>
 
         <SectionCard
-          title="Objetivos e reserva de emergência"
-          description="Usados na projeção de final de ano e no cálculo do runway (página Orçamento)"
+          title={tr("data.objetivos_e_reserva_de_emergencia")}
+          description={tr("data.usados_na_projecao_de_final_de_ano_e_n")}
         >
           <div className="space-y-4">
             <Field
-              label="Meta de poupança anual"
+              label={tr("data.meta_de_poupanca_anual")}
               value={s.annualSavingsGoal ?? 0}
               suffix="€"
               step={1}
@@ -177,7 +178,7 @@ export default function DataPage() {
             />
 
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">Parcelas usadas como reserva de emergência</Label>
+              <Label className="text-xs text-muted-foreground">{tr("data.parcelas_usadas_como_reserva_de_emerge")}</Label>
               <div className="flex flex-wrap gap-2">
                 {d?.allParcels.map((p) => {
                   const ids = (s.emergencyParcelIds || "")
@@ -206,29 +207,29 @@ export default function DataPage() {
                 })}
               </div>
               <p className="text-xs text-muted-foreground">
-                Seleciona uma ou mais parcelas (ex.: “Fundos de Emergência”) cujo saldo acumulado conta para o runway.
+                {tr("data.seleciona_uma_ou_mais_parcelas_ex_fund")}
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">Janela do runway por omissão</Label>
+              <Label className="text-xs text-muted-foreground">{tr("data.janela_do_runway_por_omissao")}</Label>
               <Select
                 value={String(s.runwayMonthsWindow ?? 3)}
                 onValueChange={(v) => save.settings.mutate({ runwayMonthsWindow: Number(v) })}
               >
-                <SelectTrigger aria-label="Janela da reserva de emergência" className="h-9 w-48 text-sm" data-testid="select-runway-window-default">
+                <SelectTrigger aria-label={tr("budget.janela_da_reserva_de_emergencia")} className="h-9 w-48 text-sm" data-testid="select-runway-window-default">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="3">Média 3 meses</SelectItem>
-                  <SelectItem value="6">Média 6 meses</SelectItem>
-                  <SelectItem value="12">Média 12 meses</SelectItem>
+                  <SelectItem value="3">{tr("budget.media_3_meses")}</SelectItem>
+                  <SelectItem value="6">{tr("budget.media_6_meses")}</SelectItem>
+                  <SelectItem value="12">{tr("budget.media_12_meses")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <Field
-              label="Sugerir distribuição de excedente a partir de"
+              label={tr("data.sugerir_distribuicao_de_excedente_a_pa")}
               value={s.surplusSuggestionThreshold ?? 50}
               suffix="€"
               step={1}
@@ -238,34 +239,29 @@ export default function DataPage() {
         </SectionCard>
 
         <SectionCard
-          title="Fórmulas usadas"
-          description="Para que saibas exatamente o que a aplicação calcula"
+          title={tr("data.formulas_usadas")}
+          description={tr("data.para_que_saibas_exatamente_o_que_a_apl")}
           className="h-auto min-h-0 xl:col-span-2"
-          actions={<Button size="sm" variant="outline" aria-expanded={showFormulas} aria-controls="formulas-panel" onClick={() => setShowFormulas((v) => !v)} data-testid="button-toggle-formulas">{showFormulas ? "Esconder fórmulas" : "Mostrar fórmulas"}</Button>}
+          actions={<Button size="sm" variant="outline" aria-expanded={showFormulas} aria-controls="formulas-panel" onClick={() => setShowFormulas((v) => !v)} data-testid="button-toggle-formulas">{showFormulas ? tr("data.esconder_formulas") : tr("data.mostrar_formulas")}</Button>}
         >
           <div id="formulas-panel" hidden={!showFormulas}>
           <div className="space-y-2 font-mono text-xs leading-relaxed text-muted-foreground">
-            <p>bruto = base + extraordinária + outros(IRS+SS) + outros(IRS) + isentos</p>
+            <p>{tr("data.bruto_base_extraordinaria_outros_irs_s")}</p>
             <p>
-              descontos (auto) = (base + outros(IRS+SS)) × taxaSS + (base + outros(IRS)) × taxaIRS_base + outros(IRS) ×
-              taxaIRS_extra
+              {tr("data.descontos_auto_base_outros_irs_ss_taxa")}
             </p>
-            <p>líquido = bruto − descontos {s.excludeOutrosIrsFromNet ? "− outros(IRS)" : ""}</p>
-            <p>subsídio = valor diário × dias</p>
-            <p>disponível = líquido {s.includeMeal ? "+ subsídio" : ""}</p>
-            <p>parcela = valor fixo, ou % × disponível</p>
-            <p>restante = disponível − Σ parcelas</p>
-            <p>taxa de poupança = (poupança + investimento) ÷ disponível</p>
+            <p>{tr("data.liquido_formula", { extra: s.excludeOutrosIrsFromNet ? tr("data.outros_irs") : "" })}</p>
+            <p>{tr("data.subsidio_valor_diario_dias")}</p>
+            <p>{tr("data.disponivel_formula", { extra: s.includeMeal ? tr("data.subsidio") : "" })}</p>
+            <p>{tr("data.parcela_valor_fixo_ou_disponivel")}</p>
+            <p>{tr("data.restante_disponivel_parcelas")}</p>
+            <p>{tr("data.taxa_de_poupanca_poupanca_investimento")}</p>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            Total registado no histórico:{" "}
-            <span className="tnum font-medium text-foreground">
-              {fmtEur(data.months.length ? data.allocations.reduce((a, x) => a + (x.mode === "fixo" && x.included !== 0 ? x.value : 0), 0) : 0)}
-            </span>{" "}
-            em alocações de valor fixo, em {data.months.length} meses e {data.parcels.length} parcelas.
+            {tr("data.total_registado", { valor: fmtEur(data.months.length ? data.allocations.reduce((a, x) => a + (x.mode === "fixo" && x.included !== 0 ? x.value : 0), 0) : 0), meses: data.months.length, parcelas: data.parcels.length })}
           </p>
           </div>
-          {!showFormulas && <p className="text-sm text-muted-foreground">As fórmulas estão escondidas.</p>}
+          {!showFormulas && <p className="text-sm text-muted-foreground">{tr("data.as_formulas_estao_escondidas")}</p>}
         </SectionCard>
 
         </div></TabsContent>
@@ -273,8 +269,8 @@ export default function DataPage() {
         <TabsContent value="aparencia" className="mt-0"><AppearanceSettings /></TabsContent>
         <TabsContent value="backups" className="mt-0"><div className="grid gap-4 xl:grid-cols-2">
         <SectionCard
-          title="Cópia de segurança"
-          description="Os dados vivem nesta aplicação. Guarda um ficheiro no teu computador todos os meses."
+          title={tr("data.copia_de_seguranca")}
+          description={tr("data.os_dados_vivem_nesta_aplicacao_guarda_")}
         >
           <div
             className={`mb-4 flex items-start gap-2.5 rounded-md border px-3 py-2.5 text-xs ${
@@ -286,20 +282,20 @@ export default function DataPage() {
             <div>
               <p className="font-medium">
                 {since === null
-                  ? "Ainda não fizeste nenhuma cópia de segurança"
+                  ? tr("data.ainda_nao_fizeste_nenhuma_copia_de_seg")
                   : since === 0
-                    ? "Cópia de segurança feita hoje"
-                    : `Última cópia há ${since} ${since === 1 ? "dia" : "dias"}`}
+                    ? tr("data.copia_de_seguranca_feita_hoje")
+                    : tr("data.ultima_copia_ha_since_v2", { dias: tr("unit.dias", { n: since }) })}
               </p>
               <p className="text-muted-foreground">
-                Lembrete a cada {s.backupReminderDays} dias. Guarda o JSON — é o ficheiro que permite restaurar tudo.
+                {tr("data.lembrete_backup", { dias: s.backupReminderDays })}
               </p>
               <p className="mt-1 text-muted-foreground" data-testid="text-last-restore">
                 {restoreSince === null
-                  ? "Ainda sem restauro de backups."
+                  ? tr("data.ainda_sem_restauro_de_backups")
                   : restoreSince === 0
-                    ? "Último restauro hoje."
-                    : `Último restauro há ${restoreSince} ${restoreSince === 1 ? "dia" : "dias"}.`}
+                    ? tr("data.ultimo_restauro_hoje")
+                    : tr("data.ultimo_restauro_ha_restoresince_v2", { dias: tr("unit.dias", { n: restoreSince }) })}
               </p>
             </div>
           </div>
@@ -307,7 +303,7 @@ export default function DataPage() {
           <div className="flex flex-wrap gap-2">
             <Button size="sm" className="gap-1.5" onClick={() => openExport("/api/export/json")} data-testid="button-export-json">
               <Download className="h-4 w-4" />
-              Backup JSON
+              {tr("data.backup_json")}
             </Button>
             <Button
               size="sm"
@@ -317,7 +313,7 @@ export default function DataPage() {
               data-testid="button-export-xlsx"
             >
               <FileSpreadsheet className="h-4 w-4" />
-              Exportar Excel
+              {tr("data.exportar_excel")}
             </Button>
             <Button
               size="sm"
@@ -327,7 +323,7 @@ export default function DataPage() {
               data-testid="button-import"
             >
               <Upload className="h-4 w-4" />
-              Restaurar backup
+              {tr("data.restaurar_backup")}
             </Button>
             <input
               ref={fileRef}
@@ -341,7 +337,7 @@ export default function DataPage() {
                 try {
                   parsed = JSON.parse(await file.text());
                 } catch {
-                  toast({ title: "Ficheiro inválido", description: "Não foi possível ler o JSON.", variant: "destructive" });
+                  toast({ title: tr("data.ficheiro_invalido"), description: tr("data.nao_foi_possivel_ler_o_json"), variant: "destructive" });
                   e.target.value = "";
                   return;
                 }
@@ -370,7 +366,7 @@ export default function DataPage() {
                     setPending(parsed as any);
                   }
                 } catch (err) {
-                  toast({ title: "Não foi possível enviar o ficheiro", description: err instanceof Error ? err.message : "Falha de ligação ao servidor.", variant: "destructive" });
+                  toast({ title: tr("data.nao_foi_possivel_enviar_o_ficheiro"), description: err instanceof Error ? err.message : tr("data.falha_de_ligacao_ao_servidor"), variant: "destructive" });
                 }
                 e.target.value = "";
               }}
@@ -378,7 +374,7 @@ export default function DataPage() {
           </div>
 
           <div className="mt-4 space-y-1.5">
-            <Label className="text-xs text-muted-foreground">Lembrete de backup (dias)</Label>
+            <Label className="text-xs text-muted-foreground">{tr("data.lembrete_de_backup_dias")}</Label>
             <Input
               type="number"
               step={1}
@@ -406,14 +402,14 @@ export default function DataPage() {
             save.settings.mutate(
               { accessCode: code },
               {
-                onError: (e: any) => toast({ title: "Não foi possível guardar o código", description: e?.message, variant: "destructive" }),
+                onError: (e: any) => toast({ title: tr("data.nao_foi_possivel_guardar_o_codigo"), description: e?.message, variant: "destructive" }),
                 onSuccess: () => {
                   setAccessCode(code);
                   toast({
-                    title: code ? "Código de acesso atualizado" : "Código de acesso removido",
+                    title: code ? tr("data.codigo_de_acesso_atualizado") : "Código de acesso removido",
                     description: code
-                      ? "Vai ser pedido sempre que abrires a aplicação."
-                      : "A aplicação deixa de pedir código.",
+                      ? tr("data.vai_ser_pedido_sempre_que_abrires_a_ap")
+                      : tr("data.a_aplicacao_deixa_de_pedir_codigo"),
                   });
                 },
               },
@@ -432,11 +428,11 @@ export default function DataPage() {
       <AlertDialog open={!!previewError} onOpenChange={(o) => !o && setPreviewError("")}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Não foi possível ler este backup</AlertDialogTitle>
+            <AlertDialogTitle>{tr("data.nao_foi_possivel_ler_este_backup")}</AlertDialogTitle>
             <AlertDialogDescription data-testid="text-import-error">{previewError}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Fechar</AlertDialogCancel>
+            <AlertDialogCancel>{tr("expenses.fechar")}</AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -444,40 +440,39 @@ export default function DataPage() {
       <AlertDialog open={!!pending} onOpenChange={(o) => !o && setPending(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Substituir tudo por este backup?</AlertDialogTitle>
+            <AlertDialogTitle>{tr("data.substituir_tudo_por_este_backup")}</AlertDialogTitle>
             <AlertDialogDescription>
               <span className="block">
-                Os dados atuais ({data.months.length} meses, {data.parcels.length} parcelas, {data.transactions.length}{" "}
-                movimentos) são substituídos por:
+                {tr("data.dados_atuais_substituidos", { meses: data.months.length, parcelas: data.parcels.length, movimentos: data.transactions.length })}
               </span>
               {preview?.resumo && (
                 <span className="mt-2 block space-y-0.5 font-mono text-xs" data-testid="text-import-preview">
-                  <span className="block">{preview.resumo.meses} meses</span>
-                  <span className="block">{preview.resumo.movimentos} movimentos</span>
-                  <span className="block">{preview.resumo.parcelas} parcelas</span>
-                  <span className="block">{preview.resumo.objetivos} parcelas com objetivo definido</span>
-                  {preview.exportedAt && <span className="block">Exportado em {new Date(preview.exportedAt).toLocaleString("pt-PT")}</span>}
+                  <span className="block">{tr("data.resumo_meses", { n: preview.resumo.meses })}</span>
+                  <span className="block">{tr("data.resumo_movimentos", { n: preview.resumo.movimentos })}</span>
+                  <span className="block">{tr("data.resumo_parcelas", { n: preview.resumo.parcelas })}</span>
+                  <span className="block">{tr("data.resumo_objetivos", { n: preview.resumo.objetivos })}</span>
+                  {preview.exportedAt && <span className="block">{tr("data.exportado_em", { data: new Date(preview.exportedAt).toLocaleString(currentLocale()) })}</span>}
                 </span>
               )}
               <span className="mt-2 block text-xs">
-                É feita uma cópia de segurança automática do estado atual antes de substituir.
+                {tr("data.e_feita_uma_copia_de_seguranca_automat")}
               </span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{tr("budget.cancelar")}</AlertDialogCancel>
             <AlertDialogAction
               data-testid="button-confirm-import"
               onClick={() => {
                 save.importJson.mutate(pending, {
-                  onSuccess: () => toast({ title: "Backup restaurado", description: "Substituído tudo (pré-visualização confirmada)." }),
-                  onError: () => toast({ title: "Falha ao restaurar", variant: "destructive" }),
+                  onSuccess: () => toast({ title: tr("data.backup_restaurado"), description: tr("data.substituido_tudo_pre_visualizacao_conf") }),
+                  onError: () => toast({ title: tr("data.falha_ao_restaurar"), variant: "destructive" }),
                 });
                 setPending(null);
                 setPreview(null);
               }}
             >
-              Substituir tudo
+              {tr("data.substituir_tudo")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -547,11 +542,11 @@ function AccessCodeCard({
     e.preventDefault();
     const a = code.trim();
     if (a.length < 8) {
-      setError("Usa pelo menos 8 caracteres.");
+      setError(tr("data.usa_pelo_menos_8_caracteres"));
       return;
     }
     if (a !== confirm.trim()) {
-      setError("Os dois campos não coincidem.");
+      setError(tr("data.os_dois_campos_nao_coincidem"));
       return;
     }
     setError("");
@@ -562,16 +557,16 @@ function AccessCodeCard({
 
   return (
     <SectionCard
-      title="Código de acesso"
-      description="Protege o link da aplicação com um código só teu"
+      title={tr("data.codigo_de_acesso")}
+      description={tr("data.protege_o_link_da_aplicacao_com_um_cod")}
     >
       <div className="space-y-4">
         <div className="flex items-start gap-3 rounded-md border border-border bg-muted/40 p-3">
           <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           <p className="text-xs leading-relaxed text-muted-foreground" data-testid="text-access-state">
             {hasCode
-              ? "Proteção ativa: o código é pedido sempre que abres a aplicação e nenhum dado é devolvido sem ele."
-              : "Sem proteção: quem tiver o link consegue ver e editar os teus dados. Define um código abaixo."}
+              ? tr("data.protecao_ativa_o_codigo_e_pedido_sempr")
+              : tr("data.sem_protecao_quem_tiver_o_link_consegu")}
           </p>
         </div>
 
@@ -579,25 +574,25 @@ function AccessCodeCard({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">
-                {hasCode ? "Novo código" : "Código"}
+                {hasCode ? tr("data.novo_codigo") : tr("data.codigo")}
               </Label>
               <Input
                 type="password"
                 autoComplete="new-password"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="Mínimo 8 caracteres"
+                placeholder={tr("data.minimo_8_caracteres")}
                 data-testid="input-new-access-code"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">Confirmar</Label>
+              <Label className="text-xs text-muted-foreground">{tr("closing.confirmar")}</Label>
               <Input
                 type="password"
                 autoComplete="new-password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                placeholder="Repete o código"
+                placeholder={tr("data.repete_o_codigo")}
                 data-testid="input-confirm-access-code"
               />
             </div>
@@ -611,7 +606,7 @@ function AccessCodeCard({
 
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="sm" data-testid="button-save-access-code">
-              {hasCode ? "Alterar código" : "Ativar proteção"}
+              {hasCode ? tr("data.alterar_codigo") : tr("data.ativar_protecao")}
             </Button>
             {hasCode && (
               <Button
@@ -626,15 +621,14 @@ function AccessCodeCard({
                 }}
                 data-testid="button-remove-access-code"
               >
-                Remover código
+                {tr("data.remover_codigo")}
               </Button>
             )}
           </div>
         </form>
 
         <p className="text-xs text-muted-foreground">
-          O código fica guardado apenas na aplicação e nunca no browser, por isso é pedido a cada
-          abertura. Se o esqueceres, apaga o valor na base de dados para voltar a começar.
+          {tr("data.o_codigo_fica_guardado_apenas_na_aplic")}
         </p>
       </div>
     </SectionCard>

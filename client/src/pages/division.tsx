@@ -41,7 +41,7 @@ export default function DivisionPage() {
 
   if (isLoading || !d || !data) {
     return (
-      <AppShell title={tr("division.plano_do_mes")} subtitle="A carregar…">
+      <AppShell title={tr("division.plano_do_mes")} subtitle={tr("dashboard.a_carregar")}>
         <Skeleton className="h-[360px] rounded-lg" />
       </AppShell>
     );

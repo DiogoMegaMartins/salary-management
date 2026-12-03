@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tr } from "@/i18n/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,12 +27,12 @@ const monthName = (m: { label: string; year: number }) => `${m.label} ${m.year}`
 /** Escolher um mês para guardar o modelo a partir dele. */
 function MonthPicker({ state, value, onChange, testId }: { state: AppState; value: string; onChange: (v: string) => void; testId: string }) {
   const months = sortedMonths(state);
-  if (months.length === 0) return <p className="text-xs text-muted-foreground">Ainda não há meses.</p>;
+  if (months.length === 0) return <p className="text-xs text-muted-foreground">{tr("models_manager.ainda_nao_ha_meses")}</p>;
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs text-muted-foreground">Mês de origem</Label>
+      <Label className="text-xs text-muted-foreground">{tr("models_manager.mes_de_origem")}</Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="h-9 w-48 text-sm" aria-label="Mês de origem" data-testid={testId}><SelectValue placeholder="Escolhe um mês" /></SelectTrigger>
+        <SelectTrigger className="h-9 w-48 text-sm" aria-label={tr("models_manager.mes_de_origem")} data-testid={testId}><SelectValue placeholder={tr("models_manager.escolhe_um_mes")} /></SelectTrigger>
         <SelectContent>{months.map((m) => <SelectItem key={m.id} value={String(m.id)}>{monthName(m)}</SelectItem>)}</SelectContent>
       </Select>
     </div>
@@ -44,16 +45,16 @@ const Empty = ({ children, testId }: { children: React.ReactNode; testId?: strin
 
 /* ------------------------------------------------------------------ recibo do mês */
 const RECIBO_ROWS: { key: keyof MonthTemplate; label: string; kind: "eur" | "pct" | "dias" | "texto" }[] = [
-  { key: "base", label: "Vencimento base", kind: "eur" },
-  { key: "extraordinaria", label: "Retribuição extraordinária", kind: "eur" },
-  { key: "outrosIrsSs", label: "Outros rend. suj. IRS e SS", kind: "eur" },
-  { key: "outrosIrs", label: "Outros rend. suj. IRS", kind: "eur" },
-  { key: "isentos", label: "Rendimentos isentos", kind: "eur" },
-  { key: "taxaSs", label: "Taxa Segurança Social", kind: "pct" },
-  { key: "taxaIrsBase", label: "Taxa IRS base", kind: "pct" },
-  { key: "taxaIrsExtra", label: "Taxa IRS extra", kind: "pct" },
-  { key: "mealDaily", label: "Subsídio: valor diário", kind: "eur" },
-  { key: "mealDays", label: "Subsídio: dias no mês", kind: "dias" },
+  { key: "base", get label() { return tr("month_editor.vencimento_base"); }, kind: "eur" },
+  { key: "extraordinaria", get label() { return tr("month_editor.retribuicao_extraordinaria"); }, kind: "eur" },
+  { key: "outrosIrsSs", get label() { return tr("month_editor.outros_rend_suj_irs_e_ss"); }, kind: "eur" },
+  { key: "outrosIrs", get label() { return tr("month_editor.outros_rend_suj_irs"); }, kind: "eur" },
+  { key: "isentos", get label() { return tr("month_editor.rendimentos_isentos"); }, kind: "eur" },
+  { key: "taxaSs", get label() { return tr("data.taxa_seguranca_social"); }, kind: "pct" },
+  { key: "taxaIrsBase", get label() { return tr("data.taxa_irs_base"); }, kind: "pct" },
+  { key: "taxaIrsExtra", get label() { return tr("data.taxa_irs_extra"); }, kind: "pct" },
+  { key: "mealDaily", get label() { return tr("models_manager.subsidio_valor_diario"); }, kind: "eur" },
+  { key: "mealDays", get label() { return tr("models_manager.subsidio_dias_no_mes"); }, kind: "dias" },
 ];
 const pct = (n: number) => `${(Math.round(n * 1e6) / 1e4).toLocaleString("pt-PT")} %`;
 const fmtRow = (kind: string, v: unknown) => (kind === "eur" ? fmtEur(Number(v ?? 0)) : kind === "pct" ? pct(Number(v ?? 0)) : kind === "dias" ? `${Number(v ?? 0)} dias` : String(v ?? ""));
@@ -67,17 +68,17 @@ function ReciboModel({ state }: { state: AppState }) {
   const [editing, setEditing] = useState<MonthTemplate | null>(null);
 
   const store = (json: string, title: string) =>
-    save.settings.mutate({ monthTemplate: json }, { onSuccess: () => { toast({ title }); setEditing(null); }, onError: (e: any) => toast({ title: "Não foi possível guardar o modelo", description: errMsg(e), variant: "destructive" }) });
+    save.settings.mutate({ monthTemplate: json }, { onSuccess: () => { toast({ title }); setEditing(null); }, onError: (e: any) => toast({ title: tr("month_editor.nao_foi_possivel_guardar_o_modelo"), description: errMsg(e), variant: "destructive" }) });
 
   const fromMonth = async () => {
     const m = state.months.find((x) => String(x.id) === from);
     if (!m) return;
-    if (template && !(await ask("Substituir o modelo?", `O modelo passa a ter os valores de ${monthName(m)}.`))) return;
+    if (template && !(await ask(tr("models_manager.substituir_o_modelo"), tr("models_manager.o_modelo_passa_a_ter_os_valores_de_v1", { v1: monthName(m) })))) return;
     store(monthTemplateJson(m), `Modelo guardado a partir de ${monthName(m)}.`);
   };
 
   return (
-    <SectionCard title="Recibo dos meses novos" description="Os valores com que um mês novo já vem preenchido">
+    <SectionCard title={tr("models_manager.recibo_dos_meses_novos")} description={tr("models_manager.os_valores_com_que_um_mes_novo_ja_vem_")}>
       {dialog}
       <div className="space-y-3" data-testid="model-recibo">
         {template && !editing ? (
@@ -90,7 +91,7 @@ function ReciboModel({ state }: { state: AppState }) {
             ))}
           </dl>
         ) : null}
-        {!template && <Empty testId="model-recibo-empty">Ainda não há modelo. Guarda-o a partir de um mês, ou no editor de um mês em «Guardar como modelo».</Empty>}
+        {!template && <Empty testId="model-recibo-empty">{tr("models_manager.ainda_nao_ha_modelo_guarda_o_a_partir_")}</Empty>}
 
         {editing && (
           <div className="grid gap-3 sm:grid-cols-2" data-testid="model-recibo-form">
@@ -104,8 +105,8 @@ function ReciboModel({ state }: { state: AppState }) {
               />
             ))}
             <div className="flex gap-2 sm:col-span-2">
-              <Button size="sm" disabled={save.settings.isPending} onClick={() => store(monthTemplateJson(editing), "Modelo guardado.")} data-testid="model-recibo-save">Guardar</Button>
-              <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>Cancelar</Button>
+              <Button size="sm" disabled={save.settings.isPending} onClick={() => store(monthTemplateJson(editing), "Modelo guardado.")} data-testid="model-recibo-save">{tr("expenses.guardar")}</Button>
+              <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>{tr("budget.cancelar")}</Button>
             </div>
           </div>
         )}
@@ -113,12 +114,12 @@ function ReciboModel({ state }: { state: AppState }) {
         {!editing && (
           <div className="flex flex-wrap items-end gap-3">
             <MonthPicker state={state} value={from} onChange={setFrom} testId="model-recibo-month" />
-            <Button size="sm" variant="outline" disabled={!from || save.settings.isPending} onClick={fromMonth} data-testid="model-recibo-from-month">Guardar a partir deste mês</Button>
-            <Button size="sm" variant="outline" onClick={() => setEditing(template ?? parseMonthTemplate(monthTemplateJson(blankMonth({ ...state.settings, monthTemplate: "" }, 2026, 1))))} data-testid="model-recibo-edit">{template ? "Editar valores" : "Criar à mão"}</Button>
+            <Button size="sm" variant="outline" disabled={!from || save.settings.isPending} onClick={fromMonth} data-testid="model-recibo-from-month">{tr("models_manager.guardar_a_partir_deste_mes")}</Button>
+            <Button size="sm" variant="outline" onClick={() => setEditing(template ?? parseMonthTemplate(monthTemplateJson(blankMonth({ ...state.settings, monthTemplate: "" }, 2026, 1))))} data-testid="model-recibo-edit">{template ? tr("models_manager.editar_valores") : tr("models_manager.criar_a_mao")}</Button>
             {template && (
               <Button size="sm" variant="ghost" disabled={save.settings.isPending} data-testid="model-recibo-remove"
-                onClick={async () => { if (await ask("Remover o modelo?", "Os meses novos voltam a começar com os valores das definições.")) store("", "Modelo removido."); }}>
-                Remover
+                onClick={async () => { if (await ask(tr("models_manager.remover_o_modelo"), tr("models_manager.os_meses_novos_voltam_a_comecar_com_os"))) store("", "Modelo removido."); }}>
+                {tr("expenses.remover")}
               </Button>
             )}
           </div>
@@ -142,22 +143,22 @@ function ParcelModels({ state }: { state: AppState }) {
   const run = async (fn: () => Promise<unknown>, done: string) => {
     setBusy(true);
     try { await fn(); await qc.invalidateQueries({ queryKey: ["/api/state"] }); toast({ title: done }); }
-    catch (e) { toast({ title: "Não foi possível", description: errMsg(e), variant: "destructive" }); }
+    catch (e) { toast({ title: tr("models_manager.nao_foi_possivel"), description: errMsg(e), variant: "destructive" }); }
     finally { setBusy(false); }
   };
   const fromMonth = async () => {
     const m = state.months.find((x) => String(x.id) === from);
     if (!m) return;
-    if (!(await ask("Guardar a divisão de " + monthName(m) + " como modelo?", "Substitui o modelo das parcelas que têm divisão nesse mês."))) return;
-    save.saveAsRules.mutate(m.id, { onSuccess: () => toast({ title: "Modelo guardado", description: `A divisão de ${monthName(m)} é agora o modelo.` }), onError: (e: any) => toast({ title: "Não foi possível", description: errMsg(e), variant: "destructive" }) });
+    if (!(await ask("Guardar a divisão de " + monthName(m) + " como modelo?", tr("models_manager.substitui_o_modelo_das_parcelas_que_te")))) return;
+    save.saveAsRules.mutate(m.id, { onSuccess: () => toast({ title: tr("login.card.modelo_guardado"), description: tr("models_manager.a_divisao_de_v1_e_agora_o_modelo", { v1: monthName(m) }) }), onError: (e: any) => toast({ title: tr("models_manager.nao_foi_possivel"), description: errMsg(e), variant: "destructive" }) });
   };
 
   return (
-    <SectionCard title="Divisão pelas parcelas" description="Como cada parcela entra quando se aplica o modelo a um mês">
+    <SectionCard title={tr("models_manager.divisao_pelas_parcelas")} description={tr("models_manager.como_cada_parcela_entra_quando_se_apli")}>
       {dialog}
       <div className="space-y-3" data-testid="model-parcels">
         {withModel.length === 0 ? (
-          <Empty testId="model-parcels-empty">Nenhuma parcela tem modelo. Guarda a divisão de um mês como modelo, ou usa «Guardar como modelo» na divisão do mês.</Empty>
+          <Empty testId="model-parcels-empty">{tr("models_manager.nenhuma_parcela_tem_modelo_guarda_a_di")}</Empty>
         ) : (
           <ul className="divide-y divide-border rounded-md border border-border" data-testid="model-parcels-list">
             {withModel.map((p) => {
@@ -167,12 +168,12 @@ function ParcelModels({ state }: { state: AppState }) {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{p.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {p.defaultIncluded === 0 ? "Fica de fora" : p.defaultMode === "percentagem" ? `${p.defaultValue} % do disponível` : fmtEur(p.defaultValue)}
+                      {p.defaultIncluded === 0 ? tr("models_manager.fica_de_fora") : p.defaultMode === "percentagem" ? `${p.defaultValue} % do disponível` : fmtEur(p.defaultValue)}
                       {platforms > 0 ? ` · ${platforms} ${platforms === 1 ? "plataforma" : "plataformas"}` : ""}
                     </p>
                   </div>
                   <Button size="sm" variant="ghost" disabled={busy} data-testid={`model-parcel-clear-${p.id}`}
-                    onClick={() => run(() => apiRequest("DELETE", `/api/parcels/${p.id}/model`), `Modelo de ${p.name} removido.`)}>Limpar</Button>
+                    onClick={() => run(() => apiRequest("DELETE", `/api/parcels/${p.id}/model`), `Modelo de ${p.name} removido.`)}>{tr("models_manager.limpar")}</Button>
                 </li>
               );
             })}
@@ -180,11 +181,11 @@ function ParcelModels({ state }: { state: AppState }) {
         )}
         <div className="flex flex-wrap items-end gap-3">
           <MonthPicker state={state} value={from} onChange={setFrom} testId="model-parcels-month" />
-          <Button size="sm" variant="outline" disabled={!from || busy} onClick={fromMonth} data-testid="model-parcels-from-month">Guardar a partir deste mês</Button>
+          <Button size="sm" variant="outline" disabled={!from || busy} onClick={fromMonth} data-testid="model-parcels-from-month">{tr("models_manager.guardar_a_partir_deste_mes")}</Button>
           {withModel.length > 0 && (
             <Button size="sm" variant="ghost" disabled={busy} data-testid="model-parcels-clear-all"
-              onClick={async () => { if (await ask("Limpar todos os modelos das parcelas?", "Os meses já feitos não mudam.")) void run(() => apiRequest("DELETE", "/api/parcel-models"), "Modelos das parcelas removidos."); }}>
-              Limpar todos
+              onClick={async () => { if (await ask(tr("models_manager.limpar_todos_os_modelos_das_parcelas"), tr("models_manager.os_meses_ja_feitos_nao_mudam"))) void run(() => apiRequest("DELETE", "/api/parcel-models"), "Modelos das parcelas removidos."); }}>
+              {tr("models_manager.limpar_todos")}
             </Button>
           )}
         </div>
@@ -206,17 +207,17 @@ function RecurringModels() {
   const run = async (fn: () => Promise<unknown>, done: string) => {
     setBusy(true);
     try { await fn(); await refresh(); toast({ title: done }); }
-    catch (e) { toast({ title: "Não foi possível", description: errMsg(e), variant: "destructive" }); }
+    catch (e) { toast({ title: tr("models_manager.nao_foi_possivel"), description: errMsg(e), variant: "destructive" }); }
     finally { setBusy(false); }
   };
   const toggle = (r: Recurring) =>
-    run(() => apiRequest("PATCH", `/api/recurring/${r.id}`, { name: r.name, value: r.value, category: r.category, parcelId: r.parcelId, dayOfMonth: r.dayOfMonth, startMonth: r.startMonth, endMonth: r.endMonth, active: !r.active }), r.active ? "Despesa pausada." : "Despesa ativada.");
+    run(() => apiRequest("PATCH", `/api/recurring/${r.id}`, { name: r.name, value: r.value, category: r.category, parcelId: r.parcelId, dayOfMonth: r.dayOfMonth, startMonth: r.startMonth, endMonth: r.endMonth, active: !r.active }), r.active ? tr("models_manager.despesa_pausada") : tr("models_manager.despesa_ativada"));
 
   return (
-    <SectionCard title="Despesas que se repetem" description="Cada uma gera uma despesa por mês, para confirmares no Plano do mês">
+    <SectionCard title={tr("models_manager.despesas_que_se_repetem")} description={tr("models_manager.cada_uma_gera_uma_despesa_por_mes_para")}>
       {dialog}
       <div className="space-y-3" data-testid="model-recurring">
-        {list.isSuccess && list.data.length === 0 && <Empty testId="model-recurring-empty">Ainda não há despesas que se repetem. Criam-se no Plano do mês › Recorrências.</Empty>}
+        {list.isSuccess && list.data.length === 0 && <Empty testId="model-recurring-empty">{tr("models_manager.ainda_nao_ha_despesas_que_se_repetem_c")}</Empty>}
         {list.isSuccess && list.data.length > 0 && (
           <ul className="divide-y divide-border rounded-md border border-border" data-testid="model-recurring-list">
             {list.data.map((r) => (
@@ -226,10 +227,10 @@ function RecurringModels() {
                   <p className="text-xs text-muted-foreground">{fmtEur(r.value)} · dia {r.dayOfMonth} · desde {r.startMonth}{r.endMonth ? ` até ${r.endMonth}` : ""}{r.category ? ` · ${r.category}` : ""}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant={r.active ? "secondary" : "outline"}>{r.active ? "Ativa" : "Pausada"}</Badge>
-                  <Button size="sm" variant="outline" disabled={busy} onClick={() => toggle(r)} data-testid={`model-recurring-toggle-${r.id}`}>{r.active ? "Pausar" : "Ativar"}</Button>
+                  <Badge variant={r.active ? "secondary" : "outline"}>{r.active ? tr("models_manager.ativa") : tr("models_manager.pausada")}</Badge>
+                  <Button size="sm" variant="outline" disabled={busy} onClick={() => toggle(r)} data-testid={`model-recurring-toggle-${r.id}`}>{r.active ? tr("models_manager.pausar") : tr("models_manager.ativar")}</Button>
                   <Button size="sm" variant="ghost" disabled={busy} data-testid={`model-recurring-delete-${r.id}`}
-                    onClick={async () => { if (await ask(`Eliminar «${r.name}»?`, "Deixa de gerar despesas. As que já confirmaste ficam.")) void run(() => apiRequest("DELETE", `/api/recurring/${r.id}`), "Despesa eliminada."); }}>Eliminar</Button>
+                    onClick={async () => { if (await ask(tr("models_manager.eliminar_name", { name: r.name }), tr("models_manager.deixa_de_gerar_despesas_as_que_ja_conf"))) void run(() => apiRequest("DELETE", `/api/recurring/${r.id}`), "Despesa eliminada."); }}>{tr("organize_movements.eliminar")}</Button>
                 </div>
               </li>
             ))}
@@ -253,11 +254,11 @@ function LayoutModels({ state }: { state: AppState }) {
   const store = (next: Record<string, unknown>, title: string) => save.settings.mutate({ pageLayouts: JSON.stringify(next) }, { onSuccess: () => toast({ title }) });
 
   return (
-    <SectionCard title="Disposição das páginas" description="As secções que arrastaste ou redimensionaste">
+    <SectionCard title={tr("models_manager.disposicao_das_paginas")} description={tr("models_manager.as_seccoes_que_arrastaste_ou_redimensi")}>
       {dialog}
       <div className="space-y-3" data-testid="model-layouts">
         {keys.length === 0 ? (
-          <Empty testId="model-layouts-empty">Todas as páginas estão na disposição original. Para mudar uma, usa «Editar disposição» nessa página.</Empty>
+          <Empty testId="model-layouts-empty">{tr("models_manager.todas_as_paginas_estao_na_disposicao_o")}</Empty>
         ) : (
           <>
             <ul className="divide-y divide-border rounded-md border border-border" data-testid="model-layouts-list">
@@ -265,13 +266,13 @@ function LayoutModels({ state }: { state: AppState }) {
                 <li key={k} className="flex items-center justify-between gap-2 p-3" data-testid={`model-layout-${k}`}>
                   <p className="text-sm font-medium">{PAGE_NAMES[k] ?? k}</p>
                   <Button size="sm" variant="outline" disabled={save.settings.isPending} data-testid={`model-layout-reset-${k}`}
-                    onClick={() => { const { [k]: _, ...rest } = all; store(rest, `${PAGE_NAMES[k] ?? k}: disposição original.`); }}>Repor o original</Button>
+                    onClick={() => { const { [k]: _, ...rest } = all; store(rest, `${PAGE_NAMES[k] ?? k}: disposição original.`); }}>{tr("models_manager.repor_o_original")}</Button>
                 </li>
               ))}
             </ul>
             <Button size="sm" variant="ghost" disabled={save.settings.isPending} data-testid="model-layouts-reset-all"
-              onClick={async () => { if (await ask("Repor todas as páginas?", "Voltam todas à disposição original.")) store({}, "Todas as páginas voltaram ao original."); }}>
-              Repor todas
+              onClick={async () => { if (await ask(tr("models_manager.repor_todas_as_paginas"), tr("models_manager.voltam_todas_a_disposicao_original"))) store({}, "Todas as páginas voltaram ao original."); }}>
+              {tr("models_manager.repor_todas")}
             </Button>
           </>
         )}
@@ -284,14 +285,14 @@ function LayoutModels({ state }: { state: AppState }) {
 function Defaults({ state, onOpenCalculo }: { state: AppState; onOpenCalculo: () => void }) {
   const s = state.settings;
   return (
-    <SectionCard title="Valores de partida do recibo" description="Usados num mês novo quando não há modelo do recibo">
+    <SectionCard title={tr("models_manager.valores_de_partida_do_recibo")} description={tr("models_manager.usados_num_mes_novo_quando_nao_ha_mode")}>
       <div className="space-y-3" data-testid="model-defaults">
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {[["Taxa Segurança Social", pct(s.defaultTaxaSs)], ["Taxa IRS base", pct(s.defaultTaxaIrsBase)], ["Taxa IRS extra", pct(s.defaultTaxaIrsExtra)], ["Subsídio: valor diário", fmtEur(s.defaultMealDaily)]].map(([k, v]) => (
             <div key={k} className="flex items-baseline justify-between gap-3 border-b border-border/60 pb-1.5 text-sm"><dt className="text-muted-foreground">{k}</dt><dd className="tnum font-medium">{v}</dd></div>
           ))}
         </dl>
-        <Button size="sm" variant="outline" onClick={onOpenCalculo} data-testid="model-defaults-edit">Alterar em Cálculo</Button>
+        <Button size="sm" variant="outline" onClick={onOpenCalculo} data-testid="model-defaults-edit">{tr("models_manager.alterar_em_calculo")}</Button>
       </div>
     </SectionCard>
   );

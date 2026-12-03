@@ -1,4 +1,5 @@
 import { SectionCard } from "@/components/kpi";
+import { tr } from "@/i18n/core";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
@@ -11,7 +12,7 @@ export function FeaturesSettings({ settings }: { settings: AppState["settings"] 
   const { toast } = useToast();
   const on = parseFeatures(settings.features);
   return (
-    <SectionCard description="Liga só o que usas. Desligar esconde; não apaga dados, e ao ligar de novo tudo volta.">
+    <SectionCard description={tr("features_settings.liga_so_o_que_usas_desligar_esconde_na")}>
       <ul className="divide-y" data-testid="features-list">
         {FEATURES.map((f) => {
           const blocked = !!f.requires && !on[f.requires];
@@ -21,7 +22,7 @@ export function FeaturesSettings({ settings }: { settings: AppState["settings"] 
               <div className="min-w-0">
                 <label htmlFor={id} className="block text-sm font-medium">{f.label}</label>
                 <p id={`${id}-help`} className="text-xs text-muted-foreground">
-                  {blocked ? `Precisa de ${FEATURES.find((x) => x.key === f.requires)?.label}` : f.help}
+                  {blocked ? tr("features.precisa_de", { nome: FEATURES.find((x) => x.key === f.requires)?.label ?? "" }) : f.help}
                 </p>
               </div>
               <Switch
@@ -42,9 +43,9 @@ export function FeaturesSettings({ settings }: { settings: AppState["settings"] 
         })}
       </ul>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-        <p className="text-xs text-muted-foreground">Não sabes o que ligar? Repete as perguntas do arranque.</p>
+        <p className="text-xs text-muted-foreground">{tr("features_settings.nao_sabes_o_que_ligar_repete_as_pergun")}</p>
         <Button variant="outline" size="sm" onClick={() => save.settings.mutate({ onboardingDone: 0 })} data-testid="button-repeat-onboarding">
-          Repetir o arranque
+          {tr("features_settings.repetir_o_arranque")}
         </Button>
       </div>
     </SectionCard>

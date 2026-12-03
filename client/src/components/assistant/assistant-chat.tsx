@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { tr } from "@/i18n/core";
 import { useLocation } from "wouter";
 import { ArrowLeft, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -87,7 +88,7 @@ export function AssistantChat({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="assistant-chat">
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3" role="log" aria-live="polite" aria-label="Conversa com o assistente">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3" role="log" aria-live="polite" aria-label={tr("assistant_chat.conversa_com_o_assistente")}>
         {trail.map((t, i) => (
           <div key={i} className="space-y-2">
             <div className={`max-w-[88%] rounded-2xl rounded-tl-sm border px-3 py-2 text-sm ${t.step.kind === "done" && t.step.tone === "error" ? "border-destructive/40 bg-destructive/5" : "bg-card"}`} data-testid="assistant-bot">
@@ -118,20 +119,20 @@ export function AssistantChat({ onClose }: { onClose: () => void }) {
         )}
         {current.kind === "choices" && trail.length === 1 && aiReady(aiStatus.data) && (
           <form onSubmit={(e) => { e.preventDefault(); void submitSentence(); }} className="space-y-1.5 border-t pt-2" data-testid="assistant-ai">
-            <label htmlFor="assistant-sentence" className="block text-xs text-muted-foreground">Ou escreve o que queres fazer</label>
+            <label htmlFor="assistant-sentence" className="block text-xs text-muted-foreground">{tr("assistant_chat.ou_escreve_o_que_queres_fazer")}</label>
             <div className="flex gap-2">
               <Input
                 id="assistant-sentence"
                 value={sentence}
                 onChange={(e) => setSentence(e.target.value)}
                 maxLength={300}
-                placeholder="Ex.: gastei 40 no supermercado ontem"
+                placeholder={tr("assistant_chat.ex_gastei_40_no_supermercado_ontem")}
                 disabled={thinking}
                 aria-describedby="assistant-ai-note"
                 className="h-11 flex-1"
                 data-testid="assistant-sentence"
               />
-              <Button type="submit" size="icon" className="h-11 w-11" disabled={thinking || !sentence.trim()} aria-label="Enviar frase" data-testid="assistant-sentence-send"><Send className="h-4 w-4" /></Button>
+              <Button type="submit" size="icon" className="h-11 w-11" disabled={thinking || !sentence.trim()} aria-label={tr("assistant_chat.enviar_frase")} data-testid="assistant-sentence-send"><Send className="h-4 w-4" /></Button>
             </div>
             <p id="assistant-ai-note" className="text-[11px] text-muted-foreground">
               A frase é interpretada por IA (Anthropic). Restam {aiStatus.data!.limit - aiStatus.data!.used} pedidos hoje. Nada é gravado sem confirmares.
@@ -153,16 +154,16 @@ export function AssistantChat({ onClose }: { onClose: () => void }) {
                 className="h-11 flex-1"
                 data-testid="assistant-input"
               />
-              <Button type="submit" size="icon" className="h-11 w-11" aria-label="Continuar" data-testid="assistant-send"><Send className="h-4 w-4" /></Button>
+              <Button type="submit" size="icon" className="h-11 w-11" aria-label={tr("assistant_chat.continuar")} data-testid="assistant-send"><Send className="h-4 w-4" /></Button>
             </div>
             {error && <p id="assistant-error" role="alert" className="text-xs text-destructive" data-testid="assistant-error">{error}</p>}
           </form>
         )}
         {current.kind === "confirm" && (
           <div className="flex flex-wrap gap-2">
-            <Button disabled={busy} onClick={() => confirm(current)} data-testid="assistant-confirm">{busy ? "A gravar…" : "Confirmar"}</Button>
-            <Button variant="outline" disabled={busy} onClick={back} data-testid="assistant-edit">Editar</Button>
-            <Button variant="ghost" disabled={busy} onClick={() => restart()} data-testid="assistant-cancel">Cancelar</Button>
+            <Button disabled={busy} onClick={() => confirm(current)} data-testid="assistant-confirm">{busy ? tr("assistant_chat.a_gravar") : tr("closing.confirmar")}</Button>
+            <Button variant="outline" disabled={busy} onClick={back} data-testid="assistant-edit">{tr("expenses.editar")}</Button>
+            <Button variant="ghost" disabled={busy} onClick={() => restart()} data-testid="assistant-cancel">{tr("budget.cancelar")}</Button>
           </div>
         )}
         {current.kind === "done" && (
@@ -181,7 +182,7 @@ export function AssistantChat({ onClose }: { onClose: () => void }) {
         {trail.length > 1 && current.kind !== "confirm" && current.kind !== "done" && (
           <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={back} data-testid="assistant-back">
             <ArrowLeft className="h-4 w-4" aria-hidden />
-            Voltar atrás
+            {tr("assistant_chat.voltar_atras")}
           </Button>
         )}
       </div>

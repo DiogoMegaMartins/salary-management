@@ -1,4 +1,5 @@
 import { SectionCard } from "@/components/kpi";
+import { tr } from "@/i18n/core";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
@@ -17,14 +18,13 @@ export function AiSettings({ settings }: { settings: AppState["settings"] }) {
   if (!st?.configured) return null;
   const done = (title: string) => ({ onSuccess: () => { void queryClient.invalidateQueries({ queryKey: AI_STATUS_KEY }); toast({ title }); } });
   return (
-    <SectionCard className="mt-4" title="Assistente com IA" description="Escreve frases como “gastei 40 no supermercado ontem” em vez de seguir as perguntas. A IA só interpreta a frase: nunca vê os teus valores nem grava nada sem confirmares.">
+    <SectionCard className="mt-4" title={tr("ai_settings.assistente_com_ia")} description={tr("ai_settings.escreve_frases_como_gastei_40_no_super")}>
       <div className="space-y-4" data-testid="ai-settings">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <label htmlFor="ai-enabled" className="block text-sm font-medium">Ligar o assistente com IA</label>
+            <label htmlFor="ai-enabled" className="block text-sm font-medium">{tr("ai_settings.ligar_o_assistente_com_ia")}</label>
             <p id="ai-enabled-help" className="text-xs text-muted-foreground">
-              Atenção: a frase que escreves sai da app para a Anthropic (com os nomes das tuas categorias e a data de hoje) para ser interpretada.
-              Desligado por defeito.
+              {tr("ai_settings.atencao_a_frase_que_escreves_sai_da_ap")}
             </p>
           </div>
           <Switch
@@ -32,19 +32,19 @@ export function AiSettings({ settings }: { settings: AppState["settings"] }) {
             aria-describedby="ai-enabled-help"
             data-testid="switch-ai-enabled"
             checked={settings.aiEnabled === 1}
-            onCheckedChange={(v) => save.settings.mutate({ aiEnabled: v ? 1 : 0 }, done(v ? "Assistente com IA ligado" : "Assistente com IA desligado"))}
+            onCheckedChange={(v) => save.settings.mutate({ aiEnabled: v ? 1 : 0 }, done(v ? tr("ai_settings.assistente_com_ia_ligado") : tr("ai_settings.assistente_com_ia_desligado")))}
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-medium">Modelo</p>
-            <p className="text-xs text-muted-foreground">O Haiku é mais barato e chega para frases curtas; o Sonnet percebe melhor frases confusas.</p>
+            <p className="text-sm font-medium">{tr("ai_settings.modelo")}</p>
+            <p className="text-xs text-muted-foreground">{tr("ai_settings.o_haiku_e_mais_barato_e_chega_para_fra")}</p>
           </div>
           <Select value={settings.aiModel === "sonnet" ? "sonnet" : "haiku"} onValueChange={(v) => save.settings.mutate({ aiModel: v }, done("Modelo guardado"))}>
-            <SelectTrigger className="h-9 w-44 text-sm" aria-label="Modelo de IA" data-testid="select-ai-model"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-9 w-44 text-sm" aria-label={tr("ai_settings.modelo_de_ia")} data-testid="select-ai-model"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="haiku">Haiku (mais barato)</SelectItem>
-              <SelectItem value="sonnet">Sonnet (mais esperto)</SelectItem>
+              <SelectItem value="haiku">{tr("ai_settings.haiku_mais_barato")}</SelectItem>
+              <SelectItem value="sonnet">{tr("ai_settings.sonnet_mais_esperto")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
