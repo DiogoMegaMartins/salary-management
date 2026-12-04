@@ -87,16 +87,12 @@ export function ChangeHistory() {
   const rows = q.data ?? [];
   return (
     <SectionCard
-      className="h-auto min-h-0 lg:max-w-3xl"
+      className="h-auto min-h-0"
       title={tr("data_tools.historico_de_alteracoes")}
       description={tr("data_tools.registo_das_alteracoes_financeiras_rel")}
-      actions={
-        <Button size="sm" variant="outline" aria-expanded={shown} aria-controls="history-panel" data-testid="button-history" onClick={() => { if (shown) setShown(false); else { setShown(true); q.refetch(); } }}>
-          {shown ? tr("data_tools.esconder_historico") : tr("data_tools.mostrar_historico")}
-        </Button>
-      }
+      collapse={{ open: shown, onToggle: () => { if (shown) setShown(false); else { setShown(true); q.refetch(); } }, panelId: "history-panel", testId: "button-history" }}
     >
-      <div id="history-panel" className="space-y-2" hidden={!shown}>
+      <div className="space-y-2">
         {shown && q.isFetching && rows.length === 0 && <p className="text-sm text-muted-foreground">{tr("data_tools.a_carregar")}</p>}
         {shown && !q.isFetching && rows.length === 0 && <p className="text-sm text-muted-foreground">{tr("data_tools.sem_registos")}</p>}
         {shown && rows.length > 0 && (
@@ -108,7 +104,6 @@ export function ChangeHistory() {
           </ul>
         )}
       </div>
-      {!shown && <p className="text-sm text-muted-foreground">{tr("data_tools.o_historico_esta_escondido")}</p>}
     </SectionCard>
   );
 }

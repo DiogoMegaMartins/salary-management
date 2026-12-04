@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.52.0 | 2026-12-04
+
+Definições: o título do cartão é o botão, e os modos acompanham a largura da página.
+
+- **Fórmulas usadas** e **Histórico de alterações**: o próprio título do cartão mostra e esconde o conteúdo (com uma seta). Já não há botão à parte.
+- **Modo de utilização** (Funcionalidades) e **Modo** e **Idioma** (Aparência): deixam de ter largura máxima e as opções distribuem-se conforme o espaço da página.
+
 ## 1.51.0 | 2026-12-04
 
 Gráficos mais dinâmicos ao passar o rato ou o dedo.

@@ -13,8 +13,8 @@ export function UiModeSettings({ settings }: { settings: AppState["settings"] })
   const { toast } = useToast();
   const mode = parseUiMode(settings.uiMode);
   return (
-    <SectionCard className="mb-4 h-auto min-h-0 lg:max-w-3xl" title={tr("ui_mode_settings.modo_de_utilizacao")} description={tr("ui_mode_settings.basico_mostra_so_o_essencial_detalhado")}>
-      <div role="radiogroup" aria-label={tr("ui_mode_settings.modo_de_utilizacao")} className="grid gap-2 sm:grid-cols-2" data-testid="ui-mode-settings">
+    <SectionCard className="mb-4 h-auto min-h-0" title={tr("ui_mode_settings.modo_de_utilizacao")} description={tr("ui_mode_settings.basico_mostra_so_o_essencial_detalhado")}>
+      <div role="radiogroup" aria-label={tr("ui_mode_settings.modo_de_utilizacao")} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-2" data-testid="ui-mode-settings">
         {UI_MODES.map((m) => (
           <label key={m} className={opcao} data-testid={`ui-mode-${m}`}>
             <input

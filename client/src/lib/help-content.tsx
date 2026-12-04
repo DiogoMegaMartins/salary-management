@@ -660,6 +660,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.52.0</H3>
+        <UL>
+          <li>Em Definições, o título dos cartões «Fórmulas usadas» e «Histórico de alterações» é o botão que mostra e esconde o conteúdo. Os cartões dos modos (Funcionalidades e Aparência) ajustam-se à largura da página.</li>
+        </UL>
         <H3>1.51.0</H3>
         <UL>
           <li>Os gráficos reagem ao rato e ao dedo: no anel do Início a fatia destaca-se e o centro mostra o valor e a percentagem; nas barras a coluna sob o dedo ganha cor. Em telemóvel, arrasta o dedo de um ponto a outro nos gráficos de «Rendimento e poupança» e da Carteira para ver quanto subiu ou desceu.</li>

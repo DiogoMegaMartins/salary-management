@@ -572,6 +572,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.52.0</H3>
+        <UL>
+          <li>In Settings, the title of the «Formulas used» and «Change history» cards is the button that shows and hides the content. The mode cards (Features and Appearance) adapt to the page width.</li>
+        </UL>
         <H3>1.51.0</H3>
         <UL>
           <li>Charts react to the mouse and to your finger: in the Home ring the slice stands out and the centre shows the amount and percentage; in bar charts the column under your finger is highlighted. On a phone, drag a finger from one point to another in the «Income and savings» and Portfolio charts to see how much it rose or fell.</li>
