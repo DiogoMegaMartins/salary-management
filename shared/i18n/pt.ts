@@ -1882,4 +1882,6 @@ export const pt = {
   "flows.ontem": "Ontem",
   "flows.outra_despesa": "Registar outra despesa",
   "assistant_fab.mostrar_o_assistente": "Mostrar o assistente",
+  "charts.comparar_dica": "Arrasta o dedo de um ponto a outro para comparar.",
+  "charts.limpar_comparacao": "Limpar",
 } as const;

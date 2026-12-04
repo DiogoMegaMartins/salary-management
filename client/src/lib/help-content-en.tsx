@@ -572,6 +572,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.51.0</H3>
+        <UL>
+          <li>Charts react to the mouse and to your finger: in the Home ring the slice stands out and the centre shows the amount and percentage; in bar charts the column under your finger is highlighted. On a phone, drag a finger from one point to another in the «Income and savings» and Portfolio charts to see how much it rose or fell.</li>
+        </UL>
         <H3>1.50.0</H3>
         <UL>
           <li>The assistant button can be dragged and snaps to the nearest side. Slide it off the screen and it becomes a thin tab on the edge; tap the tab to bring it back.</li>

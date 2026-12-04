@@ -1884,4 +1884,6 @@ export const en: Record<keyof typeof pt, string> = {
   "flows.ontem": "Yesterday",
   "flows.outra_despesa": "Record another expense",
   "assistant_fab.mostrar_o_assistente": "Show the assistant",
+  "charts.comparar_dica": "Drag a finger from one point to another to compare.",
+  "charts.limpar_comparacao": "Clear",
 };

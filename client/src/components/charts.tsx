@@ -3,6 +3,7 @@ import { tr } from "@/i18n/core";
 import { fmtEur, fmtPct } from "@shared/calc";
 import { focusSeries, legendAction, legendActionText } from "@shared/legend-filter";
 import { cn } from "@/lib/utils";
+import { ReferenceArea } from "recharts";
 
 /**
  * Mede o container pai e devolve o maior lado quadrado que cabe nele,
@@ -129,4 +130,41 @@ export function LegendDots({ items, chart, filter }: { items: { name: string; co
       })}
     </div>
   );
+}
+
+/** Aspeto da guia que segue o rato ou o dedo nos gráficos. */
+export const cursorProps = { stroke: "hsl(var(--foreground))", strokeDasharray: "3 3", strokeOpacity: 0.6 } as const;
+/** Em gráficos de barras, a coluna sob o dedo ganha destaque. */
+export const barCursorProps = { fill: "hsl(var(--muted))", fillOpacity: 0.5 } as const;
+
+/**
+ * Comparar dois pontos de um gráfico de linhas: arrasta-se o dedo de um ponto a outro (só por toque).
+ * `valueOf` dá o valor de cada ponto; os rótulos vêm de `name`.
+ */
+export function useCompare(data: { name: string }[], valueOf: (row: any) => number) {
+  const [range, setRange] = useState<[number, number | null] | null>(null);
+  const idx = (s: any) => { const n = Number(s?.activeTooltipIndex); return Number.isFinite(n) && n >= 0 && n < data.length ? n : null; };
+  const handlers = {
+    onTouchStart: (s: any) => { const i = idx(s); if (i != null) setRange([i, null]); },
+    onTouchMove: (s: any) => { const i = idx(s); if (i != null) setRange((r) => (r ? [r[0], i] : r)); },
+  };
+  const lo = range && range[1] != null ? Math.min(range[0], range[1]) : -1;
+  const hi = range && range[1] != null ? Math.max(range[0], range[1]) : -1;
+  const area = lo >= 0 && hi > lo ? <ReferenceArea x1={data[lo].name} x2={data[hi].name} fill="hsl(var(--primary))" fillOpacity={0.14} /> : null;
+  const readout = (
+    <p className="min-h-5 text-xs text-muted-foreground" data-testid="compare-readout" aria-live="polite">
+      {lo >= 0 && hi > lo ? (() => {
+        const a = valueOf(data[lo]), b = valueOf(data[hi]), d = b - a;
+        return (
+          <>
+            <span className="font-medium text-foreground">{data[lo].name} → {data[hi].name}</span>
+            {": "}<span className="tnum font-medium text-foreground">{d >= 0 ? "+" : "−"}{fmtEur(Math.abs(d))}</span>
+            {a !== 0 ? <span className="tnum"> ({d >= 0 ? "+" : "−"}{fmtPct(Math.abs(d / a))})</span> : null}
+            {" "}<button type="button" className="underline" onClick={() => setRange(null)}>{tr("charts.limpar_comparacao")}</button>
+          </>
+        );
+      })() : <span className="hidden pointer-coarse:inline">{tr("charts.comparar_dica")}</span>}
+    </p>
+  );
+  return { handlers, area, readout };
 }
