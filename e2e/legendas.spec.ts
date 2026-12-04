@@ -95,3 +95,17 @@ test("filtro de Parcelas: carregar numa parcela mostra só essa; carregar nela o
   await item.click(); // o único que sobra: volta a mostrar todas
   await expect.poll(n).toBe(total);
 });
+
+test("gráficos: passar o rato numa parcela da legenda destaca-a no centro do anel", async ({ page }) => {
+  await entrar(page);
+  await page.goto("/#/");
+  const itens = page.locator('.donut-legend [data-testid^="legend-"][aria-pressed]');
+  await itens.first().scrollIntoViewIfNeeded();
+  const nome = (await itens.first().locator("span").nth(1).innerText()).trim();
+  const centro = page.getByTestId("donut-center");
+  await expect(centro).not.toContainText(nome);
+  await itens.first().hover();
+  await expect(centro).toContainText(nome);
+  await page.mouse.move(0, 0);
+  await expect(centro).not.toContainText(nome);
+});

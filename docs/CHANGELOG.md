@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.51.0 | 2026-12-04
+
+Gráficos mais dinâmicos ao passar o rato ou o dedo.
+
+- **Anel do Início**: passar por cima de uma fatia ou de uma parcela da legenda destaca-a (as outras esbatem-se) e o centro mostra o nome, o valor e a percentagem.
+- **Barras**: a barra sob o rato ou o dedo ganha cor e a coluna fica realçada.
+- **Linhas e áreas**: a guia tracejada segue o rato ou o dedo.
+- **Comparar dois pontos (só por toque)**: arrasta-se o dedo de um ponto a outro no gráfico «Rendimento e poupança» e no acumulado da Carteira; aparece quanto subiu ou desceu entre os dois.
+- Teste de interface novo (destaque do anel).
+
 ## 1.50.0 | 2026-12-04
 
 O botão do assistente passa a mexer-se e a esconder-se na lateral, para não tapar o menu.

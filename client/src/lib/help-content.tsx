@@ -660,6 +660,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.51.0</H3>
+        <UL>
+          <li>Os gráficos reagem ao rato e ao dedo: no anel do Início a fatia destaca-se e o centro mostra o valor e a percentagem; nas barras a coluna sob o dedo ganha cor. Em telemóvel, arrasta o dedo de um ponto a outro nos gráficos de «Rendimento e poupança» e da Carteira para ver quanto subiu ou desceu.</li>
+        </UL>
         <H3>1.50.0</H3>
         <UL>
           <li>O botão do assistente pode ser arrastado e encosta ao lado mais perto. Se o deslizares para fora do ecrã, vira uma aba fina na borda; toca na aba para o trazer de volta.</li>

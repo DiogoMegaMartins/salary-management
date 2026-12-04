@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { tr } from "@/i18n/core";
 import { useLocation } from "wouter";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -21,7 +21,7 @@ import { AppShell } from "@/components/layout";
 import { FilterBar } from "@/components/filter-bar";
 import { Kpi, SectionCard } from "@/components/kpi";
 import { visibleShares } from "@shared/legend-filter";
-import { ChartTooltip, LegendDots, axisProps, eurAxis, gridProps, useLegendFilter, useSquareFit } from "@/components/charts";
+import { ChartTooltip, LegendDots, axisProps, barCursorProps, cursorProps, useCompare, eurAxis, gridProps, useLegendFilter, useSquareFit } from "@/components/charts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { useAppState, useDerived } from "@/lib/app";
@@ -40,6 +40,7 @@ import { parseUiMode } from "@shared/ui-mode";
 export default function Dashboard() {
   const features = useFeatures();
   const isMobile = useIsMobile();
+  const [hotParcel, setHotParcel] = useState<string | null>(null); // fatia do círculo em destaque (passar o rato ou o dedo)
   const [, navigate] = useLocation();
   const { data, isLoading } = useAppState();
   const d = useDerived(data);
@@ -49,6 +50,8 @@ export default function Dashboard() {
   const { ref: donutFitRef, size: donutSize } = useSquareFit(0.45);
 
   const model = useMemo(() => buildDashboardModel(d, data), [d, data]);
+
+  const cmpNet = useCompare((model?.series ?? []) as any, (r) => r.liquido ?? 0);
 
   const openParcelDrill = (parcel: { id: number; name: string }) => navigate(`/movimentos/parcela-${parcel.id}`);
 
@@ -213,9 +216,10 @@ export default function Dashboard() {
               description={tr("dashboard.liquido_subsidio_de_alimentacao_e_taxa")}
             >
             <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
-              <div className="h-[300px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
+              {cmpNet.readout}
+              <div className="h-[300px] touch-pan-y in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                  <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...cmpNet.handlers}>
                     <defs>
                       <linearGradient id="fillNet" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="hsl(var(--chart-1))" stopOpacity={0.35} />
@@ -233,7 +237,8 @@ export default function Dashboard() {
                       width={40}
                       domain={[0, 1]}
                     />
-                    <Tooltip trigger={isMobile ? "click" : "hover"} content={<ChartTooltip />} />
+                    <Tooltip trigger={isMobile ? "click" : "hover"} content={<ChartTooltip />} cursor={cursorProps} />
+                    {cmpNet.area}
                     <Area
                       type="linear"
                       dataKey="liquido"
@@ -243,7 +248,7 @@ export default function Dashboard() {
                       strokeWidth={2}
                       fill="url(#fillNet)"
                     />
-                    <Bar dataKey="subsidio" name={tr("chart.subsidio_alimentacao")} hide={legend.isHidden("rendimento", tr("chart.subsidio_alimentacao"))} fill="hsl(var(--chart-4))" radius={[3, 3, 0, 0]} barSize={14} />
+                    <Bar dataKey="subsidio" name={tr("chart.subsidio_alimentacao")} hide={legend.isHidden("rendimento", tr("chart.subsidio_alimentacao"))} fill="hsl(var(--chart-4))" fillOpacity={0.6} activeBar={{ fillOpacity: 1 }} radius={[3, 3, 0, 0]} barSize={14} />
                     <Line
                       yAxisId="pct"
                       type="linear"
@@ -298,22 +303,32 @@ export default function Dashboard() {
                         paddingAngle={model.perParcel.filter((p) => p.total > 0 && !legend.isHidden("donut", p.parcel.name)).length > 1 ? 2 : 0}
                         stroke="hsl(var(--card))"
                         strokeWidth={2}
+                        onMouseEnter={(d: { name?: string }) => setHotParcel(d.name ?? null)}
+                        onMouseLeave={() => setHotParcel(null)}
+                        onClick={(d: { name?: string }) => setHotParcel((cur) => (cur === d.name ? null : d.name ?? null))}
                       >
                         {model.perParcel
                           .filter((p) => p.total > 0 && !legend.isHidden("donut", p.parcel.name))
                           .map((p) => (
-                            <Cell key={p.parcel.id} fill={p.parcel.color} />
+                            <Cell key={p.parcel.id} fill={p.parcel.color} fillOpacity={hotParcel && hotParcel !== p.parcel.name ? 0.3 : 1} style={{ transition: "fill-opacity .15s" }} />
                           ))}
                       </Pie>
-                      <Tooltip trigger={isMobile ? "click" : "hover"} content={<ChartTooltip />} />
                     </PieChart>
                   </ResponsiveContainer>
                   {/* no centro: quanto as parcelas visíveis somam por mês, em média */}
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center" data-testid="donut-center">
-                    <span className="tnum text-base font-semibold leading-tight sm:text-lg">
-                      {fmtEur(model.perParcel.filter((p) => p.total > 0 && !legend.isHidden("donut", p.parcel.name)).reduce((a, p) => a + p.avg, 0))}
-                    </span>
-                    <span className="text-xs text-muted-foreground">{tr("dashboard.por_mes")}</span>
+                    {(() => {
+                      const vis = model.perParcel.filter((p) => p.total > 0 && !legend.isHidden("donut", p.parcel.name));
+                      const hot = vis.find((p) => p.parcel.name === hotParcel);
+                      const sum = vis.reduce((a, p) => a + p.total, 0);
+                      return (
+                        <>
+                          {hot && <span className="max-w-[70%] truncate text-xs text-muted-foreground">{hot.parcel.name}</span>}
+                          <span className="tnum text-base font-semibold leading-tight sm:text-lg">{fmtEur(hot ? hot.avg : vis.reduce((a, p) => a + p.avg, 0))}</span>
+                          <span className="text-xs text-muted-foreground">{hot ? `${fmtPct(sum > 0 ? hot.total / sum : 0)} · ${tr("dashboard.por_mes")}` : tr("dashboard.por_mes")}</span>
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
                 <div className="donut-legend flex min-w-0 flex-1 flex-col justify-center space-y-2 pl-2">
@@ -327,8 +342,9 @@ export default function Dashboard() {
                         <button
                           key={p.parcel.id} type="button" aria-pressed={!off} title={legend.hint("donut", p.parcel.name, all.map((x) => x.parcel.name))}
                           data-testid={`legend-${p.parcel.name}`} data-hidden={off}
+                          onMouseEnter={() => !off && setHotParcel(p.parcel.name)} onMouseLeave={() => setHotParcel(null)}
                           onClick={() => legend.toggle("donut", p.parcel.name, all.map((x) => x.parcel.name))}
-                          className={`flex min-h-8 w-full items-center gap-2 rounded-md px-1.5 text-left text-xs hover:bg-muted pointer-coarse:min-h-11 ${off ? "opacity-60" : ""}`}
+                          className={`flex min-h-8 w-full items-center gap-2 rounded-md px-1.5 text-left text-xs hover:bg-muted pointer-coarse:min-h-11 ${off ? "opacity-60" : ""} ${hotParcel === p.parcel.name ? "bg-muted" : ""}`}
                         >
                           <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: off ? "transparent" : p.parcel.color, boxShadow: off ? `inset 0 0 0 1.5px ${p.parcel.color}` : undefined }} />
                           <span className="min-w-0 wrap-break-word">{p.parcel.name}</span>
@@ -358,7 +374,7 @@ export default function Dashboard() {
                   <CartesianGrid {...gridProps} />
                   <XAxis dataKey="name" {...axisProps} />
                   <YAxis {...axisProps} tickFormatter={eurAxis} width={44} />
-                  <Tooltip trigger={isMobile ? "click" : "hover"} content={<ChartTooltip total />} />
+                  <Tooltip trigger={isMobile ? "click" : "hover"} content={<ChartTooltip total />} cursor={barCursorProps} />
                   {d.parcels.map((p, i) => (
                     <Bar
                       key={p.id}
@@ -367,6 +383,8 @@ export default function Dashboard() {
                       hide={legend.isHidden("divisao", p.name)}
                       stackId="a"
                       fill={p.color}
+                      fillOpacity={0.7}
+                      activeBar={{ fillOpacity: 1 }}
                       radius={i === d.parcels.length - 1 ? [3, 3, 0, 0] : undefined}
                     />
                   ))}
