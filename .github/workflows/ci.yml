@@ -26,8 +26,15 @@ jobs:
           AFTER: ${{ github.sha }}
         run: |
           docs_only=false
+          base=""
           if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            other=$(git diff --name-only "$BEFORE" "$AFTER" | grep -Ev '\.md$|^docs/' || true)
+            base="$BEFORE"
+          elif git rev-parse --verify -q origin/main >/dev/null; then
+            # primeiro push de uma branch nova: não há commit anterior, compara com o ponto onde saiu da main
+            base=$(git merge-base origin/main "$AFTER" || true)
+          fi
+          if [ -n "$base" ] && [ "$base" != "$AFTER" ]; then
+            other=$(git diff --name-only "$base" "$AFTER" | grep -Ev '\.md$|^docs/' || true)
             [ -z "$other" ] && docs_only=true
           fi
           echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
@@ -189,6 +196,7 @@ jobs:
           [ "$TELEMOVEL" = "success" ] || [ "$TELEMOVEL" = "skipped" ] || exit 1
   # O servidor Node (Express) também é suportado (correr em local, Docker): só se testa na main, depois do merge.
   # Divide-se em 4 partes ao mesmo tempo, como a interface do Worker (antes era um único job de cerca de 15 minutos).
+  # Não há job que as junte: ninguém o exige, e esse job só esperava por um runner e atrasava o fim em vários minutos.
   e2e-node-parte:
     name: e2e-node (parte ${{ matrix.shard }}/4)
     needs: [changes, build]
@@ -219,22 +227,6 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
-  # Junta as partes numa única verificação chamada "e2e-node".
-  e2e-node:
-    name: e2e-node
-    needs: [changes, e2e-node-parte]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - name: Resultado do servidor Node
-        env:
-          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
-          PARTES: ${{ needs.e2e-node-parte.result }}
-        run: |
-          echo "partes=$PARTES docs_only=$DOCS_ONLY"
-          # fora da main ou só documentação: as partes não correm e não há nada a verificar
-          [ "$PARTES" = "success" ] || [ "$PARTES" = "skipped" ] || exit 1
   # Deploy automático (opcional): dispara o workflow "Deploy (Cloudflare)" depois do merge, só se o essencial passou
   # (tipos, testes, compilação e interface do Worker, que é o que vai para produção; o e2e-node não bloqueia) e
   # se existir a variável de repositório AUTO_DEPLOY = true. Sem a variável, este job fica "skipped" e nada é
