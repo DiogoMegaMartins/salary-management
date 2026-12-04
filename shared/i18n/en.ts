@@ -1883,4 +1883,5 @@ export const en: Record<keyof typeof pt, string> = {
   "flows.outra_data": "Another date…",
   "flows.ontem": "Yesterday",
   "flows.outra_despesa": "Record another expense",
+  "assistant_fab.mostrar_o_assistente": "Show the assistant",
 };

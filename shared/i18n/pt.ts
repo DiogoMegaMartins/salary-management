@@ -1881,4 +1881,5 @@ export const pt = {
   "flows.outra_data": "Outra data…",
   "flows.ontem": "Ontem",
   "flows.outra_despesa": "Registar outra despesa",
+  "assistant_fab.mostrar_o_assistente": "Mostrar o assistente",
 } as const;

@@ -660,6 +660,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.50.0</H3>
+        <UL>
+          <li>O botão do assistente pode ser arrastado e encosta ao lado mais perto. Se o deslizares para fora do ecrã, vira uma aba fina na borda; toca na aba para o trazer de volta.</li>
+        </UL>
         <H3>1.49.0</H3>
         <UL>
           <li>O assistente pergunta, confirma e avisa no idioma escolhido, e percebe «today» e «yesterday» nas datas.</li>
