@@ -146,3 +146,33 @@ test.describe("Assistente", () => {
     }
   });
 });
+
+test.describe("Botão do assistente", () => {
+  test("arrasta-se, encosta ao lado, vira aba na borda e lembra-se", async ({ page }) => {
+    await entrar(page);
+    const fab = page.getByTestId("assistant-fab");
+    const arrastar = async (dx: number) => {
+      const b = (await fab.boundingBox())!;
+      const x = b.x + b.width / 2, y = b.y + b.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx / 2, y - 20, { steps: 4 });
+      await page.mouse.move(x + dx, y - 40, { steps: 4 });
+      await page.mouse.up();
+    };
+    const largura = page.viewportSize()!.width;
+    await arrastar(-(largura - 120));
+    await expect(page.getByTestId("assistant-chat")).toHaveCount(0);
+    await expect.poll(async () => (await fab.boundingBox())!.x).toBeLessThan(40);
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem("sm-assistant-fab")))!).side).toBe("left");
+    await arrastar(-80);
+    const guardado = async () => JSON.parse((await page.evaluate(() => localStorage.getItem("sm-assistant-fab")))!);
+    await expect.poll(async () => (await guardado()).hidden).toBe(true);
+    await page.reload();
+    await expect(page.getByTestId("assistant-fab")).toHaveAttribute("aria-label", /Mostrar o assistente/);
+    await page.getByTestId("assistant-fab").click();
+    await expect.poll(async () => (await guardado()).hidden).toBe(false);
+    await page.getByTestId("assistant-fab").click();
+    await expect(page.getByTestId("assistant-chat")).toBeVisible();
+  });
+});

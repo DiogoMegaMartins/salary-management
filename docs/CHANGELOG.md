@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.50.0 | 2026-12-04
+
+O botão do assistente passa a mexer-se e a esconder-se na lateral, para não tapar o menu.
+
+- **Arrastar e encostar**: arrasta-se para cima ou para baixo e, ao largar, encosta ao lado mais perto.
+- **Aba na lateral**: deslizado para fora do ecrã vira uma aba fina na borda; um toque na aba traz o botão de volta.
+- **Mais transparente** depois de uns segundos parado. A posição e o estado ficam guardados neste aparelho.
+- Teste de interface novo.
+
 ## 1.49.0 | 2026-12-03
 
 O assistente passa a perguntar e a confirmar no idioma escolhido.

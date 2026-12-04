@@ -572,6 +572,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.50.0</H3>
+        <UL>
+          <li>The assistant button can be dragged and snaps to the nearest side. Slide it off the screen and it becomes a thin tab on the edge; tap the tab to bring it back.</li>
+        </UL>
         <H3>1.49.0</H3>
         <UL>
           <li>The assistant now asks, confirms and warns in the chosen language, and understands «today» and «yesterday» as dates.</li>
