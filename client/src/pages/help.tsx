@@ -1,12 +1,12 @@
 import { AppInfo } from "@/components/data-tools";
 import { tr, currentLanguage, type TKey } from "@/i18n/core";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useLocation } from "wouter";
-import { Search, Printer, Download, Link2, Check, ArrowLeft, ArrowRight, Rocket, LayoutGrid, Smartphone, BookOpen, Split, PlusCircle, Flag, Save, Lock, WifiOff } from "lucide-react";
+import { Search, Printer, Download, Link2, Check, ArrowLeft, ArrowRight, ChevronDown, Rocket, LayoutGrid, Smartphone, BookOpen, Split, PlusCircle, Flag, Save, Lock, WifiOff } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { HELP_SECTIONS, HELP_VERSION, HELP_UPDATED_AT } from "@/lib/help-content";
+import { HELP_SECTIONS, HELP_VERSION, HELP_UPDATED_AT, H3 } from "@/lib/help-content";
 import { HELP_SECTIONS_EN } from "@/lib/help-content-en";
 
 function highlightRanges(text: string, query: string): { text: string; match: boolean }[] {
@@ -99,6 +99,38 @@ function slugify(t: string) {
   return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 60);
 }
 
+/** Corpo de um artigo em tópicos que se abrem e fecham: cada subtítulo (H3) abre um tópico, o primeiro vem aberto. */
+function ArticleBody({ body }: { body: ReactNode }) {
+  const nodes = Children.toArray(isValidElement<{ children?: ReactNode }>(body) && body.type === Fragment ? body.props.children : body);
+  const intro: ReactNode[] = [];
+  const parts: { title: ReactNode; nodes: ReactNode[] }[] = [];
+  for (const n of nodes) {
+    if (isValidElement<{ children?: ReactNode }>(n) && n.type === H3) parts.push({ title: n.props.children, nodes: [] });
+    else if (parts.length) parts[parts.length - 1].nodes.push(n);
+    else intro.push(n);
+  }
+  const [openAll, setOpenAll] = useState<boolean | null>(null);
+  if (parts.length < 2) return <>{body}</>;
+  return (
+    <div className="space-y-2">
+      {intro.length > 0 && <div className="space-y-3 pb-1">{intro}</div>}
+      <div className="flex justify-end gap-1 print:hidden">
+        <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => setOpenAll(true)} data-testid="help-open-all">{tr("help.abrir_todos")}</Button>
+        <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => setOpenAll(false)} data-testid="help-close-all">{tr("help.fechar_todos")}</Button>
+      </div>
+      {parts.map((p, i) => (
+        <details key={`${i}-${openAll}`} open={openAll ?? i === 0} className="group rounded-xl border border-card-border bg-card" data-testid="help-topic">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">
+            <h3 className="text-sm font-semibold">{p.title}</h3>
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none print:hidden" aria-hidden />
+          </summary>
+          <div className="space-y-3 px-4 pb-4 pt-1">{p.nodes}</div>
+        </details>
+      ))}
+    </div>
+  );
+}
+
 export default function HelpPage() {
   const params = useParams<{ slug?: string }>();
   const [, navigate] = useLocation();
@@ -179,7 +211,7 @@ export default function HelpPage() {
     const next = index < sectionsWithText.length - 1 ? sectionsWithText[index + 1] : null;
     return (
       <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={<AppInfo updatedAt={HELP_UPDATED_AT} />} actions={actions}>
-        <div className="mx-auto w-full max-w-5xl" data-testid="help-content">
+        <div className="mx-auto w-full max-w-6xl" data-testid="help-content">
           <nav aria-label={tr("help.caminho")} className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground print:hidden">
             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate("/ajuda")} data-testid="button-help-back"><ArrowLeft className="h-3.5 w-3.5" />{tr("help.ajuda")}</Button>
             <span aria-hidden>›</span><span>{groupLabel(active.group)}</span><span aria-hidden>›</span><span className="text-foreground">{active.title}</span>
@@ -192,7 +224,7 @@ export default function HelpPage() {
                   {copied === active.slug ? <Check className="h-4 w-4 text-primary" /> : <Link2 className="h-4 w-4" />}
                 </Button>
               </div>
-              <article ref={articleRef} className="min-w-0 max-w-2xl wrap-anywhere">{active.body}</article>
+              <article ref={articleRef} className="min-w-0 max-w-3xl wrap-anywhere"><ArticleBody body={active.body} /></article>
               <div className="mt-8 grid max-w-2xl gap-3 print:hidden sm:grid-cols-2">
                 {prev ? <button type="button" onClick={() => navigate(`/ajuda/${prev.slug}`)} className="rounded-lg border border-card-border bg-card p-3 text-left hover:border-primary" data-testid="button-help-prev"><span className="block text-xs text-muted-foreground">{tr("help.anterior")}</span><span className="text-sm font-medium">{prev.title}</span></button> : <span />}
                 {next ? <button type="button" onClick={() => navigate(`/ajuda/${next.slug}`)} className="rounded-lg border border-card-border bg-card p-3 text-left hover:border-primary sm:text-right" data-testid="button-help-next"><span className="block text-xs text-muted-foreground">{tr("help.seguinte")}</span><span className="text-sm font-medium">{next.title}</span></button> : <span />}
@@ -203,7 +235,7 @@ export default function HelpPage() {
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("help.nesta_pagina")}</p>
                 <ul className="space-y-1.5 border-l border-border pl-3 text-sm">
                   {toc.map((t) => (
-                    <li key={t.id}><button type="button" className="text-left text-muted-foreground hover:text-primary" onClick={() => document.getElementById(t.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}>{t.text}</button></li>
+                    <li key={t.id}><button type="button" className="text-left text-muted-foreground hover:text-primary" onClick={() => { const el = document.getElementById(t.id); el?.closest("details")?.setAttribute("open", ""); el?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>{t.text}</button></li>
                   ))}
                 </ul>
               </nav>

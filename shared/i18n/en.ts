@@ -1949,4 +1949,8 @@ export const en: Record<keyof typeof pt, string> = {
   "help.faq.a2": "It happens when the amount allocated to savings or investment in the period exceeds what was available in that period, usually because of transfers from earlier months.",
   "help.faq.mais": "See all questions",
   "help.todos": "See all articles ({n})",
+  "ap.titulo": "Appearance",
+  "ap.descricao": "Language, light or dark mode and app colour. Saved to your account.",
+  "help.abrir_todos": "Open all",
+  "help.fechar_todos": "Close all",
 };

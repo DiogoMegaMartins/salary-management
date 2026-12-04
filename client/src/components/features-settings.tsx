@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { useSave, type AppState } from "@/lib/app";
+import { UiModeControl } from "@/components/ui-mode-settings";
 import { FEATURES, featuresPatch, parseFeatures } from "@shared/features";
 
 /** Interruptores de funcionalidades. Desligar esconde; não apaga dados. */
@@ -12,13 +13,14 @@ export function FeaturesSettings({ settings }: { settings: AppState["settings"] 
   const { toast } = useToast();
   const on = parseFeatures(settings.features);
   return (
-    <SectionCard description={tr("features_settings.liga_so_o_que_usas_desligar_esconde_na")}>
-      <ul className="divide-y" data-testid="features-list">
+    <SectionCard className="h-auto min-h-0" title={tr("data.funcionalidades")} description={tr("features_settings.liga_so_o_que_usas_desligar_esconde_na")}>
+      <UiModeControl settings={settings} />
+      <ul className="grid gap-x-8 md:grid-cols-2 [&>li]:border-b [&>li:last-child]:border-b-0 md:[&>li:nth-last-child(2):nth-child(odd)]:border-b-0" data-testid="features-list">
         {FEATURES.map((f) => {
           const blocked = !!f.requires && !on[f.requires];
           const id = `feature-${f.key}`;
           return (
-            <li key={f.key} className="flex items-center justify-between gap-4 py-3">
+            <li key={f.key} className="flex items-center justify-between gap-4 py-2.5">
               <div className="min-w-0">
                 <label htmlFor={id} className="block text-sm font-medium">{f.label}</label>
                 <p id={`${id}-help`} className="text-xs text-muted-foreground">

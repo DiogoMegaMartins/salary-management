@@ -1947,4 +1947,8 @@ export const pt = {
   "help.faq.a2": "Acontece quando o valor alocado a poupança ou investimento no período excede o disponível desse período, normalmente por transferências de saldo de meses anteriores.",
   "help.faq.mais": "Ver todas as perguntas",
   "help.todos": "Ver todos os artigos ({n})",
+  "ap.titulo": "Aparência",
+  "ap.descricao": "Idioma, modo claro ou escuro e cor da app. Fica guardado na tua conta.",
+  "help.abrir_todos": "Abrir todos",
+  "help.fechar_todos": "Fechar todos",
 } as const;

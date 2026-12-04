@@ -19,7 +19,7 @@ export type HelpSection = {
 export const P = ({ children }: { children: ReactNode }) => <p className="leading-relaxed text-sm text-foreground/90">{children}</p>;
 export const H3 = ({ children }: { children: ReactNode }) => <h3 className="mt-5 text-sm font-semibold">{children}</h3>;
 export const UL = ({ children }: { children: ReactNode }) => <ul className="ml-4 list-disc space-y-1.5 text-sm text-foreground/90">{children}</ul>;
-export const OL = ({ children }: { children: ReactNode }) => <ol className="ml-4 list-decimal space-y-1.5 text-sm text-foreground/90">{children}</ol>;
+export const OL = ({ children, start }: { children: ReactNode; start?: number }) => <ol start={start} className="ml-4 list-decimal space-y-1.5 text-sm text-foreground/90">{children}</ol>;
 export const CODE = ({ children }: { children: ReactNode }) => (
   <pre className="mt-2 overflow-x-auto rounded-md border border-border bg-muted/50 p-3 text-xs leading-relaxed tnum">
     <code>{children}</code>
@@ -100,12 +100,19 @@ export const HELP_SECTIONS: HelpSection[] = [
     body: (
       <>
         <P>Sequência recomendada para configurar o primeiro mês na aplicação.</P>
+        <H3>Registar o mês</H3>
         <OL>
           <li>Abre <KBD>Meses</KBD> e cria ou seleciona o mês a tratar.</li>
           <li>Introduz os rendimentos e descontos; confirma o valor de líquido disponível apresentado.</li>
+        </OL>
+        <H3>Dividir e registar despesas</H3>
+        <OL start={3}>
           <li>Regista despesas por categoria no menu <KBD>Divisão</KBD>, separador <KBD>Movimentos</KBD>, ou usa a divisão por parcelas para o modelo agregado.</li>
           <li>Distribui o dinheiro pelas parcelas, se aplicável (poupança, investimento, etc.).</li>
           <li>Verifica o valor <em>por alocar</em> e decide se deve ficar disponível ou ser alocado a uma parcela.</li>
+        </OL>
+        <H3>Acompanhar e guardar</H3>
+        <OL start={6}>
           <li>Consulta o <KBD>Painel</KBD> e revê alertas, taxa de poupança e progresso das metas.</li>
           <li>Exporta um backup JSON regularmente em <KBD>Definições, separador Backups e importação</KBD>.</li>
         </OL>
@@ -130,6 +137,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           <li><strong>Parcelas</strong> — categorias de destino do dinheiro disponível (ex.: Fundos de Emergência, ETFs, Gastos Mensais), com uma regra de alocação (fixo ou percentagem) e, opcionalmente, uma meta.</li>
           <li><strong>Património</strong> — a página <KBD>Carteira</KBD> mostra a evolução acumulada do que foi alocado a cada parcela ao longo do tempo, não apenas o mês corrente.</li>
         </UL>
+        <H3>Dois modelos de registo</H3>
         <P>
           Desde a versão com movimentos individuais, cada mês pode continuar a usar apenas alocações
           agregadas (o modelo histórico) ou registar despesas e aportes como lançamentos individuais
@@ -247,12 +255,15 @@ export const HELP_SECTIONS: HelpSection[] = [
     body: (
       <>
         <P>A página <KBD>Meses</KBD> lista todos os meses registados, com o resumo de bruto, descontos, líquido e restante.</P>
+        <H3>Criar e editar</H3>
         <UL>
           <li><strong>Criar</strong> — botão "Novo mês" no topo da página.</li>
           <li><strong>Editar</strong> — clicar numa linha abre o editor do vencimento, com um resumo da divisão e um botão para abrir a Divisão desse mês.</li>
-          <li><strong>Duplicar</strong> — disponível no menu de ações de cada mês, copia rendimentos e divisão como ponto de partida para o mês seguinte.</li>
-          <li><strong>Concluir/rever</strong> — a reconciliação do mês mostra o estado (zero, excedente ou défice) e, quando há excedente relevante, sugere uma distribuição editável antes de aplicar.</li>
         </UL>
+        <H3>Duplicar um mês</H3>
+        <P><strong>Duplicar</strong> — disponível no menu de ações de cada mês, copia rendimentos e divisão como ponto de partida para o mês seguinte.</P>
+        <H3>Concluir e rever</H3>
+        <P><strong>Concluir/rever</strong> — a reconciliação do mês mostra o estado (zero, excedente ou défice) e, quando há excedente relevante, sugere uma distribuição editável antes de aplicar.</P>
       </>
     ),
   },
@@ -263,6 +274,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     keywords: ["salário bruto", "irs", "segurança social", "subsídio de refeição", "líquido"],
     body: (
       <>
+        <H3>Campos de rendimento</H3>
         <P>Cada mês guarda os seguintes campos de rendimento:</P>
         <UL>
           <li><strong>Vencimento base</strong> (<code>base</code>)</li>
@@ -271,10 +283,14 @@ export const HELP_SECTIONS: HelpSection[] = [
           <li><strong>Outros rendimentos sujeitos apenas a IRS</strong> (<code>outrosIrs</code>)</li>
           <li><strong>Rendimentos isentos</strong> (<code>isentos</code>)</li>
         </UL>
+        <H3>Descontos</H3>
         <P>
           Os descontos (Segurança Social e IRS) podem ser calculados automaticamente a partir de taxas
-          configuráveis, ou introduzidos manualmente quando o modo do mês é "manual". O subsídio de
-          refeição é diário e pode, opcionalmente, contar para o valor disponível a dividir (configurável
+          configuráveis, ou introduzidos manualmente quando o modo do mês é "manual".
+        </P>
+        <H3>Subsídio de refeição</H3>
+        <P>
+          O subsídio de refeição é diário e pode, opcionalmente, contar para o valor disponível a dividir (configurável
           em Definições).
         </P>
       </>
@@ -287,13 +303,19 @@ export const HELP_SECTIONS: HelpSection[] = [
     keywords: ["categoria", "orçamento mensal", "essencial", "movimentos", "transação"],
     body: (
       <>
+        <H3>Criar categorias</H3>
         <P>
           As categorias criam-se em <KBD>Definições</KBD> ou diretamente na página <KBD>Orçamento</KBD>,
           com nome, orçamento mensal e uma marcação de essencial/não essencial.
         </P>
+        <H3>Registar uma despesa</H3>
         <P>
           Ao registar um movimento do tipo "Despesa" num mês, pode escolher uma categoria existente na
-          lista ou escrever uma categoria livre. Categorias marcadas como essenciais entram no cálculo
+          lista ou escrever uma categoria livre.
+        </P>
+        <H3>Despesas essenciais</H3>
+        <P>
+          Categorias marcadas como essenciais entram no cálculo
           de despesa essencial média, usado no runway da reserva de emergência.
         </P>
       </>
@@ -306,15 +328,21 @@ export const HELP_SECTIONS: HelpSection[] = [
     keywords: ["alocação", "meta", "progresso", "previsão"],
     body: (
       <>
+        <H3>O que é uma parcela</H3>
         <P>
           Cada parcela tem um tipo (gastos, poupança ou investimento), uma regra de alocação por defeito
           (valor fixo ou percentagem do disponível) e, opcionalmente, um valor-meta e uma data-alvo.
         </P>
+        <H3>Como se calcula o acumulado</H3>
         <P>
           O acumulado de uma parcela é a soma de tudo o que lhe foi alocado ao longo dos meses (histórico).
           Se definires um saldo inicial, passa a ser: saldo inicial + contribuições a partir do mês da data de
           referência (inclusive) + aportes e retiradas registados desde essa data + ajustes. Sem saldo inicial, o
-          valor continua a ser exatamente o histórico. O progresso mostra a percentagem do acumulado em relação à
+          valor continua a ser exatamente o histórico.
+        </P>
+        <H3>Progresso da meta</H3>
+        <P>
+          O progresso mostra a percentagem do acumulado em relação à
           meta definida. Os detalhes estão em &quot;Plataformas, distribuição e metas avançadas&quot;.
         </P>
       </>
@@ -399,6 +427,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     keywords: ["real", "desvio", "limite de alerta"],
     body: (
       <>
+        <H3>Orçamento contra o real</H3>
         <P>
           A tabela "Orçamento vs. real por categoria" compara o orçamento mensal definido em cada
           categoria com a soma real das despesas dessa categoria no período filtrado.
@@ -409,6 +438,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           <li><strong>Desvio</strong> — real menos orçamento, em euros e em percentagem.</li>
           <li><strong>Alerta</strong> — assinalado quando o desvio percentual atinge ou excede o limite configurado (10% por defeito).</li>
         </UL>
+        <H3>Investigar um desvio</H3>
         <P>Para investigar um desvio, use a página de movimentos do período, que abre ao carregar no cartão de Gastos ou de Por alocar do Início, ou numa parcela.</P>
         <H3>Comparação mensal e anual</H3>
         <P>
@@ -581,13 +611,18 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["exportar", "importar", "restaurar", "validar", "json", "excel"],
     body: (
       <>
+        <H3>Exportar</H3>
         <P>Na página <KBD>Definições</KBD>:</P>
         <UL>
           <li><strong>Exportar JSON</strong> — cópia completa e fiel de todos os dados, usada para restauro integral.</li>
           <li><strong>Exportar Excel</strong> — mesma informação em formato de folha de cálculo, organizada por ano, mais uma folha de parcelas.</li>
+        </UL>
+        <H3>Restaurar e validar</H3>
+        <UL>
           <li><strong>Importar/Restaurar</strong> — carrega um ficheiro JSON exportado anteriormente e substitui os dados atuais após confirmação.</li>
           <li><strong>Validar</strong> — verifica a estrutura de um ficheiro antes de restaurar, sem alterar dados.</li>
         </UL>
+        <H3>Boas práticas</H3>
         <P>
           Recomenda-se exportar um backup JSON após alterações relevantes e sempre antes de importar
           dados novos. Guarde as exportações num local privado e protegido — o ficheiro contém todos os
@@ -603,13 +638,18 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["código de acesso", "sessão", "segurança"],
     body: (
       <>
+        <H3>Os teus dados</H3>
         <P>
           A aplicação é um espaço privado: os dados residem apenas nesta instância e não são partilhados
           com terceiros pela aplicação.
         </P>
+        <H3>Código de acesso</H3>
         <UL>
           <li>O código de acesso protege a entrada na sessão da aplicação, mas <strong>não substitui backups independentes</strong> — não há recuperação de código esquecido sem acesso à página de Definições já autenticada.</li>
           <li>O código é pedido sempre que a aplicação é aberta; pode ser alterado em <KBD>Definições, separador Backups e importação</KBD>.</li>
+        </UL>
+        <H3>Cópias e documentação</H3>
+        <UL>
           <li>Esta documentação nunca inclui códigos de acesso, valores pessoais, exemplos reais ou dados importados.</li>
           <li>Guarde exportações de backup apenas em locais privados e protegidos (não em partilhas públicas ou email não encriptado).</li>
         </UL>
@@ -660,6 +700,14 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.55.0</H3>
+        <UL>
+          <li>Mais artigos da Ajuda passam a abrir em tópicos (Começar rapidamente, Meses, Despesas e categorias, Parcelas e metas, Dados e backups e outros). O texto é o mesmo, só reorganizado.</li>
+        </UL>
+        <H3>1.54.0</H3>
+        <UL>
+          <li>Em Definições, Funcionalidades e Aparência estão mais compactas (um cartão cada). Os artigos da Ajuda passam a ser listas de tópicos que se abrem e fecham, com «Abrir todos» e «Fechar todos».</li>
+        </UL>
         <H3>1.53.0</H3>
         <UL>
           <li>A página da Ajuda ficou só com o painel «O que queres fazer»: tarefas por separadores, com os passos, onde carregar, uma dica e os artigos relacionados, mais as perguntas frequentes. A lista completa de artigos está em «Ver todos os artigos».</li>

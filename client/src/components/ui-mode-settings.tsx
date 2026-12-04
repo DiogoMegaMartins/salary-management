@@ -1,22 +1,26 @@
-import { SectionCard } from "@/components/kpi";
 import { tr } from "@/i18n/core";
 import { useToast } from "@/hooks/use-toast";
 import { useSave, type AppState } from "@/lib/app";
 import { UI_MODES, UI_MODE_LABELS, parseUiMode } from "@shared/ui-mode";
 
-const opcao =
-  "relative flex cursor-pointer items-start gap-3 rounded-lg border bg-card px-3 py-2.5 text-sm transition-colors hover:bg-muted has-[:checked]:border-primary has-[:checked]:ring-2 has-[:checked]:ring-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring";
-
-/** Modo de utilização: Básico (o essencial, com o botão Registar despesa) ou Detalhado (tudo). Guardado na conta. */
-export function UiModeSettings({ settings }: { settings: AppState["settings"] }) {
+/** Controlo compacto do modo de utilização: Básico (o essencial, com o botão Registar despesa) ou Detalhado (tudo). Guardado na conta. */
+export function UiModeControl({ settings }: { settings: AppState["settings"] }) {
   const save = useSave();
   const { toast } = useToast();
   const mode = parseUiMode(settings.uiMode);
   return (
-    <SectionCard className="mb-4 h-auto min-h-0" title={tr("ui_mode_settings.modo_de_utilizacao")} description={tr("ui_mode_settings.basico_mostra_so_o_essencial_detalhado")}>
-      <div role="radiogroup" aria-label={tr("ui_mode_settings.modo_de_utilizacao")} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-2" data-testid="ui-mode-settings">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pb-3">
+      <div className="min-w-0">
+        <p id="ui-mode-label" className="text-sm font-medium">{tr("ui_mode_settings.modo_de_utilizacao")}</p>
+        <p className="text-xs text-muted-foreground" data-testid="ui-mode-desc">{UI_MODE_LABELS[mode].descricao}</p>
+      </div>
+      <div role="radiogroup" aria-labelledby="ui-mode-label" className="inline-flex overflow-hidden rounded-lg border" data-testid="ui-mode-settings">
         {UI_MODES.map((m) => (
-          <label key={m} className={opcao} data-testid={`ui-mode-${m}`}>
+          <label
+            key={m}
+            className="relative cursor-pointer border-r px-4 py-1.5 text-sm last:border-r-0 hover:bg-muted has-checked:bg-primary/10 has-checked:font-semibold has-checked:ring-2 has-checked:ring-inset has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-ring pointer-coarse:py-2.5"
+            data-testid={`ui-mode-${m}`}
+          >
             <input
               type="radio"
               name="ui-mode"
@@ -24,16 +28,12 @@ export function UiModeSettings({ settings }: { settings: AppState["settings"] })
               className="sr-only"
               checked={mode === m}
               aria-label={UI_MODE_LABELS[m].nome}
-              aria-describedby={`ui-mode-${m}-desc`}
               onChange={() => save.settings.mutate({ uiMode: m } as any, { onSuccess: () => toast({ title: tr("ui_mode_settings.modo_v1", { v1: UI_MODE_LABELS[m].nome.toLowerCase() }) }) })}
             />
-            <span className="min-w-0">
-              <span className="block font-medium">{UI_MODE_LABELS[m].nome}</span>
-              <span id={`ui-mode-${m}-desc`} className="block text-xs text-muted-foreground">{UI_MODE_LABELS[m].descricao}</span>
-            </span>
+            {UI_MODE_LABELS[m].nome}
           </label>
         ))}
       </div>
-    </SectionCard>
+    </div>
   );
 }
