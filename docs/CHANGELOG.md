@@ -2,6 +2,22 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.53.0 | 2026-12-04
+
+Ajuda: fica só o painel «O que queres fazer», com mais informação em cada tarefa.
+
+- **Tarefas por separadores** (Planear, No dia a dia, Dados e acesso): de 6 para 11 tarefas. Cada uma mostra os passos, **onde** carregar (caminho no menu), uma **dica** e os **artigos relacionados**.
+- **Perguntas frequentes** em baixo, com as três mais comuns.
+- A lista de artigos por grupos deixou de ocupar a página: está em «Ver todos os artigos» (fechada por defeito). A pesquisa continua igual.
+- Texto em português e inglês; testes de interface atualizados e um novo.
+
+## 1.52.0 | 2026-12-04
+
+Definições: o título do cartão é o botão, e os modos acompanham a largura da página.
+
+- **Fórmulas usadas** e **Histórico de alterações**: o próprio título do cartão mostra e esconde o conteúdo (com uma seta). Já não há botão à parte.
+- **Modo de utilização** (Funcionalidades) e **Modo** e **Idioma** (Aparência): deixam de ter largura máxima e as opções distribuem-se conforme o espaço da página.
+
 ## 1.51.0 | 2026-12-04
 
 Gráficos mais dinâmicos ao passar o rato ou o dedo.

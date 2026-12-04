@@ -242,9 +242,9 @@ export default function DataPage() {
           title={tr("data.formulas_usadas")}
           description={tr("data.para_que_saibas_exatamente_o_que_a_apl")}
           className="h-auto min-h-0 xl:col-span-2"
-          actions={<Button size="sm" variant="outline" aria-expanded={showFormulas} aria-controls="formulas-panel" onClick={() => setShowFormulas((v) => !v)} data-testid="button-toggle-formulas">{showFormulas ? tr("data.esconder_formulas") : tr("data.mostrar_formulas")}</Button>}
+          collapse={{ open: showFormulas, onToggle: () => setShowFormulas((v) => !v), panelId: "formulas-panel", testId: "button-toggle-formulas" }}
         >
-          <div id="formulas-panel" hidden={!showFormulas}>
+          <div>
           <div className="space-y-2 font-mono text-xs leading-relaxed text-muted-foreground">
             <p>{tr("data.bruto_base_extraordinaria_outros_irs_s")}</p>
             <p>
@@ -261,7 +261,6 @@ export default function DataPage() {
             {tr("data.total_registado", { valor: fmtEur(data.months.length ? data.allocations.reduce((a, x) => a + (x.mode === "fixo" && x.included !== 0 ? x.value : 0), 0) : 0), meses: data.months.length, parcelas: data.parcels.length })}
           </p>
           </div>
-          {!showFormulas && <p className="text-sm text-muted-foreground">{tr("data.as_formulas_estao_escondidas")}</p>}
         </SectionCard>
 
         </div></TabsContent>

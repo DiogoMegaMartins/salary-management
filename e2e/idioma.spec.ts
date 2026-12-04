@@ -91,6 +91,7 @@ test("idioma: em inglês os meses e os valores seguem o formato inglês, e a Aju
     await page.goto("/#/ajuda");
     await expect(page.getByText("How can we help?")).toBeVisible();
     await expect(page.getByTestId("help-task-steps")).toContainText("Monthly plan");
+    await page.getByTestId("help-all").locator("summary").click();
     await page.getByTestId("link-help-comecar-rapidamente").click();
     await expect(page.getByText("Introduction").first()).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Getting started" })).toBeVisible();

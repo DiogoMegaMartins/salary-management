@@ -7,13 +7,26 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await page.goto("/#/ajuda");
     await expect(page.getByTestId("help-home")).toBeVisible();
     await expect(page.getByTestId("help-task-steps")).toContainText("Plano do mês");
-    await clicar(page.getByTestId("help-task-3"));
+    await clicar(page.getByTestId("help-cat-dados"));
+    await clicar(page.getByTestId("help-task-backup"));
     await expect(page.getByTestId("help-task-steps")).toContainText("Exportar JSON");
+    await expect(page.getByTestId("help-task-where")).toContainText("Backups e importação");
+    await expect(page.getByTestId("help-task-tip")).toBeVisible();
     await clicar(page.getByTestId("help-task-more"));
     await expect(page).toHaveURL(/#\/ajuda\/dados-e-backups$/);
     await expect(page.getByRole("heading", { level: 2 })).toContainText("Definições");
     await clicar(page.getByTestId("button-help-back"));
     await expect(page.getByTestId("help-home")).toBeVisible();
+  });
+
+  test("as perguntas frequentes abrem e a lista completa de artigos está escondida até a abrir", async ({ page }) => {
+    await entrar(page);
+    await page.goto("/#/ajuda");
+    await expect(page.getByTestId("link-help-comecar-rapidamente")).toBeHidden();
+    await page.getByTestId("help-all").locator("summary").click();
+    await expect(page.getByTestId("link-help-comecar-rapidamente")).toBeVisible();
+    await page.getByTestId("help-faq").locator("summary").first().click();
+    await expect(page.getByTestId("help-faq")).toContainText("Foi gasto ou alocado mais");
   });
 
   test("a pesquisa mostra resultados e um artigo tem Anterior e Seguinte", async ({ page }) => {

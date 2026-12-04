@@ -22,8 +22,8 @@ export function AppearanceSettings() {
   const { palette, mode, setPalette, setMode } = useAppearance();
   return (
     <div className="space-y-4" data-testid="appearance-settings">
-      <SectionCard className="h-auto min-h-0 lg:max-w-xl" title={t("ap.idioma.titulo")} description={t("ap.idioma.texto")}>
-        <div role="radiogroup" aria-label={t("ap.idioma.titulo")} className="grid grid-cols-2 gap-2" data-testid="language-settings">
+      <SectionCard className="h-auto min-h-0" title={t("ap.idioma.titulo")} description={t("ap.idioma.texto")}>
+        <div role="radiogroup" aria-label={t("ap.idioma.titulo")} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2" data-testid="language-settings">
           {LANGUAGES.map((l) => (
             <label key={l} className={`${opcao} justify-center px-2 py-2 text-center`} data-testid={`language-option-${l}`}>
               <input type="radio" name="language" value={l} className="sr-only" checked={lang === l} onChange={() => setLanguage(l)} aria-label={LANGUAGE_NAMES[l]} lang={l} />
@@ -64,8 +64,8 @@ export function AppearanceSettings() {
           })}
         </div>
       </SectionCard>
-      <SectionCard className="h-auto min-h-0 lg:max-w-xl" title={t("ap.modo.titulo")} description={t("ap.modo.texto")}>
-        <div role="radiogroup" aria-label={t("ap.modo.titulo")} className="grid grid-cols-3 gap-2">
+      <SectionCard className="h-auto min-h-0" title={t("ap.modo.titulo")} description={t("ap.modo.texto")}>
+        <div role="radiogroup" aria-label={t("ap.modo.titulo")} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2">
           {COLOR_MODES.map((m) => (
             <label key={m} className={`${opcao} justify-center px-2 py-2 text-center`} data-testid={`mode-${m}`}>
               <input type="radio" name="color-mode" value={m} className="sr-only" checked={mode === m} onChange={() => setMode(m)} aria-label={t(`ap.modo.${m === "auto" ? "auto" : m === "claro" ? "claro" : "escuro"}` as const)} />
