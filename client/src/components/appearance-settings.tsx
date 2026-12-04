@@ -13,67 +13,67 @@ const SWATCH: Record<Palette, [string, string, string]> = {
   mare: ["#f2f6f4", "#ffffff", "#0e7c86"],
 };
 
-const opcao =
-  "relative flex cursor-pointer items-center gap-3 rounded-lg border bg-card p-3 text-sm transition-colors hover:bg-muted has-[:checked]:border-primary has-[:checked]:ring-2 has-[:checked]:ring-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring";
+const seg =
+  "relative cursor-pointer border-r px-3.5 py-1.5 text-sm last:border-r-0 hover:bg-muted has-checked:bg-primary/10 has-checked:font-semibold has-checked:ring-2 has-checked:ring-inset has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-ring pointer-coarse:py-2.5";
 
-/** Escolha da cor da app e do modo claro/escuro. Fica guardada na conta. */
+/** Escolha do idioma, do modo claro/escuro e da cor da app, numa linha cada. Fica guardada na conta. */
 export function AppearanceSettings() {
   const { t, lang, setLanguage } = useT();
   const { palette, mode, setPalette, setMode } = useAppearance();
+  const modeKey = (m: (typeof COLOR_MODES)[number]) => t(`ap.modo.${m === "auto" ? "auto" : m === "claro" ? "claro" : "escuro"}` as const);
   return (
-    <div className="space-y-4" data-testid="appearance-settings">
-      <SectionCard className="h-auto min-h-0" title={t("ap.idioma.titulo")} description={t("ap.idioma.texto")}>
-        <div role="radiogroup" aria-label={t("ap.idioma.titulo")} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2" data-testid="language-settings">
-          {LANGUAGES.map((l) => (
-            <label key={l} className={`${opcao} justify-center px-2 py-2 text-center`} data-testid={`language-option-${l}`}>
-              <input type="radio" name="language" value={l} className="sr-only" checked={lang === l} onChange={() => setLanguage(l)} aria-label={LANGUAGE_NAMES[l]} lang={l} />
-              <span className="font-medium" lang={l}>{LANGUAGE_NAMES[l]}</span>
-            </label>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground">{t("ap.idioma.aviso")}</p>
-      </SectionCard>
-      <SectionCard title={t("ap.cor.titulo")} description={t("ap.cor.texto")}>
-        <div role="radiogroup" aria-label={t("ap.cor.titulo")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {PALETTES.map((p) => {
-            const nome = t(`ap.pal.${p}.nome` as const);
-            const descricao = t(`ap.pal.${p}.desc` as const);
-            const [fundo, cartao, destaque] = SWATCH[p];
-            return (
-              <label key={p} className={opcao} data-testid={`palette-${p}`}>
-                <input
-                  type="radio"
-                  name="palette"
-                  value={p}
-                  className="peer sr-only"
-                  checked={palette === p}
-                  onChange={() => setPalette(p)}
-                  aria-label={nome}
-                  aria-describedby={`palette-${p}-desc`}
-                />
-                <span aria-hidden className="flex h-10 w-14 shrink-0 items-end gap-1 rounded-md p-1.5" style={{ background: fundo }}>
-                  <span className="h-full w-4 rounded-sm" style={{ background: cartao, boxShadow: "0 0 0 1px rgb(0 0 0 / 0.08)" }} />
-                  <span className="h-1/2 w-4 rounded-sm" style={{ background: destaque }} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-medium">{nome}</span>
-                  <span id={`palette-${p}-desc`} className="block text-xs text-muted-foreground">{descricao}</span>
-                </span>
+    <SectionCard className="h-auto min-h-0" title={t("ap.titulo")} description={t("ap.descricao")}>
+      <div data-testid="appearance-settings" className="divide-y">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-3">
+          <div className="min-w-0">
+            <p id="ap-idioma" className="text-sm font-medium">{t("ap.idioma.titulo")}</p>
+            <p className="text-xs text-muted-foreground">{t("ap.idioma.aviso")}</p>
+          </div>
+          <div role="radiogroup" aria-labelledby="ap-idioma" className="inline-flex overflow-hidden rounded-lg border" data-testid="language-settings">
+            {LANGUAGES.map((l) => (
+              <label key={l} className={seg} data-testid={`language-option-${l}`}>
+                <input type="radio" name="language" value={l} className="sr-only" checked={lang === l} onChange={() => setLanguage(l)} aria-label={LANGUAGE_NAMES[l]} lang={l} />
+                <span lang={l}>{LANGUAGE_NAMES[l]}</span>
               </label>
-            );
-          })}
+            ))}
+          </div>
         </div>
-      </SectionCard>
-      <SectionCard className="h-auto min-h-0" title={t("ap.modo.titulo")} description={t("ap.modo.texto")}>
-        <div role="radiogroup" aria-label={t("ap.modo.titulo")} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2">
-          {COLOR_MODES.map((m) => (
-            <label key={m} className={`${opcao} justify-center px-2 py-2 text-center`} data-testid={`mode-${m}`}>
-              <input type="radio" name="color-mode" value={m} className="sr-only" checked={mode === m} onChange={() => setMode(m)} aria-label={t(`ap.modo.${m === "auto" ? "auto" : m === "claro" ? "claro" : "escuro"}` as const)} />
-              <span className="font-medium">{t(`ap.modo.${m === "auto" ? "auto" : m === "claro" ? "claro" : "escuro"}` as const)}</span>
-            </label>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+          <div className="min-w-0">
+            <p id="ap-modo" className="text-sm font-medium">{t("ap.modo.titulo")}</p>
+            <p className="text-xs text-muted-foreground">{t("ap.modo.texto")}</p>
+          </div>
+          <div role="radiogroup" aria-labelledby="ap-modo" className="inline-flex overflow-hidden rounded-lg border">
+            {COLOR_MODES.map((m) => (
+              <label key={m} className={seg} data-testid={`mode-${m}`}>
+                <input type="radio" name="color-mode" value={m} className="sr-only" checked={mode === m} onChange={() => setMode(m)} aria-label={modeKey(m)} />
+                {modeKey(m)}
+              </label>
+            ))}
+          </div>
         </div>
-      </SectionCard>
-    </div>
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 pt-3">
+          <div className="min-w-0">
+            <p id="ap-cor" className="text-sm font-medium">{t("ap.cor.titulo")}</p>
+            <p className="text-xs text-muted-foreground">{t("ap.cor.texto")}</p>
+          </div>
+          <div role="radiogroup" aria-labelledby="ap-cor" className="flex flex-wrap gap-2">
+            {PALETTES.map((p) => {
+              const nome = t(`ap.pal.${p}.nome` as const);
+              const [fundo, , destaque] = SWATCH[p];
+              return (
+                <label key={p} className="relative flex cursor-pointer items-center gap-2 rounded-full border bg-card py-1 pl-1 pr-3 text-sm hover:bg-muted has-checked:border-primary has-checked:ring-2 has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-ring pointer-coarse:py-1.5" data-testid={`palette-${p}`} title={t(`ap.pal.${p}.desc` as const)}>
+                  <input type="radio" name="palette" value={p} className="sr-only" checked={palette === p} onChange={() => setPalette(p)} aria-label={nome} />
+                  <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full" style={{ background: fundo, boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.12)" }}>
+                    <span className="h-3 w-3 rounded-full" style={{ background: destaque }} />
+                  </span>
+                  {nome}
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </SectionCard>
   );
 }

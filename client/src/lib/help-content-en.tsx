@@ -572,6 +572,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.54.0</H3>
+        <UL>
+          <li>In Settings, Features and Appearance are more compact (one card each). Help articles are now lists of topics that open and close, with «Open all» and «Close all».</li>
+        </UL>
         <H3>1.53.0</H3>
         <UL>
           <li>The Help page now has just the «What do you want to do?» panel: tasks in tabs, with the steps, where to tap, a tip and related articles, plus the frequently asked questions. The full list of articles is under «See all articles».</li>

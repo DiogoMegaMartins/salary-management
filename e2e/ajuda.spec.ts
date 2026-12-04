@@ -29,6 +29,20 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await expect(page.getByTestId("help-faq")).toContainText("Foi gasto ou alocado mais");
   });
 
+  test("um artigo é feito de tópicos que se abrem e fecham", async ({ page }) => {
+    await entrar(page);
+    await page.goto("/#/ajuda/formulas-e-calculos");
+    const topicos = page.getByTestId("help-topic");
+    await expect(topicos.first()).toBeVisible();
+    expect(await topicos.count()).toBeGreaterThan(1);
+    await expect(topicos.first()).toHaveAttribute("open", "");
+    await expect(topicos.nth(1)).not.toHaveAttribute("open", "");
+    await clicar(page.getByTestId("help-open-all"));
+    await expect(topicos.nth(1)).toHaveAttribute("open", "");
+    await clicar(page.getByTestId("help-close-all"));
+    await expect(topicos.first()).not.toHaveAttribute("open", "");
+  });
+
   test("a pesquisa mostra resultados e um artigo tem Anterior e Seguinte", async ({ page }) => {
     await entrar(page);
     await page.goto("/#/ajuda");

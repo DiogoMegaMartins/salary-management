@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.54.0 | 2026-12-04
+
+Definições mais compactas e artigos da Ajuda em tópicos.
+
+- **Funcionalidades:** os cartões «Modo de utilização» e «Funcionalidades» passam a um só, com um título. O modo é um seletor no topo e a lista de funcionalidades está em duas colunas.
+- **Aparência:** três cartões grandes passam a um só, com uma linha para Idioma, Modo e Cor, e botões pequenos (a cor em pastilhas).
+- **Ajuda:** cada artigo é uma lista de tópicos que se abrem e fecham (o primeiro vem aberto), com «Abrir todos» e «Fechar todos». O índice «Nesta página» abre o tópico. O artigo usa mais largura; ao imprimir, saem todos abertos.
+- Teste de interface novo (tópicos da Ajuda).
+
 ## 1.53.0 | 2026-12-04
 
 Ajuda: fica só o painel «O que queres fazer», com mais informação em cada tarefa.

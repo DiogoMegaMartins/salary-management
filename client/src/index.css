@@ -1309,3 +1309,8 @@ button:disabled,
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
 }
 .sm-range:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+
+/* Na impressão, os tópicos da Ajuda saem todos abertos. */
+@media print {
+  details::details-content { content-visibility: visible; display: block; }
+}

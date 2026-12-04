@@ -31,7 +31,6 @@ import { fmtEur } from "@shared/calc";
 import { VerifyData, ChangeHistory, CsvImport } from "@/components/data-tools";
 import { FeaturesSettings } from "@/components/features-settings";
 import { AppearanceSettings } from "@/components/appearance-settings";
-import { UiModeSettings } from "@/components/ui-mode-settings";
 import { parseUiMode, visibleSettingsTabs } from "@shared/ui-mode";
 import { AiSettings } from "@/components/ai-settings";
 import { OfflineSettings } from "@/components/offline-status";
@@ -264,7 +263,7 @@ export default function DataPage() {
         </SectionCard>
 
         </div></TabsContent>
-        <TabsContent value="funcionalidades" className="mt-0"><UiModeSettings settings={s} /><FeaturesSettings settings={s} /><AiSettings settings={s} /></TabsContent>
+        <TabsContent value="funcionalidades" className="mt-0"><div className="space-y-4"><FeaturesSettings settings={s} /><AiSettings settings={s} /></div></TabsContent>
         <TabsContent value="aparencia" className="mt-0"><AppearanceSettings /></TabsContent>
         <TabsContent value="backups" className="mt-0"><div className="grid gap-4 xl:grid-cols-2">
         <SectionCard

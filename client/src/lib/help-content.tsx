@@ -660,6 +660,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.54.0</H3>
+        <UL>
+          <li>Em Definições, Funcionalidades e Aparência estão mais compactas (um cartão cada). Os artigos da Ajuda passam a ser listas de tópicos que se abrem e fecham, com «Abrir todos» e «Fechar todos».</li>
+        </UL>
         <H3>1.53.0</H3>
         <UL>
           <li>A página da Ajuda ficou só com o painel «O que queres fazer»: tarefas por separadores, com os passos, onde carregar, uma dica e os artigos relacionados, mais as perguntas frequentes. A lista completa de artigos está em «Ver todos os artigos».</li>
