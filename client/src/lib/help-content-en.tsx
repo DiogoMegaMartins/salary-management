@@ -13,12 +13,19 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
     body: (
       <>
         <P>The recommended sequence to set up your first month in the app.</P>
+        <H3>Record the month</H3>
         <OL>
           <li>Open <KBD>Months</KBD> and create or choose the month to work on.</li>
           <li>Enter the income and deductions; check the available net amount shown.</li>
+        </OL>
+        <H3>Split and record expenses</H3>
+        <OL start={3}>
           <li>Record expenses by category in the <KBD>Monthly plan</KBD> menu, under <KBD>Transactions</KBD>, or use the split by parcels for the aggregated model.</li>
           <li>Distribute the money across the parcels, if it applies (savings, investment, etc.).</li>
           <li>Check the <em>unallocated</em> amount and decide whether it should stay available or be allocated to a parcel.</li>
+        </OL>
+        <H3>Follow up and keep a copy</H3>
+        <OL start={6}>
           <li>Look at <KBD>Home</KBD> and review the alerts, the savings rate and the progress of your goals.</li>
           <li>Export a JSON backup regularly in <KBD>Settings, Backups and import tab</KBD>.</li>
         </OL>
@@ -43,6 +50,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
           <li><strong>Parcels</strong> — destinations for the available money (e.g. Emergency Funds, ETFs, Monthly Spending), each with an allocation rule (fixed or percentage) and, optionally, a goal.</li>
           <li><strong>Net worth</strong> — the <KBD>Portfolio</KBD> page shows how what was allocated to each parcel has grown over time, not just in the current month.</li>
         </UL>
+        <H3>Two ways to record</H3>
         <P>
           Since the version with individual transactions, each month can keep using only aggregated allocations
           (the historical model) or record expenses and contributions as individual entries with a category,
@@ -160,12 +168,15 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
     body: (
       <>
         <P>The <KBD>Months</KBD> page lists all the months recorded, with a summary of gross, deductions, net and remaining.</P>
+        <H3>Create and edit</H3>
         <UL>
           <li><strong>Create</strong> — the "New month" button at the top of the page.</li>
           <li><strong>Edit</strong> — clicking a row opens the salary editor, with a summary of the split and a button to open that month's Monthly plan.</li>
-          <li><strong>Duplicate</strong> — available in each month's actions menu, it copies income and split as a starting point for the next month.</li>
-          <li><strong>Finish/review</strong> — the month's reconciliation shows the status (zero, surplus or deficit) and, when there is a relevant surplus, suggests an editable distribution before applying.</li>
         </UL>
+        <H3>Duplicate a month</H3>
+        <P><strong>Duplicate</strong> — available in each month's actions menu, it copies income and split as a starting point for the next month.</P>
+        <H3>Finish and review</H3>
+        <P><strong>Finish/review</strong> — the month's reconciliation shows the status (zero, surplus or deficit) and, when there is a relevant surplus, suggests an editable distribution before applying.</P>
       </>
     ),
   },
@@ -176,6 +187,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
     keywords: ["gross salary", "irs", "social security", "meal allowance", "net"],
     body: (
       <>
+        <H3>Income fields</H3>
         <P>Each month stores the following income fields:</P>
         <UL>
           <li><strong>Base salary</strong> (<code>base</code>)</li>
@@ -184,10 +196,14 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
           <li><strong>Other income subject to IRS only</strong> (<code>outrosIrs</code>)</li>
           <li><strong>Exempt income</strong> (<code>isentos</code>)</li>
         </UL>
+        <H3>Deductions</H3>
         <P>
           Deductions (Social Security and IRS) can be worked out automatically from configurable rates,
-          or entered by hand when the month's mode is "manual". The meal allowance is daily and can,
-          optionally, count towards the available amount to split (configurable in Settings).
+          or entered by hand when the month's mode is "manual".
+        </P>
+        <H3>Meal allowance</H3>
+        <P>
+          The meal allowance is daily and can, optionally, count towards the available amount to split (configurable in Settings).
         </P>
       </>
     ),
@@ -199,13 +215,19 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
     keywords: ["category", "monthly budget", "essential", "transactions", "transaction"],
     body: (
       <>
+        <H3>Create categories</H3>
         <P>
           Categories are created in <KBD>Settings</KBD> or directly on the <KBD>Budget</KBD> page,
           with a name, a monthly budget and an essential/non-essential mark.
         </P>
+        <H3>Record an expense</H3>
         <P>
           When you record a transaction of the "Expense" type in a month, you can choose an existing category from the
-          list or type a free one. Categories marked as essential count towards the average essential spending
+          list or type a free one.
+        </P>
+        <H3>Essential expenses</H3>
+        <P>
+          Categories marked as essential count towards the average essential spending
           used in the emergency reserve runway.
         </P>
       </>
@@ -218,15 +240,21 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
     keywords: ["allocation", "goal", "progress", "forecast"],
     body: (
       <>
+        <H3>What a parcel is</H3>
         <P>
           Each parcel has a type (spending, savings or investment), a default allocation rule
           (fixed amount or percentage of the available amount) and, optionally, a target amount and a target date.
         </P>
+        <H3>How the accumulated amount is worked out</H3>
         <P>
           A parcel's accumulated amount is the sum of everything allocated to it over the months (the history).
           If you set a starting balance, it becomes: starting balance + contributions from the reference date's month
           (inclusive) + contributions and withdrawals recorded since that date + adjustments. Without a starting balance, the
-          value is still exactly the history. Progress shows the accumulated amount as a percentage of the
+          value is still exactly the history.
+        </P>
+        <H3>Goal progress</H3>
+        <P>
+          Progress shows the accumulated amount as a percentage of the
           goal set. The details are in &quot;Platforms, distribution and advanced goals&quot;.
         </P>
       </>
@@ -311,6 +339,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
     keywords: ["actual", "deviation", "alert threshold"],
     body: (
       <>
+        <H3>Budget against actual</H3>
         <P>
           The "Budget vs. actual by category" table compares the monthly budget set in each
           category with the actual sum of the expenses of that category in the filtered period.
@@ -321,6 +350,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
           <li><strong>Deviation</strong> — actual minus budget, in euros and as a percentage.</li>
           <li><strong>Alert</strong> — flagged when the percentage deviation reaches or exceeds the configured threshold (10% by default).</li>
         </UL>
+        <H3>Look into a deviation</H3>
         <P>To look into a deviation, use the transactions page for the period, which opens when you click the Spending or Unallocated card on Home, or a parcel.</P>
         <H3>Monthly and yearly comparison</H3>
         <P>
@@ -493,13 +523,18 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["export", "import", "restore", "validate", "json", "excel"],
     body: (
       <>
+        <H3>Export</H3>
         <P>On the <KBD>Settings</KBD> page:</P>
         <UL>
           <li><strong>Export JSON</strong> — a complete, faithful copy of all the data, used for a full restore.</li>
           <li><strong>Export Excel</strong> — the same information as a spreadsheet, organised by year, plus a parcels sheet.</li>
+        </UL>
+        <H3>Restore and validate</H3>
+        <UL>
           <li><strong>Import/Restore</strong> — loads a JSON file exported earlier and replaces the current data after confirmation.</li>
           <li><strong>Validate</strong> — checks the structure of a file before restoring, without changing data.</li>
         </UL>
+        <H3>Good practice</H3>
         <P>
           It is recommended to export a JSON backup after relevant changes and always before importing
           new data. Keep your exports in a private, protected place — the file contains all of your
@@ -515,13 +550,18 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["access code", "session", "security"],
     body: (
       <>
+        <H3>Your data</H3>
         <P>
           The app is a private space: the data lives only on this instance and is not shared
           with third parties by the app.
         </P>
+        <H3>Access code</H3>
         <UL>
           <li>The access code protects entry to the app session, but <strong>does not replace independent backups</strong> — a forgotten code cannot be recovered without access to the Settings page while already signed in.</li>
           <li>The code is asked every time the app is opened; it can be changed in <KBD>Settings, Backups and import tab</KBD>.</li>
+        </UL>
+        <H3>Copies and documentation</H3>
+        <UL>
           <li>This documentation never includes access codes, personal values, real examples or imported data.</li>
           <li>Keep backup exports only in private, protected places (not in public shares or unencrypted email).</li>
         </UL>
@@ -572,6 +612,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.55.0</H3>
+        <UL>
+          <li>More Help articles now open as topics (Getting started, Months, Expenses and categories, Parcels and goals, Data and backups and others). The text is the same, just reorganised.</li>
+        </UL>
         <H3>1.54.0</H3>
         <UL>
           <li>In Settings, Features and Appearance are more compact (one card each). Help articles are now lists of topics that open and close, with «Open all» and «Close all».</li>

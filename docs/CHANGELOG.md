@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.55.0 | 2026-12-04
+
+Artigos da Ajuda organizados em tópicos.
+
+- Os artigos que eram um bloco único (Começar rapidamente, Visão geral, Meses, Rendimentos e descontos, Despesas e categorias, Parcelas e metas, Orçamento e alertas, Dados e backups, Privacidade e segurança) ganham subtítulos e abrem como tópicos. O texto é o mesmo, só reorganizado, em português e inglês.
+- A lista numerada pode continuar a numeração entre tópicos (`OL start`).
+
 ## 1.54.0 | 2026-12-04
 
 Definições mais compactas e artigos da Ajuda em tópicos.
