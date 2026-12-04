@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.56.0 | 2026-12-04
+
+Ajuda: o artigo «Privacidade e segurança» fala das contas.
+
+- Estava escrito para o tempo do código de acesso. Passa a explicar a entrada com email e palavra-passe (12 ou mais caracteres, sessão de 24 horas, limite de tentativas), a recuperação com o código de emergência, as pessoas com dados separados (só o dono as gere) e o que fica ou não nos backups. Português e inglês.
+
 ## 1.55.0 | 2026-12-04
 
 Artigos da Ajuda organizados em tópicos.

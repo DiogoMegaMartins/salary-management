@@ -641,17 +641,30 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
         <H3>Os teus dados</H3>
         <P>
           A aplicação é um espaço privado: os dados residem apenas nesta instância e não são partilhados
-          com terceiros pela aplicação.
+          com terceiros pela aplicação. O ficheiro de backup contém todos os teus dados financeiros em texto simples, por isso guarda-o só em locais privados e protegidos (não em partilhas públicas nem em email sem cifra).
         </P>
-        <H3>Código de acesso</H3>
+        <H3>Entrar com uma conta</H3>
         <UL>
-          <li>O código de acesso protege a entrada na sessão da aplicação, mas <strong>não substitui backups independentes</strong> — não há recuperação de código esquecido sem acesso à página de Definições já autenticada.</li>
-          <li>O código é pedido sempre que a aplicação é aberta; pode ser alterado em <KBD>Definições, separador Backups e importação</KBD>.</li>
+          <li>Entras com o <strong>email e a palavra-passe</strong> da tua conta. A palavra-passe tem 12 ou mais caracteres e nunca fica guardada: guarda-se só uma impressão digital dela.</li>
+          <li>A sessão dura <strong>24 horas</strong> e fecha-se ao sair. Podes mudar a palavra-passe em <KBD>Definições, separador Segurança</KBD> (pede a atual e fecha as outras sessões).</li>
+          <li>Há limite de tentativas falhadas, por endereço e no total, para dificultar quem tenta adivinhar.</li>
+          <li>Enquanto não existir nenhuma conta, a app usa um código de acesso. Quando crias a conta, o código deixa de entrar.</li>
+        </UL>
+        <H3>Esqueci-me da palavra-passe</H3>
+        <UL>
+          <li>Em «Esqueci-me», escreve o <strong>código de emergência</strong>, o teu email e uma palavra-passe nova. O código fica guardado como segredo no Cloudflare, e não nos dados da app.</li>
+          <li>Sem esse código, uma palavra-passe esquecida não se recupera. Guarda-o num sítio seguro e nunca o partilhes.</li>
+        </UL>
+        <H3>Pessoas e dados separados</H3>
+        <UL>
+          <li>Só o dono da conta cria e desativa pessoas, em <KBD>Definições, separador Segurança</KBD>.</li>
+          <li>Cada pessoa tem a sua própria base de dados: ninguém vê os dados de outra.</li>
         </UL>
         <H3>Cópias e documentação</H3>
         <UL>
-          <li>Esta documentação nunca inclui códigos de acesso, valores pessoais, exemplos reais ou dados importados.</li>
-          <li>Guarde exportações de backup apenas em locais privados e protegidos (não em partilhas públicas ou email não encriptado).</li>
+          <li>As contas e as sessões não entram nos backups JSON que exportas.</li>
+          <li>A cópia para usar sem internet fica cifrada neste dispositivo. Não prepares dispositivos partilhados.</li>
+          <li>Esta documentação nunca inclui códigos, valores pessoais, exemplos reais ou dados importados.</li>
         </UL>
       </>
     ),
@@ -700,6 +713,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.56.0</H3>
+        <UL>
+          <li>O artigo «Privacidade e segurança» foi atualizado: explica a entrada com conta (email e palavra-passe), a recuperação com o código de emergência, as pessoas com dados separados e o que fica nos backups.</li>
+        </UL>
         <H3>1.55.0</H3>
         <UL>
           <li>Mais artigos da Ajuda passam a abrir em tópicos (Começar rapidamente, Meses, Despesas e categorias, Parcelas e metas, Dados e backups e outros). O texto é o mesmo, só reorganizado.</li>

@@ -553,17 +553,30 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
         <H3>Your data</H3>
         <P>
           The app is a private space: the data lives only on this instance and is not shared
-          with third parties by the app.
+          with third parties by the app. A backup file holds all of your financial data as plain text, so keep it only in private, protected places (not in public shares or unencrypted email).
         </P>
-        <H3>Access code</H3>
+        <H3>Signing in with an account</H3>
         <UL>
-          <li>The access code protects entry to the app session, but <strong>does not replace independent backups</strong> — a forgotten code cannot be recovered without access to the Settings page while already signed in.</li>
-          <li>The code is asked every time the app is opened; it can be changed in <KBD>Settings, Backups and import tab</KBD>.</li>
+          <li>You sign in with your account's <strong>email and password</strong>. The password has 12 or more characters and is never stored: only a fingerprint of it is kept.</li>
+          <li>The session lasts <strong>24 hours</strong> and ends when you sign out. You can change the password in <KBD>Settings, Security tab</KBD> (it asks for the current one and closes the other sessions).</li>
+          <li>There is a limit on failed attempts, per address and overall, to make guessing harder.</li>
+          <li>Until an account exists, the app uses an access code. Once you create the account, the code no longer lets you in.</li>
+        </UL>
+        <H3>I forgot my password</H3>
+        <UL>
+          <li>Under «I forgot», type the <strong>emergency code</strong>, your email and a new password. The code is kept as a secret in Cloudflare, not in the app's data.</li>
+          <li>Without that code, a forgotten password cannot be recovered. Keep it somewhere safe and never share it.</li>
+        </UL>
+        <H3>People and separate data</H3>
+        <UL>
+          <li>Only the account owner creates and deactivates people, in <KBD>Settings, Security tab</KBD>.</li>
+          <li>Each person has their own database: nobody sees another person's data.</li>
         </UL>
         <H3>Copies and documentation</H3>
         <UL>
-          <li>This documentation never includes access codes, personal values, real examples or imported data.</li>
-          <li>Keep backup exports only in private, protected places (not in public shares or unencrypted email).</li>
+          <li>Accounts and sessions are not part of the JSON backups you export.</li>
+          <li>The copy for use without internet is encrypted on this device. Do not prepare shared devices.</li>
+          <li>This documentation never includes codes, personal values, real examples or imported data.</li>
         </UL>
       </>
     ),
@@ -612,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.56.0</H3>
+        <UL>
+          <li>The «Privacy and security» article was updated: it explains signing in with an account (email and password), recovery with the emergency code, people with separate data and what is in the backups.</li>
+        </UL>
         <H3>1.55.0</H3>
         <UL>
           <li>More Help articles now open as topics (Getting started, Months, Expenses and categories, Parcels and goals, Data and backups and others). The text is the same, just reorganised.</li>
