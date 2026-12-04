@@ -660,6 +660,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.53.0</H3>
+        <UL>
+          <li>A página da Ajuda ficou só com o painel «O que queres fazer»: tarefas por separadores, com os passos, onde carregar, uma dica e os artigos relacionados, mais as perguntas frequentes. A lista completa de artigos está em «Ver todos os artigos».</li>
+        </UL>
         <H3>1.52.0</H3>
         <UL>
           <li>Em Definições, o título dos cartões «Fórmulas usadas» e «Histórico de alterações» é o botão que mostra e esconde o conteúdo. Os cartões dos modos (Funcionalidades e Aparência) ajustam-se à largura da página.</li>
