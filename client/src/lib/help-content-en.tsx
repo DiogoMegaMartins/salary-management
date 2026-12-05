@@ -564,7 +564,7 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
         </UL>
         <H3>I forgot my password</H3>
         <UL>
-          <li>Under «I forgot», type the <strong>emergency code</strong>, your email and a new password. The code is kept as a secret in Cloudflare, not in the app's data.</li>
+          <li>Under «Forgot password», type the <strong>emergency code</strong>, your email and a new password. The code is kept as a secret in Cloudflare, not in the app's data.</li>
           <li>Without that code, a forgotten password cannot be recovered. Keep it somewhere safe and never share it.</li>
         </UL>
         <H3>People and separate data</H3>
@@ -625,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.61.0</H3>
+        <UL>
+          <li>English wording review (consistent terms), and the code blocks in Help articles can now be scrolled with the keyboard alone.</li>
+        </UL>
         <H3>1.60.0</H3>
         <UL>
           <li>The daily copy in Cloudflare now also keeps the list of accounts (without passwords), and offline sync no longer piles up old records.</li>

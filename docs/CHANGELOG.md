@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.61.0 | 2026-12-05
+
+Revisão do inglês e uma correção de acessibilidade.
+
+- **Inglês:** termos uniformizados («parcel» em vez de «portion»; «Monthly plan» e «Split» em vez de «Division»; «Forgot password» no ecrã de entrada e nos artigos). O aviso «Texts that are not translated yet appear in Portuguese» deixou de aparecer (já não é verdade).
+- **Acessibilidade:** os blocos de código dos artigos da Ajuda (que deslizam na horizontal) passam a ser alcançáveis só com o teclado (o axe apanhou-o no telemóvel).
+- Teste novo de acessibilidade para um artigo da Ajuda com tópicos e código, nos dois temas.
+
 ## 1.60.0 | 2026-12-05
 
 Auditoria: cópias e sincronização mais robustas.
