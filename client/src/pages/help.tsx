@@ -6,8 +6,8 @@ import { Search, Printer, Download, Link2, Check, ArrowLeft, ArrowRight, Chevron
 import { AppShell } from "@/components/layout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { HELP_SECTIONS, HELP_VERSION, HELP_UPDATED_AT, H3 } from "@/lib/help-content";
-import { HELP_SECTIONS_EN } from "@/lib/help-content-en";
+import { HELP_VERSION, HELP_UPDATED_AT, H3, type HelpSection } from "@/lib/help-parts";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function highlightRanges(text: string, query: string): { text: string; match: boolean }[] {
   if (!query.trim()) return [{ text, match: false }];
@@ -131,7 +131,31 @@ function ArticleBody({ body }: { body: ReactNode }) {
   );
 }
 
+/** Só se descarregam os artigos do idioma em uso: o outro não vai para o navegador. */
 export default function HelpPage() {
+  const [sections, setSections] = useState<HelpSection[] | null>(null);
+  useEffect(() => {
+    let cancelado = false;
+    const carregar = currentLanguage() === "en"
+      ? import("@/lib/help-content-en").then((m) => m.HELP_SECTIONS_EN)
+      : import("@/lib/help-content").then((m) => m.HELP_SECTIONS);
+    carregar.then((s) => { if (!cancelado) setSections(s); }).catch(() => { if (!cancelado) setSections([]); });
+    return () => { cancelado = true; };
+  }, []);
+  if (!sections) {
+    return (
+      <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={<AppInfo updatedAt={HELP_UPDATED_AT} />}>
+        <div className="mx-auto w-full max-w-5xl space-y-3" data-testid="help-loading" aria-busy="true">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </AppShell>
+    );
+  }
+  return <HelpView sections={sections} />;
+}
+
+function HelpView({ sections }: { sections: HelpSection[] }) {
   const params = useParams<{ slug?: string }>();
   const [, navigate] = useLocation();
   const [query, setQuery] = useState("");
@@ -140,7 +164,7 @@ export default function HelpPage() {
   const [taskKey, setTaskKey] = useState("dividir");
   const [toc, setToc] = useState<{ id: string; text: string }[]>([]);
   const articleRef = useRef<HTMLElement>(null);
-  const sectionsWithText = useMemo(() => (currentLanguage() === "en" ? HELP_SECTIONS_EN : HELP_SECTIONS).map((s) => ({ ...s, plainText: extractText(s.body) })), []);
+  const sectionsWithText = useMemo(() => sections.map((s) => ({ ...s, plainText: extractText(s.body) })), [sections]);
   const index = sectionsWithText.findIndex((s) => s.slug === params.slug);
   const active = index >= 0 ? sectionsWithText[index] : null;
 

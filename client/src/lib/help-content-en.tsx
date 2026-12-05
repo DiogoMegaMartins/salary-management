@@ -1,4 +1,4 @@
-import { ArchitectureDiagram, CODE, H3, KBD, OL, P, UL, type HelpSection } from "@/lib/help-content";
+import { ArchitectureDiagram, CODE, H3, KBD, OL, P, UL, type HelpSection } from "@/lib/help-parts";
 
 /**
  * English version of the help articles. Same slugs, same order and same groups as `HELP_SECTIONS` (the groups keep the
@@ -625,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.63.0</H3>
+        <UL>
+          <li>Help opens faster: it only downloads the articles in the language you are using.</li>
+        </UL>
         <H3>1.62.0</H3>
         <UL>
           <li>The app opens faster in Portuguese: English is only downloaded when you choose it.</li>

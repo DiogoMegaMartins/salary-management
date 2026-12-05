@@ -64,3 +64,12 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await expect(page.getByRole("heading", { level: 2 })).toHaveText("Fórmulas e cálculos");
   });
 });
+
+test("a Ajuda só descarrega os artigos do idioma em uso", async ({ page }) => {
+  const pedidos: string[] = [];
+  page.on("request", (r) => { const m = /\/assets\/(help-content(?:-en)?)-[\w-]+\.js/.exec(r.url()); if (m) pedidos.push(m[1]); });
+  await entrar(page);
+  await page.goto("/#/ajuda");
+  await expect(page.getByTestId("help-home")).toBeVisible();
+  expect(pedidos).toEqual(["help-content"]);
+});
