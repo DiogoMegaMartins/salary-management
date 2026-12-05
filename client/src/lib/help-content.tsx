@@ -622,6 +622,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.64.0</H3>
+        <UL>
+          <li>Trabalho interno para tornar a app mais segura contra erros: os dados trocados entre a interface e o servidor passam a estar descritos com tipos.</li>
+        </UL>
         <H3>1.63.0</H3>
         <UL>
           <li>A Ajuda abre mais depressa: só descarrega os artigos do idioma que estás a usar.</li>

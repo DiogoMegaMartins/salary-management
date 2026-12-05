@@ -2,6 +2,17 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.64.0 | 2026-12-05
+
+Menos `any` (de 242 para 128 linhas), e um trinco para não voltarem a crescer.
+
+- **Respostas da API tipadas** a partir do servidor (`client/src/lib/api-types.ts`, só tipos): Fecho e planeamento e as ferramentas de dados (verificação, histórico, informação da app) deixam de usar `any`. Isto mostrou dois casos em que um valor podia faltar e agora está tratado.
+- **Erros apanhados** passam por `comoErro` (interface) e `asHttp` (servidor), em vez de `any`.
+- **Servidor:** as guardas e o histórico do `evo08` ficam tipados (genéricos), e `closeMonth` aceita um destino em falta (já o tratava).
+- **Gráficos:** o balão (`ChartTooltip`) e a comparação por toque têm tipos próprios. Mensagens de erro genéricas passam a seguir o idioma.
+- Teste novo, `tests/sem-any.test.ts`: o número de `any` só pode descer.
+- **O que fica:** sobretudo fronteiras de dados (ficheiros de cópia importados, pedidos, projeção offline, props de gráficos), que pedem validação com `zod` antes de se poderem tipar.
+
 ## 1.63.0 | 2026-12-05
 
 A Ajuda só descarrega os artigos do idioma em uso.

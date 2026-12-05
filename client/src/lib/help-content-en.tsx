@@ -625,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.64.0</H3>
+        <UL>
+          <li>Internal work to make the app safer against mistakes: the data exchanged between the interface and the server is now described with types.</li>
+        </UL>
         <H3>1.63.0</H3>
         <UL>
           <li>Help opens faster: it only downloads the articles in the language you are using.</li>
