@@ -75,7 +75,7 @@ export function DivisionPanel({ month }: { month: Month }) {
   const applyModel = async () => {
     if (hasData && !(await ask(tr("division_panel.aplicar_o_modelo_a_este_mes"), tr("division_panel.substitui_a_divisao_atual_das_parcelas")))) return;
     save.applyRules.mutate(month.id, {
-      onSuccess: (res: any) => {
+      onSuccess: (res: { modelo?: { semDetalhe?: number[] } } | undefined) => {
         const sem: number[] = res?.modelo?.semDetalhe ?? [];
         toast({
           title: tr("division_panel.modelo_aplicado"),

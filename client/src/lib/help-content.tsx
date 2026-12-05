@@ -622,6 +622,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.66.0</H3>
+        <UL>
+          <li>Trabalho interno: o código deixou de ter partes sem descrição de tipos, o que ajuda a apanhar erros mais cedo. Para quem usa, nada muda.</li>
+        </UL>
         <H3>1.65.0</H3>
         <UL>
           <li>Trabalho interno: mais partes da app passaram a ter os dados descritos com tipos, para apanhar erros mais cedo. Para quem usa, nada muda.</li>

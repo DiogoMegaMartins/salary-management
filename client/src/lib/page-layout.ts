@@ -7,12 +7,12 @@ import { useSave } from "@/lib/app";
  * página específica dentro de `settings.pageLayouts`, que guarda um JSON
  * com uma chave por página (ex.: { painel: {...}, carteira: {...} }).
  */
-export function usePageLayout(settings: Settings, pageKey: string) {
+export function usePageLayout(settings: Pick<Settings, "pageLayouts"> | Record<string, never>, pageKey: string) {
   const save = useSave();
 
   let all: Record<string, PageLayoutMap> = {};
   try {
-    all = JSON.parse(settings.pageLayouts || "{}");
+    all = JSON.parse(("pageLayouts" in settings ? settings.pageLayouts : "") || "{}");
   } catch {
     all = {};
   }

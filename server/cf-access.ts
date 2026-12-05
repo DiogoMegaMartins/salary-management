@@ -98,15 +98,14 @@ export async function verifyAccessToken(token: string | undefined | null, cfg: A
     if (!email) return fail("sem email");
     if (!cfg.emails.includes(email)) return fail("email não permitido");
     return { ok: true, identity: { email, sub: String(p.sub ?? ""), exp: p.exp } };
-  } catch (e: any) {
-    return fail(`erro a validar (${e?.message ?? "desconhecido"})`);
+  } catch (e) {
+    return fail(`erro a validar (${(e as { message?: string } | null)?.message ?? "desconhecido"})`);
   }
 }
 
 /** O Cloudflare acrescenta o token a cada pedido no cabeçalho `Cf-Access-Jwt-Assertion`. Só se aceita esse (não o cookie). */
 export function accessTokenFrom(headers: { get(name: string): string | null | undefined } | Record<string, string | string[] | undefined>): string | null {
-  const h: any = headers;
-  const v = typeof h.get === "function" ? h.get("cf-access-jwt-assertion") : h["cf-access-jwt-assertion"];
+  const v = "get" in headers && typeof headers.get === "function" ? headers.get("cf-access-jwt-assertion") : (headers as Record<string, string | string[] | undefined>)["cf-access-jwt-assertion"];
   const t = Array.isArray(v) ? v[0] : v;
   return typeof t === "string" && t.trim() ? t.trim() : null;
 }

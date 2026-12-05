@@ -46,11 +46,11 @@ function Highlight({ text, query }: { text: string; query: string }) {
 }
 
 /** Extrai texto simples de um ReactNode, para pesquisa full-text. */
-function extractText(node: any): string {
+function extractText(node: ReactNode): string {
   if (node == null || typeof node === "boolean") return "";
   if (typeof node === "string" || typeof node === "number") return String(node);
   if (Array.isArray(node)) return node.map(extractText).join(" ");
-  if (node.props?.children != null) return extractText(node.props.children);
+  if (isValidElement<{ children?: ReactNode }>(node) && node.props.children != null) return extractText(node.props.children);
   return "";
 }
 

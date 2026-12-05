@@ -27,6 +27,7 @@ import type { Parcel } from "@shared/schema";
 import { KINDS, fmtEur, fmtPct } from "@shared/calc";
 import { PlatformPicker, CreateTypeDialog } from "@/components/catalogs";
 import { ParcelDetail, parcelFigures, type ParcelTab } from "@/components/parcels/parcel-detail";
+import { comoErro } from "@/lib/erro";
 
 const PALETTE = ["#2f9e8f", "#3b7dd8", "#7a5cd0", "#c9a227", "#d97757", "#c2477f", "#2aa7c0", "#4b9c5c"];
 
@@ -260,9 +261,9 @@ export function ParcelsPanel() {
               data-testid="button-create-parcel"
               onClick={() => {
                 save.createParcel.mutate(
-                  { ...draft, platformIds: draftPlatforms, sortOrder: d.allParcels.length, defaultMode: "fixo", defaultValue: 0 } as any,
+                  { ...draft, platformIds: draftPlatforms, sortOrder: d.allParcels.length, defaultMode: "fixo", defaultValue: 0 },
                   {
-                    onSuccess: (created: any) => {
+                    onSuccess: (created: { id?: number }) => {
                       if (created?.id) { setSelected(created.id); setTab("definicoes"); }
                       toast({ title: tr("parcels.parcela_criada"), description: draft.name });
                       setDraft({ name: "", kind: "investimento", color: PALETTE[0], typeId: null });
@@ -304,7 +305,7 @@ export function ParcelsPanel() {
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => {
-                if (deleting) save.deleteParcel.mutate(deleting.id, { onError: (e: any) => toast({ title: tr("parcels.nao_foi_possivel_eliminar_a_parcela"), description: e?.message, variant: "destructive" }) });
+                if (deleting) save.deleteParcel.mutate(deleting.id, { onError: (e: unknown) => toast({ title: tr("parcels.nao_foi_possivel_eliminar_a_parcela"), description: comoErro(e).message, variant: "destructive" }) });
                 setDeleting(null);
               }}
             >

@@ -35,10 +35,12 @@ export function buildAiRequest(sentence: string, today: string, categories: stri
 /** Lê a resposta do modelo (JSON, possivelmente com texto à volta) e devolve só campos válidos. */
 export function parseAiReply(reply: string, today: string): Intent {
   const m = /\{[\s\S]*\}/.exec(reply ?? "");
-  let raw: any;
-  try { raw = m ? JSON.parse(m[0]) : null; } catch { raw = null; }
-  if (!raw || typeof raw !== "object" || !TASKS.includes(raw.task)) return { task: "desconhecido" };
-  const out: Intent = { task: raw.task };
+  let parsed: unknown;
+  try { parsed = m ? JSON.parse(m[0]) : null; } catch { parsed = null; }
+  if (!parsed || typeof parsed !== "object") return { task: "desconhecido" };
+  const raw = parsed as { task?: unknown; amount?: unknown; date?: unknown; category?: unknown };
+  if (typeof raw.task !== "string" || !(TASKS as string[]).includes(raw.task)) return { task: "desconhecido" };
+  const out: Intent = { task: raw.task as AiTask };
   if (typeof raw.amount === "number" && Number.isFinite(raw.amount) && raw.amount > 0 && raw.amount < 1e9) out.amount = Math.round(raw.amount * 100) / 100;
   if (typeof raw.date === "string") { const d = parseDate(raw.date, today); if (d) out.date = d; }
   if (typeof raw.category === "string") { const c = raw.category.trim(); if (c && c.length <= 60) out.category = c; }

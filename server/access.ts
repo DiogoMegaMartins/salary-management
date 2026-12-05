@@ -137,7 +137,7 @@ export function publicSettings<T extends { accessCode?: string }>(s: T): T {
 }
 /** Estado para o cliente: sem código e sem o histórico de alterações (tem rota própria, /api/change-log). */
 export function publicState<T extends { settings: { accessCode?: string } }>(state: T): T {
-  const { changeLog: _log, ...rest } = state as any;
+  const { changeLog: _log, ...rest } = state as Record<string, unknown>;
   return { ...rest, settings: publicSettings(state.settings) } as T;
 }
 

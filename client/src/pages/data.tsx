@@ -36,6 +36,8 @@ import { AiSettings } from "@/components/ai-settings";
 import { OfflineSettings } from "@/components/offline-status";
 import { daysSince } from "@/lib/utils";
 import { isValidDecimalDraft, parseDecimalDraft } from "@/components/months/number-field";
+import { comoErro } from "@/lib/erro";
+import type { ImportPreview } from "@/lib/api-types";
 
 export default function DataPage() {
   const { data, isLoading } = useAppState();
@@ -44,8 +46,8 @@ export default function DataPage() {
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [showFormulas, setShowFormulas] = useState(false);
-  const [pending, setPending] = useState<any | null>(null);
-  const [preview, setPreview] = useState<any | null>(null);
+  const [pending, setPending] = useState<Record<string, unknown> | null>(null);
+  const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [previewError, setPreviewError] = useState("");
   const [tab, setTabState] = useState(() => { try { return sessionStorage.getItem("sm.settings.tab") || "calculo"; } catch { return "calculo"; } });
   const setTab = (v: string) => { setTabState(v); try { sessionStorage.setItem("sm.settings.tab", v); } catch { /* sem armazenamento */ } };
@@ -349,7 +351,7 @@ export default function DataPage() {
                   });
                   // a resposta pode não ser JSON (por exemplo, uma página de erro da plataforma)
                   const text = await res.text();
-                  let body: any = null;
+                  let body: (ImportPreview & { message?: string; error?: string }) | null = null;
                   try { body = JSON.parse(text); } catch { /* resposta que não é JSON */ }
                   if (!res.ok) {
                     setPreviewError(body?.message ?? body?.error ?? `O servidor respondeu ${res.status}${text ? `: ${text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160)}` : "."}`);
@@ -361,7 +363,7 @@ export default function DataPage() {
                     setPending(null);
                   } else {
                     setPreview(body);
-                    setPending(parsed);
+                    setPending(parsed as Record<string, unknown>);
                   }
                 } catch (err) {
                   toast({ title: tr("data.nao_foi_possivel_enviar_o_ficheiro"), description: err instanceof Error ? err.message : tr("data.falha_de_ligacao_ao_servidor"), variant: "destructive" });
@@ -400,7 +402,7 @@ export default function DataPage() {
             save.settings.mutate(
               { accessCode: code },
               {
-                onError: (e: any) => toast({ title: tr("data.nao_foi_possivel_guardar_o_codigo"), description: e?.message, variant: "destructive" }),
+                onError: (e: unknown) => toast({ title: tr("data.nao_foi_possivel_guardar_o_codigo"), description: comoErro(e).message, variant: "destructive" }),
                 onSuccess: () => {
                   setAccessCode(code);
                   toast({

@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.66.0 | 2026-12-05
+
+Sem `any` no código (eram 242 no início).
+
+- **Interface:** os pedidos de gravação (`mk` em `app.tsx`) passam a ter o tipo do que enviam (criar, atualizar, apagar); as respostas de importação (`ImportPreview`, `CsvPreview`) e os erros (`comoErro`) estão tipados; os gráficos, a Ajuda e as páginas já não usam `any`. Mensagens de erro de «guardar» e «eliminar» passam a seguir o idioma.
+- **Servidor:** os pedidos para atualizar categorias, movimentos, definições e parcelas usam o tipo exato do que a base aceita; erros apanhados, cabeçalhos do Cloudflare Access, resposta da IA e o Excel exportado também.
+- O teste `tests/sem-any.test.ts` passa a limite 0: um `any` novo só entra se se subir o limite de propósito.
+
 ## 1.65.0 | 2026-12-05
 
 Menos `any` outra vez (de 128 para 61 linhas, e de 242 no início).

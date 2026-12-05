@@ -2108,4 +2108,6 @@ export const en: Record<keyof typeof pt, string> = {
   "srv_routes.mes_ou_parcela_nao_encontrados": "Month or parcel not found.",
   "srv_static.nao_encontrado": "Not found.",
   "catalogs.erro_inesperado": "Unexpected error",
+  "errors.nao_foi_possivel_guardar_tenta_novamente": "Could not save. Try again.",
+  "errors.nao_foi_possivel_eliminar_tenta_novamente": "Could not delete. Try again.",
 };

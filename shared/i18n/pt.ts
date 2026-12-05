@@ -2106,4 +2106,6 @@ export const pt = {
   "srv_routes.mes_ou_parcela_nao_encontrados": "Mês ou parcela não encontrados.",
   "srv_static.nao_encontrado": "Não encontrado.",
   "catalogs.erro_inesperado": "Erro inesperado",
+  "errors.nao_foi_possivel_guardar_tenta_novamente": "Não foi possível guardar. Tenta novamente.",
+  "errors.nao_foi_possivel_eliminar_tenta_novamente": "Não foi possível eliminar. Tenta novamente.",
 } as const;

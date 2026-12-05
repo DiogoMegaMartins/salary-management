@@ -145,15 +145,15 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.patch("/api/settings", (req, res) => {
     const parsed = settingsPatchSchema.safeParse(req.body ?? {});
     if (!parsed.success) return res.status(400).json({ message: issueMessage(parsed.error) });
-    const patch: any = parsed.data;
+    const patch: Record<string, unknown> = parsed.data;
     if (("aiEnabled" in patch || "aiModel" in patch) && naoDono(req as Req))
       return res.status(403).json({ message: tr("srv_routes.so_o_dono_da_conta_pode_usar_a_ia") });
     if ("accessCode" in patch) {
       if (envManaged) return res.status(403).json({ message: tr("srv_routes.o_codigo_de_acesso_e_definido_pela_var") });
-      patch.accessCode = patch.accessCode ? hashCode(patch.accessCode) : "";
+      patch.accessCode = typeof patch.accessCode === "string" && patch.accessCode ? hashCode(patch.accessCode) : "";
     }
     if (!Object.keys(patch).length) return res.json(publicSettings(storage.getState().settings));
-    res.json(publicSettings(storage.updateSettings(patch)));
+    res.json(publicSettings(storage.updateSettings(patch as Parameters<typeof storage.updateSettings>[0])));
   });
 
   /* ---------------------------------------------------------- parcelas */
@@ -175,13 +175,13 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     // `platforms` (texto) deriva do catálogo; não aceitar escrita direta
     const { platforms: _legacy, platformIds, ...raw } = req.body ?? {};
     const id = pid(req.params.id);
-    let patch: any;
+    let patch: ReturnType<typeof parcelPatchSchema.parse>;
     try { patch = parse(parcelPatchSchema, raw); } catch (err) { const e = asHttp(err); return res.status(e.status ?? 400).json({ message: e.message }); }
     if (!storage.getState().parcels.some((p) => p.id === id)) return res.status(404).json({ message: tr("srv_routes.parcela_nao_encontrada") });
     if (patch.typeId != null) {
       const t = storage.getState().parcelTypes.find((x) => x.id === Number(patch.typeId));
       if (!t) return res.status(400).json({ message: tr("srv_routes.tipo_inexistente") });
-      patch.kind = t.baseKind; // o comportamento base mantém os cálculos
+      patch.kind = t.baseKind as typeof patch.kind; // o comportamento base mantém os cálculos
     }
     try {
       if (Array.isArray(platformIds)) storage.setParcelPlatforms(id, platformIds);
@@ -246,7 +246,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   /* ------------------------------------------------------------- meses */
   // um mês novo nasce com o modelo das parcelas aplicado (se houver); tudo ou nada
   app.post("/api/months", guard((req) => {
-    const body = parse(monthCreateSchema, req.body) as any;
+    const body = parse(monthCreateSchema, req.body);
     return storage.transaction(() => {
       const created = storage.createMonth(body);
       storage.applyModel(created.id);
@@ -258,10 +258,10 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (!storage.getState().months.some(m => m.id === id)) throw Object.assign(new Error(tr("srv_routes.mes_nao_encontrado")), { status: 404 });
     const b = req.body ?? {};
     // status/carryIn seguem para o armazenamento, que os recusa (e exige mês aberto) como antes
-    const protectedFields: any = {};
+    const protectedFields: Record<string, unknown> = {};
     if ("status" in b) protectedFields.status = b.status;
     if ("carryIn" in b) protectedFields.carryIn = b.carryIn;
-    return storage.updateMonth(id, { ...(parse(monthPatchSchema, b) as any), ...protectedFields });
+    return storage.updateMonth(id, { ...(parse(monthPatchSchema, b)), ...protectedFields });
   }));
   app.delete("/api/months/:id", guard((req) => (storage.deleteMonth(pid(req.params.id)), { ok: true })));
 
@@ -277,7 +277,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const target = parse(monthCreateSchema, { ...rest, year, month, label });
     // tudo ou nada: se algo falhar, não fica um mês a meio
     return storage.transaction(() => {
-      const created = storage.createMonth(target as any);
+      const created = storage.createMonth(target);
       for (const a of state.allocations.filter((x) => x.monthId === src.id)) storage.setAllocation(created.id, a.parcelId, a.mode, a.value, a.included);
       return created;
     });
@@ -365,9 +365,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       return res.status(400).json({ message: tr("srv_routes.tipo_de_movimento_invalido") });
     }
     const allowed = ["date", "value", "parcelId", "targetParcelId", "category", "note", "type", "monthId"];
-    const patch: any = {};
+    const patch: Record<string, unknown> = {};
     for (const k of allowed) if (k in b) patch[k] = b[k];
-    res.json(storage.updateTransaction(pid(req.params.id), patch));
+    res.json(storage.updateTransaction(pid(req.params.id), patch as Parameters<typeof storage.updateTransaction>[1]));
   });
 
   /** Vários movimentos de uma vez (Organizar): mudar a categoria/parcela ou eliminar. Tudo ou nada: se um falhar (mês fechado, por exemplo), nenhum muda. */
@@ -381,7 +381,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       for (const id of ids) {
         if (b.action === "delete") storage.deleteTransaction(id);
         else {
-          const patch: any = {};
+          const patch: Parameters<typeof storage.updateTransaction>[1] = {};
           if (b.patch?.category !== undefined) patch.category = b.patch.category.trim();
           if (b.patch?.parcelId !== undefined) patch.parcelId = b.patch.parcelId;
           storage.updateTransaction(id, patch);
@@ -443,7 +443,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   }));
   app.patch("/api/categories/:id", (req, res) => {
     const b = req.body ?? {};
-    const patch: any = {};
+    const patch: Parameters<typeof storage.updateCategory>[1] = {};
     if (b.name != null) patch.name = String(b.name).trim();
     if (b.monthlyBudget != null) patch.monthlyBudget = Number(b.monthlyBudget) || 0;
     if (b.essential != null) patch.essential = b.essential ? 1 : 0;
@@ -499,10 +499,10 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const years = Array.from(new Set(state.months.map((m) => m.year))).sort();
 
     for (const year of years) {
-      const rows: any[] = [];
+      const rows: Record<string, string | number>[] = [];
       for (const m of sortMonths(state.months.filter((x) => x.year === year))) {
         const c = computeMonth(m, state.allocations, state.parcels, state.settings);
-        const row: any = {
+        const row: Record<string, string | number> = {
           Mês: m.label,
           "Vencimento Base": m.base,
           "Retribuição Extraordinária": m.extraordinaria,
@@ -684,7 +684,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     try {
       writeFileSync(
         join(currentDataDir(), `pre-import-backup-${stamp}.json`),
-        JSON.stringify({ schemaVersion: SCHEMA_VERSION, autoBackupBeforeImportAt: new Date().toISOString(), ...before, settings: { ...(before as any).settings, accessCode: "" } }),
+        JSON.stringify({ schemaVersion: SCHEMA_VERSION, autoBackupBeforeImportAt: new Date().toISOString(), ...before, settings: { ...(before).settings, accessCode: "" } }),
         { mode: 0o600 },
       );
     } catch {

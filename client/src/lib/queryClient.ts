@@ -4,6 +4,7 @@ import { MutationCache, QueryClient, QueryFunction } from "@tanstack/react-query
 import { toast } from "@/hooks/use-toast";
 import { configureOffline, offlineRequest, lockOffline } from "./offline";
 import { comoErro } from "@/lib/erro";
+import type { OfflineData } from "@shared/offline";
 
 const API_BASE = "__PORT_5000__".startsWith("__") ? "" : "__PORT_5000__";
 
@@ -94,7 +95,8 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
-  return offlineRequest(method, url, data);
+  // só chegam aqui pedidos com corpo JSON (um objeto); o resto não é aceite offline
+  return offlineRequest(method, url, data as OfflineData | undefined);
 }
 async function rawRequest(method: string, url: string, data?: unknown): Promise<Response> {
   let res: Response;
@@ -135,8 +137,8 @@ const getQueryFn: <T>(options: {
   };
 
 /** Mensagem útil de erros do tipo `409: {"message":"..."}`. */
-function errorText(err: any): string {
-  const raw = String(err?.message ?? "Erro inesperado");
+function errorText(err: unknown): string {
+  const raw = comoErro(err).message || tr("catalogs.erro_inesperado");
   const i = raw.indexOf("{");
   if (i >= 0) {
     try {

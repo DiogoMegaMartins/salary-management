@@ -39,7 +39,7 @@ export function PlatformDistribution({
   const save = useSave();
   const { toast } = useToast();
   const saved = useMemo(() => (data?.allocationPlatforms ?? []).filter((l) => l.allocationId === allocationId), [data, allocationId]);
-  const savedLines: DistLine[] = saved.map((l) => ({ platformId: l.platformId, mode: l.mode as any, value: l.value }));
+  const savedLines: DistLine[] = saved.map((l) => ({ platformId: l.platformId, mode: l.mode as DistLine["mode"], value: l.value }));
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<DistLine[]>([]);
   const platforms = data?.platforms ?? [];

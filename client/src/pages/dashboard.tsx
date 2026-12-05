@@ -45,13 +45,13 @@ export default function Dashboard() {
   const { data, isLoading } = useAppState();
   const d = useDerived(data);
   const yoyEmpty = useYoYEmpty(d);
-  const pageLayout = usePageLayout(data?.settings ?? ({} as any), "painel");
+  const pageLayout = usePageLayout(data?.settings ?? {}, "painel");
   const legend = useLegendFilter(); // séries escondidas em cada gráfico (carregar na legenda)
   const { ref: donutFitRef, size: donutSize } = useSquareFit(0.45);
 
   const model = useMemo(() => buildDashboardModel(d, data), [d, data]);
 
-  const cmpNet = useCompare(model?.series ?? [], (r) => r.liquido ?? 0);
+  const cmpNet = useCompare(model?.series ?? [], (r) => Number(r.liquido) || 0);
 
   const openParcelDrill = (parcel: { id: number; name: string }) => navigate(`/movimentos/parcela-${parcel.id}`);
 

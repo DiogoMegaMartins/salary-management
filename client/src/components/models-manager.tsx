@@ -69,7 +69,7 @@ function ReciboModel({ state }: { state: AppState }) {
   const [editing, setEditing] = useState<MonthTemplate | null>(null);
 
   const store = (json: string, title: string) =>
-    save.settings.mutate({ monthTemplate: json }, { onSuccess: () => { toast({ title }); setEditing(null); }, onError: (e: any) => toast({ title: tr("month_editor.nao_foi_possivel_guardar_o_modelo"), description: errMsg(e), variant: "destructive" }) });
+    save.settings.mutate({ monthTemplate: json }, { onSuccess: () => { toast({ title }); setEditing(null); }, onError: (e: unknown) => toast({ title: tr("month_editor.nao_foi_possivel_guardar_o_modelo"), description: errMsg(e), variant: "destructive" }) });
 
   const fromMonth = async () => {
     const m = state.months.find((x) => String(x.id) === from);
@@ -138,7 +138,7 @@ function ParcelModels({ state }: { state: AppState }) {
   const { ask, dialog } = useConfirm();
   const [from, setFrom] = useState("");
   const [busy, setBusy] = useState(false);
-  const rule = (state as any).rulePlatforms as { parcelId: number }[] | undefined;
+  const rule = state.rulePlatforms;
   const withModel = state.parcels.filter((p) => !p.archived && (p.defaultValue !== 0 || p.defaultIncluded === 0 || (rule ?? []).some((r) => r.parcelId === p.id)));
 
   const run = async (fn: () => Promise<unknown>, done: string) => {
@@ -151,7 +151,7 @@ function ParcelModels({ state }: { state: AppState }) {
     const m = state.months.find((x) => String(x.id) === from);
     if (!m) return;
     if (!(await ask("Guardar a divisão de " + monthName(m) + " como modelo?", tr("models_manager.substitui_o_modelo_das_parcelas_que_te")))) return;
-    save.saveAsRules.mutate(m.id, { onSuccess: () => toast({ title: tr("login.card.modelo_guardado"), description: tr("models_manager.a_divisao_de_v1_e_agora_o_modelo", { v1: monthName(m) }) }), onError: (e: any) => toast({ title: tr("models_manager.nao_foi_possivel"), description: errMsg(e), variant: "destructive" }) });
+    save.saveAsRules.mutate(m.id, { onSuccess: () => toast({ title: tr("login.card.modelo_guardado"), description: tr("models_manager.a_divisao_de_v1_e_agora_o_modelo", { v1: monthName(m) }) }), onError: (e: unknown) => toast({ title: tr("models_manager.nao_foi_possivel"), description: errMsg(e), variant: "destructive" }) });
   };
 
   return (

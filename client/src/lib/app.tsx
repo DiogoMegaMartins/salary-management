@@ -2,7 +2,7 @@ import { createContext, useContext, useMemo, useState } from "react";
 import { tr } from "@/i18n/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient, setAccessCode } from "./queryClient";
-import type { Allocation, Category, Month, Parcel, Settings, Transaction, Platform, ParcelPlatform, ParcelType, TxType, AllocationPlatform, AllocationAsset, Subgoal, GoalEntry, ContributionLink, FxRate, Valuation } from "@shared/schema";
+import type { Allocation, Category, Month, Parcel, Settings, Transaction, Platform, ParcelPlatform, ParcelType, TxType, AllocationPlatform, AllocationAsset, Subgoal, GoalEntry, ContributionLink, FxRate, Valuation , RulePlatform } from "@shared/schema";
 import {
   computeMonth,
   sortMonths,
@@ -22,6 +22,7 @@ export type AppState = {
   categories: Category[];
   platforms: Platform[];
   parcelPlatforms: ParcelPlatform[];
+  rulePlatforms?: RulePlatform[];
   parcelTypes: ParcelType[];
   txTypes: TxType[];
   allocationPlatforms: AllocationPlatform[];
@@ -76,12 +77,12 @@ export function useSave() {
     onSuccess: invalidate,
   });
   const parcel = useMutation({
-    mutationFn: async (v: { id: number; patch: Partial<Parcel> }) =>
+    mutationFn: async (v: { id: number; patch: Partial<Parcel> & { platformIds?: number[] } }) =>
       (await apiRequest("PATCH", `/api/parcels/${v.id}`, v.patch)).json(),
     onSuccess: invalidate,
   });
   const createParcel = useMutation({
-    mutationFn: async (v: Partial<Parcel>) => (await apiRequest("POST", "/api/parcels", v)).json(),
+    mutationFn: async (v: Partial<Parcel> & { platformIds?: number[] }) => (await apiRequest("POST", "/api/parcels", v)).json(),
     onSuccess: invalidate,
   });
   const deleteParcel = useMutation({
@@ -132,40 +133,41 @@ export function useSave() {
     mutationFn: async (id: number) => (await apiRequest("DELETE", `/api/categories/${id}`)).json(),
     onSuccess: invalidate,
   });
-  const mk = <T,>(method: string, url: (v: any) => string, body?: (v: any) => unknown) =>
+  type Upd<X> = { id: number; patch: Partial<X> };
+  const mk = <T, V>(method: string, url: (v: V) => string, body?: (v: V) => unknown) =>
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useMutation({
-      mutationFn: async (v: any) => (await apiRequest(method, url(v), body ? body(v) : v)).json() as Promise<T>,
+      mutationFn: async (v: V) => (await apiRequest(method, url(v), body ? body(v) : v)).json() as Promise<T>,
       onSuccess: invalidate,
     });
-  const bulkTransactions = mk<{ ok: boolean; count: number }>("POST", () => "/api/transactions/bulk");
-  const createPlatform = mk<Platform>("POST", () => "/api/platforms");
-  const updatePlatform = mk<Platform>("PATCH", (v) => `/api/platforms/${v.id}`, (v) => v.patch);
-  const deletePlatform = mk<unknown>("DELETE", (v) => `/api/platforms/${v}`, () => undefined);
-  const createParcelType = mk<ParcelType>("POST", () => "/api/parcel-types");
-  const updateParcelType = mk<ParcelType>("PATCH", (v) => `/api/parcel-types/${v.id}`, (v) => v.patch);
-  const deleteParcelType = mk<unknown>("DELETE", (v) => `/api/parcel-types/${v}`, () => undefined);
-  const createTxType = mk<TxType>("POST", () => "/api/tx-types");
-  const updateTxType = mk<TxType>("PATCH", (v) => `/api/tx-types/${v.id}`, (v) => v.patch);
-  const deleteTxType = mk<unknown>("DELETE", (v) => `/api/tx-types/${v}`, () => undefined);
-  const setDistribution = mk<AllocationPlatform[]>(
+  const bulkTransactions = mk<{ ok: boolean; count: number }, Record<string, unknown>>("POST", () => "/api/transactions/bulk");
+  const createPlatform = mk<Platform, Partial<Platform>>("POST", () => "/api/platforms");
+  const updatePlatform = mk<Platform, Upd<Platform>>("PATCH", (v) => `/api/platforms/${v.id}`, (v) => v.patch);
+  const deletePlatform = mk<unknown, number>("DELETE", (v) => `/api/platforms/${v}`, () => undefined);
+  const createParcelType = mk<ParcelType, Partial<ParcelType>>("POST", () => "/api/parcel-types");
+  const updateParcelType = mk<ParcelType, Upd<ParcelType>>("PATCH", (v) => `/api/parcel-types/${v.id}`, (v) => v.patch);
+  const deleteParcelType = mk<unknown, number>("DELETE", (v) => `/api/parcel-types/${v}`, () => undefined);
+  const createTxType = mk<TxType, Partial<TxType>>("POST", () => "/api/tx-types");
+  const updateTxType = mk<TxType, Upd<TxType>>("PATCH", (v) => `/api/tx-types/${v.id}`, (v) => v.patch);
+  const deleteTxType = mk<unknown, number>("DELETE", (v) => `/api/tx-types/${v}`, () => undefined);
+  const setDistribution = mk<AllocationPlatform[], { monthId: number; parcelId: number; lines: { platformId: number; mode: string; value: number }[] }>(
     "PUT",
     (v) => `/api/months/${v.monthId}/parcels/${v.parcelId}/distribution`,
     (v) => ({ lines: v.lines }),
   );
-  const createGoalEntry = mk<GoalEntry>("POST", () => "/api/goal-entries");
-  const updateGoalEntry = mk<GoalEntry>("PATCH", (v) => `/api/goal-entries/${v.id}`, (v) => v.patch);
-  const deleteGoalEntry = mk<unknown>("DELETE", (v) => `/api/goal-entries/${v}`, () => undefined);
-  const createSubgoal = mk<Subgoal>("POST", () => "/api/subgoals");
-  const updateSubgoal = mk<Subgoal>("PATCH", (v) => `/api/subgoals/${v.id}`, (v) => v.patch);
-  const deleteSubgoal = mk<unknown>("DELETE", (v) => `/api/subgoals/${v}`, () => undefined);
-  const createLink = mk<ContributionLink>("POST", () => "/api/contribution-links");
-  const deleteLink = mk<unknown>("DELETE", (v) => `/api/contribution-links/${v}`, () => undefined);
-  const createFxRate = mk<FxRate>("POST", () => "/api/fx-rates");
-  const deleteFxRate = mk<unknown>("DELETE", (v) => `/api/fx-rates/${v}`, () => undefined);
-  const createValuation = mk<Valuation>("POST", () => "/api/valuations");
-  const deleteValuation = mk<unknown>("DELETE", (v) => `/api/valuations/${v}`, () => undefined);
-  const setAssets = mk<AllocationAsset[]>("PUT", (v) => `/api/months/${v.monthId}/parcels/${v.parcelId}/distribution/${v.platformId}/assets`, (v) => ({ lines: v.lines }));
+  const createGoalEntry = mk<GoalEntry, Partial<GoalEntry>>("POST", () => "/api/goal-entries");
+  const updateGoalEntry = mk<GoalEntry, Upd<GoalEntry>>("PATCH", (v) => `/api/goal-entries/${v.id}`, (v) => v.patch);
+  const deleteGoalEntry = mk<unknown, number>("DELETE", (v) => `/api/goal-entries/${v}`, () => undefined);
+  const createSubgoal = mk<Subgoal, Partial<Subgoal>>("POST", () => "/api/subgoals");
+  const updateSubgoal = mk<Subgoal, Upd<Subgoal>>("PATCH", (v) => `/api/subgoals/${v.id}`, (v) => v.patch);
+  const deleteSubgoal = mk<unknown, number>("DELETE", (v) => `/api/subgoals/${v}`, () => undefined);
+  const createLink = mk<ContributionLink, Partial<ContributionLink>>("POST", () => "/api/contribution-links");
+  const deleteLink = mk<unknown, number>("DELETE", (v) => `/api/contribution-links/${v}`, () => undefined);
+  const createFxRate = mk<FxRate, Partial<FxRate>>("POST", () => "/api/fx-rates");
+  const deleteFxRate = mk<unknown, number>("DELETE", (v) => `/api/fx-rates/${v}`, () => undefined);
+  const createValuation = mk<Valuation, Partial<Valuation>>("POST", () => "/api/valuations");
+  const deleteValuation = mk<unknown, number>("DELETE", (v) => `/api/valuations/${v}`, () => undefined);
+  const setAssets = mk<AllocationAsset[], { monthId: number; parcelId: number; platformId: number; lines: { name: string; percent: number; note?: string }[] }>("PUT", (v) => `/api/months/${v.monthId}/parcels/${v.parcelId}/distribution/${v.platformId}/assets`, (v) => ({ lines: v.lines }));
   return {
     setAssets,
     bulkTransactions,

@@ -45,7 +45,7 @@ export default function BudgetPage() {
   const yoyEmpty = useYoYEmpty(d);
   const save = useSave();
   const { ask, dialog: confirmDialog } = useConfirm();
-  const pageLayout = usePageLayout(data?.settings ?? ({} as any), "orcamento");
+  const pageLayout = usePageLayout(data?.settings ?? {}, "orcamento");
   const [addingCategory, setAddingCategory] = useState(false);
   const [draft, setDraft] = useState({ name: "", monthlyBudget: "", essential: false });
   const [alertThreshold, setAlertThreshold] = useState(10);

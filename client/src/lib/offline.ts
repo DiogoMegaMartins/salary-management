@@ -1,9 +1,9 @@
 import { isAccessSession } from "@/lib/access-session";
-import { supportsOffline, projectOffline, type OfflineOp } from "@shared/offline";
+import { supportsOffline, projectOffline, type OfflineData, type OfflineOp } from "@shared/offline";
 import type { AppState } from "@/lib/app";
 import { comoErro } from "@/lib/erro";
 
-type Vault = { state: AppState; version: string; at: string; operations: OfflineOp[]; batchId: string; reads: Record<string, any> };
+type Vault = { state: AppState; version: string; at: string; operations: OfflineOp[]; batchId: string; reads: Record<string, unknown> };
 type Envelope = { salt: number[]; iv: number[]; bytes: number[] };
 const CACHE = "particao-private-v1";
 const vaultUrl = () => new URL("./__offline_vault__", document.baseURI).href;
@@ -143,13 +143,13 @@ export async function applyReviewedConflict(review: ConflictReview) {
   invalidate();
   await syncOffline(); // Server rechecks the reviewed version atomically, never force-writes.
 }
-export async function offlineRequest(method: string, url: string, data?: any): Promise<Response> {
+export async function offlineRequest(method: string, url: string, data?: OfflineData): Promise<Response> {
   if (vault && method !== "GET" && supportsOffline(method, url)) {
-    let result: any;
+    let result: unknown;
     await exclusive(async () => {
       const local = await readWithKey();
       if (local.operations.length >= 500) throw new Error("Limite de 500 alterações offline. Sincroniza antes de continuar.");
-      const op: OfflineOp = { method, url, data: clone(data), localId: -Date.now() };
+      const op: OfflineOp = { method, url, data: clone(data ?? {}), localId: -Date.now() };
       result = projectOffline(local.state, op);
       local.operations.push(op);
       await write(local); // No optimistic success before durable encrypted write.

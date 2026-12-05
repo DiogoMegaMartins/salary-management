@@ -1,4 +1,4 @@
-import { useFilters, PERIOD_PRESETS, type Derived } from "@/lib/app";
+import  { type PeriodPreset, useFilters, PERIOD_PRESETS, type Derived } from "@/lib/app";
 import { tr } from "@/i18n/core";
 import { monthName, monthNames, KINDS } from "@shared/calc";
 import { focusSelection } from "@shared/legend-filter";
@@ -27,7 +27,7 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
       <span>{tr("filter_bar.filtros")} {f.year === "todos" ? tr("filter_bar.todos_os_anos") : f.year}{f.preset === "custom" ? ` · ${monthName(f.fromMonth)} ${tr("filter_bar.a")} ${monthName(f.toMonth)}` : ""}</span><ChevronDown className="ml-2 h-4 w-4 shrink-0" />
     </Button>
     <div className={`${mobileOpen ? "flex" : "hidden"} flex-wrap items-center gap-2 md:flex`}>
-      <Select value={f.preset} onValueChange={(v) => f.setPreset(v as any)}>
+      <Select value={f.preset} onValueChange={(v) => f.setPreset(v as PeriodPreset)}>
         <SelectTrigger aria-label={tr("filter_bar.periodo")} className="h-8 w-[196px] text-xs" data-testid="select-period-preset">
           <SelectValue />
         </SelectTrigger>

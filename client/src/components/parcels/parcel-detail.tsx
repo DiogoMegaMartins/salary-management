@@ -335,7 +335,7 @@ export function ParcelDetail({
             <PlatformPicker
               state={state}
               value={(state.parcelPlatforms ?? []).filter((l) => l.parcelId === p.id).map((l) => l.platformId)}
-              onChange={(ids) => save.parcel.mutate({ id: p.id, patch: { platformIds: ids } as any })}
+              onChange={(ids) => save.parcel.mutate({ id: p.id, patch: { platformIds: ids } })}
               testId={`input-platforms-${p.id}`}
             />
           </div>
