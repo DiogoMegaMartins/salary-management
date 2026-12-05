@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.62.0 | 2026-12-05
+
+A app abre mais depressa em português: o inglês só se descarrega quando é preciso.
+
+- **Idioma a pedido:** o dicionário de inglês (cerca de 40 KB comprimidos) deixa de ir no ficheiro principal da interface e descarrega-se à parte, na primeira vez que se usa inglês. O ficheiro principal passa de cerca de 157 KB para 123 KB comprimidos. Para isso há um substituto vazio só no pacote da interface (`client/src/i18n/en-vazio.ts`, ligado em `vite.config.ts`); o servidor e os testes continuam a usar o dicionário completo.
+- A app espera pelo inglês antes de desenhar (não pisca em português) e continua a funcionar offline (o ficheiro entra nos que a app guarda).
+- **Menos `any` no servidor** (de 242 para 189): tipos exatos das tabelas nas inserções, da ligação à base de dados nas transações, dos pedidos e dos erros.
+- Teste novo: em português não se pede o inglês; em inglês pede-se uma vez.
+
 ## 1.61.0 | 2026-12-05
 
 Revisão do inglês e uma correção de acessibilidade.

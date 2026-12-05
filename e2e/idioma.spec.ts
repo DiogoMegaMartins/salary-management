@@ -178,3 +178,20 @@ test("idioma: a página de uma parcela (meta, submetas, histórico, definições
     await request.delete(`/api/parcels/${id}`, { headers: cabecalhosApi() });
   }
 });
+
+test("idioma: o inglês só se descarrega quando é preciso (em português não vem)", async ({ page, request }) => {
+  const pedidos: string[] = [];
+  page.on("request", (r) => { if (/\/assets\/en-[\w-]+\.js/.test(r.url())) pedidos.push(r.url()); });
+  try {
+    await entrar(page);
+    await page.goto("/#/meses");
+    await expect(page.getByTestId("text-page-title")).toHaveText("Meses");
+    expect(pedidos, "em português não se pede o inglês").toEqual([]);
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "en" } });
+    await page.reload();
+    await expect(page.getByTestId("text-page-title")).toHaveText("Months");
+    expect(pedidos.length, "em inglês pede-se uma vez").toBe(1);
+  } finally {
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
+  }
+});

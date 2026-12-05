@@ -713,6 +713,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.62.0</H3>
+        <UL>
+          <li>A app abre mais depressa em português: o inglês só se descarrega quando o escolhes.</li>
+        </UL>
         <H3>1.61.0</H3>
         <UL>
           <li>Revisão do inglês (termos uniformizados) e os blocos de código dos artigos da Ajuda passam a poder ser percorridos só com o teclado.</li>
