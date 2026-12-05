@@ -70,9 +70,12 @@ export function installBase(app: Express) {
     "form-action 'self'",
   ].join("; ");
   const production = process.env.NODE_ENV === "production";
-  app.use((_req, res, next) => {
+  app.disable("x-powered-by"); // não diz que é o Express
+  app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
+    // só por HTTPS (atrás de um proxy que o indique): o navegador passa a falar sempre por HTTPS com este endereço
+    if (production && req.headers["x-forwarded-proto"] === "https") res.setHeader("Strict-Transport-Security", "max-age=31536000");
     if (production) res.setHeader("Content-Security-Policy", csp);
     next();
   });
