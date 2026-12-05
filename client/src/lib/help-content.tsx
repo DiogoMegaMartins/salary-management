@@ -713,6 +713,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.58.0</H3>
+        <UL>
+          <li>O assistente com IA (frases livres) é só do dono da conta, porque usa a chave do servidor. As outras pessoas continuam a usar o assistente normal, por passos.</li>
+        </UL>
         <H3>1.57.0</H3>
         <UL>
           <li>As parcelas e as submetas (Meta, Submetas, Histórico, Definições e o registo de movimentos) aparecem agora também em inglês.</li>

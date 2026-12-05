@@ -9,7 +9,9 @@ import {
 } from "./accounts";
 
 /** Falhas por email, além das por IP: abranda quem tenta adivinhar a palavra-passe de uma conta a partir de vários sítios. */
-const emailLimiter = makeLimiter(8, 15 * 60 * 1000, "conta");
+const emailLimiter = makeLimiter(40, 15 * 60 * 1000, "conta");
+/** Falhas por email vindas do MESMO endereço: bloqueia esse endereço depressa, sem trancar o dono a quem vem de outro sítio. */
+const emailIpLimiter = makeLimiter(8, 15 * 60 * 1000, "conta-ip");
 
 const secureCookie = (req: Request) => process.env.NODE_ENV === "production" || req.headers["x-forwarded-proto"] === "https";
 const sha = (s: string) => createHash("sha256").update(s).digest();
@@ -23,7 +25,12 @@ const resetSecret = () => {
 };
 
 function waitFor(ip: string, email?: string): number {
-  return Math.max(authLimiter.retryAfterSeconds(ip), globalLimiter.retryAfterSeconds(GLOBAL_KEY), email ? emailLimiter.retryAfterSeconds(email) : 0);
+  return Math.max(
+    authLimiter.retryAfterSeconds(ip),
+    globalLimiter.retryAfterSeconds(GLOBAL_KEY),
+    email ? emailLimiter.retryAfterSeconds(email) : 0,
+    email ? emailIpLimiter.retryAfterSeconds(`${email}|${ip}`) : 0,
+  );
 }
 function tooMany(res: Response, wait: number) {
   res.setHeader("Retry-After", String(wait));
@@ -46,11 +53,12 @@ export function registerAccountRoutes(app: Express) {
     if (!acc) {
       authLimiter.fail(ip);
       globalLimiter.fail(GLOBAL_KEY);
-      if (email) emailLimiter.fail(email);
+      if (email) { emailLimiter.fail(email); emailIpLimiter.fail(`${email}|${ip}`); }
       return res.status(401).json({ ok: false, message: tr("srv_account_routes.email_ou_palavra_passe_incorretos") });
     }
     authLimiter.reset(ip);
     emailLimiter.reset(email);
+    emailIpLimiter.reset(`${email}|${ip}`);
     const s = createSession(acc.id);
     res.setHeader("Set-Cookie", sessionCookie(s.token, s.maxAgeSeconds, secureCookie(req)));
     res.json({ ok: true });
@@ -170,7 +178,7 @@ export function registerAccountRoutes(app: Express) {
     const id = Number(req.params.id);
     const alvo = Number.isInteger(id) ? accountById(id) : undefined;
     if (!alvo) return res.status(404).json({ ok: false, message: tr("srv_account_routes.pessoa_nao_encontrada") });
-    if (alvo.role === "owner") return res.status(400).json({ ok: false, message: "A palavra-passe do dono muda-se em Conta de acesso." });
+    if (alvo.role === "owner") return res.status(400).json({ ok: false, message: tr("srv_account_routes.a_palavra_passe_do_dono_muda_se_em") });
     const password = text(req.body?.password, 400);
     const problem = passwordProblem(password, alvo.email);
     if (problem) return res.status(400).json({ ok: false, message: problem });

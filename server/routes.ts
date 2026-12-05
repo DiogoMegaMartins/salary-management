@@ -125,6 +125,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const parsed = settingsPatchSchema.safeParse(req.body ?? {});
     if (!parsed.success) return res.status(400).json({ message: issueMessage(parsed.error) });
     const patch: any = parsed.data;
+    if (("aiEnabled" in patch || "aiModel" in patch) && (req as any).account && (req as any).account.role !== "owner")
+      return res.status(403).json({ message: tr("srv_routes.so_o_dono_da_conta_pode_usar_a_ia") });
     if ("accessCode" in patch) {
       if (envManaged) return res.status(403).json({ message: tr("srv_routes.o_codigo_de_acesso_e_definido_pela_var") });
       patch.accessCode = patch.accessCode ? hashCode(patch.accessCode) : "";
@@ -169,9 +171,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   });
 
   /* ---------------------------------------- assistente com IA (frases livres) */
-  app.get("/api/assistant/ai-status", (_req, res) => res.json(aiStatus(storage.getState().settings)));
+  /** A chave da IA é do servidor (do dono): as outras pessoas não a ligam nem a usam. Sem sessão de conta (código de acesso), vale como dono. */
+  const naoDono = (req: any) => !!req.account && req.account.role !== "owner";
+  app.get("/api/assistant/ai-status", (req, res) => res.json(naoDono(req) ? { ...aiStatus({ aiEnabled: 0, aiModel: "haiku" }) } : aiStatus(storage.getState().settings)));
   app.post("/api/assistant/parse", async (req, res) => {
     try {
+      if (naoDono(req)) return res.status(403).json({ message: tr("srv_routes.so_o_dono_da_conta_pode_usar_a_ia") });
       const state = storage.getState();
       const categories = (state.categories ?? []).filter((c) => c.active).map((c) => c.name);
       res.json(await parseSentence({ sentence: req.body?.sentence, clientToday: req.body?.today, categories, settings: state.settings }));

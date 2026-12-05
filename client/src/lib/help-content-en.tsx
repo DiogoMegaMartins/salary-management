@@ -625,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.58.0</H3>
+        <UL>
+          <li>The AI assistant (free sentences) is for the account owner only, because it uses the server's key. Other people keep using the regular step-by-step assistant.</li>
+        </UL>
         <H3>1.57.0</H3>
         <UL>
           <li>Parcels and sub-goals (Goal, Sub-goals, History, Settings and recording transactions) now also appear in English.</li>

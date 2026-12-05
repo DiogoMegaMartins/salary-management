@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.58.0 | 2026-12-05
+
+Auditoria: a IA só para o dono, e o bloqueio por email deixa de trancar o dono.
+
+- **IA (assistente com frases):** usa a chave do servidor, que é do dono. Só o dono a pode ligar, escolher o modelo e usar; para as outras pessoas fica desligada (`403`). Evita que cada pessoa gaste a chave.
+- **Entrar:** as falhas por email passam a contar também por endereço (8 falhas do mesmo endereço bloqueiam esse endereço) e o limite por email, vindo de todos os sítios, sobe para 40. Assim, quem falha de outro endereço já não consegue trancar o dono.
+- Teste novo: a IA só para o dono. A mensagem do dono («A palavra-passe do dono muda-se em Conta de acesso») passa a seguir o idioma.
+
 ## 1.57.0 | 2026-12-05
 
 Auditoria: a tradução para inglês fica completa nas parcelas e submetas.
