@@ -56,7 +56,7 @@ export function MonthClosing() {
   const txs = data.transactions.filter((t) => t.monthId === month.id);
   const spending = new Set(data.parcels.filter((p) => p.kind === "gastos").map((p) => p.id));
   const computed = d.allComputed.find((c) => c.month.id === month.id)!;
-  const exec = executionOfMonth(computed.available, data.allocations.filter((a) => a.monthId === month.id) as any, txs as any, spending);
+  const exec = executionOfMonth(computed.available, data.allocations.filter((a) => a.monthId === month.id), txs, spending);
   const s = summary.data;
   const closed = month.status === "fechado";
   const nk = nextMonthKey(month.year, month.month);
@@ -350,7 +350,7 @@ export function Composition() {
         const monthly = d.allComputed.map((x) => ({ key: monthKeyOf(x.month.year, x.month.month), amount: x.byParcel[p.id] ?? 0 }));
         const b = goalBreakdown(goalCtx(data, p, monthly), p.id);
         const labels = d.allComputed.map((x) => ({ label: `${String(x.month.month).padStart(2, "0")}/${x.month.year}`, amount: x.byParcel[p.id] ?? 0 }));
-        const c = composeTotal(b, labels, periodLabels, (data.goalEntries ?? []).filter((e) => e.parcelId === p.id) as any, data.transactions.filter((t) => t.parcelId === p.id) as any);
+        const c = composeTotal(b, labels, periodLabels, (data.goalEntries ?? []).filter((e) => e.parcelId === p.id), data.transactions.filter((t) => t.parcelId === p.id));
         return (
           <section key={p.id} className="rounded-xl border border-card-border bg-card p-3" data-testid={`composition-${p.id}`}>
             <button type="button" className="flex w-full items-center justify-between text-left text-sm" onClick={() => setOpen(open === p.id ? null : p.id)} aria-expanded={open === p.id}>

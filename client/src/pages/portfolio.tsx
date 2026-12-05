@@ -81,7 +81,7 @@ export default function Portfolio() {
     return { series, byYear, totals, base, grandTotal, invested, spent, platformRows };
   }, [d, data]);
 
-  const cmpTotal = useCompare((model?.series ?? []) as any, (r) => Object.entries(r).reduce((a, [k, v]) => (/^p\d+$/.test(k) ? a + (Number(v) || 0) : a), 0));
+  const cmpTotal = useCompare((model?.series ?? []), (r) => Object.entries(r).reduce((a, [k, v]) => (/^p\d+$/.test(k) ? a + (Number(v) || 0) : a), 0));
 
   if (isLoading || !d || !model) {
     return (

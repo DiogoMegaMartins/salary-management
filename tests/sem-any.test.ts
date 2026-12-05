@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const LIMITE = 136;
+const LIMITE = 63;
 const pastas = ["client/src", "server", "shared", "worker"];
 function ficheiros(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {

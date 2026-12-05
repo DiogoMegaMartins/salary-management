@@ -71,7 +71,7 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
     const patch = editableMonthPatch(form, isDraft ? undefined : month);
     if (!isDraft && !Object.keys(patch).length) { onClose(); return; }
     if (isDraft) {
-      save.createMonth.mutate(patch as any, {
+      save.createMonth.mutate(patch, {
         onSuccess: () => {
           toast({ title: tr("month_editor.mes_criado"), description: `${form.label} ${form.year}` });
           onClose();

@@ -32,8 +32,23 @@ import { pruneFiles } from "./backup";
 import { join } from "node:path";
 import { registerOffline, stateVersion } from "./offline";
 
+/** Um registo de um ficheiro de cópia: ainda não validado, por isso os campos são `unknown` até serem verificados. */
+type Linha = Record<string, unknown>;
+/** O corpo de um ficheiro de cópia (ainda por validar): cada coleção é uma lista de registos. */
+type CopiaBody = {
+  months: Linha[]; parcels: Linha[];
+  allocations?: Linha[]; transactions?: Linha[]; categories?: Linha[]; platforms?: Linha[]; parcelPlatforms?: Linha[];
+  parcelTypes?: Linha[]; txTypes?: Linha[]; allocationPlatforms?: Linha[]; allocationAssets?: Linha[]; rulePlatforms?: Linha[]; ruleAssets?: Linha[];
+  subgoals?: Linha[]; goalEntries?: Linha[]; contributionLinks?: Linha[]; fxRates?: Linha[]; valuations?: Linha[];
+  monthClosures?: Linha[]; recurringExpenses?: Linha[]; recurrenceSkips?: Linha[]; reserves?: Linha[]; importBatches?: Linha[]; changeLog?: Linha[];
+  settings?: Linha; [outro: string]: unknown;
+};
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const oneOf = (lista: readonly string[], v: unknown) => typeof v === "string" && lista.includes(v);
+const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v);
+
 /** Pedido com a conta que entrou (posta pelo middleware). */
-type Req = Request & { account?: { id: number; role: string } };
+type Req = Request;
 /** Erros do servidor levam um estado HTTP (ver `httpError`); o resto é um erro inesperado. */
 type HttpErr = { status?: number; message?: string };
 const asHttp = (e: unknown): HttpErr => (e && typeof e === "object" ? (e as HttpErr) : {});
@@ -533,9 +548,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   });
 
   /** Valida tipos, enums e limites de um backup antes de aplicar. Devolve mensagem de erro ou null. */
-  function validateBackupShape(body: any): string | null {
-    const isNum = (v: any) => typeof v === "number" && Number.isFinite(v);
-    const isDate = (v: any) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v);
+  function validateBackupShape(body: CopiaBody): string | null {
     const colls = ["monthClosures", "recurringExpenses", "recurrenceSkips", "reserves", "importBatches", "changeLog", "months", "parcels", "allocations", "transactions", "categories", "platforms", "parcelPlatforms", "parcelTypes", "txTypes", "allocationPlatforms", "allocationAssets", "rulePlatforms", "ruleAssets", "subgoals", "goalEntries", "contributionLinks", "fxRates", "valuations"];
     for (const k of colls) {
       const arr = body[k];
@@ -547,24 +560,24 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     // as mesmas regras das rotas normais: um backup editado à mão não passa por cima dos limites
     for (const m of body.months) {
       const r = monthPatchSchema.safeParse(m);
-      if (!r.success) return tr("srv_routes.mes_month_year_invalido_v3", { month: m.month, year: m.year, v3: issueMessage(r.error) });
+      if (!r.success) return tr("srv_routes.mes_month_year_invalido_v3", { month: String(m.month), year: String(m.year), v3: issueMessage(r.error) });
     }
     for (const p of body.parcels) {
       const r = parcelPatchSchema.safeParse(p);
       if (!r.success) return tr("srv_routes.parcela_v1_invalida_v2", { v1: String(p?.name ?? p?.id), v2: issueMessage(r.error) });
     }
-    for (const a of body.allocations ?? []) if (!["fixo", "percentagem"].includes(a.mode) || !isNum(a.value)) return tr("srv_routes.alocacao_invalida");
+    for (const a of body.allocations ?? []) if (!oneOf(["fixo", "percentagem"], a.mode) || !isNum(a.value)) return tr("srv_routes.alocacao_invalida");
     for (const t of body.transactions ?? []) {
-      if (!["expense", "transfer", "withdrawal", "contribution"].includes(t.type) || !isNum(t.value) || !isDate(t.date)) return tr("srv_routes.movimento_invalido");
+      if (!oneOf(["expense", "transfer", "withdrawal", "contribution"], t.type) || !isNum(t.value) || !isDate(t.date)) return tr("srv_routes.movimento_invalido");
       if (t.value <= 0) return tr("srv_routes.movimento_com_valor_igual_ou_inferior_");
     }
-    for (const l of body.allocationPlatforms ?? []) if (!["fixo", "percentagem"].includes(l.mode) || !isNum(l.value) || l.value < 0) return tr("srv_routes.distribuicao_por_plataforma_invalida");
+    for (const l of body.allocationPlatforms ?? []) if (!oneOf(["fixo", "percentagem"], l.mode) || !isNum(l.value) || l.value < 0) return tr("srv_routes.distribuicao_por_plataforma_invalida");
     for (const x of body.allocationAssets ?? []) {
       if (typeof x.name !== "string" || !x.name.trim() || !isNum(x.percent) || x.percent <= 0 || x.percent > 100) return tr("srv_routes.ativo_invalido");
     }
     for (const x of body.subgoals ?? []) if (typeof x.name !== "string" || !x.name.trim() || !/^[A-Z]{3}$/.test(String(x.currency))) return tr("srv_routes.submeta_invalida");
     for (const e of body.goalEntries ?? []) {
-      if (!["inicial", "ajuste"].includes(e.kind) || !isNum(e.amount) || !isDate(e.date)) return tr("srv_routes.saldo_ajuste_invalido");
+      if (!oneOf(["inicial", "ajuste"], e.kind) || !isNum(e.amount) || !isDate(e.date)) return tr("srv_routes.saldo_ajuste_invalido");
     }
     for (const l of body.contributionLinks ?? []) if (!isNum(l.amount) || l.amount <= 0) return tr("srv_routes.atribuicao_invalida");
     for (const r of body.fxRates ?? []) {
@@ -577,8 +590,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   }
 
   /** Valida referências de um backup antes de aplicar (EVO-02). Devolve mensagem de erro ou null. */
-  function validateBackupRefs(body: any): string | null {
-    const ids = (a: any[] | undefined) => new Set((a ?? []).map((x: any) => x.id));
+  function validateBackupRefs(body: CopiaBody): string | null {
+    const ids = (a: Linha[] | undefined) => new Set((a ?? []).map((x) => x.id));
     const parcelIds = ids(body.parcels);
     const monthIds = ids(body.months);
     const platformIds = ids(body.platforms);
@@ -587,7 +600,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     for (const l of body.parcelPlatforms ?? []) {
       if (!parcelIds.has(l.parcelId) || !platformIds.has(l.platformId)) return tr("srv_routes.backup_com_ligacao_parcela_plataforma_");
     }
-    for (const p of body.parcels ?? []) if (p.typeId != null && !pTypeIds.has(p.typeId)) return tr("srv_routes.parcela_name_refere_um_tipo_inexistent", { name: p.name });
+    for (const p of body.parcels ?? []) if (p.typeId != null && !pTypeIds.has(p.typeId)) return tr("srv_routes.parcela_name_refere_um_tipo_inexistent", { name: String(p.name) });
     for (const t of body.transactions ?? []) {
       if (t.typeId != null && !tTypeIds.has(t.typeId)) return tr("srv_routes.movimento_com_tipo_inexistente");
       if (!monthIds.has(t.monthId)) return tr("srv_routes.movimento_com_mes_inexistente");
@@ -608,7 +621,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     for (const l of body.allocationPlatforms ?? []) {
       if (!allocIds.has(l.allocationId) || !platformIds.has(l.platformId)) return tr("srv_routes.distribuicao_por_plataforma_com_refere");
     }
-    const platOf = new Map((body.allocationPlatforms ?? []).map((l: any) => [`${l.allocationId}:${l.platformId}`, 1]));
+    const platOf = new Map((body.allocationPlatforms ?? []).map((l) => [`${l.allocationId}:${l.platformId}`, 1]));
     for (const x of body.allocationAssets ?? []) {
       if (!platOf.has(`${x.allocationId}:${x.platformId}`)) return tr("srv_routes.distribuicao_por_ativos_sem_plataforma");
       if (!(Number(x.percent) > 0 && Number(x.percent) <= 100)) return tr("srv_routes.percentagem_de_ativo_invalida");
@@ -618,7 +631,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   /** Valida a estrutura e devolve um resumo, sem alterar dados (SM-003). */
   app.post("/api/import/preview", (req, res) => {
-    const body = req.body;
+    const body = req.body as CopiaBody | undefined;
     if (!body || !Array.isArray(body.months) || !Array.isArray(body.parcels)) {
       return res.status(400).json({ message: tr("srv_routes.ficheiro_de_backup_invalido_faltam_mes") });
     }
@@ -630,7 +643,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
     const refErr = validateBackupShape(body) ?? validateBackupRefs(body);
     if (refErr) return res.status(400).json({ message: refErr });
-    const goals = (body.parcels ?? []).filter((p: any) => p.targetAmount != null).length;
+    const goals = (body.parcels ?? []).filter((p) => p.targetAmount != null).length;
     res.json({
       ok: true,
       schemaVersion,
@@ -655,7 +668,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   });
 
   app.post("/api/import", (req, res) => {
-    const body = req.body;
+    const body = req.body as CopiaBody | undefined;
     if (!body || !Array.isArray(body.months) || !Array.isArray(body.parcels)) {
       return res.status(400).json({ message: tr("srv_routes.ficheiro_de_backup_invalido") });
     }
@@ -679,6 +692,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
     pruneFiles(currentDataDir(), /^pre-import-backup-.*\.json$/, 10); // guarda só as 10 últimas
     try {
+      // o ficheiro já passou pelas validações de forma e de referências acima: daqui para a frente confia-se nele
+      type Dados = Parameters<typeof storage.replaceAll>[0];
       storage.replaceAll({
       platforms: body.platforms,
       parcelPlatforms: body.parcelPlatforms,
@@ -699,13 +714,13 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       reserves: body.reserves,
       importBatches: body.importBatches,
       changeLog: body.changeLog,
-      settings: body.settings && typeof body.settings === "object" ? (({ accessCode: _c, ...rest }: any) => rest)(body.settings) : undefined, // o restauro nunca altera o código de acesso
+      settings: body.settings && typeof body.settings === "object" ? (({ accessCode: _c, ...rest }: Linha) => rest)(body.settings) : undefined, // o restauro nunca altera o código de acesso
       parcels: body.parcels,
       months: body.months,
       allocations: body.allocations ?? [],
       transactions: body.transactions ?? [],
       categories: body.categories ?? [],
-      });
+      } as unknown as Dados);
     } catch (err) { const e = asHttp(err);
       return res.status(400).json({ message: tr("srv_routes.restauro_falhou_e_nada_foi_alterado_me", { message: e.message ?? "" }) });
     }

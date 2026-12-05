@@ -12,7 +12,7 @@ export const sumEuros = (xs: number[]) => euros(xs.reduce((a, x) => a + toCents(
 export const round2 = (n: number) => euros(toCents(n));
 
 type Tx = { id: number; monthId: number; date: string; type: string; value: number; parcelId: number | null; targetParcelId: number | null; category: string; note?: string; recurrenceId?: number | null };
-type Alloc = { id: number; monthId: number; parcelId: number; mode: string; value: number };
+type Alloc = { id: number; monthId: number; parcelId: number; mode: string; value: number; included?: number };
 type Mon = { id: number; year: number; month: number; status?: string; carryIn?: number };
 
 /* ----------------------------------------------------------------- 3. planeado / alocado / executado */
@@ -38,7 +38,7 @@ export function executionOfMonth(
   spendingParcelIds: Set<number>,
 ): ExecutionView {
   const plannedByParcel = new Map<number, number>();
-  for (const a of allocations) plannedByParcel.set(a.parcelId, (plannedByParcel.get(a.parcelId) ?? 0) + allocationAmount(a as any, available));
+  for (const a of allocations) plannedByParcel.set(a.parcelId, (plannedByParcel.get(a.parcelId) ?? 0) + allocationAmount(a, available));
   const planeado = sumEuros(Array.from(plannedByParcel.values()));
   const aportes = sumEuros(txs.filter((t) => t.type === "contribution").map((t) => t.value));
   const executado = sumEuros(txs.filter((t) => t.type === "expense" || t.type === "withdrawal").map((t) => t.value));
@@ -58,7 +58,7 @@ export type Issue = { severity: "erro" | "aviso"; code: string; message: string;
 
 export type CheckInput = {
   months: Mon[];
-  parcels: { id: number; name: string; archived?: boolean }[];
+  parcels: { id: number; name: string; archived?: boolean | number }[];
   allocations: Alloc[];
   transactions: Tx[];
   allocationPlatforms: { id: number; allocationId: number; platformId: number; mode: string; value: number }[];
@@ -82,7 +82,7 @@ export function checkConsistency(d: CheckInput): Issue[] {
   for (const m of d.months) {
     const avail = d.availableByMonth[m.id] ?? 0;
     const al = d.allocations.filter((a) => a.monthId === m.id);
-    const total = allocatedTotal(al as any, avail);
+    const total = allocatedTotal(al, avail);
     const pct = al.filter((a) => a.mode === "percentagem").reduce((s, a) => s + a.value, 0);
     if (cents(total) > cents(avail)) out.push({ severity: "erro", code: "dist_excede", where: monthLabel(m.id), message: tr("srv_evo08.a_distribuicao_v1_excede_o_valor_dispo", { v1: total.toFixed(2), v2: avail.toFixed(2) }), fix: tr("srv_evo08.reduz_alocacoes_em_meses_ou_ajusta_o_r") });
     else if (avail > 0 && cents(avail) - cents(total) >= 1) out.push({ severity: "aviso", code: "por_distribuir", where: monthLabel(m.id), message: tr("srv_evo08.por_distribuir_v1", { v1: round2(avail - total).toFixed(2) }), fix: tr("srv_evo08.atribui_o_restante_a_uma_parcela_ou_de") });
@@ -94,10 +94,10 @@ export function checkConsistency(d: CheckInput): Issue[] {
   }
   // a distribuição por plataformas tem de caber no total da parcela (baixar o rendimento pode deixá-la acima)
   for (const a of d.allocations) {
-    if ((a as any).included === 0) continue; // parcela fora do mês: o detalhe fica guardado, não se valida
+    if (a.included === 0) continue; // parcela fora do mês: o detalhe fica guardado, não se valida
     const lines = d.allocationPlatforms.filter((p) => p.allocationId === a.id);
     if (!lines.length) continue;
-    const r = distribute(allocationAmount(a as any, d.availableByMonth[a.monthId] ?? 0), lines.map((l) => ({ platformId: l.platformId, mode: l.mode as any, value: l.value })));
+    const r = distribute(allocationAmount(a, d.availableByMonth[a.monthId] ?? 0), lines.map((l) => ({ platformId: l.platformId, mode: l.mode as "fixo" | "percentagem", value: l.value })));
     if (!r.ok) out.push({ severity: "erro", code: "dist_plataformas", where: `${monthLabel(a.monthId)} / ${pName(a.parcelId)}`, message: r.error ?? tr("srv_evo08.distribuicao_por_plataformas_invalida"), fix: tr("srv_evo08.ajusta_a_distribuicao_por_plataformas_") });
   }
   for (const a of d.allocations) {

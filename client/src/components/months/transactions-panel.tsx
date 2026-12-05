@@ -100,7 +100,7 @@ export function TransactionsPanel({
         targetParcelId: targetParcelId === "" ? null : Number(targetParcelId),
         category,
         note,
-      } as any,
+      },
       {
         onSuccess: () => {
           toast({ title: tr("transactions_panel.lancamento_adicionado") });

@@ -625,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.65.0</H3>
+        <UL>
+          <li>Internal work: more parts of the app now have their data described with types, to catch mistakes earlier. Nothing changes for you.</li>
+        </UL>
         <H3>1.64.0</H3>
         <UL>
           <li>Internal work to make the app safer against mistakes: the data exchanged between the interface and the server is now described with types.</li>

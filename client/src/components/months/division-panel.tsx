@@ -39,7 +39,7 @@ export function DivisionPanel({ month }: { month: Month }) {
     const included = (a?.included ?? 1) !== 0;
     const mode = a?.mode ?? p.defaultMode;
     const value = a?.value ?? 0;
-    const amount = included ? allocationAmount({ mode, value } as any, available) : 0;
+    const amount = included ? allocationAmount({ mode, value }, available) : 0;
     return { p, a, included, mode, value, amount };
   });
   const allocated = rows.reduce((acc, r) => acc + r.amount, 0);
