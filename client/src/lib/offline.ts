@@ -1,7 +1,9 @@
 import { isAccessSession } from "@/lib/access-session";
 import { supportsOffline, projectOffline, type OfflineOp } from "@shared/offline";
+import type { AppState } from "@/lib/app";
+import { comoErro } from "@/lib/erro";
 
-type Vault = { state: any; version: string; at: string; operations: OfflineOp[]; batchId: string; reads: Record<string, any> };
+type Vault = { state: AppState; version: string; at: string; operations: OfflineOp[]; batchId: string; reads: Record<string, any> };
 type Envelope = { salt: number[]; iv: number[]; bytes: number[] };
 const CACHE = "particao-private-v1";
 const vaultUrl = () => new URL("./__offline_vault__", document.baseURI).href;
@@ -11,7 +13,7 @@ let salt: Uint8Array;
 let error = "";
 let syncing = false;
 let conflict = false;
-let serial: Promise<any> = Promise.resolve();
+let serial: Promise<unknown> = Promise.resolve();
 let rawRequest: (method: string, url: string, data?: unknown) => Promise<Response>;
 let invalidate: () => void = () => {};
 const changed = () => window.dispatchEvent(new Event("sm:offline"));
@@ -117,10 +119,10 @@ export async function syncOffline() {
       await write({ state: result.state, version: result.version, at: new Date().toISOString(), operations: [], batchId: crypto.randomUUID(), reads: {} });
     });
     invalidate();
-  } catch (e: any) { error = e.message || "Sem ligação. Alterações preservadas."; conflict = e.status === 409 && e.message.startsWith("Conflito:"); }
+  } catch (err) { const e = comoErro(err); error = e.message || "Sem ligação. Alterações preservadas."; conflict = e.status === 409 && e.message.startsWith("Conflito:"); }
   finally { syncing = false; changed(); }
 }
-export type ConflictReview = { state: any; version: string; batchId: string; operations: OfflineOp[] };
+export type ConflictReview = { state: AppState; version: string; batchId: string; operations: OfflineOp[] };
 export async function reviewConflict(): Promise<ConflictReview> {
   if (!vault || !conflict) throw new Error("Não há um conflito confirmado para rever.");
   const res = await rawRequest("GET", "/api/state");
@@ -171,9 +173,9 @@ export async function offlineRequest(method: string, url: string, data?: any): P
       });
     }
     return res;
-  } catch (e: any) {
+  } catch (e) {
     // HTTP validation/auth/conflict errors are never presented as a successful offline read.
-    if (e.status || !vault) throw e;
+    if (comoErro(e).status || !vault) throw e;
     if (method === "GET" && url === "/api/state") return Response.json(vault.state);
     throw new Error("Sem ligação. Esta operação não está disponível offline; os dados existentes foram preservados.");
   }

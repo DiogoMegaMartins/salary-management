@@ -14,13 +14,14 @@ import { Link } from "wouter";
 import { useAppState } from "@/lib/app";
 import { cn, daysSince } from "@/lib/utils";
 import { parseCsv } from "@shared/evo08";
+import type { AppInfo, ChangeLogRow, VerifyResult } from "@/lib/api-types";
 
 const NONE = "-1";
 
 /** Versão e ambiente da aplicação. */
 /** Versão, ambiente, formato de backup, último backup e atalhos: no topo da Ajuda. */
 export function AppInfo({ updatedAt }: { updatedAt?: string }) {
-  const q = useQuery<any>({ queryKey: ["/api/app-info"], staleTime: 60000 });
+  const q = useQuery<AppInfo>({ queryKey: ["/api/app-info"], staleTime: 60000 });
   const { data } = useAppState();
   // última cópia de segurança guardada (exportada) e se o lembrete já passou
   const s = data?.settings;
@@ -50,10 +51,10 @@ export function AppInfo({ updatedAt }: { updatedAt?: string }) {
 export function VerifyData() {
   const qc = useQueryClient();
   const { toast } = useToast();
-  const q = useQuery<any>({ queryKey: ["/api/verify"], staleTime: 0, enabled: false });
+  const q = useQuery<VerifyResult>({ queryKey: ["/api/verify"], staleTime: 0, enabled: false });
   const [ran, setRan] = useState(false);
   const run = async () => { try { await q.refetch(); setRan(true); } catch (e) { toast({ title: tr("data_tools.nao_foi_possivel_verificar"), description: errMsg(e), variant: "destructive" }); } };
-  const issues: any[] = q.data?.issues ?? [];
+  const issues = q.data?.issues ?? [];
   const errs = issues.filter((i) => i.severity === "erro");
   const warns = issues.filter((i) => i.severity === "aviso");
   void qc;
@@ -82,7 +83,7 @@ export function VerifyData() {
 
 /** Histórico de alterações financeiras relevantes. */
 export function ChangeHistory() {
-  const q = useQuery<any[]>({ queryKey: ["/api/change-log"], staleTime: 0, enabled: false });
+  const q = useQuery<ChangeLogRow[]>({ queryKey: ["/api/change-log"], staleTime: 0, enabled: false });
   const [shown, setShown] = useState(false);
   const rows = q.data ?? [];
   return (

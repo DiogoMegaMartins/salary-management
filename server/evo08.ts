@@ -28,11 +28,11 @@ function assertMonthOpen(monthId: number | null | undefined) {
 }
 
 /** Envolve uma escrita do storage com guarda de fecho e registo no histórico. */
-function guarded(entity: string, action: string, monthOf: (...a: any[]) => number | null | undefined, fn: (...a: any[]) => any, summary: (r: any, ...a: any[]) => string) {
-  return (...a: any[]): any => {
+function guarded<A extends unknown[], R>(entity: string, action: string, monthOf: (...a: A) => number | null | undefined, fn: (...a: A) => R, summary: (r: R, ...a: A) => string): (...a: A) => R {
+  return (...a: A): R => {
     assertMonthOpen(monthOf(...a));
     const r = fn(...a);
-    logChange(entity, r?.id ?? null, action, summary(r, ...a));
+    logChange(entity, (r as { id?: number } | null | undefined)?.id ?? null, action, summary(r, ...a));
     return r;
   };
 }
@@ -41,13 +41,13 @@ const txMonth = (id: number) => db.select().from(transactions).where(eq(transact
 
 /** Instala a guarda e o histórico sobre as escritas financeiras existentes (sem duplicar lógica). */
 export function installGuards() {
-  const s: any = storage;
+  const s = storage as typeof storage & { __evo08?: boolean };
   if (s.__evo08) return;
   s.__evo08 = true;
   const origCreateTx = s.createTransaction.bind(s);
-  s.createTransaction = guarded("movimento", "criar", (d: any) => d?.monthId, origCreateTx, (r: any) => `${r.type} ${r.value} € em ${r.date}`);
+  s.createTransaction = guarded("movimento", "criar", (d: { monthId?: number | null } | undefined) => d?.monthId, origCreateTx, (r) => `${r.type} ${r.value} € em ${r.date}`);
   const origUpdTx = s.updateTransaction.bind(s);
-  s.updateTransaction = (id: number, patch: any) => {
+  s.updateTransaction = (id: number, patch: Parameters<typeof origUpdTx>[1]) => {
     assertMonthOpen(txMonth(id));
     if (patch?.monthId != null) assertMonthOpen(patch.monthId);
     const r = origUpdTx(id, patch);
@@ -63,13 +63,13 @@ export function installGuards() {
     return r;
   };
   const origAlloc = s.setAllocation.bind(s);
-  s.setAllocation = guarded("alocação", "alterar", (m: number) => m, origAlloc, (r: any, m: number, p: number, mode: string, v: number) => `mês ${m}, parcela ${p}: ${v}${mode === "percentagem" ? " %" : " €"}`);
+  s.setAllocation = guarded("alocação", "alterar", (...a) => a[0], origAlloc, (_r, m, p, mode, v) => `mês ${m}, parcela ${p}: ${v}${mode === "percentagem" ? " %" : " €"}`);
   const origDist = s.setDistribution.bind(s);
-  s.setDistribution = guarded("distribuição", "alterar", (m: number) => m, origDist, (_r: any, m: number, p: number) => `mês ${m}, parcela ${p}`);
+  s.setDistribution = guarded("distribuição", "alterar", (...a) => a[0], origDist, (_r, m, p) => `mês ${m}, parcela ${p}`);
   const origAssets = s.setAssets.bind(s);
-  s.setAssets = guarded("ativos", "alterar", (m: number) => m, origAssets, (_r: any, m: number, p: number) => `mês ${m}, parcela ${p}`);
+  s.setAssets = guarded("ativos", "alterar", (...a) => a[0], origAssets, (_r, m, p) => `mês ${m}, parcela ${p}`);
   const origUpdMonth = s.updateMonth.bind(s);
-  s.updateMonth = (id: number, patch: any) => {
+  s.updateMonth = (id: number, patch: Parameters<typeof origUpdMonth>[1]) => {
     // status/carryIn só mudam pelo fecho/reabertura; o resto exige mês aberto
     const keys = Object.keys(patch ?? {});
     if (keys.some((k) => k !== "notes" && k !== "deficitReason" && k !== "deficitNote")) assertMonthOpen(id);
@@ -82,9 +82,9 @@ export function installGuards() {
   s.deleteMonth = (id: number) => { assertMonthOpen(id); const r = origDelMonth(id); logChange("mês", id, "eliminar", `mês ${id}`); return r; };
   const goalSummary = (x: any) => (x ? JSON.stringify({ kind: x.kind, amount: x.amount, name: x.name }) : "{}");
   for (const [fn, label] of [["createGoalEntry", "criar"], ["updateGoalEntry", "alterar"], ["deleteGoalEntry", "eliminar"], ["createSubgoal", "criar"], ["updateSubgoal", "alterar"], ["deleteSubgoal", "eliminar"]] as const) {
-    const orig = s[fn].bind(s);
+    const orig = (s[fn] as (...a: unknown[]) => { id?: number } | undefined).bind(s);
     const isEntry = fn.includes("Entry");
-    s[fn] = (...a: any[]) => {
+    (s as unknown as Record<string, unknown>)[fn] = (...a: unknown[]) => {
       const id = typeof a[0] === "number" ? a[0] : null;
       // ao eliminar, o registo lê-se antes de desaparecer
       const before = label === "eliminar" && id !== null ? (isEntry ? s.getState().goalEntries : s.getState().subgoals).find((x: any) => x.id === id) : undefined;
@@ -119,10 +119,10 @@ export function monthSummary(monthId: number) {
   return { month: m, available, carryIn: m.carryIn ?? 0, allocated, remainder, status: m.status, transactions: txs.length };
 }
 
-export function closeMonth(monthId: number, d: { destination: string; targetParcelId?: number | null; note?: string }) {
+export function closeMonth(monthId: number, d: { destination?: string; targetParcelId?: number | null; note?: string }) {
   const sum = monthSummary(monthId);
   if (sum.status === "fechado") throw httpError(409, tr("srv_evo08.o_mes_ja_esta_fechado"));
-  const dest = ["transportar", "reforcar", "manter"].includes(d.destination) ? d.destination : "manter";
+  const dest = d.destination && ["transportar", "reforcar", "manter"].includes(d.destination) ? d.destination : "manter";
   const rem = sum.remainder;
   let carryToMonthId: number | null = null;
   const run = () => {

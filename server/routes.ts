@@ -63,9 +63,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (secretCode()) {
       /* Worker: compara-se o segredo em texto; não se grava hash (o scrypt não cabe no limite de CPU) */
     } else if (envManaged) {
-      if (!isHashed(stored) || !verifyCode(stored, envCode)) storage.updateSettings({ accessCode: hashCode(envCode) } as any);
+      if (!isHashed(stored) || !verifyCode(stored, envCode)) storage.updateSettings({ accessCode: hashCode(envCode) });
     } else if (stored && !isHashed(stored)) {
-      storage.updateSettings({ accessCode: hashCode(stored) } as any); // migra códigos antigos em claro
+      storage.updateSettings({ accessCode: hashCode(stored) }); // migra códigos antigos em claro
     }
   }
   const currentCode = () => storage.getAccessCode().trim();
@@ -321,7 +321,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       if (!t) return res.status(400).json({ message: tr("srv_routes.tipo_de_movimento_inexistente") });
       typeId = t.id;
       // a natureza do tipo personalizado decide o comportamento base (cálculos inalterados)
-      b.type = ({ despesa: "expense", entrada: "contribution", transferencia: "transfer", ajuste: "withdrawal" } as any)[t.nature];
+      b.type = ({ despesa: "expense", entrada: "contribution", transferencia: "transfer", ajuste: "withdrawal" } as Record<string, string>)[t.nature];
     }
     if (!TX_TYPES.has(b.type)) {
       return res.status(400).json({ message: tr("srv_routes.tipo_de_movimento_invalido") });
@@ -393,7 +393,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.get("/api/verify", h(() => evo8.verifyData()));
   app.get("/api/change-log", h(() => evo8.listChangeLog()));
   app.get("/api/months/:id/summary", h((r) => evo8.monthSummary(pid(r.params.id))));
-  app.post("/api/months/:id/close", h((r) => evo8.closeMonth(pid(r.params.id), parse(closeMonthSchema, r.body ?? {}) as any)));
+  app.post("/api/months/:id/close", h((r) => evo8.closeMonth(pid(r.params.id), parse(closeMonthSchema, r.body ?? {}))));
   app.post("/api/months/:id/reopen", h((r) => evo8.reopenMonth(pid(r.params.id), parse(reopenMonthSchema, r.body ?? {}).note ?? "")));
   app.get("/api/closures", h((r) => evo8.closureHistory(r.query.monthId ? Number(r.query.monthId) : undefined)));
   app.get("/api/recurring", h(() => evo8.listRecurring()));

@@ -17,6 +17,7 @@ import { goalCtx } from "@/components/goal-panel";
 import { fmtEur, goalBreakdown, monthKeyOf } from "@shared/calc";
 import { composeTotal, executionOfMonth, nextMonthKey, simulateGoal, suggestedContribution, ymOf } from "@shared/evo08";
 import { closingPlan } from "@shared/closing";
+import type { ClosureRow, MonthSummary, PendingRow, RecurringRow, ReserveRow, VerifyResult } from "@/lib/api-types";
 
 const num = (s: string) => { const t = s.trim().replace(",", "."); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
 const NONE = "__none__";
@@ -40,10 +41,10 @@ export function MonthClosing() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const month = sorted.find((m) => String(m.id) === sel) ?? sorted[0];
-  const summary = useQuery<any>({ queryKey: ["/api/months", month?.id ?? 0, "summary"], enabled: !!month, staleTime: 0 });
-  const history = useQuery<any[]>({ queryKey: ["/api/closures"], staleTime: 0 });
-  const pend = useQuery<any[]>({ queryKey: ["/api/recurring/pending"], staleTime: 0 });
-  const verify = useQuery<any>({ queryKey: ["/api/verify"], staleTime: 0 });
+  const summary = useQuery<MonthSummary>({ queryKey: ["/api/months", month?.id ?? 0, "summary"], enabled: !!month, staleTime: 0 });
+  const history = useQuery<ClosureRow[]>({ queryKey: ["/api/closures"], staleTime: 0 });
+  const pend = useQuery<PendingRow[]>({ queryKey: ["/api/recurring/pending"], staleTime: 0 });
+  const verify = useQuery<VerifyResult>({ queryKey: ["/api/verify"], staleTime: 0 });
   if (data && d && !month)
     return (
       <p className="py-10 text-center text-sm text-muted-foreground" data-testid="closing-empty">
@@ -64,8 +65,8 @@ export function MonthClosing() {
   // sem restante positivo não há nada a escolher; com restante, transporta-se por defeito (se for possível)
   const dest = plan?.needsDestination ? destChoice ?? plan.defaultDest : "manter";
   const pendingHere = (pend.data ?? []).filter((p) => p.monthId === month.id);
-  const blocking = (verify.data?.issues ?? []).filter((i: any) => i.severity === "erro").length;
-  const run = async (fn: () => Promise<any>, ok: string) => {
+  const blocking = (verify.data?.issues ?? []).filter((i) => i.severity === "erro").length;
+  const run = async (fn: () => Promise<unknown>, ok: string) => {
     if (busy) return;
     setBusy(true);
     try { await fn(); toast({ title: ok }); refresh(qc); } catch (e) { toast({ title: tr("closing.nao_foi_possivel_concluir"), description: errMsg(e), variant: "destructive" }); } finally { setBusy(false); }
@@ -103,7 +104,7 @@ export function MonthClosing() {
       <section className="rounded-2xl border border-card-border bg-card p-4 sm:p-5" aria-label={tr("closing.1_rendimentos")}>
         <h2 className="mb-1 text-sm font-semibold">{tr("closing.1_rendimentos")}</h2>
         {row("Rendimento disponível", computed.available)}
-        {(s?.carryIn ?? 0) > 0 && row("Transporte recebido (não é rendimento)", s.carryIn)}
+        {s && s.carryIn > 0 && row("Transporte recebido (não é rendimento)", s.carryIn)}
       </section>
       <section className="rounded-2xl border border-card-border bg-card p-4 sm:p-5" aria-label={tr("closing.2_despesas")}>
         <h2 className="mb-1 text-sm font-semibold">{tr("closing.2_despesas_e_movimentos")}</h2>
@@ -121,7 +122,7 @@ export function MonthClosing() {
         <ul className="space-y-1 text-sm" data-testid="closing-pending">
           <li>{pendingHere.length === 0 ? tr("closing.sem_recorrencias_pendentes") : tr("closing.length_recorrencia_s_por_confirmar_sep", { length: pendingHere.length })}</li>
           <li>{blocking === 0 ? tr("closing.verificacao_de_dados_sem_erros_bloquea") : tr("closing.blocking_erro_s_na_verificacao_de_dado", { blocking: blocking })}</li>
-          <li>{(s?.remainder ?? 0) > 0.004 ? tr("closing.restante_por_decidir_v1", { v1: fmtEur(s.remainder) }) : tr("closing.sem_restante_positivo")}</li>
+          <li>{s && s.remainder > 0.004 ? tr("closing.restante_por_decidir_v1", { v1: fmtEur(s.remainder) }) : tr("closing.sem_restante_positivo")}</li>
         </ul>
       </section>
       <section className="rounded-2xl border border-card-border bg-card p-4 sm:p-5" aria-label={tr("closing.5_fecho")}>
@@ -190,16 +191,16 @@ export function Recurring() {
   const qc = useQueryClient();
   const { toast } = useToast();
   const { ask, dialog } = useConfirm();
-  const recs = useQuery<any[]>({ queryKey: ["/api/recurring"], staleTime: 0 });
-  const pend = useQuery<any[]>({ queryKey: ["/api/recurring/pending"], staleTime: 0 });
-  const res = useQuery<any[]>({ queryKey: ["/api/reserves"], staleTime: 0 });
+  const recs = useQuery<RecurringRow[]>({ queryKey: ["/api/recurring"], staleTime: 0 });
+  const pend = useQuery<PendingRow[]>({ queryKey: ["/api/recurring/pending"], staleTime: 0 });
+  const res = useQuery<ReserveRow[]>({ queryKey: ["/api/reserves"], staleTime: 0 });
   const [r, setR] = useState({ name: "", value: "", category: "", day: "1", start: "", end: "" });
   const [v, setV] = useState({ name: "", target: "", due: "", reserved: "0" });
   const [busy, setBusy] = useState(false);
   if (!data) return <Skeleton className="h-64 rounded-lg" />;
   const nowYm = new Date().toISOString().slice(0, 7);
   const fail = (e: unknown) => toast({ title: tr("closing.nao_foi_possivel_concluir"), description: errMsg(e), variant: "destructive" });
-  const act = async (fn: () => Promise<any>, ok: string) => { if (busy) return; setBusy(true); try { await fn(); toast({ title: ok }); refresh(qc); } catch (e) { fail(e); } finally { setBusy(false); } };
+  const act = async (fn: () => Promise<unknown>, ok: string) => { if (busy) return; setBusy(true); try { await fn(); toast({ title: ok }); refresh(qc); } catch (e) { fail(e); } finally { setBusy(false); } };
 
   return (
     <div className="space-y-4" data-testid="recurring">

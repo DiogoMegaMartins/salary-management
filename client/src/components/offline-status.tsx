@@ -4,6 +4,7 @@ import { enableOffline, offlineInfo, syncOffline, forgetOffline, exportOffline, 
 import { getAccessCode } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { comoErro } from "@/lib/erro";
 
 export function OfflineStatus() {
   const [info, setInfo] = useState(offlineInfo);
@@ -21,7 +22,7 @@ export function OfflineStatus() {
       {info.count > 0 ? ` · ${tr("offline_status.por_sincronizar", { n: info.count })}` : ""}</span>
     {info.at && <span className="text-muted-foreground">{tr("offline_status.copia")} {new Date(info.at).toLocaleString(currentLocale())}</span>}
     {info.count > 0 && <Button variant="outline" size="sm" disabled={!info.online || info.syncing} onClick={() => void syncOffline()} data-testid="button-sync">{tr("offline_status.sincronizar_agora")}</Button>}
-    {info.conflict && <Button variant="outline" size="sm" disabled={!info.online || busy} data-testid="button-review-conflict" onClick={async () => { setReviewError(""); try { setReview(await reviewConflict()); } catch (e: any) { setReviewError(e.message); } }}>{tr("offline_status.rever_conflito")}</Button>}
+    {info.conflict && <Button variant="outline" size="sm" disabled={!info.online || busy} data-testid="button-review-conflict" onClick={async () => { setReviewError(""); try { setReview(await reviewConflict()); } catch (e) { setReviewError(comoErro(e).message); } }}>{tr("offline_status.rever_conflito")}</Button>}
     {info.error && <span className="w-full text-destructive" role="alert">{info.error}</span>}
     {reviewError && <span className="w-full text-destructive" role="alert">{reviewError}</span>}
     <Dialog open={!!review} onOpenChange={open => !open && setReview(null)}>
@@ -31,16 +32,16 @@ export function OfflineStatus() {
           {review?.operations.map((op, i) => {
             const parts = op.url.split("/");
             const monthId = op.data.monthId ?? Number(parts[3]);
-            const month = review.state.months.find((m: any) => m.id === monthId);
-            const parcel = review.state.parcels.find((p: any) => p.id === op.data.parcelId || p.id === Number(parts[5]));
-            let server: any = tr("offline_status.nova_despesa");
-            if (op.method === "PATCH") server = Object.fromEntries(Object.keys(op.data).map(k => [k, month?.[k]]));
+            const month = review.state.months.find((m) => m.id === monthId);
+            const parcel = review.state.parcels.find((p) => p.id === op.data.parcelId || p.id === Number(parts[5]));
+            let server: unknown = tr("offline_status.nova_despesa");
+            if (op.method === "PATCH") server = Object.fromEntries(Object.keys(op.data).map(k => [k, (month as Record<string, unknown> | undefined)?.[k]]));
             else if (op.url === "/api/allocations") {
-              const a = review.state.allocations.find((a: any) => a.monthId === monthId && a.parcelId === op.data.parcelId);
+              const a = review.state.allocations.find((a) => a.monthId === monthId && a.parcelId === op.data.parcelId);
               server = { mode: a?.mode, value: a?.value };
             } else if (op.url.includes("/distribution")) {
-              const a = review.state.allocations.find((a: any) => a.monthId === monthId && a.parcelId === Number(parts[5]));
-              server = (parts[8] === "assets" ? review.state.allocationAssets : review.state.allocationPlatforms).filter((x: any) => x.allocationId === a?.id && (parts[8] !== "assets" || x.platformId === Number(parts[7])));
+              const a = review.state.allocations.find((a) => a.monthId === monthId && a.parcelId === Number(parts[5]));
+              server = (parts[8] === "assets" ? review.state.allocationAssets : review.state.allocationPlatforms).filter((x) => x.allocationId === a?.id && (parts[8] !== "assets" || x.platformId === Number(parts[7])));
             }
             return <section key={i} className="space-y-2 rounded-sm border border-border p-3 text-xs">
               <h3 className="font-semibold">{month?.label} {month?.year}{parcel ? ` · ${parcel.name}` : ""}</h3>
@@ -56,7 +57,7 @@ export function OfflineStatus() {
           <Button variant="ghost" onClick={() => setReview(null)}>{tr("budget.cancelar")}</Button>
           <Button disabled={busy} data-testid="button-apply-conflict" onClick={async () => {
             if (!review) return; setBusy(true); setReviewError("");
-            try { await applyReviewedConflict(review); setReview(null); } catch (e: any) { setReviewError(e.message); }
+            try { await applyReviewedConflict(review); setReview(null); } catch (e) { setReviewError(comoErro(e).message); }
             finally { setBusy(false); }
           }}>{busy ? tr("offline_status.a_aplicar") : tr("offline_status.aplicar_valores_locais_listados")}</Button>
         </DialogFooter>
@@ -69,7 +70,7 @@ export function OfflineSettings() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => { const update = () => setInfo(offlineInfo()); window.addEventListener("sm:offline", update); return () => window.removeEventListener("sm:offline", update); }, []);
-  const run = async (fn: () => Promise<void>) => { setBusy(true); setMessage(""); try { await fn(); } catch (e: any) { setMessage(e.message); } finally { setBusy(false); } };
+  const run = async (fn: () => Promise<void>) => { setBusy(true); setMessage(""); try { await fn(); } catch (e) { setMessage(comoErro(e).message); } finally { setBusy(false); } };
   return <section className="space-y-3 rounded-2xl border border-card-border bg-card p-4 sm:p-5" data-testid="offline-settings">
     <h2 className="text-base font-semibold">{tr("offline_status.aplicacao_no_telemovel_e_offline")}</h2>
     <p className="text-sm text-muted-foreground">{tr("offline_status.ativa_neste_dispositivo_para_consultar")}</p>
