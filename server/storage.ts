@@ -410,6 +410,10 @@ export const storage = {
     return storage.getAssets(monthId, parcelId, platformId);
   },
 
+  /** O mês e a parcela existem? (evita criar alocações órfãs). */
+  allocationTargetExists(monthId: number, parcelId: number): boolean {
+    return !!db.select({ id: months.id }).from(months).where(eq(months.id, monthId)).get() && !!db.select({ id: parcels.id }).from(parcels).where(eq(parcels.id, parcelId)).get();
+  },
   setAllocation(monthId: number, parcelId: number, mode: string, value: number, included?: number): Allocation {
     if (mode === "fixo") value = round2(value); // valores fixos em cêntimos; percentagens ficam como estão
     // não permitir reduzir o total abaixo do que já está distribuído por valor

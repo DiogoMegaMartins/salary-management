@@ -2102,4 +2102,6 @@ export const pt = {
   "srv_account_routes.a_palavra_passe_do_dono_muda_se_em": "A palavra-passe do dono muda-se em Conta de acesso.",
   "srv_index.o_servidor_falhou_ao_responder": "O servidor falhou ao responder.",
   "srv_routes.so_o_dono_da_conta_pode_usar_a_ia": "Só o dono da conta pode ligar e usar o assistente com IA.",
+  "srv_routes.a_percentagem_nao_pode_passar_de_100": "A percentagem não pode passar de 100.",
+  "srv_routes.mes_ou_parcela_nao_encontrados": "Mês ou parcela não encontrados.",
 } as const;

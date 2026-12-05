@@ -2104,4 +2104,6 @@ export const en: Record<keyof typeof pt, string> = {
   "srv_account_routes.a_palavra_passe_do_dono_muda_se_em": "The owner's password is changed under Account access.",
   "srv_index.o_servidor_falhou_ao_responder": "The server failed to respond.",
   "srv_routes.so_o_dono_da_conta_pode_usar_a_ia": "Only the account owner can turn on and use the AI assistant.",
+  "srv_routes.a_percentagem_nao_pode_passar_de_100": "The percentage cannot go above 100.",
+  "srv_routes.mes_ou_parcela_nao_encontrados": "Month or parcel not found.",
 };
