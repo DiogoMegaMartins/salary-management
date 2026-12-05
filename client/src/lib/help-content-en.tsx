@@ -625,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.60.0</H3>
+        <UL>
+          <li>The daily copy in Cloudflare now also keeps the list of accounts (without passwords), and offline sync no longer piles up old records.</li>
+        </UL>
         <H3>1.59.0</H3>
         <UL>
           <li>The CSV export neutralises text that Excel would read as a formula (for example a note starting with «=»), and the split refuses percentages above 100.</li>

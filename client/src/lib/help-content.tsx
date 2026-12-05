@@ -713,6 +713,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.60.0</H3>
+        <UL>
+          <li>A cópia diária no Cloudflare passa a guardar também a lista das contas (sem palavras-passe), e a sincronização offline deixou de acumular registos antigos.</li>
+        </UL>
         <H3>1.59.0</H3>
         <UL>
           <li>A exportação para CSV neutraliza texto que o Excel leria como fórmula (por exemplo uma nota que comece por «=»), e a divisão recusa percentagens acima de 100.</li>

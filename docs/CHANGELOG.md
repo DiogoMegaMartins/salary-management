@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.60.0 | 2026-12-05
+
+Auditoria: cópias e sincronização mais robustas.
+
+- **Cópia diária no R2:** além do backup de cada pessoa, guarda-se `backups/contas.json` com a lista das contas (email, papel e estado; sem palavras-passe nem sessões). Se o objeto principal se perdesse, esta lista diz que contas recriar.
+- **Sincronização offline:** os recibos de sincronização passam a ficar limitados aos 2000 mais recentes (antes cresciam sem limite).
+
 ## 1.59.0 | 2026-12-05
 
 Auditoria: exportar para CSV em segurança, e alocações mais bem validadas.

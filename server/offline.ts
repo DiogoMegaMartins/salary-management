@@ -54,6 +54,8 @@ export function registerOffline(app: Express) {
           }
         }
         sqlite.prepare("INSERT INTO offline_receipts (id,payload_hash) VALUES (?,?)").run(id, hash);
+        // os recibos só servem para não repetir uma sincronização que acabou de chegar: guardam-se os últimos 2000
+        sqlite.prepare("DELETE FROM offline_receipts WHERE rowid <= (SELECT MAX(rowid) FROM offline_receipts) - 2000").run();
         return { replay: false };
       })();
       const state = storage.getState();
