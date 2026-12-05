@@ -2,6 +2,31 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.59.0 | 2026-12-05
+
+Auditoria: exportar para CSV em segurança, e alocações mais bem validadas.
+
+- **CSV dos movimentos:** texto que o Excel leria como fórmula (começa por `=`, `+`, `-` ou `@`), por exemplo `=HYPERLINK(...)` numa nota, passa a sair como texto (com uma plica à frente). Os números e o texto normal ficam iguais. O Excel (`.xlsx`) já guardava o texto como texto.
+- **Alocações:** o servidor recusa percentagens acima de 100 e valores absurdos, e responde 404 a meses ou parcelas que não existem (antes criava uma linha órfã).
+- Testes novos.
+
+## 1.58.0 | 2026-12-05
+
+Auditoria: a IA só para o dono, e o bloqueio por email deixa de trancar o dono.
+
+- **IA (assistente com frases):** usa a chave do servidor, que é do dono. Só o dono a pode ligar, escolher o modelo e usar; para as outras pessoas fica desligada (`403`). Evita que cada pessoa gaste a chave.
+- **Entrar:** as falhas por email passam a contar também por endereço (8 falhas do mesmo endereço bloqueiam esse endereço) e o limite por email, vindo de todos os sítios, sobe para 40. Assim, quem falha de outro endereço já não consegue trancar o dono.
+- Teste novo: a IA só para o dono. A mensagem do dono («A palavra-passe do dono muda-se em Conta de acesso») passa a seguir o idioma.
+
+## 1.57.0 | 2026-12-05
+
+Auditoria: a tradução para inglês fica completa nas parcelas e submetas.
+
+- **Parcelas e metas** (separadores Meta, Submetas, Histórico e Definições), **Submeta** e **Registar movimento**: todos os textos, avisos e mensagens aparecem no idioma escolhido (eram ~70 textos soltos em português).
+- Também traduzidos: avisos de Avaliações, Fecho, Modelos, Pessoas e Sem ligação (a contagem passa a respeitar o singular e o plural), o aviso de erro geral e «Fechar janela»/«Fechar painel» para leitores de ecrã.
+- Servidor: duas mensagens que estavam fixas em português passam a seguir o idioma.
+- Teste de interface novo (página de uma parcela em inglês).
+
 ## 1.56.0 | 2026-12-04
 
 Ajuda: o artigo «Privacidade e segurança» fala das contas.

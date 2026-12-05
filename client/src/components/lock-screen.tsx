@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { tr } from "@/i18n/core";
 import { Lock, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/layout";
@@ -172,7 +173,7 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-2.5">
             <Logo className="h-7 w-7 text-primary" />
-            <div className="text-sm font-semibold leading-tight">Personal Salary Management</div>
+            <div className="text-sm font-semibold leading-tight">{tr("lock_screen.personal_salary_management")}</div>
           </div>
           <div className="rounded-lg border border-border bg-card p-6" role="status" data-testid={negado ? "access-denied" : "access-ended"}>
             <div className="mb-5 flex items-start gap-3">

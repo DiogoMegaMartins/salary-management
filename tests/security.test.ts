@@ -35,6 +35,18 @@ test("mutações exigem o cabeçalho de cliente (anti-CSRF) e não aceitam formu
   assert.equal((await call("PATCH", "/api/settings", { backupReminderDays: 10 })).status, 200);
 });
 
+test("alocações: recusa percentagens acima de 100, valores absurdos e meses ou parcelas que não existem", async () => {
+  const criado = await call("POST", "/api/months", { year: 2097, month: 3, label: "Março 2097", base: 1000 });
+  const monthId = criado.json.id as number;
+  const parcelId = (await call("GET", "/api/state")).json.parcels?.[0]?.id ?? (await call("POST", "/api/parcels", { name: "P alocação", kind: "gastos", color: "#2f9e8f", sortOrder: 1, defaultMode: "fixo", defaultValue: 0 })).json.id;
+  assert.ok(monthId && parcelId, JSON.stringify([criado.status, criado.json]));
+  assert.equal((await call("PUT", "/api/allocations", { monthId, parcelId, mode: "percentagem", value: 500 })).status, 400);
+  assert.equal((await call("PUT", "/api/allocations", { monthId, parcelId, mode: "fixo", value: 1e15 })).status, 400);
+  assert.equal((await call("PUT", "/api/allocations", { monthId, parcelId: 999999, mode: "fixo", value: 1 })).status, 404);
+  assert.equal((await call("PUT", "/api/allocations", { monthId: 999999, parcelId, mode: "fixo", value: 1 })).status, 404);
+  assert.equal((await call("PUT", "/api/allocations", { monthId, parcelId, mode: "percentagem", value: 20 })).status, 200);
+});
+
 test("definições: valida tipos, recusa campos desconhecidos e layouts inválidos", async () => {
   for (const bad of [{ id: 9 }, { defaultTaxaSs: null }, { defaultTaxaSs: "x" }, { pageLayouts: "null" }, { pageLayouts: "[1]" }, { features: "null" }, { features: "[1]" }, { features: '{"nada":false}' }, { features: '{"parcelas":"não"}' }, { features: 5 }, { backupReminderDays: 0 }, { accessCode: "abc" }, { emergencyParcelIds: "1;drop" }])
     assert.equal((await call("PATCH", "/api/settings", bad)).status, 400, JSON.stringify(bad));

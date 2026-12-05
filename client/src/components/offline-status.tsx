@@ -18,8 +18,8 @@ export function OfflineStatus() {
   if (!info.enabled && info.online) return null;
   return <div className="flex flex-wrap items-center gap-2 text-xs" role="status" data-testid="offline-status">
     <span>{!info.online ? tr("offline_status.sem_internet") : info.syncing ? tr("offline_status.a_sincronizar") : info.count ? tr("offline_status.guardado_neste_dispositivo") : tr("offline_status.sincronizado")}
-      {info.count > 0 ? ` · ${info.count} alterações por sincronizar` : ""}</span>
-    {info.at && <span className="text-muted-foreground">Cópia: {new Date(info.at).toLocaleString(currentLocale())}</span>}
+      {info.count > 0 ? ` · ${tr("offline_status.por_sincronizar", { n: info.count })}` : ""}</span>
+    {info.at && <span className="text-muted-foreground">{tr("offline_status.copia")} {new Date(info.at).toLocaleString(currentLocale())}</span>}
     {info.count > 0 && <Button variant="outline" size="sm" disabled={!info.online || info.syncing} onClick={() => void syncOffline()} data-testid="button-sync">{tr("offline_status.sincronizar_agora")}</Button>}
     {info.conflict && <Button variant="outline" size="sm" disabled={!info.online || busy} data-testid="button-review-conflict" onClick={async () => { setReviewError(""); try { setReview(await reviewConflict()); } catch (e: any) { setReviewError(e.message); } }}>{tr("offline_status.rever_conflito")}</Button>}
     {info.error && <span className="w-full text-destructive" role="alert">{info.error}</span>}
@@ -33,7 +33,7 @@ export function OfflineStatus() {
             const monthId = op.data.monthId ?? Number(parts[3]);
             const month = review.state.months.find((m: any) => m.id === monthId);
             const parcel = review.state.parcels.find((p: any) => p.id === op.data.parcelId || p.id === Number(parts[5]));
-            let server: any = "Nova despesa (será adicionada uma vez)";
+            let server: any = tr("offline_status.nova_despesa");
             if (op.method === "PATCH") server = Object.fromEntries(Object.keys(op.data).map(k => [k, month?.[k]]));
             else if (op.url === "/api/allocations") {
               const a = review.state.allocations.find((a: any) => a.monthId === monthId && a.parcelId === op.data.parcelId);

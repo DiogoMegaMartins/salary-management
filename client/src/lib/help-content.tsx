@@ -713,6 +713,18 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.59.0</H3>
+        <UL>
+          <li>A exportação para CSV neutraliza texto que o Excel leria como fórmula (por exemplo uma nota que comece por «=»), e a divisão recusa percentagens acima de 100.</li>
+        </UL>
+        <H3>1.58.0</H3>
+        <UL>
+          <li>O assistente com IA (frases livres) é só do dono da conta, porque usa a chave do servidor. As outras pessoas continuam a usar o assistente normal, por passos.</li>
+        </UL>
+        <H3>1.57.0</H3>
+        <UL>
+          <li>As parcelas e as submetas (Meta, Submetas, Histórico, Definições e o registo de movimentos) aparecem agora também em inglês.</li>
+        </UL>
         <H3>1.56.0</H3>
         <UL>
           <li>O artigo «Privacidade e segurança» foi atualizado: explica a entrada com conta (email e palavra-passe), a recuperação com o código de emergência, as pessoas com dados separados e o que fica nos backups.</li>

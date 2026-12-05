@@ -1,3 +1,4 @@
+import { tr } from "@/i18n/core";
 import { accessSessionEnded, announceAccessEnded, isAccessSession } from "@/lib/access-session";
 import { MutationCache, QueryClient, QueryFunction } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
@@ -150,7 +151,7 @@ export const queryClient = new QueryClient({
   mutationCache: new MutationCache({
     onError: (error, _vars, _ctx, mutation) => {
       if (mutation.options.onError) return;
-      toast({ title: "Não foi possível concluir", description: errorText(error), variant: "destructive" });
+      toast({ title: tr("query_client.nao_foi_possivel_concluir"), description: errorText(error), variant: "destructive" });
     },
   }),
   defaultOptions: {

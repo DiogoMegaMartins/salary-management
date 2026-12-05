@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { tr } from "@/i18n/core";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,41 +61,41 @@ export function SubgoalDialog({
     const body = { name: f.name.trim(), platformId: f.platformId ? Number(f.platformId) : null, currency: f.currency, target, deadline: f.deadline || null };
     const done = () => {
       if (other && rate != null)
-        save.createFxRate.mutate({ fromCurrency: f.currency, toCurrency: refCurrency, rate, date: localToday() }, { onError: fail("A submeta ficou guardada, mas a taxa não") });
+        save.createFxRate.mutate({ fromCurrency: f.currency, toCurrency: refCurrency, rate, date: localToday() }, { onError: fail(tr("subgoal_dialog.guardada_sem_taxa")) });
       onOpenChange(false);
-      toast({ title: editing ? "Submeta atualizada" : "Submeta criada" });
+      toast({ title: editing ? tr("subgoal_dialog.submeta_atualizada") : tr("subgoal_dialog.submeta_criada") });
     };
-    if (editing) save.updateSubgoal.mutate({ id: editing.id, patch: body }, { onSuccess: done, onError: fail("Não foi possível guardar") });
-    else save.createSubgoal.mutate({ parcelId, ...body }, { onSuccess: done, onError: fail("Não foi possível criar") });
+    if (editing) save.updateSubgoal.mutate({ id: editing.id, patch: body }, { onSuccess: done, onError: fail(tr("subgoal_dialog.nao_foi_possivel_guardar")) });
+    else save.createSubgoal.mutate({ parcelId, ...body }, { onSuccess: done, onError: fail(tr("subgoal_dialog.nao_foi_possivel_criar")) });
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md" data-testid="dialog-subgoal">
         <DialogHeader>
-          <DialogTitle>{editing ? "Editar submeta" : "Nova submeta"}</DialogTitle>
-          <DialogDescription>Uma parte da parcela com saldo próprio: um objetivo (ex.: Casa) ou o que está numa plataforma (ex.: XTB).</DialogDescription>
+          <DialogTitle>{editing ? tr("subgoal_dialog.editar_submeta") : tr("parcel_detail.nova_submeta")}</DialogTitle>
+          <DialogDescription>{tr("subgoal_dialog.uma_parte_da_parcela_com_saldo_proprio")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="subgoal-name" className="text-xs text-muted-foreground">Nome</Label>
-            <Input id="subgoal-name" value={f.name} maxLength={80} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Ex.: Ações EUA ou Casa" className="h-9 text-sm" data-testid="input-subgoal-name" />
+            <Label htmlFor="subgoal-name" className="text-xs text-muted-foreground">{tr("parcel_detail.nome")}</Label>
+            <Input id="subgoal-name" value={f.name} maxLength={80} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder={tr("subgoal_dialog.ex_acoes_eua_ou_casa")} className="h-9 text-sm" data-testid="input-subgoal-name" />
           </div>
           <div className="grid grid-cols-[1fr_6.5rem] gap-3">
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">Plataforma</Label>
+              <Label className="text-xs text-muted-foreground">{tr("subgoal_dialog.plataforma")}</Label>
               <Select value={f.platformId || "none"} onValueChange={(v) => setF({ ...f, platformId: v === "none" ? "" : v })}>
-                <SelectTrigger aria-label="Plataforma" className="h-9 text-sm" data-testid="select-subgoal-platform"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={tr("subgoal_dialog.plataforma")} className="h-9 text-sm" data-testid="select-subgoal-platform"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Nenhuma (é um objetivo)</SelectItem>
+                  <SelectItem value="none">{tr("subgoal_dialog.nenhuma_e_um_objetivo")}</SelectItem>
                   {state.platforms.filter((p) => !p.archived || String(p.id) === f.platformId).map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">Moeda</Label>
+              <Label className="text-xs text-muted-foreground">{tr("subgoal_dialog.moeda")}</Label>
               <Select value={f.currency} onValueChange={(v) => setF({ ...f, currency: v })}>
-                <SelectTrigger aria-label="Moeda" className="h-9 text-sm" data-testid="select-subgoal-currency"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={tr("subgoal_dialog.moeda")} className="h-9 text-sm" data-testid="select-subgoal-currency"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Array.from(new Set([refCurrency, f.currency, ...CURRENCIES])).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                 </SelectContent>
@@ -104,26 +105,26 @@ export function SubgoalDialog({
           {other && (
             <div className="space-y-1.5 rounded-md bg-muted/40 p-2.5">
               <Label htmlFor="subgoal-rate" className="text-xs text-muted-foreground">
-                Taxa de hoje: 1 {f.currency} = ? {refCurrency}{hasRate ? " (opcional: já existe uma taxa)" : ""}
+                {tr("subgoal_dialog.taxa_de_hoje", { cur: f.currency, ref: refCurrency })}{hasRate ? tr("subgoal_dialog.opcional_ja_existe_uma_taxa") : ""}
               </Label>
-              <Input id="subgoal-rate" inputMode="decimal" value={f.rate} onChange={(e) => isValidDecimalDraft(e.target.value) && setF({ ...f, rate: e.target.value })} placeholder="Ex.: 0,92" className="tnum h-9 text-sm" data-testid="input-subgoal-rate" />
-              {!hasRate && f.rate.trim() === "" && <p className="text-xs text-warning">Sem taxa, esta submeta não entra no total da parcela.</p>}
+              <Input id="subgoal-rate" inputMode="decimal" value={f.rate} onChange={(e) => isValidDecimalDraft(e.target.value) && setF({ ...f, rate: e.target.value })} placeholder={tr("subgoal_dialog.ex_0_92")} className="tnum h-9 text-sm" data-testid="input-subgoal-rate" />
+              {!hasRate && f.rate.trim() === "" && <p className="text-xs text-warning">{tr("subgoal_dialog.sem_taxa_esta_submeta_nao_entra_no_tot")}</p>}
             </div>
           )}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="subgoal-target" className="text-xs text-muted-foreground">Objetivo ({f.currency})</Label>
-              <Input id="subgoal-target" inputMode="decimal" value={f.target} onChange={(e) => isValidDecimalDraft(e.target.value) && setF({ ...f, target: e.target.value })} placeholder="Opcional" className="tnum h-9 text-sm" data-testid="input-subgoal-target" />
+              <Input id="subgoal-target" inputMode="decimal" value={f.target} onChange={(e) => isValidDecimalDraft(e.target.value) && setF({ ...f, target: e.target.value })} placeholder={tr("subgoal_dialog.opcional")} className="tnum h-9 text-sm" data-testid="input-subgoal-target" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">Prazo</Label>
-              <MonthInput clearable aria-label="Prazo" value={f.deadline} onChange={(v) => setF({ ...f, deadline: v })} className="h-9 text-sm" />
+              <Label className="text-xs text-muted-foreground">{tr("subgoal_dialog.prazo")}</Label>
+              <MonthInput clearable aria-label={tr("subgoal_dialog.prazo")} value={f.deadline} onChange={(v) => setF({ ...f, deadline: v })} className="h-9 text-sm" />
             </div>
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button disabled={!valid} onClick={submit} data-testid="button-save-subgoal">Guardar</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{tr("parcel_detail.cancelar")}</Button>
+          <Button disabled={!valid} onClick={submit} data-testid="button-save-subgoal">{tr("parcel_detail.guardar")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

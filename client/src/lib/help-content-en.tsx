@@ -625,6 +625,18 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.59.0</H3>
+        <UL>
+          <li>The CSV export neutralises text that Excel would read as a formula (for example a note starting with «=»), and the split refuses percentages above 100.</li>
+        </UL>
+        <H3>1.58.0</H3>
+        <UL>
+          <li>The AI assistant (free sentences) is for the account owner only, because it uses the server's key. Other people keep using the regular step-by-step assistant.</li>
+        </UL>
+        <H3>1.57.0</H3>
+        <UL>
+          <li>Parcels and sub-goals (Goal, Sub-goals, History, Settings and recording transactions) now also appear in English.</li>
+        </UL>
         <H3>1.56.0</H3>
         <UL>
           <li>The «Privacy and security» article was updated: it explains signing in with an account (email and password), recovery with the emergency code, people with separate data and what is in the backups.</li>

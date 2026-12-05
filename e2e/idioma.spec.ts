@@ -158,3 +158,23 @@ test("idioma: o assistente pergunta e confirma em inglês", async ({ page, reque
     await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
   }
 });
+
+test("idioma: a página de uma parcela (meta, submetas, histórico, definições) aparece em inglês", async ({ page, request }, info) => {
+  const r = await request.post("/api/parcels", { headers: cabecalhosApi(), data: { name: `Idioma ${info.project.name}`, kind: "investimento", color: "#2f9e8f", sortOrder: 98, defaultMode: "fixo", defaultValue: 0 } });
+  expect(r.ok()).toBe(true);
+  const id = (await r.json()).id as number;
+  try {
+    await entrar(page);
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "en" } });
+    await page.goto("/#/parcelas");
+    await page.reload();
+    await clicar(page.getByTestId(`card-parcel-${id}`));
+    const painel = page.getByTestId(`parcel-detail-${id}`);
+    await expect(painel.getByTestId("tab-parcel-meta")).toHaveText("Goal");
+    await expect(painel.getByTestId("tab-parcel-historico")).toHaveText("History");
+    await expect(painel.getByTestId("tab-parcel-definicoes")).toHaveText("Settings");
+  } finally {
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
+    await request.delete(`/api/parcels/${id}`, { headers: cabecalhosApi() });
+  }
+});

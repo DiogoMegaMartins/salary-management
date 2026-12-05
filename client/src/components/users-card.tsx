@@ -56,7 +56,7 @@ export function UsersCard() {
     e.preventDefault();
     if (!email.trim()) return setError(tr("users_card.indica_o_email_da_pessoa"));
     if (password.length < 12) return setError(tr("users_card.a_palavra_passe_inicial_precisa_de_pel"));
-    if (await run(() => apiRequest("POST", "/api/users", { email, password }), "Pessoa criada. Dá-lhe o email e a palavra-passe inicial.")) {
+    if (await run(() => apiRequest("POST", "/api/users", { email, password }), tr("users_card.pessoa_criada"))) {
       setEmail("");
       setPassword("");
     }
@@ -95,7 +95,7 @@ export function UsersCard() {
                 {resetFor === u.id && (
                   <form className="flex flex-wrap items-end gap-2" onSubmit={async (e) => {
                     e.preventDefault();
-                    if (await run(() => apiRequest("POST", `/api/users/${u.id}/password`, { password: resetPw }), "Palavra-passe definida. As sessões dessa pessoa foram fechadas.")) setResetFor(null);
+                    if (await run(() => apiRequest("POST", `/api/users/${u.id}/password`, { password: resetPw }), tr("users_card.palavra_passe_definida"))) setResetFor(null);
                   }}>
                     <div className="min-w-[14rem] flex-1 space-y-1.5">
                       <Label htmlFor={`pw-${u.id}`}>{tr("account_card.palavra_passe_nova_12_ou_mais_caracter")}</Label>

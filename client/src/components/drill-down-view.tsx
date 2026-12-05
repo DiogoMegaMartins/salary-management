@@ -1,3 +1,4 @@
+import { csvTexto } from "@shared/csv-safe";
 import { useMemo, useState } from "react";
 import { storedText } from "@shared/i18n/stored";
 import { tr } from "@/i18n/core";
@@ -77,11 +78,11 @@ export function DrillDownView({
       t.date,
       monthLabel(t.monthId),
       TRANSACTION_TYPES.find((x) => x.value === t.type)?.label ?? t.type,
-      storedText(t.category),
-      parcelName(t.parcelId) ?? "",
-      parcelName(t.targetParcelId) ?? "",
+      csvTexto(storedText(t.category)),
+      csvTexto(parcelName(t.parcelId) ?? ""),
+      csvTexto(parcelName(t.targetParcelId) ?? ""),
       t.value.toFixed(2).replace(".", ","),
-      storedText(t.note),
+      csvTexto(storedText(t.note)),
     ]);
     const csv = [header, ...rows]
       .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";"))

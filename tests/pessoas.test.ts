@@ -136,4 +136,17 @@ test("o cabeçalho x-sm-conta não vale nada no servidor Node (só o Worker o po
   } finally { delete process.env.SM_WORKER; }
 });
 
+test("a IA usa a chave do servidor: só o dono a liga e a usa", async () => {
+  assert.equal((await chamar("/api/users", { email: "bia@example.com", password: OK }, dono)).status, 200);
+  const ana = await entrar("bia@example.com");
+  const bloqueado = await chamar("/api/settings", { aiEnabled: 1 }, ana, "PATCH");
+  assert.equal(bloqueado.status, 403, "uma pessoa não liga a IA");
+  assert.equal((await chamar("/api/settings", { aiModel: "sonnet" }, ana, "PATCH")).status, 403, "nem escolhe o modelo");
+  assert.equal((await chamar("/api/settings", { language: "en" }, ana, "PATCH")).status, 200, "as outras definições continuam livres");
+  assert.equal((await (await chamar("/api/assistant/ai-status", undefined, ana)).json()).enabled, false);
+  assert.equal((await chamar("/api/assistant/parse", { sentence: "gastei 5" }, ana)).status, 403);
+  assert.equal((await chamar("/api/settings", { aiEnabled: 1 }, dono, "PATCH")).status, 200, "o dono pode");
+  await chamar("/api/settings", { aiEnabled: 0 }, dono, "PATCH");
+});
+
 test("fim", () => { server.close(); });
