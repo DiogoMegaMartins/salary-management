@@ -11,13 +11,15 @@
 - `TRUST_PROXY=1` só deve ser definido quando há um proxy à frente (o IP real vem em `X-Forwarded-For`). Por omissão está desligado: sem proxy, um visitante podia forjar o cabeçalho e fugir ao limite de tentativas por IP. No Worker da Cloudflare o IP vem de `cf-connecting-ip` e isto não se aplica.
 - No Worker, um segredo `ACCESS_CODE` com menos de 8 caracteres faz a API responder 503 até ser corrigido (antes deixava a app aberta).
 - **Login por conta (Cloudflare Access):** se `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` e `CF_ACCESS_EMAILS` estiverem definidos, a API valida o token assinado do Cloudflare (assinatura, emissor, destino, validade e email permitido). Um token inválido dá 401 e não cai para o código. Meio configurado dá 503. Com `CF_ACCESS_REQUIRED=1`, sem token válido não se entra, nem com o código. Ver [CLOUDFLARE.md](CLOUDFLARE.md#login-por-conta-cloudflare-access).
-- **Contas (email e palavra-passe):** havendo contas, a API só aceita uma sessão válida (cookie `sm_session`, HttpOnly, SameSite=Strict, 24 horas); o código de acesso deixa de entrar. Palavra-passe guardada só como PBKDF2-SHA256 (100 000 voltas, sal próprio); sessões guardadas só como impressão digital. Limites por IP, globais e por email. A conta só se cria já dentro e depois de existir o segredo `ACCOUNT_RESET_CODE`, que repõe a palavra-passe em emergência. Ver [PLANO-LOGIN.md](PLANO-LOGIN.md).
+- **Contas (email e palavra-passe):** havendo contas, a API só aceita uma sessão válida (cookie `sm_session`, HttpOnly, SameSite=Strict, 24 horas); o código de acesso deixa de entrar. Palavra-passe guardada só como PBKDF2-SHA256 (100 000 voltas, sal próprio); sessões guardadas só como impressão digital. Limites por IP, globais e por email: 8 falhas do mesmo email vindas do mesmo endereço bloqueiam esse endereço, e 40 falhas por email, de qualquer sítio, bloqueiam o email (assim quem falha de outro sítio não tranca o dono depressa). A conta só se cria já dentro e depois de existir o segredo `ACCOUNT_RESET_CODE`, que repõe a palavra-passe em emergência. Ver [PLANO-LOGIN.md](PLANO-LOGIN.md).
 - **Dados por pessoa:** cada conta tem a sua base de dados (no Worker, um Durable Object `u<id>`; no Node, `users/u<id>/data.db`). Não há filtro por dono nas consultas: a base de uma pessoa simplesmente não tem os dados das outras. O Worker põe o cabeçalho interno `x-sm-conta` depois de validar a sessão, apaga-o sempre que vem de fora e o servidor Node ignora-o. Só o dono gere as pessoas (403 às outras).
 - Sem código de acesso, a API fica aberta (comportamento documentado). Em produção, o arranque regista um aviso. Define sempre `ACCESS_CODE` em instâncias publicadas.
 - O servidor de desenvolvimento (`npm run dev`) não serve `*.db`, `backups/` nem `pre-import-backup-*.json`. Não o exponhas à rede.
 - Atrás de proxy (produção) usa-se `trust proxy` (`TRUST_PROXY`, por omissão 1 em produção) para o limite ser por IP real.
 - Pedidos que alteram dados exigem o cabeçalho `x-sm-client: 1` (anti-CSRF); formulários de outros sites são recusados (403).
 - Códigos antigos em texto simples são convertidos em hash no primeiro arranque.
+
+- **IA (assistente com frases):** usa a chave `ANTHROPIC_API_KEY` do servidor, que é do dono. Só o dono liga a IA, escolhe o modelo e a usa (`403` às outras pessoas, que veem o estado «desligado»). O limite é de 50 pedidos por dia.
 
 ## Medidas
 - Meses, parcelas, categorias e definições validados no servidor (tipos, limites, campos desconhecidos recusados).
@@ -33,6 +35,9 @@
 - A cópia offline é cifrada com uma chave derivada do código de acesso.
 
 ## Sessão de acesso
-A sessão fica em sessionStorage do separador, expira após 30 minutos sem atividade, ao fechar o separador ou com 401.
+- **Com contas (o normal):** cookie `sm_session` (HttpOnly, SameSite=Strict), válido 24 horas, que se fecha ao sair; mudar a palavra-passe fecha as outras sessões.
+- **Só com o código de acesso (antes de haver contas):** a sessão fica em sessionStorage do separador, expira após 30 minutos sem atividade, ao fechar o separador ou com 401.
+
+A biblioteca `ws` (usada só pelo `wrangler` e pelo `miniflare`, em desenvolvimento) está fixada à 8.23.0 em `overrides` do `package.json`, por causa de um alerta de esgotamento de memória; pode sair quando o `miniflare` publicar uma versão que já a use.
 
 Ver também [NOTA-DEPENDABOT.md](NOTA-DEPENDABOT.md): o que o Dependabot cobre, o que fica de fora e o que pode ser alterado.
