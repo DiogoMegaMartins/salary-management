@@ -290,9 +290,6 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const v = Number(value);
     if (!Number.isFinite(v) || v < 0) return res.status(400).json({ message: tr("srv_routes.valor_invalido") });
     if (mode !== "fixo" && mode !== "percentagem") return res.status(400).json({ message: tr("srv_routes.modo_invalido") });
-    if (mode === "percentagem" && v > 100) return res.status(400).json({ message: tr("srv_routes.a_percentagem_nao_pode_passar_de_100") });
-    if (v > 1e12) return res.status(400).json({ message: tr("srv_routes.valor_invalido") });
-    if (!storage.allocationTargetExists(pid(monthId), pid(parcelId))) return res.status(404).json({ message: tr("srv_routes.mes_ou_parcela_nao_encontrados") });
     res.json(storage.setAllocation(pid(monthId), pid(parcelId), String(mode), v, included === undefined ? undefined : included ? 1 : 0));
   });
 
