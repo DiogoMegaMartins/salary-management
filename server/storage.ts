@@ -24,6 +24,8 @@ import type {
 import { eq, and } from "drizzle-orm";
 import seedData from "./seed.json";
 import { availableOf, allocationAmount, distribute, distributeAssets, type DistLine } from "@shared/calc";
+
+type AllocInput = Parameters<typeof allocationAmount>[0];
 import { round2 } from "@shared/evo08";
 import { db, sqlite, httpError, dataDir, initDatabase, initHooks } from "./db";
 import { secretCode } from "./access";
@@ -69,7 +71,7 @@ export function migratePlatformsFromText() {
 }
 
 export type FullState = {
-  monthClosures?: any[]; recurringExpenses?: any[]; recurrenceSkips?: any[]; reserves?: any[]; importBatches?: any[]; changeLog?: any[];
+  monthClosures?: (typeof monthClosures.$inferInsert)[]; recurringExpenses?: (typeof recurringExpenses.$inferInsert)[]; recurrenceSkips?: (typeof recurrenceSkips.$inferInsert)[]; reserves?: (typeof reserves.$inferInsert)[]; importBatches?: (typeof importBatches.$inferInsert)[]; changeLog?: (typeof changeLog.$inferInsert)[];
   subgoals: Subgoal[];
   goalEntries: GoalEntry[];
   contributionLinks: ContributionLink[];
@@ -101,7 +103,8 @@ function seedIfEmpty(vazia = false) {
   if (db.select().from(months).all().length > 0) return;
   if (db.select().from(parcels).all().length > 0) return;
 
-  const seed = seedData as any;
+  type SeedData = { parcels: (typeof parcels.$inferInsert)[]; months: (typeof months.$inferInsert & { allocations: { parcelIndex: number; mode: string; value: number }[] })[] };
+  const seed = seedData as unknown as SeedData;
 
   const parcelIds: number[] = [];
   for (const p of seed.parcels) {
@@ -179,7 +182,7 @@ export const storage = {
   },
 
   createParcel(data: Partial<Parcel>): Parcel {
-    return db.insert(parcels).values(data as any).returning().get();
+    return db.insert(parcels).values(data as typeof parcels.$inferInsert).returning().get();
   },
   updateParcel(id: number, patch: Partial<Parcel>): Parcel {
     return db.update(parcels).set(patch).where(eq(parcels.id, id)).returning().get();
@@ -219,7 +222,7 @@ export const storage = {
   },
 
   createMonth(data: Partial<Month>): Month {
-    const row = db.insert(months).values(data as any).returning().get();
+    const row = db.insert(months).values(data as typeof months.$inferInsert).returning().get();
     for (const p of db.select().from(parcels).all()) {
       if (p.archived) continue;
       db.insert(allocations)
@@ -299,7 +302,7 @@ export const storage = {
     data = this.normalizeTransaction(data);
     return db
       .insert(transactions)
-      .values({ ...data, createdAt: new Date().toISOString() } as any)
+      .values({ ...data, createdAt: new Date().toISOString() } as typeof transactions.$inferInsert)
       .returning()
       .get();
   },
@@ -331,7 +334,7 @@ export const storage = {
     return db.select().from(categories).all();
   },
   createCategory(data: Partial<Category>): Category {
-    return db.insert(categories).values(data as any).returning().get();
+    return db.insert(categories).values(data as typeof categories.$inferInsert).returning().get();
   },
   updateCategory(id: number, patch: Partial<Category>): Category {
     return db.update(categories).set(patch).where(eq(categories.id, id)).returning().get();
@@ -396,7 +399,7 @@ export const storage = {
     const total = storage.allocationTotal(monthId, parcelId);
     if (!a || total == null) throw httpError(404, tr("srv_storage.guarda_o_mes_e_a_divisao_antes"));
     const dist = storage.getDistribution(monthId, parcelId);
-    const r0 = distribute(total, dist.map((l) => ({ platformId: l.platformId, mode: l.mode as any, value: l.value })));
+    const r0 = distribute(total, dist.map((l) => ({ platformId: l.platformId, mode: l.mode as DistLine["mode"], value: l.value })));
     const idx = dist.findIndex((l) => l.platformId === platformId);
     if (!r0.ok) throw httpError(409, r0.error ?? tr("srv_storage.a_distribuicao_guardada_desta_parcela_"));
     if (idx < 0) throw httpError(409, tr("srv_storage.a_plataforma_tem_de_estar_na_distribui"));
@@ -423,8 +426,8 @@ export const storage = {
       const m = db.select().from(months).where(eq(months.id, monthId)).get();
       const st = db.select().from(settings).all()[0];
       if (m && st) {
-        const newTotal = allocationAmount({ mode, value } as any, availableOf(m, st));
-        const r = distribute(newTotal, lines.map((l) => ({ platformId: l.platformId, mode: l.mode as any, value: l.value })));
+        const newTotal = allocationAmount({ mode, value } as AllocInput, availableOf(m, st));
+        const r = distribute(newTotal, lines.map((l) => ({ platformId: l.platformId, mode: l.mode as DistLine["mode"], value: l.value })));
         if (!r.ok) throw httpError(409, tr("srv_storage.corrige_primeiro_a_distribuicao_por_pl", { error: r.error ?? "" }));
       }
     }
@@ -499,8 +502,8 @@ export const storage = {
         }
         const a = storage.setAllocation(monthId, p.id, p.defaultMode, p.defaultValue, p.defaultIncluded);
         if (!lines.length) continue;
-        const total = m && st ? allocationAmount({ mode: a.mode, value: a.value } as any, availableOf(m, st)) : 0;
-        const ok = distribute(total, lines.map((l) => ({ platformId: l.platformId, mode: l.mode as any, value: l.value }))).ok;
+        const total = m && st ? allocationAmount({ mode: a.mode, value: a.value } as AllocInput, availableOf(m, st)) : 0;
+        const ok = distribute(total, lines.map((l) => ({ platformId: l.platformId, mode: l.mode as DistLine["mode"], value: l.value }))).ok;
         if (!ok) { semDetalhe.push(p.id); continue; }
         for (const l of lines) db.insert(allocationPlatforms).values({ allocationId: a.id, platformId: l.platformId, mode: l.mode, value: l.value }).run();
         for (const x of db.select().from(ruleAssets).where(eq(ruleAssets.parcelId, p.id)).all())
@@ -531,12 +534,12 @@ export const storage = {
     contributionLinks?: ContributionLink[];
     fxRates?: FxRate[];
     valuations?: Valuation[];
-    monthClosures?: any[];
-    recurringExpenses?: any[];
-    recurrenceSkips?: any[];
-    reserves?: any[];
-    importBatches?: any[];
-    changeLog?: any[];
+    monthClosures?: (typeof monthClosures.$inferInsert)[];
+    recurringExpenses?: (typeof recurringExpenses.$inferInsert)[];
+    recurrenceSkips?: (typeof recurrenceSkips.$inferInsert)[];
+    reserves?: (typeof reserves.$inferInsert)[];
+    importBatches?: (typeof importBatches.$inferInsert)[];
+    changeLog?: (typeof changeLog.$inferInsert)[];
   }) {
     sqlite.transaction(() => {
       db.delete(monthClosures).run();
@@ -569,24 +572,24 @@ export const storage = {
       db.delete(platforms).run();
       db.delete(parcelTypes).run();
       db.delete(txTypes).run();
-      for (const t of state.parcelTypes ?? []) db.insert(parcelTypes).values(t as any).run();
-      for (const t of state.txTypes ?? []) db.insert(txTypes).values(t as any).run();
-      for (const p of state.platforms ?? []) db.insert(platforms).values(p as any).run();
-      for (const p of state.parcels) db.insert(parcels).values(p as any).run();
-      for (const l of state.parcelPlatforms ?? []) db.insert(parcelPlatforms).values(l as any).run();
-      for (const m of state.months) db.insert(months).values(m as any).run();
-      for (const a of state.allocations) db.insert(allocations).values(a as any).run();
-      for (const l of state.allocationPlatforms ?? []) db.insert(allocationPlatforms).values(l as any).run();
-      for (const x of state.allocationAssets ?? []) db.insert(allocationAssets).values(x as any).run();
-      for (const l of state.rulePlatforms ?? []) db.insert(rulePlatforms).values(l as any).run();
-      for (const x of state.ruleAssets ?? []) db.insert(ruleAssets).values(x as any).run();
-      for (const x of state.fxRates ?? []) db.insert(fxRates).values(x as any).run();
-      for (const x of state.valuations ?? []) db.insert(valuations).values(x as any).run();
-      for (const x of state.subgoals ?? []) db.insert(subgoals).values(x as any).run();
-      for (const x of state.goalEntries ?? []) db.insert(goalEntries).values(x as any).run();
-      for (const t of state.transactions ?? []) db.insert(transactions).values(t as any).run();
-      for (const c of state.categories ?? []) db.insert(categories).values(c as any).run();
-      for (const x of state.contributionLinks ?? []) db.insert(contributionLinks).values(x as any).run();
+      for (const t of state.parcelTypes ?? []) db.insert(parcelTypes).values(t as typeof parcelTypes.$inferInsert).run();
+      for (const t of state.txTypes ?? []) db.insert(txTypes).values(t as typeof txTypes.$inferInsert).run();
+      for (const p of state.platforms ?? []) db.insert(platforms).values(p as typeof platforms.$inferInsert).run();
+      for (const p of state.parcels) db.insert(parcels).values(p as typeof parcels.$inferInsert).run();
+      for (const l of state.parcelPlatforms ?? []) db.insert(parcelPlatforms).values(l as typeof parcelPlatforms.$inferInsert).run();
+      for (const m of state.months) db.insert(months).values(m as typeof months.$inferInsert).run();
+      for (const a of state.allocations) db.insert(allocations).values(a as typeof allocations.$inferInsert).run();
+      for (const l of state.allocationPlatforms ?? []) db.insert(allocationPlatforms).values(l as typeof allocationPlatforms.$inferInsert).run();
+      for (const x of state.allocationAssets ?? []) db.insert(allocationAssets).values(x as typeof allocationAssets.$inferInsert).run();
+      for (const l of state.rulePlatforms ?? []) db.insert(rulePlatforms).values(l as typeof rulePlatforms.$inferInsert).run();
+      for (const x of state.ruleAssets ?? []) db.insert(ruleAssets).values(x as typeof ruleAssets.$inferInsert).run();
+      for (const x of state.fxRates ?? []) db.insert(fxRates).values(x as typeof fxRates.$inferInsert).run();
+      for (const x of state.valuations ?? []) db.insert(valuations).values(x as typeof valuations.$inferInsert).run();
+      for (const x of state.subgoals ?? []) db.insert(subgoals).values(x as typeof subgoals.$inferInsert).run();
+      for (const x of state.goalEntries ?? []) db.insert(goalEntries).values(x as typeof goalEntries.$inferInsert).run();
+      for (const t of state.transactions ?? []) db.insert(transactions).values(t as typeof transactions.$inferInsert).run();
+      for (const c of state.categories ?? []) db.insert(categories).values(c as typeof categories.$inferInsert).run();
+      for (const x of state.contributionLinks ?? []) db.insert(contributionLinks).values(x as typeof contributionLinks.$inferInsert).run();
       if (state.settings) {
         const { id, ...rest } = state.settings as any;
         storage.updateSettings(rest);

@@ -2,6 +2,7 @@
 import { eq, and, desc } from "drizzle-orm";
 import { tr } from "@shared/i18n/core";
 import { db, storage, httpError } from "./storage";
+import { sqlite } from "./db";
 import { months, transactions, monthClosures, changeLog, recurringExpenses, recurrenceSkips, reserves, importBatches } from "@shared/schema";
 import { availableOf, allocatedTotal } from "@shared/calc";
 import { checkConsistency, monthRemainder, nextMonthKey, isClosed, pendingOccurrences, parseCsv, validateCsvRows, fingerprint, round2, type CsvMapping } from "@shared/evo08";
@@ -13,7 +14,7 @@ export const ENV_NAME = process.env.NODE_ENV === "production" ? "produção" : "
 const CHANGE_LOG_MAX = 20000;
 export function logChange(entity: string, entityId: number | null, action: string, summary: string) {
   const row = db.insert(changeLog).values({ at: new Date().toISOString(), entity, entityId, action, summary: summary.slice(0, 300) }).returning().get();
-  if (row.id % 500 === 0) (db as any).$client.prepare("DELETE FROM change_log WHERE id <= ?").run(row.id - CHANGE_LOG_MAX);
+  if (row.id % 500 === 0) sqlite.prepare("DELETE FROM change_log WHERE id <= ?").run(row.id - CHANGE_LOG_MAX);
 }
 export const listChangeLog = (limit = 200) => db.select().from(changeLog).orderBy(desc(changeLog.id)).limit(limit).all();
 
@@ -140,7 +141,7 @@ export function closeMonth(monthId: number, d: { destination: string; targetParc
     db.insert(monthClosures).values({ monthId, action: "fecho", remainder: rem, destination: dest, targetParcelId: d.targetParcelId ?? null, carryToMonthId, note: d.note ?? "", at: new Date().toISOString() }).run();
   };
   // o reforço grava um movimento: tem de acontecer antes de fechar (mês ainda aberto)
-  (db as any).$client.transaction(run)();
+  sqlite.transaction(run)();
   logChange("mês", monthId, "fechar", `restante ${rem} € → ${dest}`);
   return monthSummary(monthId);
 }
@@ -151,7 +152,7 @@ export function reopenMonth(monthId: number, note: string) {
   if (m.status !== "fechado") throw httpError(409, tr("srv_evo08.o_mes_ja_esta_aberto"));
   if (!String(note ?? "").trim()) throw httpError(400, tr("srv_evo08.indica_o_motivo_da_reabertura"));
   const last = db.select().from(monthClosures).where(and(eq(monthClosures.monthId, monthId), eq(monthClosures.action, "fecho"))).all().slice(-1)[0];
-  (db as any).$client.transaction(() => {
+  sqlite.transaction(() => {
     if (last?.destination === "transportar" && last.carryToMonthId != null) {
       const next = db.select().from(months).where(eq(months.id, last.carryToMonthId)).get();
       if (next?.status === "fechado") throw httpError(409, tr("srv_evo08.o_mes_seguinte_esta_fechado_reabre_o_p"));
@@ -202,7 +203,7 @@ export function pending() {
 export function confirmOccurrence(key: string) {
   const p = pending().find((x) => x.key === key);
   if (!p) throw httpError(409, tr("srv_evo08.ocorrencia_inexistente_ja_confirmada_o"));
-  return (db as any).$client.transaction(() => {
+  return sqlite.transaction(() => {
     const dup = db.select().from(transactions).where(eq(transactions.occurrenceKey, key)).get();
     if (dup) throw httpError(409, tr("srv_evo08.ocorrencia_ja_confirmada"));
     const tx = storage.createTransaction({ monthId: p.monthId, date: p.date, type: "expense", value: p.value, parcelId: p.parcelId, category: p.category, note: p.name } as any);
@@ -236,7 +237,7 @@ export function payReserve(id: number, d: { monthId: number; date: string; categ
   const r = db.select().from(reserves).where(eq(reserves.id, id)).get();
   if (!r) throw httpError(404, tr("srv_evo08.reserva_nao_encontrada"));
   if (r.status !== "ativa") throw httpError(409, tr("srv_evo08.a_reserva_nao_esta_ativa"));
-  return (db as any).$client.transaction(() => {
+  return sqlite.transaction(() => {
     const tx = storage.createTransaction({ monthId: d.monthId, date: d.date, type: "expense", value: r.target, parcelId: r.parcelId, category: d.category ?? "", note: `Pagamento de reserva: ${r.name}` } as any);
     db.update(reserves).set({ status: "paga", paidTransactionId: tx.id, reserved: r.target }).where(eq(reserves.id, id)).run();
     logChange("reserva", id, "alterar", `paga (${r.target} €)`);
@@ -274,7 +275,7 @@ export function csvImport(d: { text: string; mapping: CsvMapping; hasHeader?: bo
     if (!m) throw httpError(400, tr("srv_evo08.linha_line_nao_existe_o_mes_v2_cria_o_", { line: r.line, v2: r.date!.slice(0, 7) }));
     if (isClosed(m)) throw httpError(423, tr("srv_evo08.linha_line_o_mes_v2_esta_fechado", { line: r.line, v2: r.date!.slice(0, 7) }));
   }
-  return (db as any).$client.transaction(() => {
+  return sqlite.transaction(() => {
     const batch = db.insert(importBatches).values({ fingerprint: pv.fingerprint, fileName: d.fileName ?? "", rows: rows.length, at: new Date().toISOString() }).returning().get();
     for (const r of rows) {
       const m = monthFor(r.date!)!;

@@ -14,7 +14,7 @@ import { settingsPatchSchema, monthCreateSchema, monthPatchSchema, parcelCreateS
 import type { ZodType } from "zod";
 import * as evo8 from "./evo08";
 import { round2 } from "@shared/evo08";
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import type { Server } from "node:http";
 import { storage, httpError, sqlite } from "./storage";
 import { currentDataDir } from "./db";
@@ -31,6 +31,12 @@ import { writeFileSync } from "node:fs";
 import { pruneFiles } from "./backup";
 import { join } from "node:path";
 import { registerOffline, stateVersion } from "./offline";
+
+/** Pedido com a conta que entrou (posta pelo middleware). */
+type Req = Request & { account?: { id: number; role: string } };
+/** Erros do servidor levam um estado HTTP (ver `httpError`); o resto é um erro inesperado. */
+type HttpErr = { status?: number; message?: string };
+const asHttp = (e: unknown): HttpErr => (e && typeof e === "object" ? (e as HttpErr) : {});
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
   /** Valida o corpo com um esquema; erro 400 com mensagem clara. */
@@ -125,7 +131,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const parsed = settingsPatchSchema.safeParse(req.body ?? {});
     if (!parsed.success) return res.status(400).json({ message: issueMessage(parsed.error) });
     const patch: any = parsed.data;
-    if (("aiEnabled" in patch || "aiModel" in patch) && (req as any).account && (req as any).account.role !== "owner")
+    if (("aiEnabled" in patch || "aiModel" in patch) && naoDono(req as Req))
       return res.status(403).json({ message: tr("srv_routes.so_o_dono_da_conta_pode_usar_a_ia") });
     if ("accessCode" in patch) {
       if (envManaged) return res.status(403).json({ message: tr("srv_routes.o_codigo_de_acesso_e_definido_pela_var") });
@@ -139,12 +145,12 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.post("/api/parcels", (req, res) => {
     const { platformIds, platforms: _legacy, ...raw } = req.body ?? {};
     let rest;
-    try { rest = parse(parcelCreateSchema, raw); } catch (e: any) { return res.status(e.status ?? 400).json({ message: e.message }); }
+    try { rest = parse(parcelCreateSchema, raw); } catch (err) { const e = asHttp(err); return res.status(e.status ?? 400).json({ message: e.message }); }
     const parcel = storage.createParcel(rest);
     if (Array.isArray(platformIds) && platformIds.length) {
       try {
         storage.setParcelPlatforms(parcel.id, platformIds);
-      } catch (e: any) {
+      } catch (err) { const e = asHttp(err);
         return res.status(e.status ?? 400).json({ message: e.message });
       }
     }
@@ -155,7 +161,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const { platforms: _legacy, platformIds, ...raw } = req.body ?? {};
     const id = pid(req.params.id);
     let patch: any;
-    try { patch = parse(parcelPatchSchema, raw); } catch (e: any) { return res.status(e.status ?? 400).json({ message: e.message }); }
+    try { patch = parse(parcelPatchSchema, raw); } catch (err) { const e = asHttp(err); return res.status(e.status ?? 400).json({ message: e.message }); }
     if (!storage.getState().parcels.some((p) => p.id === id)) return res.status(404).json({ message: tr("srv_routes.parcela_nao_encontrada") });
     if (patch.typeId != null) {
       const t = storage.getState().parcelTypes.find((x) => x.id === Number(patch.typeId));
@@ -164,7 +170,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
     try {
       if (Array.isArray(platformIds)) storage.setParcelPlatforms(id, platformIds);
-    } catch (e: any) {
+    } catch (err) { const e = asHttp(err);
       return res.status(e.status ?? 400).json({ message: e.message });
     }
     res.json(Object.keys(patch).length ? storage.updateParcel(id, patch) : storage.getState().parcels.find((p) => p.id === id));
@@ -172,7 +178,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   /* ---------------------------------------- assistente com IA (frases livres) */
   /** A chave da IA é do servidor (do dono): as outras pessoas não a ligam nem a usam. Sem sessão de conta (código de acesso), vale como dono. */
-  const naoDono = (req: any) => !!req.account && req.account.role !== "owner";
+  const naoDono = (req: Req) => !!req.account && req.account.role !== "owner";
   app.get("/api/assistant/ai-status", (req, res) => res.json(naoDono(req) ? { ...aiStatus({ aiEnabled: 0, aiModel: "haiku" }) } : aiStatus(storage.getState().settings)));
   app.post("/api/assistant/parse", async (req, res) => {
     try {
@@ -180,17 +186,17 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       const state = storage.getState();
       const categories = (state.categories ?? []).filter((c) => c.active).map((c) => c.name);
       res.json(await parseSentence({ sentence: req.body?.sentence, clientToday: req.body?.today, categories, settings: state.settings }));
-    } catch (e: any) {
+    } catch (err) { const e = asHttp(err);
       if (!e.status) console.error(e);
       res.status(e.status ?? 500).json({ message: e.status ? e.message : tr("srv_routes.erro_interno") });
     }
   });
 
   /* --------------------------------------------- catálogos (EVO-02) */
-  const guard = (fn: (req: any, res: any) => any) => (req: any, res: any) => {
+  const guard = (fn: (req: Req, res: Response) => unknown) => (req: Req, res: Response) => {
     try {
       res.json(fn(req, res));
-    } catch (e: any) {
+    } catch (err) { const e = asHttp(err);
       if (!e.status) console.error(e);
       res.status(e.status ?? 500).json({ message: e.status ? e.message : tr("srv_routes.erro_interno") });
     }
@@ -380,8 +386,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   /* ---------------------------------------------------- EVO-08 */
   evo8.installGuards();
   registerOffline(app);
-  const h = (fn: (req: any) => any) => (req: any, res: any) => {
-    try { res.json(fn(req) ?? { ok: true }); } catch (e: any) { res.status(e.status ?? 500).json({ message: e.status ? e.message : tr("srv_routes.erro_interno") }); }
+  const h = (fn: (req: Req) => unknown) => (req: Req, res: Response) => {
+    try { res.json(fn(req) ?? { ok: true }); } catch (err) { const e = asHttp(err); res.status(e.status ?? 500).json({ message: e.status ? e.message : tr("srv_routes.erro_interno") }); }
   };
   app.get("/api/app-info", h(() => ({ version: evo8.APP_VERSION, environment: evo8.ENV_NAME, schemaVersion: SCHEMA_VERSION })));
   app.get("/api/verify", h(() => evo8.verifyData()));
@@ -700,8 +706,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       transactions: body.transactions ?? [],
       categories: body.categories ?? [],
       });
-    } catch (e: any) {
-      return res.status(400).json({ message: tr("srv_routes.restauro_falhou_e_nada_foi_alterado_me", { message: e.message }) });
+    } catch (err) { const e = asHttp(err);
+      return res.status(400).json({ message: tr("srv_routes.restauro_falhou_e_nada_foi_alterado_me", { message: e.message ?? "" }) });
     }
     storage.updateSettings({ lastRestoreAt: new Date().toISOString() });
     res.json(publicState(storage.getState()));
