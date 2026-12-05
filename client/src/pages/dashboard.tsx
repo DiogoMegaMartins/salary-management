@@ -51,7 +51,7 @@ export default function Dashboard() {
 
   const model = useMemo(() => buildDashboardModel(d, data), [d, data]);
 
-  const cmpNet = useCompare((model?.series ?? []) as any, (r) => r.liquido ?? 0);
+  const cmpNet = useCompare(model?.series ?? [], (r) => r.liquido ?? 0);
 
   const openParcelDrill = (parcel: { id: number; name: string }) => navigate(`/movimentos/parcela-${parcel.id}`);
 

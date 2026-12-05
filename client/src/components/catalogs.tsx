@@ -15,8 +15,8 @@ import { KINDS } from "@shared/calc";
 import { TX_NATURES } from "@shared/constants";
 
 /** Extrai a mensagem útil de erros do tipo `409: {"message":"..."}`. */
-export function errMsg(err: any): string {
-  const raw = String(err?.message ?? "Erro inesperado");
+export function errMsg(err: unknown): string {
+  const raw = String((err as { message?: unknown } | null | undefined)?.message ?? tr("catalogs.erro_inesperado"));
   const i = raw.indexOf("{");
   if (i >= 0) {
     try {

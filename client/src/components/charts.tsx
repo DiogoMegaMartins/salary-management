@@ -50,26 +50,29 @@ export function eurAxis(v: number) {
   return String(Math.round(v));
 }
 
+type TooltipLinha = { dataKey?: string | number; name?: string | number; value?: number | string | null; color?: string; fill?: string; unit?: string | number };
+type ChartTooltipProps = { active?: boolean; payload?: readonly TooltipLinha[]; label?: string | number; kind?: "eur" | "pct"; total?: boolean };
+
 export function ChartTooltip({
   active,
   payload,
   label,
   kind = "eur",
   total = false,
-}: any) {
+}: ChartTooltipProps) {
   if (!active || !payload?.length) return null;
-  const rows = payload.filter((p: any) => p.value !== 0 && p.value != null);
-  const sum = rows.reduce((a: number, p: any) => a + (p.value ?? 0), 0);
+  const rows = payload.filter((p) => p.value !== 0 && p.value != null);
+  const sum = rows.reduce((a, p) => a + (Number(p.value) || 0), 0);
   return (
     <div className="max-w-[calc(100vw-2rem)] rounded-md border border-popover-border bg-popover/95 px-3 py-2 text-xs shadow-lg backdrop-blur-sm">
       <p className="mb-1.5 font-semibold text-popover-foreground">{label}</p>
       <div className="space-y-1">
-        {rows.map((p: any) => (
+        {rows.map((p) => (
           <div key={p.dataKey} className="flex items-center gap-2">
             <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: p.color ?? p.fill }} />
             <span className="mr-3 text-muted-foreground">{p.name}</span>
             <span className="tnum ml-auto font-medium text-popover-foreground">
-              {p.unit === "%" || kind === "pct" ? fmtPct(p.value) : fmtEur(p.value)}
+              {p.unit === "%" || kind === "pct" ? fmtPct(Number(p.value)) : fmtEur(Number(p.value))}
             </span>
           </div>
         ))}
@@ -141,12 +144,12 @@ export const barCursorProps = { fill: "hsl(var(--muted))", fillOpacity: 0.5 } as
  * Comparar dois pontos de um gráfico de linhas: arrasta-se o dedo de um ponto a outro (só por toque).
  * `valueOf` dá o valor de cada ponto; os rótulos vêm de `name`.
  */
-export function useCompare(data: { name: string }[], valueOf: (row: any) => number) {
+export function useCompare<T extends { name: string }>(data: T[], valueOf: (row: T) => number) {
   const [range, setRange] = useState<[number, number | null] | null>(null);
-  const idx = (s: any) => { const n = Number(s?.activeTooltipIndex); return Number.isFinite(n) && n >= 0 && n < data.length ? n : null; };
+  const idx = (s: { activeTooltipIndex?: number | string | null } | undefined) => { const n = Number(s?.activeTooltipIndex); return Number.isFinite(n) && n >= 0 && n < data.length ? n : null; };
   const handlers = {
-    onTouchStart: (s: any) => { const i = idx(s); if (i != null) setRange([i, null]); },
-    onTouchMove: (s: any) => { const i = idx(s); if (i != null) setRange((r) => (r ? [r[0], i] : r)); },
+    onTouchStart: (s: { activeTooltipIndex?: number | string | null }) => { const i = idx(s); if (i != null) setRange([i, null]); },
+    onTouchMove: (s: { activeTooltipIndex?: number | string | null }) => { const i = idx(s); if (i != null) setRange((r) => (r ? [r[0], i] : r)); },
   };
   const lo = range && range[1] != null ? Math.min(range[0], range[1]) : -1;
   const hi = range && range[1] != null ? Math.max(range[0], range[1]) : -1;

@@ -2105,4 +2105,5 @@ export const pt = {
   "srv_routes.a_percentagem_nao_pode_passar_de_100": "A percentagem não pode passar de 100.",
   "srv_routes.mes_ou_parcela_nao_encontrados": "Mês ou parcela não encontrados.",
   "srv_static.nao_encontrado": "Não encontrado.",
+  "catalogs.erro_inesperado": "Erro inesperado",
 } as const;

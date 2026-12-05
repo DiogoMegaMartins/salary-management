@@ -3,6 +3,7 @@ import { accessSessionEnded, announceAccessEnded, isAccessSession } from "@/lib/
 import { MutationCache, QueryClient, QueryFunction } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
 import { configureOffline, offlineRequest, lockOffline } from "./offline";
+import { comoErro } from "@/lib/erro";
 
 const API_BASE = "__PORT_5000__".startsWith("__") ? "" : "__PORT_5000__";
 
@@ -123,7 +124,7 @@ const getQueryFn: <T>(options: {
   async ({ queryKey }) => {
     let res: Response;
     try { res = await apiRequest("GET", queryKey.join("/")); }
-    catch (e: any) { if (unauthorizedBehavior === "returnNull" && e.status === 401) return null; throw e; }
+    catch (e) { if (unauthorizedBehavior === "returnNull" && comoErro(e).status === 401) return null; throw e; }
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {
       return null;

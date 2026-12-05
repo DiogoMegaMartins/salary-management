@@ -60,7 +60,7 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
   /** Modelo para os meses novos: guarda os valores do recibo que estão agora no formulário (mesmo por guardar). */
   const hasTemplate = !!parseMonthTemplate(settings.monthTemplate);
   const saveTemplate = (json: string, title: string) =>
-    save.settings.mutate({ monthTemplate: json }, { onSuccess: () => toast({ title }), onError: (err: any) => toast({ title: tr("month_editor.nao_foi_possivel_guardar_o_modelo"), description: errMsg(err), variant: "destructive" }) });
+    save.settings.mutate({ monthTemplate: json }, { onSuccess: () => toast({ title }), onError: (err: unknown) => toast({ title: tr("month_editor.nao_foi_possivel_guardar_o_modelo"), description: errMsg(err), variant: "destructive" }) });
 
   const persist = () => {
     if (!form.label || !form.label.trim()) {
@@ -76,11 +76,11 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
           toast({ title: tr("month_editor.mes_criado"), description: `${form.label} ${form.year}` });
           onClose();
         },
-        onError: (err: any) => {
+        onError: (err: unknown) => {
           setSaveError(errMsg(err));
           toast({
             title: tr("month_editor.erro_ao_criar_o_mes"),
-            description: err?.message ?? "Não foi possível guardar. Tenta novamente.",
+            description: errMsg(err),
             variant: "destructive",
           });
         },
@@ -93,11 +93,11 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
             toast({ title: tr("month_editor.mes_guardado"), description: `${form.label} ${form.year}` });
             onClose();
           },
-          onError: (err: any) => {
+          onError: (err: unknown) => {
             setSaveError(errMsg(err));
             toast({
               title: tr("month_editor.erro_ao_guardar_o_mes"),
-              description: err?.message ?? "Não foi possível guardar. Tenta novamente.",
+              description: errMsg(err),
               variant: "destructive",
             });
           },

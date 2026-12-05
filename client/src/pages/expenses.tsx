@@ -116,10 +116,10 @@ export default function ExpensesPage() {
     const existing = data.categories.find((c) => c.name.trim().toLowerCase() === name.toLowerCase());
     const done = (n: string) => { setDraft((d) => (d ? { ...d, category: n } : d)); setNewCat(null); };
     if (existing) {
-      if (!existing.active) save.updateCategory.mutate({ id: existing.id, patch: { active: 1 } as any });
+      if (!existing.active) save.updateCategory.mutate({ id: existing.id, patch: { active: 1 } });
       return done(existing.name);
     }
-    save.createCategory.mutate({ name } as any, { onSuccess: () => done(name), onError: fail("Não foi possível criar a categoria") });
+    save.createCategory.mutate({ name }, { onSuccess: () => done(name), onError: fail("Não foi possível criar a categoria") });
   };
 
   const submit = (keepOpen = true) => {
@@ -134,7 +134,7 @@ export default function ExpensesPage() {
       note: draft.note,
     };
     if (draft.id != null) {
-      save.updateTransaction.mutate({ id: draft.id, patch: body as any }, {
+      save.updateTransaction.mutate({ id: draft.id, patch: body }, {
         onSuccess: (t: Transaction) => {
           setDraft(null);
           const moved = t.monthId !== month.id;
@@ -144,7 +144,7 @@ export default function ExpensesPage() {
       });
     } else {
       setSaving(true);
-      save.createTransaction.mutate({ ...body, monthId: month.id, type: "expense" } as any, {
+      save.createTransaction.mutate({ ...body, monthId: month.id, type: "expense" }, {
         onSuccess: () => {
           setSaving(false);
           setSaved(`${fmtEur(value)} guardado`);
@@ -319,7 +319,7 @@ export default function ExpensesPage() {
                               altText="Desfazer a remoção"
                               data-testid="button-undo-delete"
                               onClick={() => save.createTransaction.mutate(
-                                { monthId: t.monthId, date: t.date.slice(0, 10), type: t.type, value: t.value, parcelId: t.parcelId, targetParcelId: t.targetParcelId, category: t.category, note: t.note } as any,
+                                { monthId: t.monthId, date: t.date.slice(0, 10), type: t.type, value: t.value, parcelId: t.parcelId, targetParcelId: t.targetParcelId, category: t.category, note: t.note },
                                 { onError: fail("Não foi possível desfazer") },
                               )}
                             >
