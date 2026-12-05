@@ -625,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.62.0</H3>
+        <UL>
+          <li>The app opens faster in Portuguese: English is only downloaded when you choose it.</li>
+        </UL>
         <H3>1.61.0</H3>
         <UL>
           <li>English wording review (consistent terms), and the code blocks in Help articles can now be scrolled with the keyboard alone.</li>

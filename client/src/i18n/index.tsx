@@ -2,6 +2,7 @@ import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, u
 import { LANGUAGE_KEY, LANGUAGE_LOCALE, DEFAULT_LANGUAGE, parseLanguage, translate, type Language } from "@shared/language";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAppState } from "@/lib/app";
+import { garantirDicionario } from "@/i18n/carregar";
 
 /** Idioma da app. A conta é a fonte de verdade; a cache local só evita o piscar ao abrir. Sem escolha, português. */
 
@@ -18,7 +19,7 @@ type Ctx = {
   syncFromAccount: (l: unknown) => void;
 };
 
-const lerCache = (): Language => {
+export const lerCache = (): Language => {
   try {
     const saved = localStorage.getItem(LANGUAGE_KEY);
     if (saved) return parseLanguage(saved);
@@ -35,19 +36,21 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { document.documentElement.lang = LANGUAGE_LOCALE[lang]; }, [lang]);
 
+  /** Muda o idioma só depois de o dicionário estar carregado, para a app nunca se desenhar com textos em falta. */
+  const aplicar = useCallback((l: Language) => { void garantirDicionario(l).then(() => setLang((s) => (s === l ? s : l)), () => { /* sem rede: fica no idioma atual */ }); }, []);
   const setLanguage = useCallback((l: Language) => {
-    setLang(l);
+    aplicar(l);
     guardarCache(l);
     apiRequest("PATCH", "/api/settings", { language: l })
       .then(() => queryClient.invalidateQueries({ queryKey: ["/api/state"] }))
       .catch(() => { /* a escolha vale neste aparelho; a conta atualiza-se na próxima vez */ });
   }, []);
-  const setLanguageLocal = useCallback((l: Language) => { setLang(l); guardarCache(l); }, []);
+  const setLanguageLocal = useCallback((l: Language) => { aplicar(l); guardarCache(l); }, [aplicar]);
   const syncFromAccount = useCallback((l: unknown) => {
     const next = parseLanguage(l);
-    setLang((s) => (s === next ? s : next));
+    aplicar(next);
     guardarCache(next);
-  }, []);
+  }, [aplicar]);
 
   const value = useMemo<Ctx>(
     () => ({ lang, locale: LANGUAGE_LOCALE[lang], t: (k, v) => translate(DICTS, lang, k, v), setLanguage, setLanguageLocal, syncFromAccount }),
