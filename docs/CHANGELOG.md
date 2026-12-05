@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.57.0 | 2026-12-05
+
+Auditoria: a tradução para inglês fica completa nas parcelas e submetas.
+
+- **Parcelas e metas** (separadores Meta, Submetas, Histórico e Definições), **Submeta** e **Registar movimento**: todos os textos, avisos e mensagens aparecem no idioma escolhido (eram ~70 textos soltos em português).
+- Também traduzidos: avisos de Avaliações, Fecho, Modelos, Pessoas e Sem ligação (a contagem passa a respeitar o singular e o plural), o aviso de erro geral e «Fechar janela»/«Fechar painel» para leitores de ecrã.
+- Servidor: duas mensagens que estavam fixas em português passam a seguir o idioma.
+- Teste de interface novo (página de uma parcela em inglês).
+
 ## 1.56.0 | 2026-12-04
 
 Ajuda: o artigo «Privacidade e segurança» fala das contas.

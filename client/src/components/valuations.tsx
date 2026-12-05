@@ -149,7 +149,7 @@ export function ValuationsCard({ d, base }: { d: Derived; base: Record<number, n
                           (ok) =>
                             ok &&
                             save.deleteValuation.mutate(v.id, {
-                              onError: (e) => toast({ title: "Não foi possível remover", description: errMsg(e), variant: "destructive" }),
+                              onError: (e) => toast({ title: tr("valuations.nao_foi_possivel_remover"), description: errMsg(e), variant: "destructive" }),
                             }),
                         )
                       }

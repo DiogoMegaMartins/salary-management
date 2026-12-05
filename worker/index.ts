@@ -140,7 +140,7 @@ export default {
     } catch (err) {
       // Sem isto a Cloudflare responde só "error code: 1101". O motivo vai para os registos; o visitante não o vê.
       console.error("O Worker falhou:", err instanceof Error ? `${err.name}: ${err.message}\n${err.stack ?? ""}` : String(err));
-      return Response.json({ message: "O servidor falhou ao responder." }, { status: 500 });
+      return Response.json({ message: tr("srv_index.o_servidor_falhou_ao_responder") }, { status: 500 });
     }
   },
   /** Cópia diária para o R2, se o bucket BACKUPS estiver ligado. Guarda as últimas 14. */

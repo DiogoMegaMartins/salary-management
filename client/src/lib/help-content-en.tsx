@@ -625,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.57.0</H3>
+        <UL>
+          <li>Parcels and sub-goals (Goal, Sub-goals, History, Settings and recording transactions) now also appear in English.</li>
+        </UL>
         <H3>1.56.0</H3>
         <UL>
           <li>The «Privacy and security» article was updated: it explains signing in with an account (email and password), recovery with the emergency code, people with separate data and what is in the backups.</li>

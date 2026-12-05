@@ -243,7 +243,12 @@ function RecurringModels() {
 }
 
 /* ------------------------------------------------------------------ disposição das páginas */
-const PAGE_NAMES: Record<string, string> = { painel: "Início (Detalhado)", "painel-basico": "Início (Básico)", carteira: "Carteira", orcamento: "Orçamento" };
+const PAGE_NAMES: Record<string, string> = {
+  get painel() { return tr("models_manager.pg_painel"); },
+  get "painel-basico"() { return tr("models_manager.pg_painel_basico"); },
+  get carteira() { return tr("models_manager.pg_carteira"); },
+  get orcamento() { return tr("models_manager.pg_orcamento"); },
+};
 
 function LayoutModels({ state }: { state: AppState }) {
   const save = useSave();
@@ -267,7 +272,7 @@ function LayoutModels({ state }: { state: AppState }) {
                 <li key={k} className="flex items-center justify-between gap-2 p-3" data-testid={`model-layout-${k}`}>
                   <p className="text-sm font-medium">{PAGE_NAMES[k] ?? k}</p>
                   <Button size="sm" variant="outline" disabled={save.settings.isPending} data-testid={`model-layout-reset-${k}`}
-                    onClick={() => { const { [k]: _, ...rest } = all; store(rest, `${PAGE_NAMES[k] ?? k}: disposição original.`); }}>{tr("models_manager.repor_o_original")}</Button>
+                    onClick={() => { const { [k]: _, ...rest } = all; store(rest, tr("models_manager.disposicao_original", { pagina: PAGE_NAMES[k] ?? k })); }}>{tr("models_manager.repor_o_original")}</Button>
                 </li>
               ))}
             </ul>
@@ -289,7 +294,7 @@ function Defaults({ state, onOpenCalculo }: { state: AppState; onOpenCalculo: ()
     <SectionCard title={tr("models_manager.valores_de_partida_do_recibo")} description={tr("models_manager.usados_num_mes_novo_quando_nao_ha_mode")}>
       <div className="space-y-3" data-testid="model-defaults">
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-          {[["Taxa Segurança Social", pct(s.defaultTaxaSs)], ["Taxa IRS base", pct(s.defaultTaxaIrsBase)], ["Taxa IRS extra", pct(s.defaultTaxaIrsExtra)], ["Subsídio: valor diário", fmtEur(s.defaultMealDaily)]].map(([k, v]) => (
+          {[[tr("models_manager.taxa_ss"), pct(s.defaultTaxaSs)], [tr("models_manager.taxa_irs_base"), pct(s.defaultTaxaIrsBase)], [tr("models_manager.taxa_irs_extra"), pct(s.defaultTaxaIrsExtra)], [tr("models_manager.subsidio_diario"), fmtEur(s.defaultMealDaily)]].map(([k, v]) => (
             <div key={k} className="flex items-baseline justify-between gap-3 border-b border-border/60 pb-1.5 text-sm"><dt className="text-muted-foreground">{k}</dt><dd className="tnum font-medium">{v}</dd></div>
           ))}
         </dl>
