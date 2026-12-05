@@ -20,7 +20,7 @@ type Parsed<T> = { ok: true; value: T; label: string } | { ok: false; error: str
 
 export type Step =
   | { kind: "choices"; ask: string; choices: { label: string; value: string }[]; next: (value: string, label: string) => Step }
-  | { kind: "text"; ask: string; placeholder: string; inputMode?: "decimal" | "text"; parse: (text: string) => Parsed<unknown>; next: (value: any) => Step }
+  | { kind: "text"; ask: string; placeholder: string; inputMode?: "decimal" | "text"; parse: (text: string) => Parsed<unknown>; next(value: unknown): Step }
   | { kind: "confirm"; ask: string; rows: Row[]; run: () => Promise<Step> }
   | { kind: "done"; message: string; rows?: Row[]; tone?: "error"; actions?: { label: string; to?: string; flow?: "despesa" }[] };
 

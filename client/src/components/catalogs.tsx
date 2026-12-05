@@ -1,3 +1,4 @@
+import type { ParcelType, TxType } from "@shared/schema";
 import { useState } from "react";
 import { tr } from "@/i18n/core";
 import { Archive, ArchiveRestore, Check, ChevronDown, Plus, Trash2 } from "lucide-react";
@@ -59,7 +60,7 @@ export function PlatformPicker({
     save.createPlatform.mutate(
       { name },
       {
-        onSuccess: (p: any) => {
+        onSuccess: (p: { id: number }) => {
           setName("");
           onChange([...value, p.id]);
         },
@@ -137,7 +138,7 @@ export function CreateTypeDialog({
   kind: "parcel" | "tx";
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  onCreated?: (type: any) => void;
+  onCreated?: (type: ParcelType & TxType) => void;
 }) {
   const save = useSave();
   const { toast } = useToast();
@@ -145,11 +146,11 @@ export function CreateTypeDialog({
   const [base, setBase] = useState(kind === "parcel" ? "investimento" : "despesa");
   const submit = () => {
     const opts = {
-      onSuccess: (t: any) => {
+      onSuccess: (t: ParcelType | TxType) => {
         toast({ title: tr("catalogs.tipo_criado") });
         setName("");
         onOpenChange(false);
-        onCreated?.(t);
+        onCreated?.(t as ParcelType & TxType); // quem pede sabe qual dos dois tipos criou (`kind`)
       },
       onError: (e: unknown) => toast({ title: tr("catalogs.nao_foi_possivel_criar"), description: errMsg(e), variant: "destructive" }),
     };

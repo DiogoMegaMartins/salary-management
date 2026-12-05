@@ -227,7 +227,7 @@ function AccountLogin({ onDone, canReset }: { onDone: (expiresAt: number) => voi
 
   const post = async (path: string, body: unknown) => {
     const res = await fetch(`${API_BASE}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    let j: any = {};
+    let j: { message?: string } = {};
     try { j = await res.json(); } catch { /* sem corpo */ }
     return { ok: res.ok, status: res.status, message: j?.message as string | undefined };
   };

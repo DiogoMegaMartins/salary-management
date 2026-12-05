@@ -21,7 +21,7 @@ export default function Portfolio() {
   const isMobile = useIsMobile();
   const { data, isLoading } = useAppState();
   const d = useDerived(data);
-  const pageLayout = usePageLayout(data?.settings ?? ({} as any), "carteira");
+  const pageLayout = usePageLayout(data?.settings ?? {}, "carteira");
   const legend = useLegendFilter(); // séries escondidas no gráfico (carregar na legenda)
 
   const model = useMemo(() => {
@@ -37,11 +37,11 @@ export default function Portfolio() {
       base[p.id] = data ? goalTotalOf(data, p, d.allComputed) - hist : 0;
       running[p.id] = base[p.id];
     }
-    const series: any[] = [];
+    const series: { name: string; [campo: string]: string | number }[] = [];
     for (const c of d.allComputed) {
       for (const p of d.parcels) running[p.id] = (running[p.id] ?? 0) + (c.byParcel[p.id] ?? 0);
       if (visibleIds.has(c.month.id)) {
-        const row: any = { name: `${monthLabelShort(c.month)} ${String(c.month.year).slice(2)}` };
+        const row: { name: string; [campo: string]: string | number } = { name: `${monthLabelShort(c.month)} ${String(c.month.year).slice(2)}` };
         for (const p of d.parcels) row[`p${p.id}`] = running[p.id] ?? 0;
         series.push(row);
       }

@@ -1,3 +1,4 @@
+import type { Transaction } from "@shared/schema";
 import { useMemo } from "react";
 import { tr } from "@/i18n/core";
 import { useLocation, useParams } from "wouter";
@@ -27,7 +28,7 @@ export default function PeriodMovementsPage() {
       return {
         title: tr("movimentos_periodo.gastos_do_periodo"),
         description: tr("movimentos_periodo.movimentos_do_tipo_despesa_nos_length_", { length: ms.length }),
-        filter: (t: any) => t.type === "expense" && monthIds.has(t.monthId),
+        filter: (t: Transaction) => t.type === "expense" && monthIds.has(t.monthId),
       };
     }
     if (tipo.startsWith("parcela-")) {
@@ -36,13 +37,13 @@ export default function PeriodMovementsPage() {
       return {
         title: tr("movimentos_periodo.movimentos_v1", { v1: parcel?.name ?? "parcela" }),
         description: tr("movimentos_periodo.lancamentos_individuais_desta_parcela_", { length: ms.length }),
-        filter: (t: any) => monthIds.has(t.monthId) && (t.parcelId === id || t.targetParcelId === id),
+        filter: (t: Transaction) => monthIds.has(t.monthId) && (t.parcelId === id || t.targetParcelId === id),
       };
     }
     return {
       title: tr("movimentos_periodo.movimentos_do_periodo"),
       description: tr("movimentos_periodo.todos_os_lancamentos_individuais_nos_l", { length: ms.length }),
-      filter: (t: any) => monthIds.has(t.monthId),
+      filter: (t: Transaction) => monthIds.has(t.monthId),
     };
   }, [d, tipo]);
 

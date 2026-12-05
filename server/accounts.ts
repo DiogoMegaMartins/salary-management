@@ -151,7 +151,7 @@ export function clearSessionCookie(secure: boolean): string {
 export type AccountRow = { id: number; email: string; role: string; active: boolean; createdAt: string; lastLoginAt: string };
 
 export function listAccounts(): AccountRow[] {
-  const rows = sqlite.prepare("SELECT id, email, role, active, created_at, last_login_at FROM accounts ORDER BY id").all() as any[];
+  const rows = sqlite.prepare("SELECT id, email, role, active, created_at, last_login_at FROM accounts ORDER BY id").all() as { id: number; email: string; role: string; active: number; created_at: string; last_login_at: string }[];
   return rows.map((r) => ({ id: r.id, email: r.email, role: r.role, active: !!r.active, createdAt: r.created_at, lastLoginAt: r.last_login_at }));
 }
 

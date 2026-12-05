@@ -48,7 +48,7 @@ export async function buildApp() {
 
   await registerRoutes(httpServer, app);
 
-  app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
+  app.use((err: { status?: number; statusCode?: number; message?: string }, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
     // erros inesperados (sem estado HTTP) não expõem detalhes internos
     const message = status >= 500 && !err.status && !err.statusCode ? tr("srv_app.erro_interno_do_servidor") : err.message || tr("srv_app.erro_interno_do_servidor");

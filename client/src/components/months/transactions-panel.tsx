@@ -16,6 +16,7 @@ import { fmtEur } from "@shared/calc";
 import { useConfirm } from "@/components/confirm";
 import { Plus, ArrowRightLeft } from "lucide-react";
 import { NumberField } from "@/components/months/number-field";
+import { comoErro } from "@/lib/erro";
 
 export function TransactionsPanel({
   monthId,
@@ -106,10 +107,10 @@ export function TransactionsPanel({
           toast({ title: tr("transactions_panel.lancamento_adicionado") });
           reset();
         },
-        onError: (err: any) => {
+        onError: (err: unknown) => {
           toast({
             title: tr("transactions_panel.erro_ao_adicionar_lancamento"),
-            description: err?.message ?? "Não foi possível guardar. Tenta novamente.",
+            description: comoErro(err).message || tr("errors.nao_foi_possivel_guardar_tenta_novamente"),
             variant: "destructive",
           });
         },

@@ -116,7 +116,7 @@ export function registerAccountRoutes(app: Express) {
 
   /** Muda a palavra-passe (exige a atual). Fecha as outras sessões. */
   app.post("/api/account/password", async (req, res) => {
-    const account = (req as any).account as { id: number; email: string } | undefined;
+    const account = (req).account as { id: number; email: string } | undefined;
     if (!account) return res.status(409).json({ ok: false, message: tr("srv_account_routes.entra_com_a_tua_conta_para_mudar_a_pal") });
     const current = text(req.body?.current, 400);
     const next = text(req.body?.next, 400);
@@ -139,7 +139,7 @@ export function registerAccountRoutes(app: Express) {
 
   /* ---- pessoas: só o dono (cada pessoa tem a sua base de dados, com os seus dados) ---- */
   const dono = (req: Request, res: Response) => {
-    const a = (req as any).account as { id: number; role: string } | undefined;
+    const a = (req).account as { id: number; role: string } | undefined;
     if (a?.role === "owner") return a;
     res.status(403).json({ ok: false, message: tr("srv_account_routes.so_o_dono_da_conta_gere_as_pessoas") });
     return null;

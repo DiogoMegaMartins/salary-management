@@ -43,7 +43,7 @@ export function buildDashboardModel(d: Derived | null | undefined, data: AppData
     : { hasData: false as const, netDelta: null, savedDelta: null, spentDelta: null, savingsRateDeltaPP: 0, n: 0 };
 
   const series = c.map((x) => {
-    const row: any = {
+    const row: { name: string; [campo: string]: string | number } = {
       name: monthLabelShort(x.month),
       liquido: x.net,
       bruto: x.gross,

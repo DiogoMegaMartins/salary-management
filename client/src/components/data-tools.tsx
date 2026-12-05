@@ -14,7 +14,7 @@ import { Link } from "wouter";
 import { useAppState } from "@/lib/app";
 import { cn, daysSince } from "@/lib/utils";
 import { parseCsv } from "@shared/evo08";
-import type { AppInfo, ChangeLogRow, VerifyResult } from "@/lib/api-types";
+import type { AppInfo, ChangeLogRow, CsvPreview, VerifyResult } from "@/lib/api-types";
 
 const NONE = "-1";
 
@@ -122,7 +122,7 @@ export function CsvImport() {
   const [map, setMap] = useState({ date: "0", amount: "1", category: NONE, note: NONE });
   const [parcel, setParcel] = useState("");
   const [allowPos, setAllowPos] = useState(false);
-  const [pv, setPv] = useState<any | null>(null);
+  const [pv, setPv] = useState<CsvPreview | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const parcels = (data?.parcels ?? []).filter((p) => !p.archived);
@@ -145,6 +145,7 @@ export function CsvImport() {
   };
   const doImport = async (force = false) => {
     if (busy) return;
+    if (!pv) return;
     if (!(await ask(tr("data_tools.importar_validas_movimento_s_como_desp", { validas: pv.summary.validas, v2: force ? " (ficheiro já importado antes)" : "" })))) return;
     setBusy(true);
     try {
@@ -184,7 +185,7 @@ export function CsvImport() {
             <p data-testid="csv-summary">{pv.summary.total} linha(s): <b>{pv.summary.validas}</b> a importar · <b className="text-destructive">{pv.summary.erros}</b> com erro · <b className="text-warning">{pv.summary.duplicadas}</b> duplicada(s).</p>
             {pv.alreadyImported && <p className="text-warning" data-testid="csv-already">{tr("data_tools.este_ficheiro_ja_foi_importado_antes")}</p>}
             <ul className="max-h-60 space-y-0.5 overflow-y-auto text-xs">
-              {pv.results.filter((r: any) => !r.ok || r.duplicate).slice(0, 100).map((r: any) => (
+              {pv.results.filter((r) => !r.ok || r.duplicate).slice(0, 100).map((r) => (
                 <li key={r.line} className={r.ok ? "text-warning" : "text-destructive"}>Linha {r.line}: {r.ok ? `possível duplicado (${r.duplicate === "ficheiro" ? "no ficheiro" : tr("data_tools.ja_existe")})` : r.errors.join("; ")}</li>
               ))}
             </ul>

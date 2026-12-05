@@ -15,6 +15,7 @@ import { blankMonth } from "@/lib/new-month";
 import type { Month } from "@shared/schema";
 import { MONTH_NAMES, monthLabelOf, monthName, computeMonth, fmtEur, fmtPct } from "@shared/calc";
 import { MonthEditor } from "@/components/months/month-editor";
+import { comoErro } from "@/lib/erro";
 
 export default function Months() {
   const features = useFeatures();
@@ -268,10 +269,10 @@ export default function Months() {
                     toast({ title: tr("months.mes_eliminado"), description: `${monthLabelOf(target)} ${target.year}` });
                     setDeleting(null);
                   },
-                  onError: (err: any) => {
+                  onError: (err: unknown) => {
                     toast({
                       title: tr("months.erro_ao_eliminar_o_mes"),
-                      description: err?.message ?? "Não foi possível eliminar. Tenta novamente.",
+                      description: comoErro(err).message || tr("errors.nao_foi_possivel_eliminar_tenta_novamente"),
                       variant: "destructive",
                     });
                   },

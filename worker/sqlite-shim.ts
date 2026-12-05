@@ -40,7 +40,7 @@ class Statement {
   }
 
   private rows(args: Bindings): Record<string, unknown>[] {
-    return this.sql.exec(this.text, ...(args as any[])).toArray() as Record<string, unknown>[];
+    return this.sql.exec(this.text, ...(args as unknown[])).toArray() as Record<string, unknown>[];
   }
 
   get(...args: Bindings) {
@@ -55,7 +55,7 @@ class Statement {
   }
 
   run(...args: Bindings) {
-    const cursor = this.sql.exec(this.text, ...(args as any[]));
+    const cursor = this.sql.exec(this.text, ...(args as unknown[]));
     cursor.toArray();
     const last = this.sql.exec("SELECT last_insert_rowid() AS id").one() as { id: number };
     return { changes: cursor.rowsWritten, lastInsertRowid: last.id };

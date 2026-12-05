@@ -589,7 +589,7 @@ export const storage = {
       for (const c of state.categories ?? []) db.insert(categories).values(c as typeof categories.$inferInsert).run();
       for (const x of state.contributionLinks ?? []) db.insert(contributionLinks).values(x as typeof contributionLinks.$inferInsert).run();
       if (state.settings) {
-        const { id, ...rest } = state.settings as any;
+        const { id, ...rest } = state.settings;
         storage.updateSettings(rest);
       }
       // backups antigos (sem catálogo): reconstrói plataformas a partir do texto

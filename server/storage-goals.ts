@@ -68,7 +68,7 @@ export const goalMethods = {
     if (!/^[A-Z]{3}$/.test(currency)) throw httpError(400, tr("srv_storage_goals.moeda_invalida_ex_eur_usd"));
     if (d.platformId != null && !db.select().from(platforms).where(eq(platforms.id, Number(d.platformId))).get())
       throw httpError(400, tr("srv_storage_goals.plataforma_inexistente"));
-    const target = d.target == null || d.target === ("" as any) ? null : Number(d.target);
+    const target = d.target == null || (d.target as unknown) === "" ? null : Number(d.target);
     if (target != null && (!Number.isFinite(target) || target < 0)) throw httpError(400, tr("srv_storage_goals.objetivo_invalido"));
     return db.insert(subgoals).values({ parcelId: parcel.id, name, platformId: d.platformId ?? null, currency, target, deadline: d.deadline || null }).returning().get();
   },

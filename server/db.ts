@@ -27,7 +27,7 @@ const current = (): Conn => userData.getStore() ?? main;
 const via = <T extends object>(pick: (c: Conn) => T): T =>
   new Proxy({} as T, {
     get(_t, prop) {
-      const target = pick(current()) as any;
+      const target = pick(current()) as Record<string | symbol, unknown>;
       const v = target[prop];
       return typeof v === "function" ? v.bind(target) : v;
     },
@@ -159,8 +159,8 @@ function addColumn(alter: string, depois?: string) {
       sqlite.exec(alter);
       if (depois) sqlite.exec(depois);
     })();
-  } catch (e: any) {
-    if (!/duplicate column name/i.test(String(e?.message))) throw e;
+  } catch (e) {
+    if (!/duplicate column name/i.test(String((e as { message?: unknown } | null)?.message))) throw e;
   }
 }
 
