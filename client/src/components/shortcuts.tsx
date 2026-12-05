@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 /** Atalhos de navegação: `g` e depois uma letra (como no GitHub). */
-export const GO_SHORTCUTS: { key: string; href: string; label: string }[] = [
+const GO_SHORTCUTS: { key: string; href: string; label: string }[] = [
   { key: "p", href: "/", get label() { return tr("closing.inicio"); } },
   { key: "m", href: "/meses", get label() { return tr("expenses.meses"); } },
   { key: "d", href: "/despesas", get label() { return tr("expenses.despesas"); } },

@@ -9,7 +9,7 @@ export const AI_MODELS = { haiku: "claude-haiku-5-5", sonnet: "claude-sonnet-5-5
 export type AiModelKey = keyof typeof AI_MODELS;
 export const AI_DAILY_LIMIT = 50;
 export const AI_MAX_SENTENCE = 300;
-export const AI_MAX_TOKENS = 200;
+const AI_MAX_TOKENS = 200;
 
 const TASKS: AiTask[] = ["mes", "despesa", "sobra", "fechar", "resumo", "desconhecido"];
 

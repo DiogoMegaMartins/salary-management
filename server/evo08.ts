@@ -11,7 +11,7 @@ export const ENV_NAME = process.env.NODE_ENV === "production" ? "produção" : "
 
 /** Máximo de entradas guardadas no histórico; as mais antigas saem quando é excedido. */
 const CHANGE_LOG_MAX = 20000;
-export function logChange(entity: string, entityId: number | null, action: string, summary: string) {
+function logChange(entity: string, entityId: number | null, action: string, summary: string) {
   const row = db.insert(changeLog).values({ at: new Date().toISOString(), entity, entityId, action, summary: summary.slice(0, 300) }).returning().get();
   if (row.id % 500 === 0) (db as any).$client.prepare("DELETE FROM change_log WHERE id <= ?").run(row.id - CHANGE_LOG_MAX);
 }
@@ -20,7 +20,7 @@ export const listChangeLog = (limit = 200) => db.select().from(changeLog).orderB
 /* ------------------------------------------------------------- guarda de fecho (aplicada no backend) */
 
 /** Lança 423 se o mês estiver fechado. Todas as escritas financeiras de um mês passam por aqui. */
-export function assertMonthOpen(monthId: number | null | undefined) {
+function assertMonthOpen(monthId: number | null | undefined) {
   if (monthId == null) return;
   const m = db.select().from(months).where(eq(months.id, monthId)).get();
   if (m && isClosed(m)) throw httpError(423, tr("srv_evo08.o_mes_esta_fechado_reabre_o_para_alter"));

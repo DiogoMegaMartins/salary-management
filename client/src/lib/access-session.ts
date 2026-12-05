@@ -15,7 +15,6 @@ const emit = () => listeners.forEach((l) => l());
 export function setAccessSession(s: AccessSession) { session = s; emit(); }
 export function getAccessSession(): AccessSession { return session; }
 export const isAccessSession = () => session !== null;
-export function onAccessSession(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; }
 
 /** Endereço que faz o Cloudflare terminar a sessão (volta ao ecrã de login). */
 export const ACCESS_LOGOUT_URL = "/cdn-cgi/access/logout";

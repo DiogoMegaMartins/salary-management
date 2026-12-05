@@ -16,7 +16,7 @@ export type HomeSummary = {
 };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
-export const NO_CATEGORY = "Sem categoria";
+const NO_CATEGORY = "Sem categoria";
 
 export function homeSummary(input: {
   month: { year: number; month: number };

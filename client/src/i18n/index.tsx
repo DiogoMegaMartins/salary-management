@@ -6,7 +6,7 @@ import { useAppState } from "@/lib/app";
 /** Idioma da app. A conta é a fonte de verdade; a cache local só evita o piscar ao abrir. Sem escolha, português. */
 
 import { DICTS, setCurrentLanguage, type TKey, type Vars } from "@/i18n/core";
-export { tNow, tr, currentLanguage, type TKey } from "@/i18n/core";
+export { tNow, type TKey } from "@/i18n/core";
 
 type Ctx = {
   lang: Language;

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 
 /** Termina a sessão: esquece o código guardado neste separador e volta ao ecrã do código (com confirmação). */
-export function endSession() {
+function endSession() {
   lockOffline();
   window.dispatchEvent(new Event("sm:locked"));
 }
