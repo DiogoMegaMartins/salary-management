@@ -77,6 +77,8 @@ O Worker tem uma tarefa agendada (03:17 UTC) que guarda o JSON completo de backu
 
 Sem o bucket, a tarefa agendada não faz nada. As cópias não levam o código de acesso (a exportação já o exclui).
 
+Cada pessoa com conta ativa tem as suas cópias em `backups/u<id>/`. As **contas** (emails, papel e estado, sem palavras-passe nem sessões) guardam-se em `backups/contas.json`, atualizado todos os dias: se o objeto principal se perdesse, os dados das pessoas ficavam nas cópias e esta lista diz quem criar de novo (cada pessoa recebe uma palavra-passe nova, dada pelo dono).
+
 ## Testes do Worker
 
 `npm run test:e2e:worker` corre a bateria de interface contra o Worker em local (`wrangler dev --local`, com um código de teste). No CI, o job `e2e` corre a bateria contra o Worker (computador e telemóvel). O workflow de deploy confirma `/api/health` no endereço publicado e falha se não responder.

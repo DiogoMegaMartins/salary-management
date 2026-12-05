@@ -23,3 +23,8 @@ test("o service worker e o index.html não ficam em cache longa", () => {
   assert.match(headers, /\/sw\.js\n\s+Cache-Control: no-cache/);
   assert.match(headers, /\/index\.html\n\s+Cache-Control: no-cache/);
 });
+
+test("o HTTPS fica fixo no navegador e o servidor não se identifica como Express", () => {
+  assert.ok(headers.includes("Strict-Transport-Security: max-age=31536000"));
+  assert.match(middleware, /app\.disable\("x-powered-by"\)/);
+});

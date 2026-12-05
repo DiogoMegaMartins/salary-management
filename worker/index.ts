@@ -85,6 +85,13 @@ export class SalaryDO extends DurableObject<Env> {
     return a ? { id: a.id, role: a.role } : null;
   }
 
+  /** (Só no principal.) Lista das contas (email, papel, estado) para a cópia diária: sem palavras-passe nem sessões. */
+  async accountsJson(): Promise<string> {
+    await this.preparar("principal");
+    const { listAccounts } = await import("../server/accounts");
+    return storageContext.run(this.ctx.storage, () => JSON.stringify({ createdAt: new Date().toISOString(), accounts: listAccounts() }, null, 1));
+  }
+
   /** (Só no principal.) Identificadores das outras pessoas com conta ativa, para a cópia diária. */
   async otherAccounts(): Promise<number[]> {
     await this.preparar("principal");
@@ -156,6 +163,8 @@ export default {
       if (antigos.length) await env.BACKUPS!.delete(antigos);
     };
     await copiar("backups/", await principal.backupJson("principal"));
+    // quem tem conta (sem palavras-passe): permite recriar as contas se o objeto principal se perder; ver docs/BACKUP-E-RESTAURO.md
+    await env.BACKUPS.put("backups/contas.json", await principal.accountsJson(), { httpMetadata: { contentType: "application/json" } });
     for (const id of await principal.otherAccounts()) {
       try {
         await copiar(`backups/u${id}/`, await env.SALARY.getByName(`u${id}`).backupJson("pessoa"));

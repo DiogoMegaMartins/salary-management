@@ -2106,4 +2106,5 @@ export const en: Record<keyof typeof pt, string> = {
   "srv_routes.so_o_dono_da_conta_pode_usar_a_ia": "Only the account owner can turn on and use the AI assistant.",
   "srv_routes.a_percentagem_nao_pode_passar_de_100": "The percentage cannot go above 100.",
   "srv_routes.mes_ou_parcela_nao_encontrados": "Month or parcel not found.",
+  "srv_static.nao_encontrado": "Not found.",
 };
