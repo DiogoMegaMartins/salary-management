@@ -21,7 +21,7 @@ export const H3 = ({ children }: { children: ReactNode }) => <h3 className="mt-5
 export const UL = ({ children }: { children: ReactNode }) => <ul className="ml-4 list-disc space-y-1.5 text-sm text-foreground/90">{children}</ul>;
 export const OL = ({ children, start }: { children: ReactNode; start?: number }) => <ol start={start} className="ml-4 list-decimal space-y-1.5 text-sm text-foreground/90">{children}</ol>;
 export const CODE = ({ children }: { children: ReactNode }) => (
-  <pre className="mt-2 overflow-x-auto rounded-md border border-border bg-muted/50 p-3 text-xs leading-relaxed tnum">
+  <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-md border border-border bg-muted/50 p-3 text-xs leading-relaxed tnum focus-visible:outline-2 focus-visible:outline-ring">
     <code>{children}</code>
   </pre>
 );
@@ -713,6 +713,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.61.0</H3>
+        <UL>
+          <li>Revisão do inglês (termos uniformizados) e os blocos de código dos artigos da Ajuda passam a poder ser percorridos só com o teclado.</li>
+        </UL>
         <H3>1.60.0</H3>
         <UL>
           <li>A cópia diária no Cloudflare passa a guardar também a lista das contas (sem palavras-passe), e a sincronização offline deixou de acumular registos antigos.</li>

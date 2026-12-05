@@ -113,3 +113,15 @@ for (const paleta of ["pessego", "lavanda", "mare", "salvia"]) {
     }
   });
 }
+
+test("acessibilidade: um artigo da Ajuda com tópicos e blocos de código (sem violações, nos dois temas)", async ({ page }) => {
+  await entrar(page);
+  for (const tema of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: tema });
+    await page.goto("/#/ajuda/formulas-e-calculos");
+    await expect(page.getByTestId("help-topic").first()).toBeVisible();
+    await page.getByTestId("help-open-all").click();
+    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
+    expect(resumo(r.violations), tema).toEqual([]);
+  }
+});

@@ -27,7 +27,7 @@ export function AppearanceSettings() {
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-3">
           <div className="min-w-0">
             <p id="ap-idioma" className="text-sm font-medium">{t("ap.idioma.titulo")}</p>
-            <p className="text-xs text-muted-foreground">{t("ap.idioma.aviso")}</p>
+            <p className="text-xs text-muted-foreground">{t("ap.idioma.texto")}</p>
           </div>
           <div role="radiogroup" aria-labelledby="ap-idioma" className="inline-flex overflow-hidden rounded-lg border" data-testid="language-settings">
             {LANGUAGES.map((l) => (

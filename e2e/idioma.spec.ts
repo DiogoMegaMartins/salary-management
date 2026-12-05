@@ -9,7 +9,7 @@ test("idioma: no ecrã de entrada muda para inglês e a escolha fica guardada ne
   await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
   await clicar(page.getByTestId("language-en"));
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
-  await expect(page.getByTestId("button-account-switch")).toHaveText("Forgot it");
+  await expect(page.getByTestId("button-account-switch")).toHaveText("Forgot password");
   await expect(page.getByTestId("input-account-password")).toHaveAttribute("placeholder", "Your password");
   await page.getByTestId("button-account-login").click();
   await expect(page.getByText("Enter your email.")).toBeVisible();
