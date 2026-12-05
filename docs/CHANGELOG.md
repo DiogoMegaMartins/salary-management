@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.63.0 | 2026-12-05
+
+A Ajuda só descarrega os artigos do idioma em uso.
+
+- Os artigos em português e em inglês iam juntos (cerca de 172 KB); agora só vem o do idioma em uso (cerca de 75 KB, 21 KB comprimidos). Enquanto chegam, a página mostra um esqueleto.
+- Para isso, as peças comuns dos artigos (títulos, listas, diagrama, versão) passam para `client/src/lib/help-parts.tsx`.
+- Teste novo: abrir a Ajuda em português não pede os artigos em inglês.
+
 ## 1.62.0 | 2026-12-05
 
 A app abre mais depressa em português: o inglês só se descarrega quando é preciso.

@@ -1,0 +1,96 @@
+import type { ReactNode } from "react";
+import { APP_VERSION } from "@shared/version";
+import { tr } from "@/i18n/core";
+
+/**
+ * SM-011: conteúdo estático do centro de ajuda. Escrito em português de
+ * Portugal, sem dados pessoais nem exemplos reais. As fórmulas aqui
+ * apresentadas espelham exatamente `shared/calc.ts` — qualquer alteração ao
+ * cálculo deve ser replicada aqui.
+ */
+export type HelpSection = {
+  slug: string;
+  title: string;
+  group: string;
+  keywords?: string[];
+  body: ReactNode;
+};
+
+export const P = ({ children }: { children: ReactNode }) => <p className="leading-relaxed text-sm text-foreground/90">{children}</p>;
+export const H3 = ({ children }: { children: ReactNode }) => <h3 className="mt-5 text-sm font-semibold">{children}</h3>;
+export const UL = ({ children }: { children: ReactNode }) => <ul className="ml-4 list-disc space-y-1.5 text-sm text-foreground/90">{children}</ul>;
+export const OL = ({ children, start }: { children: ReactNode; start?: number }) => <ol start={start} className="ml-4 list-decimal space-y-1.5 text-sm text-foreground/90">{children}</ol>;
+export const CODE = ({ children }: { children: ReactNode }) => (
+  <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-md border border-border bg-muted/50 p-3 text-xs leading-relaxed tnum focus-visible:outline-2 focus-visible:outline-ring">
+    <code>{children}</code>
+  </pre>
+);
+export const KBD = ({ children }: { children: ReactNode }) => (
+  <code className="rounded-sm bg-muted px-1.5 py-0.5 text-xs font-medium">{children}</code>
+);
+
+/** Diagrama simples da arquitetura; usa as cores do tema para funcionar em claro e escuro. */
+export function ArchitectureDiagram() {
+  const box = { fill: "hsl(var(--card))", stroke: "hsl(var(--border))", strokeWidth: 1.5 } as const;
+  const pill = { fill: "hsl(var(--muted))", stroke: "none" } as const;
+  const accent = { stroke: "hsl(var(--primary))", strokeWidth: 2, fill: "none" } as const;
+  const label = { fill: "currentColor", fontSize: 13 } as const;
+  const title = { fill: "currentColor", fontSize: 14, fontWeight: 600 } as const;
+  const small = { fill: "hsl(var(--muted-foreground))", fontSize: 12 } as const;
+  return (
+    <figure className="mt-3 text-foreground">
+      <svg viewBox="0 0 720 350" role="img" aria-labelledby="arq-titulo arq-desc" className="h-auto w-full">
+        <title id="arq-titulo">{tr("help.diag.titulo")}</title>
+        <desc id="arq-desc">{tr("help.diag.desc")}</desc>
+        <defs>
+          <marker id="arq-seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="hsl(var(--primary))" />
+          </marker>
+        </defs>
+
+        <rect x="10" y="10" width="290" height="250" rx="10" {...box} />
+        <text x="26" y="34" {...title}>{tr("help.diag.navegador")}</text>
+        <rect x="26" y="48" width="258" height="34" rx="6" {...pill} />
+        <text x="38" y="70" {...label}>{tr("help.diag.interface")}</text>
+        <rect x="26" y="90" width="258" height="34" rx="6" {...pill} />
+        <text x="38" y="112" {...label}>{tr("help.diag.calculos")}</text>
+        <rect x="26" y="132" width="258" height="34" rx="6" {...pill} />
+        <text x="38" y="154" {...label}>{tr("help.diag.offline")}</text>
+        <rect x="26" y="174" width="258" height="34" rx="6" {...pill} />
+        <text x="38" y="196" {...label}>{tr("help.diag.ficheiros")}</text>
+        <text x="26" y="236" {...small}>{tr("help.diag.semdados")}</text>
+
+        <rect x="420" y="10" width="290" height="160" rx="10" {...box} />
+        <text x="436" y="34" {...title}>{tr("help.diag.servidor")}</text>
+        <rect x="436" y="48" width="258" height="34" rx="6" {...pill} />
+        <text x="448" y="70" {...label}>{tr("help.diag.codigo")}</text>
+        <rect x="436" y="90" width="258" height="34" rx="6" {...pill} />
+        <text x="448" y="112" {...label}>{tr("help.diag.validacao")}</text>
+        <rect x="436" y="132" width="258" height="26" rx="6" {...pill} />
+        <text x="448" y="150" {...label}>{tr("help.diag.regras")}</text>
+
+        <rect x="420" y="210" width="290" height="100" rx="10" {...box} />
+        <text x="436" y="234" {...title}>{tr("help.diag.bd")}</text>
+        <text x="436" y="262" {...label}>{tr("help.diag.dados")}</text>
+        <text x="436" y="286" {...label}>{tr("help.diag.copias")}</text>
+
+        <path d="M300 70 H416" {...accent} markerEnd="url(#arq-seta)" />
+        <text x="308" y="62" {...small}>{tr("help.diag.pedidos")}</text>
+        <path d="M416 120 H300" {...accent} markerEnd="url(#arq-seta)" />
+        <text x="318" y="138" {...small}>{tr("help.diag.respostas")}</text>
+        <path d="M300 158 H416" {...accent} strokeDasharray="5 4" markerEnd="url(#arq-seta)" />
+        <text x="308" y="180" {...small}>{tr("help.diag.lote")}</text>
+        <path d="M565 170 V206" {...accent} markerEnd="url(#arq-seta)" />
+
+        <rect x="10" y="280" width="290" height="60" rx="10" {...box} />
+        <text x="26" y="304" {...title}>{tr("help.diag.formulas")}</text>
+        <text x="26" y="324" {...small}>{tr("help.diag.mesmocodigo")}</text>
+      </svg>
+      <figcaption className="mt-2 text-xs text-muted-foreground">{tr("help.diag.legenda")}</figcaption>
+    </figure>
+  );
+}
+
+
+export const HELP_VERSION = APP_VERSION;
+export const HELP_UPDATED_AT = "2026-11-21";
