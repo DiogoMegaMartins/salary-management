@@ -82,7 +82,7 @@ export function ReconciliationPanel({
         parcelId: item.parcelId,
         category: "Distribuição de excedente",
         note: item.reason === "reserva" ? "Reserva de emergência (sugestão SM-007)" : item.reason === "meta_proxima" ? "Meta próxima (sugestão SM-007)" : "Sugestão de distribuição (SM-007)", // fica guardada em português; o ecrã traduz ao mostrar (storedText)
-      } as any)));
+      })));
     // ficam na sugestão só os que falharam (já mostraram o erro), para não duplicar os que foram criados
     const failed = todo.filter((_, i) => results[i].status === "rejected");
     setSuggestion(failed.length ? failed : null);

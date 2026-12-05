@@ -67,10 +67,10 @@ export function RegisterBar() {
     const existing = data.categories.find((c) => c.name.trim().toLowerCase() === name.toLowerCase());
     const done = (n: string) => { setCategory(n); setNewCat(null); setError(null); };
     if (existing) {
-      if (!existing.active) save.updateCategory.mutate({ id: existing.id, patch: { active: 1 } as any });
+      if (!existing.active) save.updateCategory.mutate({ id: existing.id, patch: { active: 1 } });
       return done(existing.name);
     }
-    save.createCategory.mutate({ name } as any, { onSuccess: () => done(name), onError: (e) => setError(tr("register_expense.nao_foi_possivel_criar_a_categoria_v1", { v1: errMsg(e) })) });
+    save.createCategory.mutate({ name }, { onSuccess: () => done(name), onError: (e) => setError(tr("register_expense.nao_foi_possivel_criar_a_categoria_v1", { v1: errMsg(e) })) });
   };
 
   const guardar = () => {
@@ -82,7 +82,7 @@ export function RegisterBar() {
     if (!month) return setError(tr("register_expense.nao_ha_mes_para_esta_data_cria_o_mes_e"));
     if (month.status === "fechado") return setError(tr("register_expense.esse_mes_esta_fechado_escolhe_a_data_d"));
     busy.current = true;
-    save.createTransaction.mutate({ monthId: month.id, date, type: "expense", value: v, category: category === NONE ? "" : category, parcelId: parcel === NONE ? null : Number(parcel), note: note.trim() } as any, {
+    save.createTransaction.mutate({ monthId: month.id, date, type: "expense", value: v, category: category === NONE ? "" : category, parcelId: parcel === NONE ? null : Number(parcel), note: note.trim() }, {
       onSuccess: () => { busy.current = false; setOpen(false); toast({ title: `${fmtEur(v)} guardado`, description: tr("register_expense.a_despesa_ja_esta_em_despesas") }); },
       onError: (e) => { busy.current = false; setError(e instanceof Error ? e.message : tr("register_expense.nao_foi_possivel_guardar_tenta_de_novo")); },
     });

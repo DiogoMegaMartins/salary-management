@@ -28,7 +28,7 @@ export function UiModeControl({ settings }: { settings: AppState["settings"] }) 
               className="sr-only"
               checked={mode === m}
               aria-label={UI_MODE_LABELS[m].nome}
-              onChange={() => save.settings.mutate({ uiMode: m } as any, { onSuccess: () => toast({ title: tr("ui_mode_settings.modo_v1", { v1: UI_MODE_LABELS[m].nome.toLowerCase() }) }) })}
+              onChange={() => save.settings.mutate({ uiMode: m }, { onSuccess: () => toast({ title: tr("ui_mode_settings.modo_v1", { v1: UI_MODE_LABELS[m].nome.toLowerCase() }) }) })}
             />
             {UI_MODE_LABELS[m].nome}
           </label>

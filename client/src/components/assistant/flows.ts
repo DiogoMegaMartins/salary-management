@@ -232,7 +232,7 @@ function divisionOf(ctx: Ctx) {
     const a = ctx.state.allocations.find((x) => x.monthId === month.id && x.parcelId === p.id);
     const included = (a?.included ?? 1) !== 0;
     const mode = a?.mode ?? p.defaultMode;
-    const amount = included ? allocationAmount({ mode, value: a?.value ?? 0 } as any, available) : 0;
+    const amount = included ? allocationAmount({ mode, value: a?.value ?? 0 }, available) : 0;
     return { p, included, mode, amount };
   });
   const allocated = rows.reduce((s, r) => s + r.amount, 0);
@@ -312,9 +312,9 @@ function fecharFlow(ctx: Ctx): Step {
   const forMonth = (month: Month): Step => {
     const available = availableOf(month, state.settings);
     const allocs = state.allocations.filter((a) => a.monthId === month.id);
-    const allocated = allocs.reduce((s, a) => s + allocationAmount(a as any, available), 0);
+    const allocated = allocs.reduce((s, a) => s + allocationAmount(a, available), 0);
     const carry = month.carryIn ?? 0;
-    const remainder = monthRemainder(available, carry, allocated, state.transactions.filter((t) => t.monthId === month.id) as any);
+    const remainder = monthRemainder(available, carry, allocated, state.transactions.filter((t) => t.monthId === month.id));
     const nk = nextMonthKey(month.year, month.month);
     const next = state.months.find((m) => m.year === nk.year && m.month === nk.month);
     const plan = closingPlan(remainder, !!next && next.status !== "fechado");

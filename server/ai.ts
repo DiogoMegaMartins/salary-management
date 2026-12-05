@@ -11,10 +11,10 @@ import { httpError } from "./db";
 const API_URL = "https://api.anthropic.com/v1/messages";
 const TIMEOUT_MS = 15_000;
 
-type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; json(): Promise<any> }>;
-let fetchImpl: FetchLike = (url, init) => fetch(url, init) as any;
+type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+let fetchImpl: FetchLike = (url, init) => fetch(url, init);
 /** Só para testes: troca o pedido ao serviço por um simulado. */
-export function setAiFetch(f: FetchLike | null) { fetchImpl = f ?? ((url, init) => fetch(url, init) as any); }
+export function setAiFetch(f: FetchLike | null) { fetchImpl = f ?? ((url, init) => fetch(url, init)); }
 
 const aiConfigured = () => (process.env.ANTHROPIC_API_KEY ?? "").trim().length > 0;
 const today = () => new Date().toISOString().slice(0, 10);
@@ -61,8 +61,8 @@ export async function parseSentence(opts: { sentence: unknown; clientToday: unkn
       signal: ctrl.signal,
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const text = Array.isArray(data?.content) ? data.content.filter((b: any) => b?.type === "text").map((b: any) => b.text).join("") : "";
+    const data = (await res.json()) as { content?: { type?: string; text?: string }[] } | null;
+    const text = Array.isArray(data?.content) ? data.content.filter((b) => b?.type === "text").map((b) => b.text ?? "").join("") : "";
     return { intent: parseAiReply(text, day), remaining: Math.max(0, st.limit - (st.used + 1)) };
   } catch (e) {
     // o motivo vai para os registos sem a chave nem o corpo da resposta; o cliente só vê uma mensagem genérica

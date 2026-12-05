@@ -92,7 +92,7 @@ export function installBase(app: Express) {
         return res.status(503).json({ ok: false, message: tr("srv_middleware.o_segredo_access_code_e_demasiado_curt") });
       if (isInternalRequest(req.headers["x-sm-interno"])) return next();
       const delegada = delegatedAccount(req.headers);
-      if (delegada) { (req as any).account = delegada; return next(); }
+      if (delegada) { req.account = delegada; return next(); }
       // Login por conta (Cloudflare Access). Meio configurado é erro: melhor recusar do que deixar passar.
       if (accessMisconfigured())
         return res.status(503).json({ ok: false, message: tr("srv_middleware.o_login_por_conta_esta_mal_configurado") });
@@ -102,7 +102,7 @@ export function installBase(app: Express) {
       if (acc.state === "sem-token" && acc.required) return res.status(401).json({ ok: false, access: "sessao", message: tr("srv_middleware.entra_com_a_tua_conta_para_continuar") });
       // Contas com email e palavra-passe: uma sessão válida entra. Havendo contas, o código de acesso deixa de servir.
       const conta = sessionAccount(sessionTokenFrom(req.headers));
-      if (conta) { (req as any).account = conta; return next(); }
+      if (conta) { req.account = conta; return next(); }
       if (accountCount() > 0) return res.status(401).json({ ok: false, login: "conta", message: tr("srv_routes.entra_com_o_teu_email_e_palavra_passe") });
       // sem token e sem obrigação: segue o código de acesso (alternativa de emergência)
       const code = storage.getAccessCode().trim();
@@ -142,7 +142,7 @@ export function installBase(app: Express) {
   // Cada pessoa vê só os seus dados: a partir daqui o pedido usa a base dela (no Worker já chega ao objeto dela).
   // Depois dos corpos lidos: o contexto perde-se se for aberto antes de o corpo chegar.
   app.use("/api", (req, _res, next) => {
-    const a = (req as any).account as { id: number; role: string } | undefined;
+    const a = req.account;
     if (process.env.SM_WORKER === "1" || !a || a.role === "owner" || isAccountPath(req.path)) return next();
     withUserData(a.id, next);
   });

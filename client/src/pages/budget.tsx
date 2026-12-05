@@ -105,8 +105,8 @@ export default function BudgetPage() {
     save.createCategory.mutate({
       name: draft.name.trim(),
       monthlyBudget: Number(draft.monthlyBudget) || 0,
-      essential: draft.essential,
-    } as any);
+      essential: draft.essential ? 1 : 0,
+    });
     setDraft({ name: "", monthlyBudget: "", essential: false });
     setAddingCategory(false);
   }
@@ -300,7 +300,7 @@ export default function BudgetPage() {
                           checked={row.essential}
                           aria-label={tr("budget.essencial_categoryname", { categoryName: row.categoryName })}
                           onCheckedChange={(v) =>
-                            save.updateCategory.mutate({ id: row.category!.id, patch: { essential: v } as any })
+                            save.updateCategory.mutate({ id: row.category!.id, patch: { essential: v ? 1 : 0 } })
                           }
                           data-testid={`switch-essential-${row.category.id}`}
                         />

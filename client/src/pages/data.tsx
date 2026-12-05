@@ -361,7 +361,7 @@ export default function DataPage() {
                     setPending(null);
                   } else {
                     setPreview(body);
-                    setPending(parsed as any);
+                    setPending(parsed);
                   }
                 } catch (err) {
                   toast({ title: tr("data.nao_foi_possivel_enviar_o_ficheiro"), description: err instanceof Error ? err.message : tr("data.falha_de_ligacao_ao_servidor"), variant: "destructive" });

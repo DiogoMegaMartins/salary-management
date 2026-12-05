@@ -2,6 +2,17 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.65.0 | 2026-12-05
+
+Menos `any` outra vez (de 128 para 61 linhas, e de 242 no início).
+
+- **Ficheiros de cópia importados:** as validações usam tipos próprios (`CopiaBody`, `Linha`) em vez de `any`; o que vem de fora fica `unknown` até ser verificado.
+- **Sincronização offline:** a projeção offline (`shared/offline.ts`) e o servidor leem só o que verificam (modo, valor, data) e já não usam `any`.
+- **Cálculo:** `allocationAmount` e `allocatedTotal` aceitam qualquer coisa com modo e valor (`AllocLike`), o que tirou uma dúzia de conversões à força. A conta que entrou no pedido passa a ter tipo (`req.account`).
+- **Correções que os tipos mostraram:** o tipo das parcelas arquivadas na verificação de dados dizia «sim/não» e é um número; a categoria «essencial» enviava «sim/não» onde o servidor guarda 0/1 (agora envia 0/1).
+- Respostas da API, erros e guardas do `evo08` tipados; `any` por conversões inúteis removidos nas páginas e componentes.
+- O teste `tests/sem-any.test.ts` passa a limite 63.
+
 ## 1.64.0 | 2026-12-05
 
 Menos `any` (de 242 para 128 linhas), e um trinco para não voltarem a crescer.

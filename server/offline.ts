@@ -9,7 +9,7 @@ import { monthPatchSchema } from "./validation";
 import { months } from "../shared/schema";
 import { getTableColumns } from "drizzle-orm";
 
-export function stateVersion(state: any) {
+export function stateVersion(state: ReturnType<typeof storage.getState>) {
   // o histórico de alterações não faz parte da versão: não vai para o cliente e só cresce
   const { changeLog: _log, ...rest } = state;
   return createHash("sha256").update(JSON.stringify({ ...rest, settings: { ...state.settings, accessCode: "" } })).digest("hex");
@@ -25,7 +25,7 @@ export function registerOffline(app: Express) {
         return res.status(400).json({ message: tr("srv_offline.lote_offline_invalido_maximo_500_alter") });
       const hash = createHash("sha256").update(JSON.stringify({ version, operations })).digest("hex");
       const result = sqlite.transaction(() => {
-        const receipt = sqlite.prepare("SELECT payload_hash FROM offline_receipts WHERE id=?").get(id) as any;
+        const receipt = sqlite.prepare("SELECT payload_hash FROM offline_receipts WHERE id=?").get(id) as { payload_hash: string } | undefined;
         if (receipt) {
           if (receipt.payload_hash !== hash) fail(409, tr("srv_offline.identificador_de_sincronizacao_reutili"));
           return { replay: true };
@@ -42,15 +42,16 @@ export function registerOffline(app: Express) {
             if (!check.success) fail(400, tr("srv_offline.dados_do_mes_invalidos"));
             storage.updateMonth(Number(parts[3]), editableMonthPatch(d));
           } else if (op.url === "/api/allocations") {
-            if (!Number.isFinite(d.value) || d.value < 0 || !["fixo", "percentagem"].includes(d.mode)) fail(400, tr("srv_routes.alocacao_invalida"));
-            storage.setAllocation(Number(d.monthId), Number(d.parcelId), d.mode, d.value, d.included === undefined ? undefined : d.included ? 1 : 0);
+            const { mode, value } = d;
+            if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || (mode !== "fixo" && mode !== "percentagem")) return fail(400, tr("srv_routes.alocacao_invalida"));
+            storage.setAllocation(Number(d.monthId), Number(d.parcelId), mode, value, d.included === undefined ? undefined : d.included ? 1 : 0);
           } else if (op.url === "/api/transactions") {
-            if (d.type !== "expense" || !Number.isFinite(d.value) || d.value <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) fail(400, tr("srv_offline.despesa_invalida"));
-            storage.createTransaction(d);
+            if (d.type !== "expense" || typeof d.value !== "number" || !Number.isFinite(d.value) || d.value <= 0 || typeof d.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) return fail(400, tr("srv_offline.despesa_invalida"));
+            storage.createTransaction(d as Parameters<typeof storage.createTransaction>[0]);
           } else if (parts[8] === "assets") {
-            storage.setAssets(Number(parts[3]), Number(parts[5]), Number(parts[7]), d.lines);
+            storage.setAssets(Number(parts[3]), Number(parts[5]), Number(parts[7]), d.lines as Parameters<typeof storage.setAssets>[3]);
           } else {
-            storage.setDistribution(Number(parts[3]), Number(parts[5]), d.lines);
+            storage.setDistribution(Number(parts[3]), Number(parts[5]), d.lines as Parameters<typeof storage.setDistribution>[2]);
           }
         }
         sqlite.prepare("INSERT INTO offline_receipts (id,payload_hash) VALUES (?,?)").run(id, hash);
@@ -60,7 +61,8 @@ export function registerOffline(app: Express) {
       })();
       const state = storage.getState();
       res.json({ ...result, state: publicState(state), version: stateVersion(state) });
-    } catch (e: any) {
+    } catch (err) {
+      const e = err as { status?: number; message?: string };
       res.status(e.status ?? 400).json({ message: e.message ?? tr("srv_offline.sincronizacao_recusada_alteracoes_loca") });
     }
   });

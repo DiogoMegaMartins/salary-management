@@ -24,8 +24,6 @@ import type {
 import { eq, and } from "drizzle-orm";
 import seedData from "./seed.json";
 import { availableOf, allocationAmount, distribute, distributeAssets, type DistLine } from "@shared/calc";
-
-type AllocInput = Parameters<typeof allocationAmount>[0];
 import { round2 } from "@shared/evo08";
 import { db, sqlite, httpError, dataDir, initDatabase, initHooks } from "./db";
 import { secretCode } from "./access";
@@ -426,7 +424,7 @@ export const storage = {
       const m = db.select().from(months).where(eq(months.id, monthId)).get();
       const st = db.select().from(settings).all()[0];
       if (m && st) {
-        const newTotal = allocationAmount({ mode, value } as AllocInput, availableOf(m, st));
+        const newTotal = allocationAmount({ mode, value }, availableOf(m, st));
         const r = distribute(newTotal, lines.map((l) => ({ platformId: l.platformId, mode: l.mode as DistLine["mode"], value: l.value })));
         if (!r.ok) throw httpError(409, tr("srv_storage.corrige_primeiro_a_distribuicao_por_pl", { error: r.error ?? "" }));
       }
@@ -502,7 +500,7 @@ export const storage = {
         }
         const a = storage.setAllocation(monthId, p.id, p.defaultMode, p.defaultValue, p.defaultIncluded);
         if (!lines.length) continue;
-        const total = m && st ? allocationAmount({ mode: a.mode, value: a.value } as AllocInput, availableOf(m, st)) : 0;
+        const total = m && st ? allocationAmount({ mode: a.mode, value: a.value }, availableOf(m, st)) : 0;
         const ok = distribute(total, lines.map((l) => ({ platformId: l.platformId, mode: l.mode as DistLine["mode"], value: l.value }))).ok;
         if (!ok) { semDetalhe.push(p.id); continue; }
         for (const l of lines) db.insert(allocationPlatforms).values({ allocationId: a.id, platformId: l.platformId, mode: l.mode, value: l.value }).run();

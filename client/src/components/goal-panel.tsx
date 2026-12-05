@@ -11,7 +11,7 @@ export function goalCtx(state: AppState, parcel: Parcel, monthly: { key: number;
     rates: state.fxRates ?? [],
     transactions: state.transactions,
     refCurrency: parcel.currency || "EUR",
-  } as any;
+  };
 }
 
 /** Acumulado de uma meta (histórico + saldo inicial + ajustes + submetas): fonte única para Painel, Parcelas e Orçamento. */

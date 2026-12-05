@@ -83,8 +83,11 @@ export function availableOf(m: Month, s: Settings): number {
   return netOf(m, s) + (s.includeMeal ? mealOf(m) : 0);
 }
 
-export function allocationAmount(a: Allocation, available: number): number {
-  if ((a as { included?: number }).included === 0) return 0; // parcela fora deste mês: o valor fica guardado, mas não conta
+/** O que se precisa de uma alocação para a converter em euros (as linhas inteiras da base também servem). */
+export type AllocLike = Pick<Allocation, "mode" | "value"> & { included?: number };
+
+export function allocationAmount(a: AllocLike, available: number): number {
+  if (a.included === 0) return 0; // parcela fora deste mês: o valor fica guardado, mas não conta
   return a.mode === "percentagem" ? (available * a.value) / 100 : a.value;
 }
 
@@ -93,7 +96,7 @@ export function allocationAmount(a: Allocation, available: number): number {
  * Arredondar cada parcela antes de somar dava 1 cêntimo a mais (ex.: 2 × 50 % de 1000,01 € = 500,005 € cada),
  * e o fecho do mês mostrava um défice que não existia.
  */
-export function allocatedTotal(allocs: Allocation[], available: number): number {
+export function allocatedTotal(allocs: AllocLike[], available: number): number {
   const sum = allocs.reduce((acc, a) => acc + allocationAmount(a, available), 0);
   return Math.round(sum * 100 + 1e-9) / 100;
 }

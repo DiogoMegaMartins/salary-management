@@ -77,9 +77,9 @@ export default function OrganizePage() {
         <ManageList
           testPrefix="cat" noun={tr("organize.categorias")} rows={cats} placeholderNew="Por exemplo: Alimentação"
           usesLabel={(n) => usesText(n, "movimento", "movimentos")}
-          onCreate={(name) => save.createCategory.mutate({ name } as any, { onError: fail("Não foi possível criar a categoria") })}
+          onCreate={(name) => save.createCategory.mutate({ name }, { onError: fail("Não foi possível criar a categoria") })}
           onRename={(id, name) => save.updateCategory.mutate({ id, patch: { name } }, { onError: fail("Não foi possível renomear") })}
-          onArchive={(id, archived) => save.updateCategory.mutate({ id, patch: { active: archived ? 0 : 1 } as any }, { onError: fail("Não foi possível alterar") })}
+          onArchive={(id, archived) => save.updateCategory.mutate({ id, patch: { active: archived ? 0 : 1 } }, { onError: fail("Não foi possível alterar") })}
           onDelete={async (id) => {
             const c = cats.find((x) => x.id === id);
             if (await ask(tr("organize.eliminar_a_categoria_v1", { v1: c?.name ?? "" }), tr("organize.nao_tem_movimentos_esta_acao_nao_se_de"))) save.deleteCategory.mutate(id, { onError: fail("Não foi possível eliminar") });

@@ -1,5 +1,7 @@
 /** EVO-08: serviços de fecho mensal, histórico, recorrências, reservas, importação CSV e verificação. */
 import { eq, and, desc } from "drizzle-orm";
+import type { z } from "zod";
+import type { recurringSchema, reserveSchema } from "./route-schemas";
 import { tr } from "@shared/i18n/core";
 import { db, storage, httpError } from "./storage";
 import { sqlite } from "./db";
@@ -80,17 +82,17 @@ export function installGuards() {
   };
   const origDelMonth = s.deleteMonth.bind(s);
   s.deleteMonth = (id: number) => { assertMonthOpen(id); const r = origDelMonth(id); logChange("mês", id, "eliminar", `mês ${id}`); return r; };
-  const goalSummary = (x: any) => (x ? JSON.stringify({ kind: x.kind, amount: x.amount, name: x.name }) : "{}");
+  const goalSummary = (x: { kind?: string; amount?: number; name?: string } | undefined | null) => (x ? JSON.stringify({ kind: x.kind, amount: x.amount, name: x.name }) : "{}");
   for (const [fn, label] of [["createGoalEntry", "criar"], ["updateGoalEntry", "alterar"], ["deleteGoalEntry", "eliminar"], ["createSubgoal", "criar"], ["updateSubgoal", "alterar"], ["deleteSubgoal", "eliminar"]] as const) {
     const orig = (s[fn] as (...a: unknown[]) => { id?: number } | undefined).bind(s);
     const isEntry = fn.includes("Entry");
     (s as unknown as Record<string, unknown>)[fn] = (...a: unknown[]) => {
       const id = typeof a[0] === "number" ? a[0] : null;
       // ao eliminar, o registo lê-se antes de desaparecer
-      const before = label === "eliminar" && id !== null ? (isEntry ? s.getState().goalEntries : s.getState().subgoals).find((x: any) => x.id === id) : undefined;
+      const before = label === "eliminar" && id !== null ? (isEntry ? s.getState().goalEntries : s.getState().subgoals).find((x) => x.id === id) : undefined;
       const r = orig(...a);
       const shown = label === "criar" ? a[0] : label === "alterar" ? r : before;
-      logChange(isEntry ? "saldo/ajuste" : "submeta", r?.id ?? id, label, goalSummary(shown));
+      logChange(isEntry ? "saldo/ajuste" : "submeta", r?.id ?? id, label, goalSummary(shown as Parameters<typeof goalSummary>[0]));
       return r;
     };
   }
@@ -102,7 +104,7 @@ export function verifyData() {
   const st = storage.getState();
   const availableByMonth: Record<number, number> = {};
   for (const m of st.months) availableByMonth[m.id] = availableOf(m, st.settings);
-  const issues = checkConsistency({ ...(st as any), availableByMonth });
+  const issues = checkConsistency({ ...st, availableByMonth });
   return { issues, errors: issues.filter((i) => i.severity === "erro").length, warnings: issues.filter((i) => i.severity === "aviso").length, at: new Date().toISOString() };
 }
 
@@ -113,9 +115,9 @@ export function monthSummary(monthId: number) {
   const m = st.months.find((x) => x.id === monthId);
   if (!m) throw httpError(404, tr("srv_routes.mes_nao_encontrado"));
   const available = availableOf(m, st.settings);
-  const allocated = allocatedTotal(st.allocations.filter((a) => a.monthId === monthId) as any, available);
+  const allocated = allocatedTotal(st.allocations.filter((a) => a.monthId === monthId), available);
   const txs = st.transactions.filter((t) => t.monthId === monthId);
-  const remainder = monthRemainder(available, m.carryIn ?? 0, allocated, txs as any);
+  const remainder = monthRemainder(available, m.carryIn ?? 0, allocated, txs);
   return { month: m, available, carryIn: m.carryIn ?? 0, allocated, remainder, status: m.status, transactions: txs.length };
 }
 
@@ -135,7 +137,7 @@ export function closeMonth(monthId: number, d: { destination?: string; targetPar
       db.update(months).set({ carryIn: round2((next.carryIn ?? 0) + rem) }).where(eq(months.id, next.id)).run();
     } else if (rem > 0.004 && dest === "reforcar") {
       if (d.targetParcelId == null) throw httpError(400, tr("srv_evo08.escolhe_a_parcela_meta_a_reforcar"));
-      storage.createTransaction({ monthId, date: `${sum.month.year}-${String(sum.month.month).padStart(2, "0")}-${String(new Date(Date.UTC(sum.month.year, sum.month.month, 0)).getUTCDate()).padStart(2, "0")}`, type: "contribution", value: rem, parcelId: Number(d.targetParcelId), category: "", note: "Reforço do restante no fecho mensal" } as any);
+      storage.createTransaction({ monthId, date: `${sum.month.year}-${String(sum.month.month).padStart(2, "0")}-${String(new Date(Date.UTC(sum.month.year, sum.month.month, 0)).getUTCDate()).padStart(2, "0")}`, type: "contribution", value: rem, parcelId: Number(d.targetParcelId), category: "", note: "Reforço do restante no fecho mensal" });
     } else if (rem < -0.004 && dest !== "manter") throw httpError(409, tr("srv_evo08.nao_ha_restante_positivo_para_transpor"));
     db.update(months).set({ status: "fechado" }).where(eq(months.id, monthId)).run();
     db.insert(monthClosures).values({ monthId, action: "fecho", remainder: rem, destination: dest, targetParcelId: d.targetParcelId ?? null, carryToMonthId, note: d.note ?? "", at: new Date().toISOString() }).run();
@@ -169,7 +171,7 @@ export const closureHistory = (monthId?: number) => db.select().from(monthClosur
 /* ------------------------------------------------------------- recorrências e reservas */
 
 export const listRecurring = () => db.select().from(recurringExpenses).all();
-export function saveRecurring(d: any, id?: number) {
+export function saveRecurring(d: z.infer<typeof recurringSchema>, id?: number) {
   const name = String(d.name ?? "").trim();
   const value = Number(d.value);
   if (!name) throw httpError(400, tr("srv_evo08.o_nome_e_obrigatorio"));
@@ -189,12 +191,12 @@ export function deleteRecurring(id: number) { db.delete(recurringExpenses).where
 export function pending() {
   const st = storage.getState();
   const recs = listRecurring();
-  const keys = new Set(st.transactions.map((t: any) => t.occurrenceKey).filter(Boolean) as string[]);
+  const keys = new Set(st.transactions.map((t) => t.occurrenceKey).filter((k): k is string => !!k));
   const skipped = new Set(db.select().from(recurrenceSkips).all().map((s) => s.occurrenceKey));
   const open = st.months.filter((m) => !isClosed(m));
   // com meses repetidos (mesmo ano e mês) a ocorrência é uma só, e vai para um mês aberto
   const seen = new Set<string>();
-  return pendingOccurrences(recs as any, open, keys, skipped)
+  return pendingOccurrences(recs, open, keys, skipped)
     .filter((p) => (seen.has(p.key) ? false : (seen.add(p.key), true)))
     .map((p) => ({ key: p.key, date: p.date, recurrenceId: p.rec.id, name: p.rec.name, value: p.rec.value, category: p.rec.category, parcelId: p.rec.parcelId, monthId: open.find((m) => m.year === p.year && m.month === p.month)!.id }));
 }
@@ -206,7 +208,7 @@ export function confirmOccurrence(key: string) {
   return sqlite.transaction(() => {
     const dup = db.select().from(transactions).where(eq(transactions.occurrenceKey, key)).get();
     if (dup) throw httpError(409, tr("srv_evo08.ocorrencia_ja_confirmada"));
-    const tx = storage.createTransaction({ monthId: p.monthId, date: p.date, type: "expense", value: p.value, parcelId: p.parcelId, category: p.category, note: p.name } as any);
+    const tx = storage.createTransaction({ monthId: p.monthId, date: p.date, type: "expense", value: p.value, parcelId: p.parcelId, category: p.category, note: p.name });
     db.update(transactions).set({ recurrenceId: p.recurrenceId, occurrenceKey: key }).where(eq(transactions.id, tx.id)).run();
     return { ...tx, recurrenceId: p.recurrenceId, occurrenceKey: key };
   })();
@@ -218,7 +220,7 @@ export function skipOccurrence(key: string) {
 }
 
 export const listReserves = () => db.select().from(reserves).all();
-export function saveReserve(d: any, id?: number) {
+export function saveReserve(d: z.infer<typeof reserveSchema>, id?: number) {
   const name = String(d.name ?? "").trim();
   if (!name) throw httpError(400, tr("srv_evo08.o_nome_e_obrigatorio"));
   if (!(Number(d.target) > 0)) throw httpError(400, "O valor-alvo tem de ser maior que zero.");
@@ -238,7 +240,7 @@ export function payReserve(id: number, d: { monthId: number; date: string; categ
   if (!r) throw httpError(404, tr("srv_evo08.reserva_nao_encontrada"));
   if (r.status !== "ativa") throw httpError(409, tr("srv_evo08.a_reserva_nao_esta_ativa"));
   return sqlite.transaction(() => {
-    const tx = storage.createTransaction({ monthId: d.monthId, date: d.date, type: "expense", value: r.target, parcelId: r.parcelId, category: d.category ?? "", note: `Pagamento de reserva: ${r.name}` } as any);
+    const tx = storage.createTransaction({ monthId: d.monthId, date: d.date, type: "expense", value: r.target, parcelId: r.parcelId, category: d.category ?? "", note: `Pagamento de reserva: ${r.name}` });
     db.update(reserves).set({ status: "paga", paidTransactionId: tx.id, reserved: r.target }).where(eq(reserves.id, id)).run();
     logChange("reserva", id, "alterar", `paga (${r.target} €)`);
     return tx;
@@ -279,7 +281,7 @@ export function csvImport(d: { text: string; mapping: CsvMapping; hasHeader?: bo
     const batch = db.insert(importBatches).values({ fingerprint: pv.fingerprint, fileName: d.fileName ?? "", rows: rows.length, at: new Date().toISOString() }).returning().get();
     for (const r of rows) {
       const m = monthFor(r.date!)!;
-      const tx = storage.createTransaction({ monthId: m.id, date: r.date, type: "expense", value: r.value, parcelId: Number(d.parcelId), category: r.category ?? "", note: r.note ?? "" } as any);
+      const tx = storage.createTransaction({ monthId: m.id, date: r.date, type: "expense", value: r.value, parcelId: Number(d.parcelId), category: r.category ?? "", note: r.note ?? "" });
       db.update(transactions).set({ importBatchId: batch.id }).where(eq(transactions.id, tx.id)).run();
     }
     logChange("importação", batch.id, "importar", `${rows.length} movimentos (${d.fileName ?? "CSV"})`);
