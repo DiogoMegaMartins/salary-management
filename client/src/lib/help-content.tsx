@@ -713,6 +713,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.59.0</H3>
+        <UL>
+          <li>A exportação para CSV neutraliza texto que o Excel leria como fórmula (por exemplo uma nota que comece por «=»), e a divisão recusa percentagens acima de 100.</li>
+        </UL>
         <H3>1.58.0</H3>
         <UL>
           <li>O assistente com IA (frases livres) é só do dono da conta, porque usa a chave do servidor. As outras pessoas continuam a usar o assistente normal, por passos.</li>

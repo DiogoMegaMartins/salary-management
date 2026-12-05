@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.59.0 | 2026-12-05
+
+Auditoria: exportar para CSV em segurança, e alocações mais bem validadas.
+
+- **CSV dos movimentos:** texto que o Excel leria como fórmula (começa por `=`, `+`, `-` ou `@`), por exemplo `=HYPERLINK(...)` numa nota, passa a sair como texto (com uma plica à frente). Os números e o texto normal ficam iguais. O Excel (`.xlsx`) já guardava o texto como texto.
+- **Alocações:** o servidor recusa percentagens acima de 100 e valores absurdos, e responde 404 a meses ou parcelas que não existem (antes criava uma linha órfã).
+- Testes novos.
+
 ## 1.58.0 | 2026-12-05
 
 Auditoria: a IA só para o dono, e o bloqueio por email deixa de trancar o dono.
