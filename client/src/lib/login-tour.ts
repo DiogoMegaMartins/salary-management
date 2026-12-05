@@ -8,8 +8,8 @@ export const TOUR_STEPS = [
 ] as const;
 
 /** Tamanho da composição de base (a prancheta ajusta-se ao painel com uma escala entre estes limites). */
-export const TOUR_W = 720;
-export const TOUR_H = 440;
+const TOUR_W = 720;
+const TOUR_H = 440;
 export const TOUR_MIN_SCALE = 0.45;
 export const TOUR_MAX_SCALE = 1.35;
 

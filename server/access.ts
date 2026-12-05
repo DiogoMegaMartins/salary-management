@@ -51,7 +51,7 @@ export const isInternalRequest = (given: unknown) =>
   typeof given === "string" && given.length === INTERNAL_TOKEN.length && timingSafeEqual(Buffer.from(given), Buffer.from(INTERNAL_TOKEN));
 
 /** Já foi verificado como certo (cache em memória): não custa scrypt e não passa pelo limitador. */
-export function knownGood(stored: string, given: string): boolean {
+function knownGood(stored: string, given: string): boolean {
   stored = stored.trim();
   if (!isHashed(stored)) return false;
   return okCache.has(createHash("sha256").update(`${stored}\0${given}`).digest("hex"));

@@ -5,8 +5,8 @@
 import { allocationAmount, allocatedTotal, distribute, toCents } from "./calc";
 import { tr } from "./i18n/core";
 
-export const cents = toCents;
-export const euros = (c: number) => c / 100;
+const cents = toCents;
+const euros = (c: number) => c / 100;
 /** Soma em cêntimos para evitar deriva de vírgula flutuante. */
 export const sumEuros = (xs: number[]) => euros(xs.reduce((a, x) => a + toCents(x), 0));
 export const round2 = (n: number) => euros(toCents(n));

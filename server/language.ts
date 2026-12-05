@@ -7,7 +7,7 @@ import { setLanguageResolver } from "@shared/i18n/core";
 const store = new AsyncLocalStorage<Language>();
 setLanguageResolver(() => store.getStore());
 
-export const LANGUAGE_HEADER = "x-sm-lang";
+const LANGUAGE_HEADER = "x-sm-lang";
 
 export function languageMiddleware(req: Request, _res: Response, next: NextFunction) {
   const raw = req.headers[LANGUAGE_HEADER];

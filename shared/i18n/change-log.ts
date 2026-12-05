@@ -21,7 +21,7 @@ const KIND: Record<string, TKey> = { inicial: "log.k.inicial", ajuste: "log.k.aj
 
 const eur = (v: string) => fmtEur(Number(v));
 
-export function describeSummary(entity: string, summary: string): string {
+function describeSummary(entity: string, summary: string): string {
   let m: RegExpExecArray | null;
   if ((m = /^(expense|transfer|withdrawal|contribution) (-?[\d.]+) € em (\d{4}-\d{2}-\d{2})$/.exec(summary))) return tr("log.s.movimento_valor_data", { tipo: tr(TYPE[m[1]]), valor: eur(m[2]), data: m[3] });
   if (summary === "movimento") return tr("log.s.movimento");

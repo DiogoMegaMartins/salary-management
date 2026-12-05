@@ -18,7 +18,7 @@ export type InicioSummary = {
   categories: InicioCategory[];
 };
 
-export const NO_CATEGORY = "Sem categoria";
+const NO_CATEGORY = "Sem categoria";
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export function inicioSummary(input: {

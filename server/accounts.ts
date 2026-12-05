@@ -30,10 +30,10 @@ CREATE TABLE IF NOT EXISTS account_sessions (
 }
 if (process.env.SM_WORKER !== "1") initAccounts();
 
-export const MIN_PASSWORD_LENGTH = 12;
-export const MAX_PASSWORD_LENGTH = 200;
-export const SESSION_HOURS = 24;
-export const SESSION_COOKIE = "sm_session";
+const MIN_PASSWORD_LENGTH = 12;
+const MAX_PASSWORD_LENGTH = 200;
+const SESSION_HOURS = 24;
+const SESSION_COOKIE = "sm_session";
 
 /** O Worker limita o PBKDF2 a 100 000 voltas; fica guardado em cada impressão digital para se poder subir depois. */
 const ITERATIONS = Math.max(1000, Math.min(100_000, Number(process.env.PASSWORD_ITERATIONS) || 100_000));

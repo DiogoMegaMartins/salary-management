@@ -8,7 +8,7 @@ import { join, resolve } from "node:path";
 /** Pasta dos dados: DATA_DIR (ex.: um volume persistente) ou a pasta de trabalho. */
 export const dataDir = process.env.DATA_DIR ? resolve(process.env.DATA_DIR) : process.cwd();
 mkdirSync(dataDir, { recursive: true });
-export const dbPath = process.env.DB_PATH ? resolve(process.env.DB_PATH) : join(dataDir, "data.db");
+const dbPath = process.env.DB_PATH ? resolve(process.env.DB_PATH) : join(dataDir, "data.db");
 
 /**
  * Base principal: a do dono, e onde ficam as contas e as sessões. No Worker é o armazenamento do Durable Object atual.

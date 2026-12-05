@@ -17,7 +17,6 @@ export const PALETTE_LABELS: Record<Palette, { nome: string; descricao: string }
   mare: { nome: "Maré", descricao: "Turquesa, leve" },
 };
 
-export const MODE_LABELS: Record<ColorMode, string> = { auto: "Automático", claro: "Claro", escuro: "Escuro" };
 
 export function parsePalette(v: unknown): Palette {
   return (PALETTES as readonly unknown[]).includes(v) ? (v as Palette) : DEFAULT_PALETTE;

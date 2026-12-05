@@ -16,10 +16,10 @@ let fetchImpl: FetchLike = (url, init) => fetch(url, init) as any;
 /** Só para testes: troca o pedido ao serviço por um simulado. */
 export function setAiFetch(f: FetchLike | null) { fetchImpl = f ?? ((url, init) => fetch(url, init) as any); }
 
-export const aiConfigured = () => (process.env.ANTHROPIC_API_KEY ?? "").trim().length > 0;
+const aiConfigured = () => (process.env.ANTHROPIC_API_KEY ?? "").trim().length > 0;
 const today = () => new Date().toISOString().slice(0, 10);
 
-export function aiUsedToday(): number {
+function aiUsedToday(): number {
   const row = sqlite.prepare("SELECT count FROM ai_usage WHERE day = ?").get(today()) as { count: number } | undefined;
   return row?.count ?? 0;
 }
