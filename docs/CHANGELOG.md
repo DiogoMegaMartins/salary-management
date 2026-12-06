@@ -2,6 +2,19 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.69.0 | 2026-12-06
+
+Gráfico de círculo do Início: carregar numa fatia filtra, como a legenda.
+
+- A primeira fatia mostra só essa parcela, as seguintes juntam-se e carregar numa já escolhida tira-a. Antes só a destacava.
+
+## 1.68.0 | 2026-12-06
+
+Início › Metas: cartões alinhados e com referência às submetas.
+
+- Cada cartão tem as mesmas linhas (anel e nome, valores, estado e prazo), por isso os nomes ficam alinhados mesmo quando um é mais comprido.
+- Em baixo aparece uma etiqueta com o número de submetas («2 submetas»); carregar no cartão continua a abrir o detalhe com as submetas.
+
 ## 1.67.0 | 2026-12-06
 
 Ecrã de entrada: idioma e modo claro/escuro no painel esquerdo.

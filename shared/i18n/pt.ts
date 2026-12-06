@@ -614,6 +614,8 @@ export const pt = {
   "inicio_summary.valor_gastos": "{valor} gastos",
   "inicio_summary.aviso_atencao": "Atenção: já gastaste quase tudo o que planeaste",
   "goals_card.anos": "~{n} anos",
+  "goals_card.n_submetas_one": "{n} submeta",
+  "goals_card.n_submetas_other": "{n} submetas",
   "goals_card.meses_one": "~{n} mês",
   "goals_card.meses_other": "~{n} meses",
   "goals_card.sem_objetivo_meta_principal": "Sem objetivo definido para a meta principal",

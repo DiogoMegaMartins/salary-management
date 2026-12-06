@@ -68,17 +68,22 @@ export function GoalsCard({ goals }: { goals: Goal[] }) {
             <button
               key={g.parcel.id} type="button" aria-pressed={on} onClick={() => setPicked(on ? null : g.parcel.id)}
               className={cn(
-                "flex h-full min-w-0 items-center gap-3 rounded-2xl border p-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11",
+                "flex h-full min-w-0 flex-col gap-2 rounded-2xl border p-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11",
                 on ? "border-primary bg-primary/5 ring-1 ring-primary/40" : "border-card-border bg-background/60",
               )}
               data-testid={`dashboard-goal-${g.parcel.id}`}
             >
-              <Ring pct={pct(g)} color={g.parcel.color} size={60} />
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="flex items-start gap-2 text-sm font-semibold leading-tight"><span className="mt-1 h-2 w-2 shrink-0 rounded-full" style={{ background: g.parcel.color }} aria-hidden /><span className="min-w-0 wrap-break-word">{g.parcel.name}</span></span>
-                <span className="tnum text-xs leading-snug text-muted-foreground">{amounts(g)}</span>
-                <span className="flex flex-wrap items-center gap-x-2 gap-y-1"><Chip status={g.paceInfo.status} />{g.subs.length > 0 && <span className="text-[11px] text-muted-foreground">{g.subs.length} {g.subs.length === 1 ? "submeta" : "submetas"}</span>}</span>
-                {eta(g) && <span className="text-[11px] leading-tight text-muted-foreground">{eta(g)}</span>}
+              <span className="flex w-full min-w-0 items-center gap-3">
+                <Ring pct={pct(g)} color={g.parcel.color} size={52} />
+                <span className="flex min-h-[2.5em] min-w-0 flex-1 items-center gap-2 text-sm font-semibold leading-tight"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: g.parcel.color }} aria-hidden /><span className="min-w-0 wrap-break-word">{g.parcel.name}</span></span>
+              </span>
+              <span className="tnum text-xs leading-snug text-muted-foreground">{amounts(g)}</span>
+              <span className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                <Chip status={g.paceInfo.status} />
+                <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  {eta(g) && <span>{eta(g)}</span>}
+                  {g.subs.length > 0 && <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground/80" data-testid={`dashboard-goal-subs-${g.parcel.id}`}>{tr("goals_card.n_submetas", { n: g.subs.length })}</span>}
+                </span>
               </span>
             </button>
           );
