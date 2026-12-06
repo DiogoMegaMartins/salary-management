@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { tr } from "@/i18n/core";
 import { useLocation } from "wouter";
-import { CalendarPlus, ChevronDown, ChevronRight, ClipboardCheck, Copy, Ellipsis, Eye, Lock, Pencil, Trash2 } from "lucide-react";
+import { CalendarPlus, CircleCheck, ChevronDown, ChevronRight, ClipboardCheck, Copy, Ellipsis, Eye, Lock, Pencil, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -67,35 +67,41 @@ export default function Months() {
   const openClosing = (m: Month) => { setPendingDividirTab("fecho"); navigate(`/divisao/${m.id}`); };
 
   const StatusChip = ({ m }: { m: Month }) => m.status === "fechado"
-    ? <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground" data-testid={`month-status-${m.id}`}><Lock className="h-3 w-3" aria-hidden="true" />{tr("months.fechado")}</span>
-    : <span className="inline-flex items-center rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success" data-testid={`month-status-${m.id}`}>{tr("months.aberto")}</span>;
+    ? <span className="inline-flex items-center gap-1 rounded-full bg-destructive px-2.5 py-0.5 text-xs font-semibold text-white" data-testid={`month-status-${m.id}`}><Lock className="h-3 w-3" aria-hidden="true" />{tr("months.fechado")}</span>
+    : <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success" data-testid={`month-status-${m.id}`}><CircleCheck className="h-3 w-3" aria-hidden="true" />{tr("months.aberto")}</span>;
 
-  /** Botão principal (Distribuir, ou Ver se o mês está fechado) e menu ⋯ com o resto das ações. */
-  const Actions = ({ m, mobile }: { m: Month; mobile?: boolean }) => {
+  /** Botão principal: Distribuir, ou Ver se o mês está fechado. */
+  const MainButton = ({ m, mobile }: { m: Month; mobile?: boolean }) => {
+    if (!canDistribute) return null;
+    const closed = m.status === "fechado";
+    return (
+      <Button variant={closed ? "outline" : "default"} size="sm" onClick={() => navigate(`/divisao/${m.id}`)} data-testid={mobile ? `button-mobile-division-${m.id}` : `button-division-${m.id}`}>
+        {closed ? tr("months.ver") : tr("months.dividir_valores")}
+      </Button>
+    );
+  };
+  /** Menu ⋯ com as outras ações do mês. */
+  const MonthMenu = ({ m, mobile }: { m: Month; mobile?: boolean }) => {
     const closed = m.status === "fechado";
     const label = monthLabelOf(m);
     return (
-      <div className="flex items-center justify-end gap-1.5">
-        {canDistribute && (
-          <Button variant={closed ? "outline" : "default"} size="sm" onClick={() => navigate(`/divisao/${m.id}`)} data-testid={mobile ? `button-mobile-division-${m.id}` : `button-division-${m.id}`}>
-            {closed ? tr("months.ver") : tr("months.dividir_valores")}
-          </Button>
-        )}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={tr("months.mais_acoes", { label })} data-testid={`button-month-menu-${m.id}`}><Ellipsis className="h-4 w-4" /></Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => edit(m)} data-testid={mobile ? `button-mobile-menu-edit-${m.id}` : `button-menu-edit-${m.id}`}>{closed ? <Eye className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}{closed ? tr("months.ver_vencimento") : tr("months.editar_vencimento")}</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => duplicate(m)} data-testid={`button-duplicate-${m.id}`}><Copy className="h-4 w-4" />{tr("months.duplicar_para_o_mes_seguinte")}</DropdownMenuItem>
-            {canDistribute && <DropdownMenuItem onSelect={() => openClosing(m)} data-testid={`button-closing-${m.id}`}><ClipboardCheck className="h-4 w-4" />{tr("months.fecho_do_mes")}</DropdownMenuItem>}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem disabled={closed} className="text-destructive focus:text-destructive" onSelect={() => setDeleting(m)} data-testid={`button-delete-${m.id}`}><Trash2 className="h-4 w-4" />{tr("months.eliminar")}</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="h-8 w-8 pointer-coarse:h-10 pointer-coarse:w-10" aria-label={tr("months.mais_acoes", { label })} data-testid={`button-month-menu-${m.id}`}><Ellipsis className="h-4 w-4" /></Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => edit(m)} data-testid={mobile ? `button-mobile-menu-edit-${m.id}` : `button-menu-edit-${m.id}`}>{closed ? <Eye className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}{closed ? tr("months.ver_vencimento") : tr("months.editar_vencimento")}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => duplicate(m)} data-testid={`button-duplicate-${m.id}`}><Copy className="h-4 w-4" />{tr("months.duplicar_para_o_mes_seguinte")}</DropdownMenuItem>
+          {canDistribute && <DropdownMenuItem onSelect={() => openClosing(m)} data-testid={`button-closing-${m.id}`}><ClipboardCheck className="h-4 w-4" />{tr("months.fecho_do_mes")}</DropdownMenuItem>}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem disabled={closed} className="text-destructive focus:text-destructive" onSelect={() => setDeleting(m)} data-testid={`button-delete-${m.id}`}><Trash2 className="h-4 w-4" />{tr("months.eliminar")}</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     );
   };
+  const Actions = ({ m }: { m: Month }) => (
+    <div className="flex items-center justify-end gap-1.5"><MainButton m={m} /><MonthMenu m={m} /></div>
+  );
 
   const remTone = (v: number) => (v < -0.01 ? "text-destructive" : v > 0.01 ? "text-success" : "");
 
@@ -162,20 +168,23 @@ export default function Months() {
                     <div className="space-y-3 md:hidden" data-testid={`mobile-months-${y}`}>
                       {list.map((r) => (
                         <article key={r.month.id} className="rounded-2xl border border-card-border bg-card p-4">
-                          <div className="flex items-start justify-between gap-3">
-                            <button className="min-w-0 text-left font-semibold" data-testid={`button-mobile-edit-${r.month.id}`} onClick={() => edit(r.month)}>
-                              {monthLabelOf(r.month)} <span className="text-muted-foreground">{r.month.year}</span>
-                            </button>
-                            <StatusChip m={r.month} />
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+                              <button className="min-w-0 text-left text-base font-semibold" data-testid={`button-mobile-edit-${r.month.id}`} onClick={() => edit(r.month)}>
+                                {monthLabelOf(r.month)} <span className="font-medium text-muted-foreground">{r.month.year}</span>
+                              </button>
+                              <StatusChip m={r.month} />
+                            </div>
+                            <MonthMenu m={r.month} mobile />
                           </div>
                           <dl className="my-3 grid grid-cols-2 gap-3 text-sm">
                             {([[tr("reconciliation_panel.disponivel"), r.available], [tr("division_panel.alocado"), r.allocated], [tr("month_editor.liquido"), r.net], [tr("division_glance.restante"), r.remaining]] as const).map(([label, value]) => (
                               <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="tnum font-medium">{fmtEur(value)}</dd></div>
                             ))}
                           </dl>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs text-muted-foreground">{r.remaining > 0.01 ? tr("months.falta_distribuir", { v: fmtEur(r.remaining) }) : tr("months.tudo_distribuido")}</span>
-                            <Actions m={r.month} mobile />
+                          <div className="flex items-center justify-between gap-3">
+                            <span className={cn("text-xs font-semibold", r.remaining > 0.01 ? "text-warning" : "text-success")}>{r.remaining > 0.01 ? tr("months.falta_distribuir", { v: fmtEur(r.remaining) }) : tr("months.tudo_distribuido")}</span>
+                            <MainButton m={r.month} mobile />
                           </div>
                         </article>
                       ))}

@@ -8,7 +8,7 @@ Meses: agrupados por ano, com totais e o botão «Distribuir».
 
 - Os meses ficam por ano (o mais recente primeiro). Cada ano tem um resumo discreto (líquido, alocado, restante, poupança); no computador, a tabela traz todas as colunas e o total do ano.
 - Filtro por estado: Todos, Abertos, Fechados. O filtro de período deixou de existir nesta página.
-- «Dividir valores» passa a «Distribuir» (nos meses fechados, «Ver»). Editar, duplicar, fecho do mês e eliminar estão no menu ⋯. A tabela tem uma coluna Estado (Aberto, ou Fechado com cadeado) e os valores alinhados à esquerda.
+- «Dividir valores» passa a «Distribuir» (nos meses fechados, «Ver»). Editar, duplicar, fecho do mês e eliminar estão no menu ⋯. A tabela tem uma coluna Estado e os valores alinhados à esquerda. O estado é um visto verde («Aberto») ou um vermelho cheio com cadeado («Fechado»). No telemóvel, o estado fica na linha do nome, o ⋯ no canto e, em baixo, o que falta distribuir com o botão compacto.
 
 ## 1.69.0 | 2026-12-06
 
