@@ -622,6 +622,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.68.0</H3>
+        <UL>
+          <li>No Início, as Metas passaram a ter cartões alinhados: o nome fica sempre na mesma linha e há uma etiqueta com o número de submetas de cada meta.</li>
+        </UL>
         <H3>1.67.0</H3>
         <UL>
           <li>No ecrã de entrada, o idioma (PT | EN) passou para o topo do painel esquerdo, ao lado do nome da app, e há agora um botão para mudar entre modo claro e escuro antes de entrar.</li>

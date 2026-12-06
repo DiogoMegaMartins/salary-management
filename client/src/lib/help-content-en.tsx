@@ -625,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.68.0</H3>
+        <UL>
+          <li>On Home, Goals now have aligned cards: the name always sits on the same line and each goal shows a tag with its number of sub-goals.</li>
+        </UL>
         <H3>1.67.0</H3>
         <UL>
           <li>On the sign-in screen, the language (PT | EN) moved to the top of the left panel, next to the app name, and there is now a button to switch between light and dark mode before you sign in.</li>

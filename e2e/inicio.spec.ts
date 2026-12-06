@@ -178,6 +178,7 @@ test("início: metas em cartões; escolher uma abre o ritmo e as submetas por ba
     await page.reload();
     const cartaoB = page.getByTestId(`dashboard-goal-${b.id}`);
     await cartaoB.scrollIntoViewIfNeeded();
+    await expect(cartaoB.getByTestId(`dashboard-goal-subs-${b.id}`)).toContainText("1 submeta"); // a referência às submetas no cartão
     await expect(page.getByTestId("goals-pick-hint")).toBeVisible(); // nenhuma meta vem escolhida
     await expect(page.locator('[data-testid^="dashboard-goal-detail-"]')).toHaveCount(0);
     await clicar(cartaoB);

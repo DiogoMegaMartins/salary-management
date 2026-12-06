@@ -616,6 +616,8 @@ export const en: Record<keyof typeof pt, string> = {
   "inicio_summary.valor_gastos": "{valor} spent",
   "inicio_summary.aviso_atencao": "Careful: you have already spent almost everything you planned",
   "goals_card.anos": "~{n} years",
+  "goals_card.n_submetas_one": "{n} sub-goal",
+  "goals_card.n_submetas_other": "{n} sub-goals",
   "goals_card.meses_one": "~{n} month",
   "goals_card.meses_other": "~{n} months",
   "goals_card.sem_objetivo_meta_principal": "No target set for the main goal",
