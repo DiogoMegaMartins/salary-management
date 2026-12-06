@@ -59,10 +59,11 @@ test.describe("Fluxos de escrita", () => {
     const toggle = page.locator('[data-testid^="months-year-toggle-"]').first();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(toggle).toContainText("Alocado");
-    // totais completos a pedido
-    const totais = page.locator('[data-testid^="months-totals-toggle-"]').first();
-    await clicar(totais);
-    await expect(page.locator('[data-testid^="months-totals-"]:not([data-testid*="toggle"])').first()).toContainText("Bruto");
+    // a tabela (computador) traz a coluna Estado e a linha de total do ano
+    if (await page.locator("table").first().isVisible()) {
+      await expect(page.locator("table").first().getByRole("columnheader", { name: "Estado" })).toBeVisible();
+      await expect(page.locator("table").first().locator("tfoot")).toContainText("Total");
+    }
     // filtro por estado: nos dados de teste há meses fechados? o filtro nunca deixa a página vazia nem rebenta
     await clicar(page.getByTestId("months-status-fechado"));
     await expect(page.getByTestId("months-status-fechado")).toHaveAttribute("aria-pressed", "true");

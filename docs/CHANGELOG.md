@@ -6,9 +6,9 @@ Ordem do mais recente para o mais antigo.
 
 Meses: agrupados por ano, com totais e o botão «Distribuir».
 
-- Os meses ficam por ano (o mais recente primeiro). Cada ano tem um resumo discreto (líquido, alocado, restante, poupança) e «Ver todos os totais do ano» (bruto, descontos, subsídio, disponível…).
+- Os meses ficam por ano (o mais recente primeiro). Cada ano tem um resumo discreto (líquido, alocado, restante, poupança); no computador, a tabela traz todas as colunas e o total do ano.
 - Filtro por estado: Todos, Abertos, Fechados. O filtro de período deixou de existir nesta página.
-- «Dividir valores» passa a «Distribuir» (nos meses fechados, «Ver»). Editar, duplicar, fecho do mês e eliminar estão no menu ⋯. Um mês fechado mostra um cadeado.
+- «Dividir valores» passa a «Distribuir» (nos meses fechados, «Ver»). Editar, duplicar, fecho do mês e eliminar estão no menu ⋯. A tabela tem uma coluna Estado (Aberto, ou Fechado com cadeado) e os valores alinhados à esquerda.
 
 ## 1.69.0 | 2026-12-06
 

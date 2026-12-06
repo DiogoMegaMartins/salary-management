@@ -30,7 +30,6 @@ export default function Months() {
   const [creating, setCreating] = useState(false);
   const [status, setStatus] = useState<"todos" | "aberto" | "fechado">("todos");
   const [toggled, setToggled] = useState<Record<number, boolean>>({}); // anos abertos ou fechados à mão
-  const [allTotals, setAllTotals] = useState<Record<number, boolean>>({});
 
   if (isLoading || !d || !data) {
     return (
@@ -98,12 +97,6 @@ export default function Months() {
     );
   };
 
-  const Stat = ({ label, value, tone }: { label: string; value: string; tone?: string }) => (
-    <div className="min-w-0 rounded-xl border border-card-border bg-card px-3 py-2">
-      <dt className="text-[11px] text-muted-foreground">{label}</dt>
-      <dd className={cn("tnum text-sm font-semibold wrap-break-word", tone)}>{value}</dd>
-    </div>
-  );
   const remTone = (v: number) => (v < -0.01 ? "text-destructive" : v > 0.01 ? "text-success" : "");
 
   return (
@@ -151,7 +144,6 @@ export default function Months() {
             const rem = sum(list, "remaining");
             const alloc = sum(list, "allocated");
             const avail = sum(list, "available");
-            const pctAlloc = avail > 0 ? Math.min(100, Math.max(0, (alloc / avail) * 100)) : 0;
             return (
               <section key={y} aria-label={String(y)} className="space-y-3" data-testid={`months-year-${y}`}>
                 <button type="button" aria-expanded={open} onClick={() => setToggled((t) => ({ ...t, [y]: !open }))} data-testid={`months-year-toggle-${y}`}
@@ -167,28 +159,6 @@ export default function Months() {
                 </button>
                 {open && (
                   <>
-                    <div>
-                      <button type="button" className="text-xs font-medium text-primary hover:underline pointer-coarse:min-h-11" aria-expanded={!!allTotals[y]} onClick={() => setAllTotals((t) => ({ ...t, [y]: !t[y] }))} data-testid={`months-totals-toggle-${y}`}>
-                        {allTotals[y] ? tr("months.esconder_totais") : tr("months.ver_totais")}
-                      </button>
-                      {allTotals[y] && (
-                        <div className="mt-2 space-y-2" data-testid={`months-totals-${y}`}>
-                          <dl className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-2">
-                            <Stat label={tr("month_editor.bruto")} value={fmtEur(sum(list, "gross"))} />
-                            <Stat label={tr("month_editor.descontos")} value={fmtEur(sum(list, "descontos"))} />
-                            <Stat label={tr("month_editor.liquido")} value={fmtEur(sum(list, "net"))} />
-                            <Stat label={tr("months.subsidio")} value={fmtEur(sum(list, "meal"))} />
-                            <Stat label={tr("reconciliation_panel.disponivel")} value={fmtEur(avail)} />
-                            <Stat label={tr("division_panel.alocado")} value={fmtEur(alloc)} />
-                            <Stat label={tr("division_glance.restante")} value={fmtEur(rem)} tone={remTone(rem)} />
-                            <Stat label={tr("months.poupanca")} value={fmtPct(avgSavings(list), 0)} />
-                          </dl>
-                          <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true"><div className="h-full rounded-full bg-primary" style={{ width: `${pctAlloc}%` }} /></div>
-                          <p className="tnum text-xs text-muted-foreground">{tr("months.alocado_pct", { pct: Math.round(pctAlloc) })} · {tr("months.por_distribuir_pct", { pct: Math.round(100 - pctAlloc) })}</p>
-                        </div>
-                      )}
-                    </div>
-
                     <div className="space-y-3 md:hidden" data-testid={`mobile-months-${y}`}>
                       {list.map((r) => (
                         <article key={r.month.id} className="rounded-2xl border border-card-border bg-card p-4">
@@ -212,60 +182,61 @@ export default function Months() {
                     </div>
 
                     <div className="hidden overflow-x-auto rounded-lg border border-card-border bg-card md:block">
-                      <table className="w-full min-w-[780px] text-sm">
+                      <table className="w-full min-w-[860px] text-sm">
                         <thead className="bg-card">
                           <tr className="border-b border-border text-xs text-muted-foreground">
-                            <th className="px-3 py-2.5 text-left font-medium">{tr("inicio_summary.mes")}</th>
-                            <th className="px-2.5 py-2.5 text-right font-medium">{tr("month_editor.bruto")}</th>
-                            <th className="px-2.5 py-2.5 text-right font-medium">{tr("month_editor.descontos")}</th>
-                            <th className="px-2.5 py-2.5 text-right font-medium">{tr("month_editor.liquido")}</th>
-                            <th className="hidden px-2.5 py-2.5 text-right font-medium min-[1400px]:table-cell">{tr("months.subsidio")}</th>
-                            <th className="px-2.5 py-2.5 text-right font-medium">{tr("reconciliation_panel.disponivel")}</th>
-                            <th className="px-2.5 py-2.5 text-right font-medium">{tr("division_panel.alocado")}</th>
-                            <th className="px-2.5 py-2.5 text-right font-medium">{tr("division_glance.restante")}</th>
-                            <th className="px-2.5 py-2.5 text-right font-medium">{tr("months.poupanca")}</th>
-                            <th className="sticky right-0 bg-card px-2 py-2.5"><span className="sr-only">{tr("months.acoes")}</span></th>
+                            <th className="px-2.5 py-2.5 text-left font-medium">{tr("inicio_summary.mes")}</th>
+                            <th className="px-2.5 py-2.5 text-left font-medium">{tr("months.estado")}</th>
+                            <th className="px-2.5 py-2.5 text-left font-medium">{tr("month_editor.bruto")}</th>
+                            <th className="px-2.5 py-2.5 text-left font-medium">{tr("month_editor.descontos")}</th>
+                            <th className="px-2.5 py-2.5 text-left font-medium">{tr("month_editor.liquido")}</th>
+                            <th className="hidden px-2.5 py-2.5 text-left font-medium min-[1400px]:table-cell">{tr("months.subsidio")}</th>
+                            <th className="px-2.5 py-2.5 text-left font-medium">{tr("reconciliation_panel.disponivel")}</th>
+                            <th className="px-2.5 py-2.5 text-left font-medium">{tr("division_panel.alocado")}</th>
+                            <th className="px-2.5 py-2.5 text-left font-medium">{tr("division_glance.restante")}</th>
+                            <th className="px-2.5 py-2.5 text-left font-medium">{tr("months.poupanca")}</th>
+                            <th className="sticky right-0 bg-card pl-6 pr-3 py-2.5"><span className="sr-only">{tr("months.acoes")}</span></th>
                           </tr>
                         </thead>
                         <tbody>
                           {list.map((r) => (
                             <tr key={r.month.id} className="border-b border-border/60 last:border-0 hover:bg-accent/40" data-testid={`row-month-${r.month.id}`}>
                               <td className="whitespace-nowrap px-2.5 py-2.5">
-                                <span className="flex items-center gap-2">
-                                  <button className="-my-1.5 py-1.5 text-left font-medium hover:text-primary" onClick={() => edit(r.month)} data-testid={`button-edit-${r.month.id}`}>
-                                    {monthLabelOf(r.month)}
-                                  </button>
-                                  <StatusChip m={r.month} />
-                                </span>
+                                <button className="-my-1.5 py-1.5 text-left font-medium hover:text-primary" onClick={() => edit(r.month)} data-testid={`button-edit-${r.month.id}`}>
+                                  {monthLabelOf(r.month)}
+                                </button>
                               </td>
-                              <td className="tnum px-2.5 py-2.5 text-right text-muted-foreground">{fmtEur(r.gross)}</td>
-                              <td className="tnum px-2.5 py-2.5 text-right text-muted-foreground">
+                              <td className="px-2.5 py-2.5"><StatusChip m={r.month} /></td>
+                              <td className="tnum px-2.5 py-2.5 text-left text-muted-foreground">{fmtEur(r.gross)}</td>
+                              <td className="tnum px-2.5 py-2.5 text-left text-muted-foreground">
                                 {fmtEur(r.descontos)}
                                 {r.month.descontosMode === "manual" && (
-                                  <span className="ml-1 rounded-sm bg-muted px-1 py-0.5 text-[10px] font-medium uppercase text-muted-foreground" title={tr("months.descontos_introduzidos_a_mao_nao_calcu")}>{tr("months.manual")}</span>
+                                  <Pencil className="ml-1 inline h-3 w-3 text-muted-foreground" aria-label={tr("months.manual")} role="img"><title>{tr("months.descontos_introduzidos_a_mao_nao_calcu")}</title></Pencil>
                                 )}
                               </td>
-                              <td className="tnum px-2.5 py-2.5 text-right font-medium">{fmtEur(r.net)}</td>
-                              <td className="tnum hidden px-2.5 py-2.5 text-right text-muted-foreground min-[1400px]:table-cell">{fmtEur(r.meal)}</td>
-                              <td className="tnum px-2.5 py-2.5 text-right">{fmtEur(r.available)}</td>
-                              <td className="tnum px-2.5 py-2.5 text-right text-muted-foreground">{fmtEur(r.allocated)}</td>
-                              <td className={cn("tnum px-2.5 py-2.5 text-right font-medium", remTone(r.remaining))}>{fmtEur(r.remaining)}</td>
-                              <td className="tnum px-2.5 py-2.5 text-right text-muted-foreground">{fmtPct(r.savingsRate, 0)}</td>
-                              <td className="sticky right-0 bg-card px-2 py-2.5 shadow-[-8px_0_8px_-8px_hsl(var(--border))]"><Actions m={r.month} /></td>
+                              <td className="tnum px-2.5 py-2.5 text-left font-medium">{fmtEur(r.net)}</td>
+                              <td className="tnum hidden px-2.5 py-2.5 text-left text-muted-foreground min-[1400px]:table-cell">{fmtEur(r.meal)}</td>
+                              <td className="tnum px-2.5 py-2.5 text-left">{fmtEur(r.available)}</td>
+                              <td className="tnum px-2.5 py-2.5 text-left text-muted-foreground">{fmtEur(r.allocated)}</td>
+                              <td className={cn("tnum px-2.5 py-2.5 text-left font-medium", remTone(r.remaining))}>{fmtEur(r.remaining)}</td>
+                              <td className="tnum px-2.5 py-2.5 text-left text-muted-foreground">{fmtPct(r.savingsRate, 0)}</td>
+                              <td className="sticky right-0 bg-card pl-6 pr-3 py-2.5 shadow-[-8px_0_8px_-8px_hsl(var(--border))]"><Actions m={r.month} /></td>
                             </tr>
                           ))}
                         </tbody>
                         <tfoot>
                           <tr className="border-t-2 border-border bg-muted/70 text-sm font-semibold">
-                            <td className="px-3 py-2.5">{tr("months.total_n", { n: list.length })}</td>
-                            <td className="tnum px-2.5 py-2.5 text-right">{fmtEur(sum(list, "gross"))}</td>
-                            <td className="tnum px-2.5 py-2.5 text-right">{fmtEur(sum(list, "descontos"))}</td>
-                            <td className="tnum px-2.5 py-2.5 text-right">{fmtEur(sum(list, "net"))}</td>
-                            <td className="tnum hidden px-2.5 py-2.5 text-right min-[1400px]:table-cell">{fmtEur(sum(list, "meal"))}</td>
-                            <td className="tnum px-2.5 py-2.5 text-right">{fmtEur(avail)}</td>
-                            <td className="tnum px-2.5 py-2.5 text-right">{fmtEur(alloc)}</td>
-                            <td className="tnum px-2.5 py-2.5 text-right">{fmtEur(rem)}</td>
-                            <td colSpan={2}></td>
+                            <td className="px-2.5 py-2.5">{tr("months.total_n", { n: list.length })}</td>
+                            <td></td>
+                            <td className="tnum px-2.5 py-2.5 text-left">{fmtEur(sum(list, "gross"))}</td>
+                            <td className="tnum px-2.5 py-2.5 text-left">{fmtEur(sum(list, "descontos"))}</td>
+                            <td className="tnum px-2.5 py-2.5 text-left">{fmtEur(sum(list, "net"))}</td>
+                            <td className="tnum hidden px-2.5 py-2.5 text-left min-[1400px]:table-cell">{fmtEur(sum(list, "meal"))}</td>
+                            <td className="tnum px-2.5 py-2.5 text-left">{fmtEur(avail)}</td>
+                            <td className="tnum px-2.5 py-2.5 text-left">{fmtEur(alloc)}</td>
+                            <td className="tnum px-2.5 py-2.5 text-left">{fmtEur(rem)}</td>
+                            <td className="tnum px-2.5 py-2.5 text-left">{fmtPct(avgSavings(list), 0)}</td>
+                            <td className="sticky right-0 bg-muted/70"></td>
                           </tr>
                         </tfoot>
                       </table>

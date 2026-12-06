@@ -627,7 +627,7 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
       <>
         <H3>1.70.0</H3>
         <UL>
-          <li>Months: months are now grouped by year, newest first, and each year shows a summary (net, allocated, remaining and savings) with all the totals one tap away. You can see only open or only closed months.</li>
+          <li>Months: months are now grouped by year, newest first, and each year shows a summary (net, allocated, remaining and savings) and, on a computer, a table with all the columns, the month status and the year total. You can see only open or only closed months.</li>
           <li>The «Split amounts» button is now «Distribute» (and «View» on closed months), and the other actions (edit, duplicate, closing, delete) are in each month's ⋯ menu. The period filter is gone from this page.</li>
         </UL>
         <H3>1.69.0</H3>
