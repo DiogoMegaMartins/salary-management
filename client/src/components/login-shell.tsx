@@ -3,7 +3,9 @@ import type { TKey } from "@/i18n";
 import { Logo } from "@/components/layout";
 import { TOUR_STEPS, tourScale } from "@/lib/login-tour";
 import { useT } from "@/i18n";
+import { Moon, Sun } from "lucide-react";
 import { LanguagePicker } from "@/components/language-picker";
+import { useTheme } from "@/lib/appearance";
 import "@/login.css";
 
 const BARS = [46, 52, 49, 61, 55, 58, 63, 54, 66];
@@ -126,14 +128,22 @@ function Tour() {
 /** Estrutura do ecrã de entrada: painel da visita à esquerda e, à direita, o cartão com o formulário. */
 export function LoginShell({ children, note }: { children: ReactNode; note?: ReactNode }) {
   const { t } = useT();
+  const { theme, toggle } = useTheme();
   return (
     <main className="lg" data-testid="login-shell">
       <section className="lg-left" aria-label={t("login.tour.panelAria")}>
-        <div className="lg-brand"><Logo className="" /><span>Personal Salary Management</span></div>
+        <div className="lg-brand">
+          <Logo className="" /><span className="lg-name">Personal Salary Management</span>
+          <div className="lg-ctl">
+            <LanguagePicker />
+            <button type="button" className="lg-theme" onClick={toggle} aria-label={t("layout.alternarTema")} title={t("layout.alternarTema")} data-testid="button-theme-login">
+              {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
         <Tour />
       </section>
       <section className="lg-right">
-        <div className="lg-lang"><LanguagePicker /></div>
         <div className="lg-card">{children}</div>
         {note ? <p className="lg-note">{note}</p> : null}
       </section>

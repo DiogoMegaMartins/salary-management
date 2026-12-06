@@ -625,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.67.0</H3>
+        <UL>
+          <li>On the sign-in screen, the language (PT | EN) moved to the top of the left panel, next to the app name, and there is now a button to switch between light and dark mode before you sign in.</li>
+        </UL>
         <H3>1.66.0</H3>
         <UL>
           <li>Internal work: the code no longer has parts without type descriptions, which helps catch mistakes earlier. Nothing changes for you.</li>

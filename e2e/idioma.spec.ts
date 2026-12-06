@@ -21,6 +21,18 @@ test("idioma: no ecrã de entrada muda para inglês e a escolha fica guardada ne
   await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
 });
 
+test("entrada: idioma e modo ficam na linha do nome e o botão muda o modo", async ({ page }) => {
+  await page.route("**/api/auth/status", (r) => r.fulfill(json({ enabled: true, managed: false, accounts: { login: true, signedIn: false, reset: true } })));
+  await page.goto("/");
+  const marca = page.locator(".lg-brand");
+  await expect(marca.getByTestId("language-picker")).toBeVisible();
+  const botao = marca.getByTestId("button-theme-login");
+  await expect(botao).toBeVisible();
+  const antes = await page.locator("html").evaluate((e) => e.classList.contains("dark"));
+  await clicar(botao);
+  await expect.poll(() => page.locator("html").evaluate((e) => e.classList.contains("dark"))).toBe(!antes);
+});
+
 test("idioma: em Definições › Aparência muda o menu e a conta guarda a escolha", async ({ page, request }) => {
   try {
     await entrar(page);

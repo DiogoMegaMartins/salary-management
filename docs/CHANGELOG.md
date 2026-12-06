@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.67.0 | 2026-12-06
+
+Ecrã de entrada: idioma e modo claro/escuro no painel esquerdo.
+
+- O seletor PT | EN passa para a linha do nome da app, à direita, e ganha ao lado o botão do modo claro/escuro. Antes o idioma estava por cima do formulário e o modo não se podia mudar sem entrar.
+- No ecrã de entrada o modo fica guardado só neste aparelho; dentro da app continua a ficar na conta.
+
 ## 1.66.0 | 2026-12-05
 
 Sem `any` no código (eram 242 no início).
