@@ -305,7 +305,7 @@ export default function Dashboard() {
                         strokeWidth={2}
                         onMouseEnter={(d: { name?: string }) => setHotParcel(d.name ?? null)}
                         onMouseLeave={() => setHotParcel(null)}
-                        onClick={(d: { name?: string }) => setHotParcel((cur) => (cur === d.name ? null : d.name ?? null))}
+                        onClick={(d: { name?: string }) => { if (d.name) legend.toggle("donut", d.name, model.perParcel.filter((x) => x.total > 0).map((x) => x.parcel.name)); }}
                       >
                         {model.perParcel
                           .filter((p) => p.total > 0 && !legend.isHidden("donut", p.parcel.name))

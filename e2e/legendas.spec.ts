@@ -103,9 +103,26 @@ test("gráficos: passar o rato numa parcela da legenda destaca-a no centro do an
   await itens.first().scrollIntoViewIfNeeded();
   const nome = (await itens.first().locator("span").nth(1).innerText()).trim();
   const centro = page.getByTestId("donut-center");
+  await page.mouse.move(0, 0); // o rato pode ter ficado sobre o anel depois de rolar a página
   await expect(centro).not.toContainText(nome);
   await itens.first().hover();
   await expect(centro).toContainText(nome);
   await page.mouse.move(0, 0);
   await expect(centro).not.toContainText(nome);
+});
+
+test("gráficos: carregar numa fatia do anel filtra como a legenda", async ({ page }) => {
+  await entrar(page);
+  await page.goto("/#/");
+  const itens = page.locator('.donut-legend [data-testid^="legend-"][aria-pressed]');
+  await itens.first().scrollIntoViewIfNeeded();
+  const total = await itens.count();
+  test.skip(total < 2, "precisa de pelo menos duas parcelas com valor");
+  const fatias = page.locator(".donut-disc path.recharts-sector");
+  await expect(fatias.first()).toBeAttached();
+  await page.waitForTimeout(1500); // fim da animação do anel
+  await fatias.first().dispatchEvent("click");
+  await expect.poll(async () => (await itens.evaluateAll((els) => els.filter((e) => e.getAttribute("aria-pressed") === "true").length))).toBe(1);
+  await fatias.first().dispatchEvent("click"); // o único que sobra: volta a mostrar todas
+  await expect.poll(async () => (await itens.evaluateAll((els) => els.filter((e) => e.getAttribute("aria-pressed") === "true").length))).toBe(total);
 });

@@ -622,6 +622,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.69.0</H3>
+        <UL>
+          <li>No círculo do Início, carregar numa fatia filtra as parcelas, como a legenda: a primeira mostra só essa, as seguintes juntam-se e carregar numa escolhida tira-a.</li>
+        </UL>
         <H3>1.68.0</H3>
         <UL>
           <li>No Início, as Metas passaram a ter cartões alinhados: o nome fica sempre na mesma linha e há uma etiqueta com o número de submetas de cada meta.</li>

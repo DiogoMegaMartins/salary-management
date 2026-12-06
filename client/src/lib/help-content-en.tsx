@@ -625,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.69.0</H3>
+        <UL>
+          <li>In the Home donut chart, clicking a slice now filters the parcels, like the legend: the first shows only that one, the next ones join it and clicking a chosen one removes it.</li>
+        </UL>
         <H3>1.68.0</H3>
         <UL>
           <li>On Home, Goals now have aligned cards: the name always sits on the same line and each goal shows a tag with its number of sub-goals.</li>

@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.69.0 | 2026-12-06
+
+Gráfico de círculo do Início: carregar numa fatia filtra, como a legenda.
+
+- A primeira fatia mostra só essa parcela, as seguintes juntam-se e carregar numa já escolhida tira-a. Antes só a destacava.
+
 ## 1.68.0 | 2026-12-06
 
 Início › Metas: cartões alinhados e com referência às submetas.
