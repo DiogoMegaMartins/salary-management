@@ -4,7 +4,7 @@
 :root.dark .lg, .dark .lg { --lg-deep: 214 40% 6%; }
 .lg-left { background: hsl(var(--lg-deep)); color: #eaf1fb; padding: 36px 0 18px clamp(28px, 5vw, 72px); display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
 .lg-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -.005em; padding-right: clamp(28px, 5vw, 72px); }
-.lg-brand svg { width: 26px; height: 26px; color: #8fb8ee; }
+.lg-brand > svg { flex: none; width: 26px; height: 26px; color: #8fb8ee; }
 .lg-txt { margin-top: clamp(28px, 6vh, 60px); padding-right: clamp(28px, 5vw, 72px); }
 .lg-txt h2 { margin: 0; font-size: clamp(26px, 3vw, 40px); line-height: 1.12; letter-spacing: -.025em; font-weight: 600; max-width: 15ch; }
 .lg-txt p { color: #a9bddb; margin: 14px 0 0; max-width: 40ch; line-height: 1.55; font-size: clamp(14px, 1.15vw, 16px); min-height: 3.2em; }
@@ -109,5 +109,13 @@
 @media (prefers-reduced-motion: reduce) {
   .lg *, .lg *::before, .lg *::after { animation-duration: .001s !important; transition-duration: .001s !important; }
 }
-.lg-lang { align-self: flex-end; margin-bottom: 14px; }
-@media (max-width: 860px) { .lg-lang { align-self: flex-end; margin-bottom: 10px; } }
+/* idioma e modo na linha do nome, à direita; o painel é sempre escuro, por isso os botões têm cores próprias */
+.lg-ctl { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.lg-ctl [data-testid="language-picker"] { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.18); }
+.lg-ctl [data-testid="language-picker"] button:not([aria-pressed="true"]) { color: #b6c9e4; }
+.lg-ctl [data-testid="language-picker"] button:not([aria-pressed="true"]):hover { color: #fff; }
+.lg-theme { width: 34px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #d5e2f5; cursor: pointer; padding: 0; }
+.lg-theme:hover { color: #fff; background: rgba(255,255,255,.14); }
+.lg-theme svg { width: 16px; height: 16px; }
+.lg-theme:focus-visible, .lg-ctl button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.lg-name { min-width: 0; overflow-wrap: anywhere; }

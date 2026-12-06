@@ -622,6 +622,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.67.0</H3>
+        <UL>
+          <li>No ecrã de entrada, o idioma (PT | EN) passou para o topo do painel esquerdo, ao lado do nome da app, e há agora um botão para mudar entre modo claro e escuro antes de entrar.</li>
+        </UL>
         <H3>1.66.0</H3>
         <UL>
           <li>Trabalho interno: o código deixou de ter partes sem descrição de tipos, o que ajuda a apanhar erros mais cedo. Para quem usa, nada muda.</li>
