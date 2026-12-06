@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.70.0 | 2026-12-06
+
+Meses: agrupados por ano, com totais e o botão «Distribuir».
+
+- Os meses ficam por ano (o mais recente primeiro). Cada ano tem um resumo discreto (líquido, alocado, restante, poupança) e «Ver todos os totais do ano» (bruto, descontos, subsídio, disponível…).
+- Filtro por estado: Todos, Abertos, Fechados. O filtro de período deixou de existir nesta página.
+- «Dividir valores» passa a «Distribuir» (nos meses fechados, «Ver»). Editar, duplicar, fecho do mês e eliminar estão no menu ⋯. Um mês fechado mostra um cadeado.
+
 ## 1.69.0 | 2026-12-06
 
 Gráfico de círculo do Início: carregar numa fatia filtra, como a legenda.

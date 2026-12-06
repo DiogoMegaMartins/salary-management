@@ -31,13 +31,8 @@ test.describe("Fluxos de escrita", () => {
 
   test("criar um mês, vê-lo na lista e eliminá-lo", async ({ page }) => {
     // o mês seguinte ao último do conjunto inicial (Setembro 2026) vem preenchido por omissão
-    // computador: botão "Eliminar" dentro da linha do mês; telemóvel: botão "Eliminar Setembro"
-    const eliminarSetembro = () =>
-      page
-        .locator('[data-testid^="row-month-"]', { hasText: "Setembro" })
-        .getByRole("button", { name: "Eliminar" })
-        .or(page.getByRole("button", { name: "Eliminar Setembro" }))
-        .filter({ visible: true });
+    // as ações de cada mês estão no menu ⋯ («Mais ações de Setembro»), igual no computador e no telemóvel
+    const menuSetembro = () => page.getByRole("button", { name: "Mais ações de Setembro" }).filter({ visible: true });
 
     await page.goto("/#/meses");
     await page.getByTestId("button-new-month").click();
@@ -46,12 +41,35 @@ test.describe("Fluxos de escrita", () => {
     // depois de guardar, a janela fica aberta (para editar a divisão); fecha-se para ver a lista
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(eliminarSetembro()).toHaveCount(1);
+    await expect(menuSetembro()).toHaveCount(1);
 
     await page.reload();
-    await expect(eliminarSetembro()).toHaveCount(1);
-    await clicar(eliminarSetembro());
+    await expect(menuSetembro()).toHaveCount(1);
+    await clicar(menuSetembro());
+    await page.getByRole("menuitem", { name: "Eliminar" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: /Confirmar|Eliminar/ }).click();
-    await expect(eliminarSetembro()).toHaveCount(0);
+    await expect(menuSetembro()).toHaveCount(0);
+  });
+
+  test("meses: agrupados por ano, filtro por estado e totais do ano", async ({ page }) => {
+    await page.goto("/#/meses");
+    const ano = page.locator('[data-testid^="months-year-"]:not([data-testid*="toggle"])').first();
+    await expect(ano).toBeVisible();
+    // o ano mais recente vem aberto, com o resumo discreto no cabeçalho
+    const toggle = page.locator('[data-testid^="months-year-toggle-"]').first();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(toggle).toContainText("Alocado");
+    // totais completos a pedido
+    const totais = page.locator('[data-testid^="months-totals-toggle-"]').first();
+    await clicar(totais);
+    await expect(page.locator('[data-testid^="months-totals-"]:not([data-testid*="toggle"])').first()).toContainText("Bruto");
+    // filtro por estado: nos dados de teste há meses fechados? o filtro nunca deixa a página vazia nem rebenta
+    await clicar(page.getByTestId("months-status-fechado"));
+    await expect(page.getByTestId("months-status-fechado")).toHaveAttribute("aria-pressed", "true");
+    await clicar(page.getByTestId("months-status-todos"));
+    await expect(page.getByTestId("months-status-todos")).toHaveAttribute("aria-pressed", "true");
+    // recolher o ano
+    await clicar(toggle);
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 });

@@ -401,9 +401,9 @@ export const HELP_SECTIONS: HelpSection[] = [
           <li>Um ponto de aviso aparece em <KBD>Mais</KBD> quando existem alterações guardadas só neste dispositivo, ou um conflito para rever.</li>
           <li>A barra esconde-se enquanto o teclado está aberto, para não tapar o campo que estás a editar.</li>
         </UL>
-        <H3>Dividir valores por mês</H3>
+        <H3>Distribuir valores por mês</H3>
         <OL>
-          <li>Em <KBD>Meses</KBD>, toca em <KBD>Dividir valores</KBD> no cartão do mês.</li>
+          <li>Em <KBD>Meses</KBD>, toca em <KBD>Distribuir</KBD> no cartão do mês (num mês fechado, o botão chama-se <KBD>Ver</KBD>).</li>
           <li>A janela abre diretamente na divisão, em ecrã inteiro. O resumo de disponível, alocado e restante fica sempre visível.</li>
           <li>Cada parcela é um cartão com o nome completo, o modo (valor fixo, percentagem ou restante), o valor e o montante calculado.</li>
           <li>Os valores da divisão são guardados ao sair de cada campo. A distribuição por plataformas e ativos está no mesmo cartão.</li>
@@ -622,6 +622,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.70.0</H3>
+        <UL>
+          <li>Meses: os meses aparecem agrupados por ano, do mais recente para o mais antigo, e cada ano mostra um resumo (líquido, alocado, restante e poupança) com os totais todos a um toque. Podes ver só os abertos ou só os fechados.</li>
+          <li>O botão «Dividir valores» passou a «Distribuir» (e «Ver» nos meses fechados), e as outras ações (editar, duplicar, fecho, eliminar) estão no menu ⋯ de cada mês. O filtro de período saiu desta página.</li>
+        </UL>
         <H3>1.69.0</H3>
         <UL>
           <li>No círculo do Início, carregar numa fatia filtra as parcelas, como a legenda: a primeira mostra só essa, as seguintes juntam-se e carregar numa escolhida tira-a.</li>
