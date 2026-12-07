@@ -622,6 +622,12 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.74.0</H3>
+        <UL>
+          <li>Ao abrir o Plano do mês com «Distribuir» ou «Rever», o Fecho mostrava outro mês. Agora a escolha do mês é só uma, no topo (o nome do mês abre um calendário com o estado de cada mês), e manda em toda a página.</li>
+          <li>Os passos chamam-se Rendimento, Distribuição e Fecho. No Rendimento vês o total, a diferença face ao mês anterior e de onde vem; no Fecho vês a tabela por parcela, o que acontece ao fechar e carregas em «Fechar mês» depois de confirmar.</li>
+          <li>No formulário do mês, os separadores ocupam a largura toda, sem deslocação. Onde se dizia «repartir» ou «dividir», diz-se «distribuir».</li>
+        </UL>
         <H3>1.73.0</H3>
         <UL>
           <li>No formulário do mês, o botão para abrir a distribuição passou para uma faixa por baixo, junto de «Fechar» e «Guardar». Mostra quanto falta distribuir, uma barra de progresso e o botão «Distribuir» («Começar a distribuir» num mês novo, «Rever distribuição» num mês fechado).</li>
