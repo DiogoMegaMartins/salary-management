@@ -48,7 +48,7 @@ function PeriodButton({ years, ys, ms, onApply }: { years: number[]; ys: number[
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" className={`h-9 gap-2 ${active ? "border-primary text-primary" : ""}`} data-testid="months-period" aria-expanded={open}>
+        <Button variant="outline" className={`h-9 w-full justify-between gap-2 md:w-auto md:justify-center ${active ? "border-primary text-primary" : ""}`} data-testid="months-period" aria-expanded={open}>
           <CalendarDays className="h-4 w-4" aria-hidden="true" />
           {periodLabel(ys, ms)}
           <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -82,8 +82,8 @@ export function MonthFilters({ filter, onChange, years, shown, total }: { filter
   const remove = (i: number) => onChange({ ...filter, tags: filter.tags.filter((_, k) => k !== i) });
   return (
     <div className="space-y-2" data-testid="months-filters">
-      <div className="flex flex-wrap items-start gap-2">
-        <div className="relative min-w-[12rem] flex-1">
+      <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-start">
+        <div className="relative col-span-2 md:min-w-[12rem] md:flex-1">
           <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1 focus-within:ring-1 focus-within:ring-ring">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             {filter.tags.map((t, i) => (
@@ -119,7 +119,7 @@ export function MonthFilters({ filter, onChange, years, shown, total }: { filter
         </div>
         <PeriodButton years={years} ys={filter.ys} ms={filter.ms} onApply={(ys, ms) => onChange({ ...filter, ys, ms })} />
         <Select value={filter.sort} onValueChange={(v) => onChange({ ...filter, sort: v as SortKey })}>
-          <SelectTrigger aria-label={tr("months.ordenar")} className="h-9 w-[11.5rem] text-sm" data-testid="months-sort"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label={tr("months.ordenar")} className="h-9 w-full text-sm md:w-[11.5rem]" data-testid="months-sort"><SelectValue /></SelectTrigger>
           <SelectContent>{SORT_KEYS.map((k) => <SelectItem key={k} value={k}>{sortLabel(k)}</SelectItem>)}</SelectContent>
         </Select>
       </div>

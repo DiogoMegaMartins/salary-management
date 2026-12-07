@@ -246,13 +246,14 @@ export default function Months() {
                   <div className="overflow-hidden rounded-xl border border-card-border">{header(false)}</div>
                   {open && list.map((r) => (
                     <article key={r.month.id} className="rounded-2xl border border-card-border bg-card p-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 pt-1">
                           <button className="min-w-0 text-left text-base font-semibold" data-testid={`button-mobile-edit-${r.month.id}`} onClick={() => edit(r.month)}>
                             {monthLabelOf(r.month)} <span className="font-medium text-muted-foreground">{r.month.year}</span>
                           </button>
                           <StatusChip m={r.month} />
                         </div>
+                        <MonthMenu m={r.month} mobile />
                       </div>
                       <dl className="my-3 grid grid-cols-2 gap-3 text-sm">
                         {([[tr("reconciliation_panel.disponivel"), r.available], [tr("division_panel.alocado"), r.allocated], [tr("month_editor.liquido"), r.net], [tr("division_glance.restante"), r.remaining]] as const).map(([label, value]) => (
@@ -261,7 +262,7 @@ export default function Months() {
                       </dl>
                       <div className="flex items-center justify-between gap-3">
                         <span className={cn("text-xs font-semibold", r.remaining > 0.01 ? "text-warning" : "text-success")}>{r.remaining > 0.01 ? tr("months.falta_distribuir", { v: fmtEur(r.remaining) }) : tr("months.tudo_distribuido")}</span>
-                        <div className="flex items-center gap-1.5"><MainButton m={r.month} mobile /><MonthMenu m={r.month} mobile /></div>
+                        <MainButton m={r.month} mobile />
                       </div>
                     </article>
                   ))}
