@@ -264,9 +264,10 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
               </div>
             )}
 
-            {!isDraft && (features.divisao || features.movimentos) && <DivisionGlance month={month} onOpen={openDivision} />}
           </div>
         </div>
+
+        {!isDraft && (features.divisao || features.movimentos) && <DivisionGlance month={month} onOpen={openDivision} />}
 
         <DialogFooter className="shrink-0 border-t border-border bg-background px-6 py-4">
           {saveError && <p role="alert" className="w-full text-sm text-destructive" data-testid="error-save-month">{saveError}</p>}

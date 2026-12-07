@@ -87,6 +87,8 @@ test.describe("Do mês para a Divisão", () => {
     const botao = page.locator('[data-testid^="button-edit-"], [data-testid^="button-mobile-edit-"]').filter({ visible: true }).first();
     const id = (await botao.getAttribute("data-testid"))!.replace(/\D/g, "");
     await botao.click();
+    await expect(page.getByTestId("division-glance")).toBeVisible();
+    await expect(page.getByTestId("button-open-division")).toHaveText(/Distribuir|Começar a distribuir|Rever distribuição/);
     await page.getByTestId("button-open-division").click();
     await expect(page).toHaveURL(new RegExp(`#/divisao/${id}$`));
     await expect(page.getByTestId("division-panel")).toBeVisible();

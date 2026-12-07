@@ -625,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.73.0</H3>
+        <UL>
+          <li>In the month form, the button that opens the distribution moved to a strip at the bottom, next to Close and Save. It shows how much is left to distribute, a progress bar and the Distribute button (Start distributing for a new month, Review distribution for a closed month).</li>
+        </UL>
         <H3>1.72.0</H3>
         <UL>
           <li>The month form is simpler: the net amount is shown large and updates as you type, and you only see the base salary, the daily meal allowance and the number of days. «Adjust everything» opens the other income, the deductions and the notes; the label, month and year are under «Label, month and year».</li>
