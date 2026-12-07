@@ -625,6 +625,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.71.0</H3>
+        <UL>
+          <li>On phones, the icons that hide values and switch between light and dark mode are now always on the right of the header, with each page's buttons on the left.</li>
+        </UL>
         <H3>1.70.0</H3>
         <UL>
           <li>Months: months are now grouped by year, newest first. With the year collapsed you see the totals under the title; expanded, you see the table with each month's status (open or closed) and the total row.</li>

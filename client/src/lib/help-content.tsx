@@ -622,6 +622,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.71.0</H3>
+        <UL>
+          <li>No telemóvel, os ícones de ocultar valores e de mudar entre modo claro e escuro ficam sempre à direita do cabeçalho, e os botões de cada página à esquerda.</li>
+        </UL>
         <H3>1.70.0</H3>
         <UL>
           <li>Meses: os meses aparecem agrupados por ano, do mais recente para o mais antigo. Com o ano fechado vês os totais por baixo do título; aberto, vês a tabela com o estado de cada mês (aberto ou fechado) e a linha de total.</li>
