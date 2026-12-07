@@ -48,4 +48,17 @@ test.describe("Interface: erros visíveis, confirmações e teclado", () => {
     await page.keyboard.press("Space"); // repõe: volta a mostrar tudo
     await expect(semMarca).toHaveCount(0);
   });
+
+  test("cabeçalho: os ícones de ver valores e de modo ficam alinhados à direita da página", async ({ page }) => {
+    await entrar(page);
+    for (const rota of ["/#/meses", "/#/ajuda"]) {
+      await page.goto(rota);
+      const icones = page.getByTestId("header-icons").first();
+      await expect(icones).toBeVisible();
+      const vp = page.viewportSize()!;
+      const caixa = (await icones.boundingBox())!;
+      const folga = vp.width - (caixa.x + caixa.width);
+      expect(folga, `ícones colados à direita em ${rota} (folga ${folga}px)`).toBeLessThan(40);
+    }
+  });
 });

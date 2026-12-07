@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.71.0 | 2026-12-07
+
+Cabeçalho: ícones de ver valores e de modo sempre à direita.
+
+- No telemóvel, os ícones de ocultar valores e de mudar o modo (e o de editar o layout, no Início) ficavam à esquerda, ao lado dos botões da página. Passam a ficar à direita, com os botões da página à esquerda. No computador não muda.
+
 ## 1.70.0 | 2026-12-06
 
 Meses: por ano, com filtros, totais alinhados e botões novos.

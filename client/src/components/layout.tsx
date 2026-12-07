@@ -222,8 +222,9 @@ export function AppShell({
               {subtitle && <div className="wrap-break-word text-xs text-muted-foreground md:text-sm">{subtitle}</div>}
             </div>
           </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <div className="flex min-w-0 basis-full flex-wrap items-center gap-2 md:basis-auto" data-testid="header-tools">
             {actions}
+            <div className="ml-auto flex items-center gap-2" data-testid="header-icons">
             <Button variant="ghost" size="icon" onClick={togglePrivacy} data-testid="button-privacy" aria-pressed={hidden} aria-label={hidden ? t("layout.mostrarMontantes") : t("layout.ocultarMontantes")} title={t("layout.ocultarTitle")}>
               {hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
@@ -244,6 +245,7 @@ export function AppShell({
             <Button variant="ghost" size="icon" onClick={toggle} data-testid="button-theme" aria-label={t("layout.alternarTema")}>
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
+            </div>
           </div>
         </div>
         {filters}
