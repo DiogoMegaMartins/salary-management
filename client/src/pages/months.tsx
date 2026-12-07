@@ -1,20 +1,23 @@
 import { useState } from "react";
 import { tr } from "@/i18n/core";
 import { useLocation } from "wouter";
-import { CalendarPlus, Copy, Pencil, Trash2 } from "lucide-react";
+import { ArrowRight, CalendarPlus, CircleCheck, ChevronDown, ChevronRight, ClipboardCheck, Copy, Ellipsis, Eye, Lock, Pencil, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/layout";
-import { FilterBar } from "@/components/filter-bar";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useAppState, useDerived, useSave } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import { blankMonth } from "@/lib/new-month";
+import { setPendingDividirTab } from "@/lib/dividir-tab";
+import { cn } from "@/lib/utils";
 import type { Month } from "@shared/schema";
 import { MONTH_NAMES, monthLabelOf, monthName, computeMonth, fmtEur, fmtPct } from "@shared/calc";
 import { MonthEditor } from "@/components/months/month-editor";
+import { MonthFilters } from "@/components/months-filters";
+import { emptyFilter, matchesFilter, sortRows, yearsFor, type MonthFilter } from "@shared/months-filter";
 import { comoErro } from "@/lib/erro";
 
 export default function Months() {
@@ -27,6 +30,8 @@ export default function Months() {
   const [editing, setEditing] = useState<Month | null>(null);
   const [deleting, setDeleting] = useState<Month | null>(null);
   const [creating, setCreating] = useState(false);
+  const [filter, setFilter] = useState<MonthFilter>(emptyFilter);
+  const [toggled, setToggled] = useState<Record<number, boolean>>({}); // anos abertos ou fechados à mão
 
   if (isLoading || !d || !data) {
     return (
@@ -36,19 +41,15 @@ export default function Months() {
     );
   }
 
-  const rows = d.months.map((m) => computeMonth(m, data.allocations, data.parcels, data.settings));
-  const totals = rows.reduce(
-    (a, r) => ({
-      gross: a.gross + r.gross,
-      descontos: a.descontos + r.descontos,
-      net: a.net + r.net,
-      meal: a.meal + r.meal,
-      available: a.available + r.available,
-      allocated: a.allocated + r.allocated,
-      remaining: a.remaining + r.remaining,
-    }),
-    { gross: 0, descontos: 0, net: 0, meal: 0, available: 0, allocated: 0, remaining: 0 },
-  );
+  const all = d.allMonths.map((m) => computeMonth(m, data.allocations, data.parcels, data.settings));
+  const rows = sortRows(all.filter((r) => matchesFilter(r, filter, monthName)), filter.sort);
+  const years = yearsFor(rows, filter.sort);
+  const allYears = yearsFor(all, "recente");
+  const latestYear = allYears[0];
+  const isOpen = (y: number) => toggled[y] ?? y === latestYear;
+  const sum = (list: typeof rows, k: "gross" | "descontos" | "net" | "meal" | "available" | "allocated" | "remaining") => list.reduce((a, r) => a + r[k], 0);
+  const avgSavings = (list: typeof rows) => (list.length ? list.reduce((a, r) => a + r.savingsRate, 0) / list.length : 0);
+  const canDistribute = features.divisao || features.movimentos;
 
   const nextMonth = () => {
     const last = d.allMonths[d.allMonths.length - 1];
@@ -56,12 +57,60 @@ export default function Months() {
     const month = last ? (last.month === 12 ? 1 : last.month + 1) : new Date().getMonth() + 1;
     return { year, month };
   };
+  const edit = (m: Month) => { setCreating(false); setEditing(m); };
+  const duplicate = (m: Month) => {
+    const month = m.month === 12 ? 1 : m.month + 1;
+    const year = m.month === 12 ? m.year + 1 : m.year;
+    save.duplicateMonth.mutate({ id: m.id, year, month, label: MONTH_NAMES[month - 1] }, {
+      onSuccess: () => toast({ title: tr("months.mes_duplicado"), description: tr("months.mes_duplicado_desc", { mes: monthName(month), ano: year }) }),
+    });
+  };
+  const openClosing = (m: Month) => { setPendingDividirTab("fecho"); navigate(`/divisao/${m.id}`); };
+
+  const StatusChip = ({ m }: { m: Month }) => m.status === "fechado"
+    ? <span className="inline-flex items-center gap-1 rounded-full bg-destructive px-2.5 py-0.5 text-xs font-semibold text-white" data-testid={`month-status-${m.id}`}><Lock className="h-3 w-3" aria-hidden="true" />{tr("months.fechado")}</span>
+    : <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success" data-testid={`month-status-${m.id}`}><CircleCheck className="h-3 w-3" aria-hidden="true" />{tr("months.aberto")}</span>;
+
+  /** Botão principal: «Distribuir» (cheio) num mês aberto, «Rever» (azul suave) num mês fechado. */
+  const MainButton = ({ m, mobile }: { m: Month; mobile?: boolean }) => {
+    if (!canDistribute) return null;
+    const closed = m.status === "fechado";
+    return (
+      <Button
+        size="sm" variant={closed ? "ghost" : "default"} onClick={() => navigate(`/divisao/${m.id}`)}
+        className={cn("h-9 gap-1.5 px-3.5 font-semibold", closed && "bg-primary/10 text-primary hover:bg-primary/15")}
+        data-testid={mobile ? `button-mobile-division-${m.id}` : `button-division-${m.id}`}
+      >
+        {closed ? <Eye className="h-4 w-4" aria-hidden="true" /> : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+        {closed ? tr("months.ver") : tr("months.dividir_valores")}
+      </Button>
+    );
+  };
+  /** Menu ⋯ com as outras ações do mês: botão quadrado com contorno, da mesma altura que o principal. */
+  const MonthMenu = ({ m, mobile }: { m: Month; mobile?: boolean }) => {
+    const closed = m.status === "fechado";
+    const label = monthLabelOf(m);
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="icon" className="h-9 w-9" aria-label={tr("months.mais_acoes", { label })} data-testid={`button-month-menu-${m.id}`}><Ellipsis className="h-4 w-4" /></Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => edit(m)} data-testid={mobile ? `button-mobile-menu-edit-${m.id}` : `button-menu-edit-${m.id}`}>{closed ? <Eye className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}{closed ? tr("months.ver_vencimento") : tr("months.editar_vencimento")}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => duplicate(m)} data-testid={`button-duplicate-${m.id}`}><Copy className="h-4 w-4" />{tr("months.duplicar_para_o_mes_seguinte")}</DropdownMenuItem>
+          {canDistribute && <DropdownMenuItem onSelect={() => openClosing(m)} data-testid={`button-closing-${m.id}`}><ClipboardCheck className="h-4 w-4" />{tr("months.fecho_do_mes")}</DropdownMenuItem>}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem disabled={closed} className="text-destructive focus:text-destructive" onSelect={() => setDeleting(m)} data-testid={`button-delete-${m.id}`}><Trash2 className="h-4 w-4" />{tr("months.eliminar")}</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  };
+  const remTone = (v: number) => (v < -0.01 ? "text-destructive" : v > 0.01 ? "text-success" : "");
 
   return (
     <AppShell
       title={tr("division.meses")}
       subtitle={tr("months.subtitulo")}
-      filters={<FilterBar d={d} showParcels={false} />}
       actions={
         <Button
           size="sm"
@@ -79,159 +128,152 @@ export default function Months() {
         </Button>
       }
     >
-      {rows.length === 0 ? (
+      {all.length === 0 ? (
         <div className="flex h-[50vh] flex-col items-center justify-center gap-2 text-center">
           <p className="text-sm font-medium">{tr("months.sem_meses_neste_periodo")}</p>
-          <p className="text-xs text-muted-foreground">{tr("months.ajusta_os_filtros_ou_cria_um_mes_novo")}</p>
+          <p className="text-xs text-muted-foreground">{tr("months.cria_um_mes_novo")}</p>
         </div>
       ) : (
-        <>
-        <div className="space-y-3 md:hidden" data-testid="mobile-months">
-          {rows.map((r) => <article key={r.month.id} className="rounded-2xl border border-card-border bg-card p-4 sm:p-5">
-            <div className="flex items-start justify-between gap-3">
-              <button className="min-w-0 text-left font-semibold" data-testid={`button-mobile-edit-${r.month.id}`} onClick={() => { setCreating(false); setEditing(r.month); }}>
-                {monthLabelOf(r.month)} <span className="text-muted-foreground">{r.month.year}</span>
-              </button>
-              <Badge variant="secondary">{r.month.status === "fechado" ? tr("months.fechado") : tr("months.aberto")}</Badge>
-            </div>
-            <dl className="my-3 grid grid-cols-2 gap-3 text-sm">
-              {[["Disponível", r.available], ["Alocado", r.allocated], ["Líquido", r.net], ["Restante", r.remaining]].map(([label, value]) =>
-                <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="tnum font-medium">{fmtEur(Number(value))}</dd></div>)}
-            </dl>
-            <div className="flex flex-wrap gap-2">
-              {(features.divisao || features.movimentos) && <Button variant="outline" size="sm" onClick={() => navigate(`/divisao/${r.month.id}`)} data-testid={`button-mobile-division-${r.month.id}`}>{tr("months.dividir_valores")}</Button>}
-              <Button variant="ghost" size="icon" aria-label={tr("months.duplicar_label", { label: monthLabelOf(r.month) })} onClick={() => {
-                const month = r.month.month === 12 ? 1 : r.month.month + 1;
-                save.duplicateMonth.mutate({ id: r.month.id, year: r.month.year + (r.month.month === 12 ? 1 : 0), month, label: MONTH_NAMES[month - 1] });
-              }}><Copy className="h-4 w-4" /></Button>
-              <Button variant="ghost" size="icon" disabled={r.month.status === "fechado"} aria-label={tr("months.eliminar_label", { label: monthLabelOf(r.month) })} onClick={() => setDeleting(r.month)}><Trash2 className="h-4 w-4" /></Button>
-            </div>
-          </article>)}
-          <p className="text-sm text-muted-foreground">{tr("months.total_de_n_meses", { n: rows.length, valor: fmtEur(totals.available) })}</p>
-        </div>
-        <div className="hidden overflow-x-auto rounded-lg border border-card-border bg-card md:block">
-          <table className="w-full min-w-[900px] text-sm">
-            <thead className="sticky top-0 z-1 bg-card">
-              <tr className="border-b border-border text-xs text-muted-foreground">
-                <th className="px-4 py-2.5 text-left font-medium">{tr("inicio_summary.mes")}</th>
-                <th className="px-3 py-2.5 text-right font-medium">{tr("month_editor.bruto")}</th>
-                <th className="px-3 py-2.5 text-right font-medium">{tr("month_editor.descontos")}</th>
-                <th className="px-3 py-2.5 text-right font-medium">{tr("month_editor.liquido")}</th>
-                <th className="px-3 py-2.5 text-right font-medium">{tr("months.subsidio")}</th>
-                <th className="px-3 py-2.5 text-right font-medium">{tr("reconciliation_panel.disponivel")}</th>
-                <th className="px-3 py-2.5 text-right font-medium">{tr("division_panel.alocado")}</th>
-                <th className="px-3 py-2.5 text-right font-medium">{tr("division_glance.restante")}</th>
-                <th className="px-3 py-2.5 text-right font-medium">{tr("months.poupanca")}</th>
-                <th className="px-2 py-2.5"><span className="sr-only">{tr("months.acoes")}</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr
-                  key={r.month.id}
-                  className="border-b border-border/60 last:border-0 hover:bg-accent/40"
-                  data-testid={`row-month-${r.month.id}`}
-                >
-                  <td className="px-4 py-2.5">
-                    <button
-                      className="-my-1.5 py-1.5 text-left font-medium hover:text-primary"
-                      onClick={() => {
-                        setCreating(false);
-                        setEditing(r.month);
-                      }}
-                      data-testid={`button-edit-${r.month.id}`}
-                    >
-                      {monthLabelOf(r.month)}
-                      <span className="ml-1.5 text-xs text-muted-foreground">{r.month.year}</span>
-                    </button>
-                  </td>
-                  <td className="tnum px-3 py-2.5 text-right text-muted-foreground">{fmtEur(r.gross)}</td>
-                  <td className="tnum px-3 py-2.5 text-right text-muted-foreground">
-                    {fmtEur(r.descontos)}
-                    {r.month.descontosMode === "manual" && (
-                      <span className="ml-1 rounded-sm bg-muted px-1 py-0.5 text-[10px] font-medium uppercase text-muted-foreground" title={tr("months.descontos_introduzidos_a_mao_nao_calcu")}>{tr("months.manual")}</span>
+        <div className="space-y-4" data-testid="months-list">
+          <MonthFilters filter={filter} onChange={setFilter} years={allYears} shown={rows.length} total={all.length} />
+          {rows.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground" data-testid="months-empty">{tr("months.sem_meses_filtro")}</p>}
+          {years.map((y) => {
+            const list = rows.filter((r) => r.month.year === y);
+            const open = isOpen(y);
+            const rem = sum(list, "remaining");
+            const stats: { label: string; value: string; tone?: string }[] = [
+              { label: tr("month_editor.bruto"), value: fmtEur(sum(list, "gross")) },
+              { label: tr("month_editor.descontos"), value: fmtEur(sum(list, "descontos")) },
+              { label: tr("month_editor.liquido"), value: fmtEur(sum(list, "net")) },
+              { label: tr("division_panel.alocado"), value: fmtEur(sum(list, "allocated")) },
+              { label: tr("division_glance.restante"), value: fmtEur(rem), tone: remTone(rem) },
+              { label: tr("months.poupanca"), value: fmtPct(avgSavings(list), 0) },
+            ];
+            /** Cabeçalho do ano: o ano e os meses em cima; fechado, por baixo uma linha discreta e os totais. */
+            const header = (desktop: boolean) => (
+              <button
+                type="button" aria-expanded={open} onClick={() => setToggled((t) => ({ ...t, [y]: !open }))} data-testid={desktop ? `months-year-toggle-${y}` : `months-year-toggle-m-${y}`}
+                className="block w-full whitespace-normal bg-muted/50 py-3 text-left hover:bg-muted pointer-coarse:min-h-11"
+              >
+                <span className="flex items-center justify-between gap-3 px-3">
+                  <span><span className="text-base font-semibold">{y}</span><span className="ml-2 text-xs text-muted-foreground">{tr("months.n_meses", { n: list.length })}</span></span>
+                  {open ? <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" /> : <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                </span>
+                {!open && (
+                  <>
+                    <span className="mx-3 my-2 block border-t border-border/50" aria-hidden="true" />
+                    {desktop ? (
+                      <span className="block" data-testid={`months-year-totals-${y}`}>
+                        <span className="grid grid-cols-[8rem_7rem_repeat(6,minmax(0,1fr))_10.5rem]">
+                          <span />
+                          <span />
+                          {stats.map((st) => <span key={st.label} className="px-3 text-[11px] text-muted-foreground">{st.label}</span>)}
+                          <span />
+                        </span>
+                        <span className="grid grid-cols-[8rem_7rem_repeat(6,minmax(0,1fr))_10.5rem]">
+                          <span className="px-3 text-xs font-medium text-muted-foreground">{tr("months.total_do_ano")}</span>
+                          <span />
+                          {stats.map((st) => <span key={st.label} className={cn("tnum px-3 text-sm font-semibold", st.tone)}>{st.value}</span>)}
+                          <span />
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="grid grid-cols-2 gap-2 px-3" data-testid={`months-year-totals-m-${y}`}>
+                        {[stats[2], stats[3], stats[4], stats[5]].map((st) => (
+                          <span key={st.label} className="block rounded-lg border border-card-border bg-card px-2.5 py-1.5">
+                            <span className="block text-[11px] text-muted-foreground">{st.label}</span>
+                            <span className={cn("tnum block text-sm font-semibold wrap-break-word", st.tone)}>{st.value}</span>
+                          </span>
+                        ))}
+                      </span>
                     )}
-                  </td>
-                  <td className="tnum px-3 py-2.5 text-right font-medium">{fmtEur(r.net)}</td>
-                  <td className="tnum px-3 py-2.5 text-right text-muted-foreground">{fmtEur(r.meal)}</td>
-                  <td className="tnum px-3 py-2.5 text-right">{fmtEur(r.available)}</td>
-                  <td className="tnum px-3 py-2.5 text-right text-muted-foreground">{fmtEur(r.allocated)}</td>
-                  <td
-                    className={`tnum px-3 py-2.5 text-right font-medium ${
-                      r.remaining < -0.01 ? "text-destructive" : r.remaining > 0.01 ? "text-success" : ""
-                    }`}
-                  >
-                    {fmtEur(r.remaining)}
-                  </td>
-                  <td className="tnum px-3 py-2.5 text-right text-muted-foreground">{fmtPct(r.savingsRate, 0)}</td>
-                  <td className="px-2 py-2.5">
-                    <div className="flex items-center justify-end gap-0.5">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        title={tr("months.editar")}
-                        onClick={() => {
-                          setCreating(false);
-                          setEditing(r.month);
-                        }}
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        title={tr("months.duplicar_para_o_mes_seguinte")}
-                        data-testid={`button-duplicate-${r.month.id}`}
-                        onClick={() => {
-                          const month = r.month.month === 12 ? 1 : r.month.month + 1;
-                          const year = r.month.month === 12 ? r.month.year + 1 : r.month.year;
-                          save.duplicateMonth.mutate(
-                            { id: r.month.id, year, month, label: MONTH_NAMES[month - 1] },
-                            {
-                              onSuccess: () =>
-                                toast({
-                                  title: tr("months.mes_duplicado"),
-                                  description: tr("months.mes_duplicado_desc", { mes: monthName(month), ano: year }),
-                                }),
-                            },
-                          );
-                        }}
-                      >
-                        <Copy className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                        title={tr("months.eliminar")}
-                        data-testid={`button-delete-${r.month.id}`}
-                        onClick={() => setDeleting(r.month)}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t-2 border-border bg-muted/70 text-sm font-semibold">
-                <td className="px-4 py-2.5">{tr("months.total_n", { n: rows.length })}</td>
-                <td className="tnum px-3 py-2.5 text-right">{fmtEur(totals.gross)}</td>
-                <td className="tnum px-3 py-2.5 text-right">{fmtEur(totals.descontos)}</td>
-                <td className="tnum px-3 py-2.5 text-right">{fmtEur(totals.net)}</td>
-                <td className="tnum px-3 py-2.5 text-right">{fmtEur(totals.meal)}</td>
-                <td className="tnum px-3 py-2.5 text-right">{fmtEur(totals.available)}</td>
-                <td className="tnum px-3 py-2.5 text-right">{fmtEur(totals.allocated)}</td>
-                <td className="tnum px-3 py-2.5 text-right">{fmtEur(totals.remaining)}</td>
-                <td colSpan={2}></td>
-              </tr>
-            </tfoot>
-          </table>
+                  </>
+                )}
+              </button>
+            );
+            return (
+              <section key={y} aria-label={String(y)} className="space-y-3" data-testid={`months-year-${y}`}>
+                <div className="hidden overflow-x-auto rounded-xl border border-card-border bg-card md:block">
+                  <div className="min-w-[860px]">
+                    {header(true)}
+                    {open && (
+                      <table className="w-full table-fixed text-sm" data-testid={`months-table-${y}`}>
+                        <colgroup><col className="w-32" /><col className="w-28" />{Array.from({ length: 6 }, (_, i) => <col key={i} />)}<col className="w-42" /></colgroup>
+                        <thead>
+                          <tr className="border-b border-border text-xs text-muted-foreground">
+                            <th className="px-3 py-2.5 text-left font-medium">{tr("inicio_summary.mes")}</th>
+                            <th className="px-3 py-2.5 text-left font-medium">{tr("months.estado")}</th>
+                            {stats.map((st) => <th key={st.label} className="px-3 py-2.5 text-left font-medium">{st.label}</th>)}
+                            <th className="px-3 py-2.5"><span className="sr-only">{tr("months.acoes")}</span></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {list.map((r) => (
+                            <tr key={r.month.id} className="border-b border-border/60 hover:bg-accent/40" data-testid={`row-month-${r.month.id}`}>
+                              <td className="px-3 py-2.5">
+                                <button className="-my-1.5 block max-w-full truncate py-1.5 text-left font-medium hover:text-primary" title={monthLabelOf(r.month)} onClick={() => edit(r.month)} data-testid={`button-edit-${r.month.id}`}>{monthLabelOf(r.month)}</button>
+                              </td>
+                              <td className="px-3 py-2.5"><StatusChip m={r.month} /></td>
+                              <td className="tnum px-3 py-2.5 text-left text-muted-foreground">{fmtEur(r.gross)}</td>
+                              <td className="tnum px-3 py-2.5 text-left text-muted-foreground">
+                                {fmtEur(r.descontos)}
+                                {r.month.descontosMode === "manual" && (
+                                  <Pencil className="ml-1 inline h-3 w-3 text-muted-foreground" role="img" aria-label={tr("months.descontos_introduzidos_a_mao_nao_calcu")} />
+                                )}
+                              </td>
+                              <td className="tnum px-3 py-2.5 text-left font-medium">{fmtEur(r.net)}</td>
+                              <td className="tnum px-3 py-2.5 text-left text-muted-foreground">{fmtEur(r.allocated)}</td>
+                              <td className={cn("tnum px-3 py-2.5 text-left font-medium", remTone(r.remaining))}>{fmtEur(r.remaining)}</td>
+                              <td className="tnum px-3 py-2.5 text-left text-muted-foreground">{fmtPct(r.savingsRate, 0)}</td>
+                              <td className="px-3 py-2"><div className="flex items-center justify-end gap-1.5"><MainButton m={r.month} /><MonthMenu m={r.month} /></div></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                        <tfoot>
+                          <tr className="bg-muted/60 text-sm font-semibold" data-testid={`months-total-${y}`}>
+                            <td className="px-3 py-2.5">{tr("months.total_n", { n: list.length })}</td>
+                            <td />
+                            {stats.map((st) => <td key={st.label} className={cn("tnum px-3 py-2.5 text-left", st.tone)}>{st.value}</td>)}
+                            <td />
+                          </tr>
+                        </tfoot>
+                      </table>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-3 md:hidden" data-testid={`mobile-months-${y}`}>
+                  <div className="overflow-hidden rounded-xl border border-card-border">{header(false)}</div>
+                  {open && <div className="border-t border-border/50" aria-hidden="true" />}
+                  {open && list.map((r) => (
+                    <article key={r.month.id} className="overflow-hidden rounded-2xl border border-card-border bg-card">
+                      <div className="flex items-start justify-between gap-2 p-4 pb-3">
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 pt-1">
+                          <button className="min-w-0 text-left text-base font-semibold" data-testid={`button-mobile-edit-${r.month.id}`} onClick={() => edit(r.month)}>
+                            {monthLabelOf(r.month)} <span className="font-medium text-muted-foreground">{r.month.year}</span>
+                          </button>
+                          <StatusChip m={r.month} />
+                        </div>
+                        <MonthMenu m={r.month} mobile />
+                      </div>
+                      <div className="border-t border-border/50" aria-hidden="true" />
+                      <dl className="grid grid-cols-2 gap-3 px-4 py-3 text-sm">
+                        {([[tr("reconciliation_panel.disponivel"), r.available], [tr("division_panel.alocado"), r.allocated], [tr("month_editor.liquido"), r.net], [tr("division_glance.restante"), r.remaining]] as const).map(([label, value]) => (
+                          <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="tnum font-medium">{fmtEur(value)}</dd></div>
+                        ))}
+                      </dl>
+                      <div className="border-t border-border/50" aria-hidden="true" />
+                      <div className="flex items-center justify-between gap-3 bg-muted/40 px-4 py-3" data-testid={`month-footer-${r.month.id}`}>
+                        <span className={cn("text-xs font-semibold", r.remaining > 0.01 ? "text-warning" : "text-success")}>{r.remaining > 0.01 ? tr("months.falta_distribuir", { v: fmtEur(r.remaining) }) : tr("months.tudo_distribuido")}</span>
+                        <MainButton m={r.month} mobile />
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
         </div>
-        </>
       )}
 
       {editing && (

@@ -406,7 +406,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
         </UL>
         <H3>Splitting amounts by month</H3>
         <OL>
-          <li>In <KBD>Months</KBD>, tap <KBD>Split amounts</KBD> on the month's card.</li>
+          <li>In <KBD>Months</KBD>, tap <KBD>Distribute</KBD> on the month's card (on a closed month the button is called <KBD>Review</KBD>).</li>
           <li>The window opens directly on the split, full screen. The summary of available, allocated and remaining is always visible.</li>
           <li>Each parcel is a card with its full name, the mode (fixed amount, percentage or remainder), the amount and the calculated sum.</li>
           <li>The split values are saved when you leave each field. The distribution by platforms and assets is on the same card.</li>
@@ -625,6 +625,12 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.70.0</H3>
+        <UL>
+          <li>Months: months are now grouped by year, newest first. With the year collapsed you see the totals under the title; expanded, you see the table with each month's status (open or closed) and the total row.</li>
+          <li>New filters: search by month, year or status, a Period button (several years and months) and sorting.</li>
+          <li>The «Split amounts» button is now «Distribute» (and «Review» on closed months). The other actions (edit, duplicate, closing, delete) are in the ⋯ menu.</li>
+        </UL>
         <H3>1.69.0</H3>
         <UL>
           <li>In the Home donut chart, clicking a slice now filters the parcels, like the legend: the first shows only that one, the next ones join it and clicking a chosen one removes it.</li>

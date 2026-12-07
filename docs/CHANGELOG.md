@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.70.0 | 2026-12-06
+
+Meses: por ano, com filtros, totais alinhados e botões novos.
+
+- **Por ano:** os meses ficam agrupados por ano, do mais recente para o mais antigo. Fechado, o ano mostra por baixo do título os totais (bruto, descontos, líquido, alocado, restante, poupança) alinhados com as colunas da tabela; aberto, mostra só o título e a tabela, que acaba na linha de total.
+- **Filtros:** pesquisa por mês, ano ou situação (aberto, fechado, por distribuir) com etiquetas e sugestões; botão **Período** para escolher vários anos e vários meses (só se aplica ao carregar «Aplicar»); ordenação (mais recentes, mais antigos, maior poupança, maior restante, maior líquido). Os antigos Todos/Abertos/Fechados e o filtro de período global saíram desta página.
+- **Estado e botões:** coluna Estado (visto verde «Aberto», ou vermelho com cadeado «Fechado»). «Dividir valores» passa a **Distribuir** (seta); nos meses fechados, **Rever** (azul suave). O menu ⋯ (editar ou ver, duplicar, fecho do mês, eliminar) é um botão quadrado com contorno. A coluna Disponível e o Subsídio deixam a tabela (continuam nos cartões do telemóvel e no editor).
+- No telemóvel, o estado fica ao lado do nome do mês e o ⋯ no canto. Cada mês tem três zonas separadas por linhas discretas (título, valores e rodapé), e o rodapé («Falta distribuir» e o botão) tem um fundo suave. Há também uma linha discreta entre o ano e os meses.
+
 ## 1.69.0 | 2026-12-06
 
 Gráfico de círculo do Início: carregar numa fatia filtra, como a legenda.
