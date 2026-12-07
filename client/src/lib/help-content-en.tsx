@@ -406,7 +406,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
         </UL>
         <H3>Splitting amounts by month</H3>
         <OL>
-          <li>In <KBD>Months</KBD>, tap <KBD>Distribute</KBD> on the month's card (on a closed month the button is called <KBD>View</KBD>).</li>
+          <li>In <KBD>Months</KBD>, tap <KBD>Distribute</KBD> on the month's card (on a closed month the button is called <KBD>Review</KBD>).</li>
           <li>The window opens directly on the split, full screen. The summary of available, allocated and remaining is always visible.</li>
           <li>Each parcel is a card with its full name, the mode (fixed amount, percentage or remainder), the amount and the calculated sum.</li>
           <li>The split values are saved when you leave each field. The distribution by platforms and assets is on the same card.</li>
@@ -627,8 +627,9 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
       <>
         <H3>1.70.0</H3>
         <UL>
-          <li>Months: months are now grouped by year, newest first, and each year shows a summary (net, allocated, remaining and savings) and, on a computer, a table with all the columns, the month status and the year total. You can see only open or only closed months.</li>
-          <li>The «Split amounts» button is now «Distribute» (and «View» on closed months), and the other actions (edit, duplicate, closing, delete) are in each month's ⋯ menu. The period filter is gone from this page.</li>
+          <li>Months: months are now grouped by year, newest first. With the year collapsed you see the totals under the title; expanded, you see the table with each month's status (open or closed) and the total row.</li>
+          <li>New filters: search by month, year or status, a Period button (several years and months) and sorting.</li>
+          <li>The «Split amounts» button is now «Distribute» (and «Review» on closed months). The other actions (edit, duplicate, closing, delete) are in the ⋯ menu.</li>
         </UL>
         <H3>1.69.0</H3>
         <UL>

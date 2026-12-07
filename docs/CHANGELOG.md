@@ -4,11 +4,12 @@ Ordem do mais recente para o mais antigo.
 
 ## 1.70.0 | 2026-12-06
 
-Meses: agrupados por ano, com totais e o botão «Distribuir».
+Meses: por ano, com filtros, totais alinhados e botões novos.
 
-- Os meses ficam por ano (o mais recente primeiro). Cada ano tem um resumo discreto (líquido, alocado, restante, poupança); no computador, a tabela traz todas as colunas e o total do ano.
-- Filtro por estado: Todos, Abertos, Fechados. O filtro de período deixou de existir nesta página.
-- «Dividir valores» passa a «Distribuir» (nos meses fechados, «Ver»). Editar, duplicar, fecho do mês e eliminar estão no menu ⋯. A tabela tem uma coluna Estado e os valores alinhados à esquerda. O estado é um visto verde («Aberto») ou um vermelho cheio com cadeado («Fechado»). No telemóvel, o estado fica na linha do nome, o ⋯ no canto e, em baixo, o que falta distribuir com o botão compacto.
+- **Por ano:** os meses ficam agrupados por ano, do mais recente para o mais antigo. Fechado, o ano mostra por baixo do título os totais (bruto, descontos, líquido, alocado, restante, poupança) alinhados com as colunas da tabela; aberto, mostra só o título e a tabela, que acaba na linha de total.
+- **Filtros:** pesquisa por mês, ano ou situação (aberto, fechado, por distribuir) com etiquetas e sugestões; botão **Período** para escolher vários anos e vários meses (só se aplica ao carregar «Aplicar»); ordenação (mais recentes, mais antigos, maior poupança, maior restante, maior líquido). Os antigos Todos/Abertos/Fechados e o filtro de período global saíram desta página.
+- **Estado e botões:** coluna Estado (visto verde «Aberto», ou vermelho com cadeado «Fechado»). «Dividir valores» passa a **Distribuir** (seta); nos meses fechados, **Rever** (azul suave). O menu ⋯ (editar ou ver, duplicar, fecho do mês, eliminar) é um botão quadrado com contorno. A coluna Disponível e o Subsídio deixam a tabela (continuam nos cartões do telemóvel e no editor).
+- No telemóvel, o estado fica ao lado do nome do mês, e por baixo vêm o que falta distribuir e os botões.
 
 ## 1.69.0 | 2026-12-06
 

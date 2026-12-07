@@ -51,26 +51,45 @@ test.describe("Fluxos de escrita", () => {
     await expect(menuSetembro()).toHaveCount(0);
   });
 
-  test("meses: agrupados por ano, filtro por estado e totais do ano", async ({ page }) => {
+  test("meses: agrupados por ano, tabela com estado e totais alinhados, e filtros", async ({ page }) => {
     await page.goto("/#/meses");
-    const ano = page.locator('[data-testid^="months-year-"]:not([data-testid*="toggle"])').first();
-    await expect(ano).toBeVisible();
-    // o ano mais recente vem aberto, com o resumo discreto no cabeçalho
-    const toggle = page.locator('[data-testid^="months-year-toggle-"]').first();
+    const toggle = page.locator('[data-testid^="months-year-toggle-"]').filter({ visible: true }).first();
+    await expect(toggle).toBeVisible();
+    // o ano mais recente vem aberto: só o título (sem resumo por baixo); a tabela tem Estado e a linha de total
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect(toggle).toContainText("Alocado");
-    // a tabela (computador) traz a coluna Estado e a linha de total do ano
-    if (await page.locator("table").first().isVisible()) {
-      await expect(page.locator("table").first().getByRole("columnheader", { name: "Estado" })).toBeVisible();
-      await expect(page.locator("table").first().locator("tfoot")).toContainText("Total");
+    const tabela = page.locator('[data-testid^="months-table-"]').first();
+    if (await tabela.isVisible()) {
+      await expect(tabela.getByRole("columnheader", { name: "Estado" })).toBeVisible();
+      await expect(tabela.locator("tfoot")).toContainText("Total");
     }
-    // filtro por estado: nos dados de teste há meses fechados? o filtro nunca deixa a página vazia nem rebenta
-    await clicar(page.getByTestId("months-status-fechado"));
-    await expect(page.getByTestId("months-status-fechado")).toHaveAttribute("aria-pressed", "true");
-    await clicar(page.getByTestId("months-status-todos"));
-    await expect(page.getByTestId("months-status-todos")).toHaveAttribute("aria-pressed", "true");
-    // recolher o ano
+    // recolher o ano mostra os totais por baixo do título
     await clicar(toggle);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toContainText("Líquido");
+    await clicar(toggle);
+
+    // pesquisa: sugestão de mês vira etiqueta e filtra; limpar repõe tudo
+    const total = await page.getByTestId("months-count").innerText();
+    const pesquisa = page.getByTestId("months-search");
+    await pesquisa.fill("ma");
+    await expect(page.getByTestId("months-suggestions")).toBeVisible();
+    await pesquisa.press("Enter");
+    await expect(page.locator('[data-testid^="months-tag-m-"]')).toHaveCount(1);
+    await expect(page.getByTestId("months-count")).not.toHaveText(total);
+    await clicar(page.getByTestId("months-clear"));
+    await expect(page.getByTestId("months-count")).toHaveText(total);
+
+    // período: só se aplica ao carregar «Aplicar»
+    await clicar(page.getByTestId("months-period"));
+    await page.getByTestId("period-year-2026").click();
+    await expect(page.getByTestId("months-count")).toHaveText(total);
+    await page.getByTestId("period-apply").click();
+    await expect(page.getByTestId("months-period")).toContainText("2026");
+    await clicar(page.getByTestId("months-clear"));
+
+    // ordenação
+    await page.getByTestId("months-sort").click();
+    await page.getByRole("option", { name: "Mais antigos" }).click();
+    await expect(page.getByTestId("months-sort")).toContainText("Mais antigos");
   });
 });

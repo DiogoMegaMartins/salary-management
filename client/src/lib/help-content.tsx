@@ -403,7 +403,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         </UL>
         <H3>Distribuir valores por mês</H3>
         <OL>
-          <li>Em <KBD>Meses</KBD>, toca em <KBD>Distribuir</KBD> no cartão do mês (num mês fechado, o botão chama-se <KBD>Ver</KBD>).</li>
+          <li>Em <KBD>Meses</KBD>, toca em <KBD>Distribuir</KBD> no cartão do mês (num mês fechado, o botão chama-se <KBD>Rever</KBD>).</li>
           <li>A janela abre diretamente na divisão, em ecrã inteiro. O resumo de disponível, alocado e restante fica sempre visível.</li>
           <li>Cada parcela é um cartão com o nome completo, o modo (valor fixo, percentagem ou restante), o valor e o montante calculado.</li>
           <li>Os valores da divisão são guardados ao sair de cada campo. A distribuição por plataformas e ativos está no mesmo cartão.</li>
@@ -624,8 +624,9 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
       <>
         <H3>1.70.0</H3>
         <UL>
-          <li>Meses: os meses aparecem agrupados por ano, do mais recente para o mais antigo, e cada ano mostra um resumo (líquido, alocado, restante e poupança) e, no computador, a tabela com todas as colunas, o estado do mês e o total do ano. Podes ver só os abertos ou só os fechados.</li>
-          <li>O botão «Dividir valores» passou a «Distribuir» (e «Ver» nos meses fechados), e as outras ações (editar, duplicar, fecho, eliminar) estão no menu ⋯ de cada mês. O filtro de período saiu desta página.</li>
+          <li>Meses: os meses aparecem agrupados por ano, do mais recente para o mais antigo. Com o ano fechado vês os totais por baixo do título; aberto, vês a tabela com o estado de cada mês (aberto ou fechado) e a linha de total.</li>
+          <li>Novos filtros: pesquisa por mês, ano ou situação, botão Período (vários anos e meses) e ordenação.</li>
+          <li>O botão «Dividir valores» passou a «Distribuir» (e «Rever» nos meses fechados). As outras ações (editar, duplicar, fecho, eliminar) estão no menu ⋯.</li>
         </UL>
         <H3>1.69.0</H3>
         <UL>
