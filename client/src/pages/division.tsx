@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { tr } from "@/i18n/core";
 import { Link, useLocation, useRoute } from "wouter";
 import { AppShell } from "@/components/layout";
@@ -22,6 +22,10 @@ import { parseUiMode } from "@shared/ui-mode";
 
 type View = "salario" | "repartir" | "gastos" | "parcelas" | "fechar" | "recorrencias" | "simulador" | "composicao";
 const FROM_TAB: Record<DividirTab, View> = { divisao: "repartir", movimentos: "gastos", parcelas: "parcelas", fecho: "fechar" };
+/** O mês da rota; sem rota válida, o último mês aberto (ou o último, se todos estiverem fechados). */
+function pickMonth<T extends { id: number; status: string }>(months: T[], wanted: number): T | undefined {
+  return months.find((m) => m.id === wanted) ?? [...months].reverse().find((m) => m.status !== "fechado") ?? months[months.length - 1];
+}
 const hoje = () => new Date().toLocaleDateString("sv-SE");
 
 /**
@@ -38,6 +42,13 @@ export default function DivisionPage() {
   const [pending] = useState<DividirTab | null>(() => takePendingDividirTab());
   const [viewChoice, setView] = useState<View | null>(pending ? FROM_TAB[pending] : null);
   const openedAt = useRef<Record<number, View>>({}); // o passo em curso quando se abriu cada mês: a vista não salta sozinha ao mudar o estado
+
+  // fixa o mês na rota: assim, fechar o mês não faz a página saltar para outro mês
+  const routeId = Number(params?.mes);
+  const pickedId = d ? pickMonth(d.allMonths, routeId)?.id : undefined;
+  useEffect(() => {
+    if (pickedId != null && pickedId !== routeId) navigate(`/divisao/${pickedId}`, { replace: true });
+  }, [pickedId, routeId, navigate]);
 
   if (isLoading || !d || !data) {
     return (
@@ -61,11 +72,7 @@ export default function DivisionPage() {
     );
   }
 
-  const wanted = Number(params?.mes);
-  const month =
-    months.find((m) => m.id === wanted) ??
-    [...months].reverse().find((m) => m.status !== "fechado") ??
-    months[months.length - 1];
+  const month = pickMonth(months, routeId)!;
   const computed = computeMonth(month, data.allocations, data.parcels, data.settings);
   const carry = month.carryIn ?? 0;
   const { steps, current } = dividirSteps({ available: computed.available, remaining: computed.remaining, closed: month.status === "fechado", carryIn: carry });

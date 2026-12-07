@@ -20,10 +20,9 @@ test.describe("Fecho, importação e restauro", () => {
     await expect(page.getByTestId("closing-status")).toHaveText("Aberto");
 
     // "manter" não mexe noutros meses
-    await page.getByTestId("select-closing-dest").click();
-    await page.getByRole("option", { name: /manter/i }).click();
+    await page.getByTestId("closing-dest-manter").click();
+    await page.getByTestId("closing-confirm").click();
     await clicar(page.getByTestId("button-close-month"));
-    await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
     await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
     await expect(page.getByTestId("closing-history")).toContainText(/fecho/i);
     expect((await estado(request)).months.some((m) => m.status === "fechado")).toBe(true);

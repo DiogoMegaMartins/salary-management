@@ -35,7 +35,9 @@ test("dividir: clicar em Rendimento mostra o total, o salário e o que foi trans
   await expect(info.getByTestId("salary-total")).toContainText("€");
   await expect(info.getByTestId("salary-income")).toContainText("€");
   await expect(info.getByTestId("salary-carry")).toContainText(/transportado do mês anterior/);
-  await expect(info).toContainText("Meses");
+  await expect(info.getByTestId("button-edit-salary")).toHaveAttribute("href", "#/meses");
+  await info.getByTestId("button-go-distribute").click();
+  await expect(page.getByTestId("dividir-view")).toHaveAttribute("data-view", "repartir");
 });
 
 test("dividir: no Básico as parcelas e metas abrem a partir das ferramentas", async ({ page }) => {

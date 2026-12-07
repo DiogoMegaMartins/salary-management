@@ -46,9 +46,10 @@ test.describe("Fecho do mês: restante e transporte", () => {
     ids.push(zero);
     await abrirFecho(page, zero);
     await expect(page.getByTestId("closing-no-destination")).toContainText("sem escolher destino");
-    await expect(page.getByTestId("select-closing-dest")).toHaveCount(0);
+    await expect(page.getByTestId("closing-dest")).toHaveCount(0);
+    await expect(page.getByTestId("button-close-month"), "só fecha depois de confirmar").toBeDisabled();
+    await page.getByTestId("closing-confirm").click();
     await page.getByTestId("button-close-month").click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
     await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
   });
 
@@ -58,10 +59,10 @@ test.describe("Fecho do mês: restante e transporte", () => {
     const b = await mes(request, y, 6, "Teste fecho B", [500]);
     ids.push(a, b);
     await abrirFecho(page, a);
-    await expect(page.getByTestId("select-closing-dest")).toContainText("Transportar");
+    await expect(page.getByTestId("closing-dest-transportar")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByTestId("closing-happens")).toContainText("transportado para o mês seguinte");
+    await page.getByTestId("closing-confirm").click();
     await page.getByTestId("button-close-month").click();
-    await expect(page.getByRole("alertdialog")).toContainText("transportar para o mês seguinte");
-    await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
     await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
     expect((await estado(request)).months.find((m) => m.id === b)!.carryIn).toBe(300);
     // a Divisão do mês seguinte conta o transporte: 1000 + 300 - 500 = 800 por distribuir
@@ -77,9 +78,8 @@ test.describe("Fecho do mês: restante e transporte", () => {
     const c = await mes(request, y, 5, "Teste fecho C", [700]);
     ids.push(c);
     await abrirFecho(page, c);
-    await expect(page.getByTestId("select-closing-dest")).toContainText("Manter");
-    await page.getByTestId("select-closing-dest").click();
-    await expect(page.getByRole("option", { name: /Transportar/ })).toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByTestId("closing-dest-manter")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByTestId("closing-dest-transportar")).toBeDisabled();
   });
 
   test("assistente: fechar um mês sem restante não pergunta o destino", async ({ page, request }, info) => {
