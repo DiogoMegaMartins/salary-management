@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.72.0 | 2026-12-07
+
+Formulário do mês mais simples: líquido em destaque, só o essencial à vista e «Ajustar tudo» para o resto.
+
+- Em cima, o mês e o estado (Novo, Aberto, ou Fechado com cadeado). O líquido aparece em grande e muda enquanto escreves, com o bruto, os descontos e o disponível por baixo.
+- À vista só o que muda todos os meses: vencimento base, valor diário e dias do subsídio (e o total do subsídio).
+- «Ajustar tudo» abre separadores: Outros rendimentos (retribuição extra, outros rendimentos, isentos, IRS Jovem), Descontos (pela fórmula ou à mão) e Notas. A etiqueta, o mês e o ano estão em «Etiqueta, mês e ano».
+- Num mês fechado, os campos ficam só de leitura e aparece um aviso com «Reabrir mês».
+- Linhas de recibo (nome à esquerda, valor à direita) e linhas separadoras discretas; diálogo mais estreito.
+
 ## 1.71.0 | 2026-12-07
 
 Cabeçalho: ícones de ver valores e de modo sempre à direita.

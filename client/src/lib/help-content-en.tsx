@@ -625,6 +625,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.72.0</H3>
+        <UL>
+          <li>The month form is simpler: the net amount is shown large and updates as you type, and you only see the base salary, the daily meal allowance and the number of days. «Adjust everything» opens the other income, the deductions and the notes; the label, month and year are under «Label, month and year».</li>
+          <li>On a closed month the form is read-only and has a button to reopen the month.</li>
+        </UL>
         <H3>1.71.0</H3>
         <UL>
           <li>On phones, the icons that hide values and switch between light and dark mode are now always on the right of the header, with each page's buttons on the left.</li>

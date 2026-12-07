@@ -92,4 +92,25 @@ test.describe("Fluxos de escrita", () => {
     await page.getByRole("option", { name: "Mais antigos" }).click();
     await expect(page.getByTestId("months-sort")).toContainText("Mais antigos");
   });
+
+  test("formulário do mês: líquido em destaque, só o essencial à vista e «Ajustar tudo» para o resto", async ({ page }) => {
+    await page.goto("/#/meses");
+    await page.getByTestId("button-new-month").click();
+    await expect(page.getByTestId("month-editor-status")).toContainText("Novo");
+    await page.getByTestId("input-base").fill("1000");
+    const liquido = await page.getByTestId("month-net").innerText();
+    expect(liquido).toMatch(/\d/);
+    // o essencial está à vista; o resto só depois de «Ajustar tudo»
+    await expect(page.getByRole("tab")).toHaveCount(0);
+    await expect(page.getByTestId("input-label")).toHaveCount(0);
+    await page.getByTestId("button-month-adjust").click();
+    await expect(page.getByRole("tab")).toHaveCount(3);
+    await page.getByTestId("month-tab-desc").click();
+    await expect(page.getByTestId("select-descontos-mode")).toBeVisible();
+    await page.getByTestId("button-edit-identity").click();
+    await expect(page.getByTestId("input-label")).toBeVisible();
+    await page.getByTestId("button-close-month-editor").click();
+    // fechar com alterações por guardar pede confirmação; descarta
+    await page.getByRole("alertdialog").getByRole("button").last().click().catch(() => {});
+  });
 });

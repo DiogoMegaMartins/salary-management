@@ -622,6 +622,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.72.0</H3>
+        <UL>
+          <li>O formulário do mês ficou mais simples: o líquido aparece em grande e muda enquanto escreves, e só vês o vencimento base, o valor diário e os dias do subsídio. «Ajustar tudo» abre os outros rendimentos, os descontos e as notas; a etiqueta, o mês e o ano estão em «Etiqueta, mês e ano».</li>
+          <li>Num mês fechado, o formulário só se lê e tem um botão para reabrir o mês.</li>
+        </UL>
         <H3>1.71.0</H3>
         <UL>
           <li>No telemóvel, os ícones de ocultar valores e de mudar entre modo claro e escuro ficam sempre à direita do cabeçalho, e os botões de cada página à esquerda.</li>
