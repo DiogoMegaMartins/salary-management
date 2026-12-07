@@ -7,7 +7,7 @@ import type { Month } from "@shared/schema";
 const nomeMes = (m: { label: string; month: number; year: number }) => `${monthLabelOf(m)} ${m.year}`;
 
 /**
- * "Quanto entra": o salário do mês e se parte do dinheiro veio do mês anterior (transporte do fecho).
+ * "Rendimento": o salário do mês e se parte do dinheiro veio do mês anterior (transporte do fecho).
  * `income` é o rendimento do mês (base das parcelas em %), `carryIn` o que veio do mês anterior.
  */
 export function SalaryInfo({ month, income, carryIn, previous }: { month: Month; income: number; carryIn: number; previous: Month | null }) {

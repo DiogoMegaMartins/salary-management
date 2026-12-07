@@ -25,7 +25,7 @@ const FROM_TAB: Record<DividirTab, View> = { divisao: "repartir", movimentos: "g
 const hoje = () => new Date().toLocaleDateString("sv-SE");
 
 /**
- * Plano do mês (rota /divisao): à esquerda os 3 passos do mês (Quanto entra, Para onde vai, Fechar o mês) e as
+ * Plano do mês (rota /divisao): à esquerda os 3 passos do mês (Rendimento, Distribuição, Fecho) e as
  * ferramentas; à direita o que se escolheu. O Básico mostra só as ferramentas do dia a dia; o Detalhado junta as outras.
  * O mês vem da rota (`#/divisao/<id>`); sem id, usa o último mês aberto (ou o último, se todos estiverem fechados).
  */

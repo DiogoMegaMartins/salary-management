@@ -2,7 +2,7 @@ import { fmtEur } from "./calc";
 import { tr } from "./i18n/core";
 
 /**
- * Os três passos do mês na página Plano do mês: Quanto entra (o salário do mês e o que veio do mês anterior), Para onde vai (a divisão pelas parcelas) e Fechar o mês.
+ * Os três passos do mês na página Plano do mês: Rendimento (o salário do mês e o que veio do mês anterior), Distribuição (a divisão pelas parcelas) e Fechar o mês.
  * O passo em curso é o primeiro que ainda não está feito.
  */
 export type StepKey = "salario" | "repartir" | "fechar";
