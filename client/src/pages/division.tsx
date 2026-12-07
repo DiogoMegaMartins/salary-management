@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
-import { monthLabelOf } from "@shared/calc";
 import { tr } from "@/i18n/core";
 import { Link, useLocation, useRoute } from "wouter";
 import { AppShell } from "@/components/layout";
 import { SectionCard } from "@/components/kpi";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MonthPicker } from "@/components/month-picker";
 import { useAppState, useDerived } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import { takePendingDividirTab, type DividirTab } from "@/lib/dividir-tab";
@@ -104,16 +103,11 @@ export default function DivisionPage() {
       title={tr("division.plano_do_mes")}
       subtitle={subtitle}
       actions={
-        <Select value={String(month.id)} onValueChange={(v) => navigate(`/divisao/${v}`, { replace: true })}>
-          <SelectTrigger className="h-9 w-48 text-sm" aria-label={tr("inicio_summary.mes")} data-testid="select-division-month">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {[...months].reverse().map((m) => (
-              <SelectItem key={m.id} value={String(m.id)}>{monthLabelOf(m)} {m.year}{m.status === "fechado" ? " (fechado)" : ""}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <MonthPicker
+          months={months.map((m) => ({ id: m.id, year: m.year, month: m.month, label: m.label, status: m.status, remaining: d.allComputed.find((c) => c.month.id === m.id)?.remaining ?? 0 }))}
+          value={month.id}
+          onChange={(id) => navigate(`/divisao/${id}`, { replace: true })}
+        />
       }
     >
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]" data-testid="page-dividir">
@@ -148,7 +142,7 @@ export default function DivisionPage() {
           {view === "fechar" && (
             <>
               <ClosingChecklist items={checklist} />
-              <MonthClosing />
+              <MonthClosing key={month.id} monthId={month.id} />
             </>
           )}
           {view === "recorrencias" && <Recurring />}

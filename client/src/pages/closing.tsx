@@ -28,19 +28,19 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 const refresh = (qc: ReturnType<typeof useQueryClient>) => { qc.invalidateQueries({ queryKey: ["/api/state"] }); qc.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("/api/") }); };
 
 /* ------------------------------------------------------------------ fecho mensal */
-export function MonthClosing() {
+/** Fecho do mês escolhido na página (a escolha do mês faz-se só no topo do Plano do mês). */
+export function MonthClosing({ monthId }: { monthId: number }) {
   const { data } = useAppState();
   const d = useDerived(data);
   const qc = useQueryClient();
   const { toast } = useToast();
   const { ask, dialog } = useConfirm();
   const sorted = useMemo(() => [...(data?.months ?? [])].sort((a, b) => b.year * 12 + b.month - (a.year * 12 + a.month)), [data?.months]);
-  const [sel, setSel] = useState("");
   const [destChoice, setDestChoice] = useState<string | null>(null); // null = o destino por defeito
   const [target, setTarget] = useState(NONE);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const month = sorted.find((m) => String(m.id) === sel) ?? sorted[0];
+  const month = sorted.find((m) => m.id === monthId) ?? sorted[0];
   const summary = useQuery<MonthSummary>({ queryKey: ["/api/months", month?.id ?? 0, "summary"], enabled: !!month, staleTime: 0 });
   const history = useQuery<ClosureRow[]>({ queryKey: ["/api/closures"], staleTime: 0 });
   const pend = useQuery<PendingRow[]>({ queryKey: ["/api/recurring/pending"], staleTime: 0 });
@@ -90,14 +90,7 @@ export function MonthClosing() {
   return (
     <div className="space-y-4" data-testid="month-closing">
       {dialog}
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">{tr("expenses.mes")}</Label>
-          <Select value={String(month.id)} onValueChange={(v) => { setSel(v); setDestChoice(null); setTarget(NONE); }}>
-            <SelectTrigger aria-label={tr("expenses.mes")} className="h-9 w-52 text-sm" data-testid="select-closing-month"><SelectValue /></SelectTrigger>
-            <SelectContent>{sorted.map((m) => <SelectItem key={m.id} value={String(m.id)}>{monthLabelOf(m)} {m.year}{m.status === "fechado" ? " (fechado)" : ""}</SelectItem>)}</SelectContent>
-          </Select>
-        </div>
+      <div className="flex flex-wrap items-center gap-3">
         <span className={`rounded-full px-3 py-1 text-xs font-medium ${closed ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`} data-testid="closing-status">{closed ? tr("months.fechado") : tr("months.aberto")}</span>
       </div>
 
