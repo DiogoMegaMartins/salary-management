@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.73.0 | 2026-12-07
+
+A distribuição do mês passa para uma faixa por baixo do formulário, encostada aos botões.
+
+- A faixa mostra quanto falta distribuir (ou «Tudo distribuído»), uma barra de progresso e o botão «Distribuir». Fica sempre à vista, mesmo com «Ajustar tudo» aberto.
+- O botão chama-se «Distribuir» (como no resto da app); em meses ainda sem nada distribuído diz «Começar a distribuir» e em meses fechados «Rever distribuição».
+- Deixa de existir o cartão «Divisão e movimentos» no meio do formulário.
+
 ## 1.72.0 | 2026-12-07
 
 Formulário do mês mais simples: líquido em destaque, só o essencial à vista e «Ajustar tudo» para o resto.

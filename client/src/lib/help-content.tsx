@@ -622,6 +622,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.73.0</H3>
+        <UL>
+          <li>No formulário do mês, o botão para abrir a distribuição passou para uma faixa por baixo, junto de «Fechar» e «Guardar». Mostra quanto falta distribuir, uma barra de progresso e o botão «Distribuir» («Começar a distribuir» num mês novo, «Rever distribuição» num mês fechado).</li>
+        </UL>
         <H3>1.72.0</H3>
         <UL>
           <li>O formulário do mês ficou mais simples: o líquido aparece em grande e muda enquanto escreves, e só vês o vencimento base, o valor diário e os dias do subsídio. «Ajustar tudo» abre os outros rendimentos, os descontos e as notas; a etiqueta, o mês e o ano estão em «Etiqueta, mês e ano».</li>
