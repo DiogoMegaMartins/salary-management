@@ -79,7 +79,7 @@ test.describe("Editor do mês", () => {
   test.beforeEach(async ({ request }) => ligarTudo(request));
   test.afterEach(async ({ request }) => ligarTudo(request));
 
-  test("o editor do mês não tem separadores; o resumo da divisão só aparece com Divisão ou Movimentos ligados", async ({ page, request }) => {
+  test("o editor do mês só mostra separadores depois de «Ajustar tudo»; o resumo da divisão só aparece com Divisão ou Movimentos ligados", async ({ page, request }) => {
     await entrar(page);
     await page.goto("/#/meses");
     const abrirPrimeiro = async () => {
@@ -87,8 +87,10 @@ test.describe("Editor do mês", () => {
       await expect(page.getByTestId("month-editor")).toBeVisible();
     };
     await abrirPrimeiro();
-    await expect(page.getByTestId("input-label"), "ao abrir o mês, o cursor não vai logo para a Etiqueta").not.toBeFocused();
+    await expect(page.locator('[data-testid="month-editor"] input:focus, [data-testid="month-editor"] textarea:focus'), "ao abrir o mês, o cursor não vai logo para nenhum campo").toHaveCount(0);
     await expect(page.getByRole("tab")).toHaveCount(0);
+    await page.getByTestId("button-month-adjust").click();
+    await expect(page.getByRole("tab")).toHaveCount(3);
     await expect(page.getByTestId("division-glance")).toBeVisible();
     await page.getByTestId("button-close-month-editor").click();
 
@@ -104,12 +106,14 @@ test.describe("Editor do mês", () => {
     await page.goto("/#/meses");
     await page.getByTestId("button-new-month").click();
     await expect(page.getByTestId("month-editor")).toBeVisible();
+    await page.getByTestId("button-month-adjust").click();
     await expect(page.getByTestId("select-irs-jovem")).toHaveCount(0);
     await page.getByTestId("button-close-month-editor").click();
 
     await ligarTudo(request);
     await page.reload();
     await page.getByTestId("button-new-month").click();
+    await page.getByTestId("button-month-adjust").click();
     await expect(page.getByTestId("select-irs-jovem")).toBeVisible();
   });
 });

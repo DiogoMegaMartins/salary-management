@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { CircleCheck, Lock, Pencil } from "lucide-react";
 import { tr } from "@/i18n/core";
 import { useLocation } from "wouter";
 import { useConfirm } from "@/components/confirm";
@@ -18,7 +19,8 @@ import { editableMonthPatch } from "@shared/month-patch";
 import { monthTemplateJson, parseMonthTemplate } from "@shared/month-template";
 import { NumberField } from "@/components/months/number-field";
 import { DivisionGlance } from "@/components/months/division-glance";
-import { Summary } from "@/components/months/summary";
+import { setPendingDividirTab } from "@/lib/dividir-tab";
+import { cn } from "@/lib/utils";
 
 export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: boolean; onClose: () => void }) {
   const { data } = useAppState();
@@ -27,6 +29,9 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
   const { toast } = useToast();
   const [form, setForm] = useState<Month>(month);
   const [saveError, setSaveError] = useState("");
+  const [ident, setIdent] = useState(false); // etiqueta, mês e ano ficam recolhidos
+  const [adjust, setAdjust] = useState(false); // o resto dos campos abre com «Ajustar tudo»
+  const [tab, setTab] = useState<"rend" | "desc" | "notas">("rend");
   useEffect(() => setForm(month), [month.id]);
 
   const settings = data!.settings;
@@ -54,6 +59,12 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
     const dirty = !isClosedMonth && JSON.stringify(form) !== initialForm.current;
     if (dirty && !(await ask(tr("month_editor.descartar_as_alteracoes"), tr("month_editor.os_valores_que_alteraste_neste_mes_ain")))) return;
     onClose();
+    navigate(`/divisao/${month.id}`);
+  };
+
+  const reopen = async () => {
+    onClose();
+    setPendingDividirTab("fecho");
     navigate(`/divisao/${month.id}`);
   };
 
@@ -106,177 +117,155 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
     }
   };
 
+  const ro = isClosedMonth;
+  const liquido = available - (settings.includeMeal ? mealOf(form) : 0);
+  const statusBadge = isDraft
+    ? <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground" data-testid="month-editor-status">{tr("month_editor.novo")}</span>
+    : ro
+      ? <span className="inline-flex items-center gap-1 rounded-full bg-destructive px-2.5 py-0.5 text-xs font-semibold text-white" data-testid="month-editor-status"><Lock className="h-3 w-3" aria-hidden="true" />{tr("months.fechado")}</span>
+      : <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success" data-testid="month-editor-status"><CircleCheck className="h-3 w-3" aria-hidden="true" />{tr("months.aberto")}</span>;
+  const TABS = [["rend", tr("month_editor.outros_rendimentos")], ["desc", tr("month_editor.descontos")], ["notas", tr("month_editor.notas")]] as const;
+
   return (
     <Dialog open onOpenChange={(o) => !o && requestClose()}>
       <DialogContent
-        className="month-editor flex max-h-[90dvh] max-w-3xl flex-col gap-0 overflow-hidden p-0"
+        className="month-editor flex max-h-[90dvh] max-w-xl flex-col gap-0 overflow-hidden p-0"
         data-testid="month-editor"
         // sem isto o primeiro campo (Etiqueta) fica com o cursor assim que o mês abre, e no telemóvel abre o teclado
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
-        <DialogHeader className="shrink-0 px-6 pt-6">
-          <DialogTitle>
-            {form.label} <span className="text-muted-foreground">{form.year}</span>
+        <DialogHeader className="shrink-0 px-6 pb-3 pt-6">
+          <DialogTitle className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pr-6">
+            <span>{form.label} <span className="text-muted-foreground">{form.year}</span></span>
+            {statusBadge}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className={ro ? "sr-only" : undefined}>
             {isNew ? (hasTemplate ? tr("month_editor.ja_vem_preenchido_com_o_teu_modelo_aju") : tr("month_editor.preenche_os_valores_do_recibo")) : tr("month_editor.edita_os_valores_do_recibo")}
           </DialogDescription>
         </DialogHeader>
+        <div className="border-t border-border/50" aria-hidden="true" />
 
         <div className="month-editor-body min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-4">
-        <div className="space-y-5">
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground">{tr("month_editor.etiqueta")}</Label>
-                <Input
-                  value={form.label}
-                  onChange={(e) => set("label", e.target.value)}
-                  className="h-9 text-sm"
-                  aria-label={tr("month_editor.etiqueta_do_mes")}
-                  data-testid="input-label"
-                />
+          <div className="space-y-4">
+            {ro && (
+              <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm" data-testid="month-closed-banner">
+                <span>{tr("month_editor.mes_fechado_aviso")}</span>
+                <Button variant="outline" size="sm" onClick={reopen} data-testid="button-reopen-from-editor">{tr("closing.reabrir_mes")}</Button>
               </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground">{tr("inicio_summary.mes")}</Label>
-                <Select value={String(form.month)} onValueChange={(v) => set("month", Number(v))}>
-                  <SelectTrigger aria-label={tr("inicio_summary.mes")} className="h-9 text-sm" data-testid="select-month">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {monthNames().map((m, i) => (
-                      <SelectItem key={m} value={String(i + 1)}>{m}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <NumberField label={tr("filter_bar.ano")} value={form.year} onChange={(v) => set("year", v)} suffix="" step={1} />
-            </div>
+            )}
 
-            <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("month_editor.rendimentos")}</p>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <NumberField label={tr("month_editor.vencimento_base")} value={form.base} onChange={(v) => set("base", v)} testId="input-base" />
-                <NumberField
-                  label={tr("month_editor.retribuicao_extraordinaria")}
-                  value={form.extraordinaria}
-                  onChange={(v) => set("extraordinaria", v)}
-                />
-                <NumberField
-                  label={tr("month_editor.outros_rend_suj_irs_e_ss")}
-                  value={form.outrosIrsSs}
-                  onChange={(v) => set("outrosIrsSs", v)}
-                />
-                <NumberField
-                  label={tr("month_editor.outros_rend_suj_irs")}
-                  value={form.outrosIrs}
-                  onChange={(v) => set("outrosIrs", v)}
-                  hint={settings.excludeOutrosIrsFromNet ? tr("month_editor.excluido_do_liquido_definicoes") : undefined}
-                />
-                <NumberField label={tr("month_editor.rendimentos_isentos")} value={form.isentos} onChange={(v) => set("isentos", v)} />
-                {features.irsJovem && (
-                <div className="space-y-1.5">
-                  <Label className="text-xs text-muted-foreground">{tr("month_editor.irs_jovem")}</Label>
-                  <Select value={form.irsJovem || "nenhum"} onValueChange={(v) => set("irsJovem", v === "nenhum" ? "" : v)}>
-                    <SelectTrigger aria-label={tr("month_editor.irs_jovem")} className="h-9 text-sm" data-testid="select-irs-jovem">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="nenhum">{tr("month_editor.nao_aplicavel")}</SelectItem>
-                      {["1º ano", "2º ano", "3º ano", "4º ano", "5º ano", "6º ano", "7º ano", "8º ano", "9º ano", "10º ano"].map((y) => (
-                        <SelectItem key={y} value={y}>{y}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("month_editor.descontos")}</p>
-                <Select value={form.descontosMode} onValueChange={(v) => set("descontosMode", v)}>
-                  <SelectTrigger aria-label={tr("month_editor.modo_dos_descontos")} className="h-8 w-[210px] text-xs" data-testid="select-descontos-mode">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="auto">{tr("month_editor.calcular_pela_formula")}</SelectItem>
-                    <SelectItem value="manual">{tr("month_editor.valor_do_recibo_manual")}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              {form.descontosMode === "manual" ? (
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <NumberField
-                    label={tr("month_editor.descontos_recibo")}
-                    value={form.descontosManual}
-                    onChange={(v) => set("descontosManual", v)}
-                    testId="input-descontos"
-                  />
-                </div>
-              ) : (
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <NumberField
-                    label={tr("month_editor.taxa_seguranca_social")}
-                    value={form.taxaSs * 100}
-                    onChange={(v) => set("taxaSs", v / 100)}
-                    suffix="%"
-                    step={0.001}
-                  />
-                  <NumberField
-                    label={tr("month_editor.taxa_irs_base")}
-                    value={form.taxaIrsBase * 100}
-                    onChange={(v) => set("taxaIrsBase", v / 100)}
-                    suffix="%"
-                    step={0.0001}
-                  />
-                  <NumberField
-                    label={tr("month_editor.taxa_irs_extra")}
-                    value={form.taxaIrsExtra * 100}
-                    onChange={(v) => set("taxaIrsExtra", v / 100)}
-                    suffix="%"
-                    step={0.0001}
-                  />
+            <div>
+              <button type="button" aria-expanded={ident} onClick={() => setIdent((v) => !v)} className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline pointer-coarse:min-h-11" data-testid="button-edit-identity">
+                <Pencil className="h-3 w-3" aria-hidden="true" />{tr("month_editor.etiqueta_mes_ano")}
+              </button>
+              {ident && (
+                <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-muted-foreground">{tr("month_editor.etiqueta")}</Label>
+                    <Input value={form.label} disabled={ro} onChange={(e) => set("label", e.target.value)} className="h-9 text-sm" aria-label={tr("month_editor.etiqueta_do_mes")} data-testid="input-label" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs text-muted-foreground">{tr("inicio_summary.mes")}</Label>
+                    <Select value={String(form.month)} disabled={ro} onValueChange={(v) => set("month", Number(v))}>
+                      <SelectTrigger aria-label={tr("inicio_summary.mes")} className="h-9 text-sm" data-testid="select-month"><SelectValue /></SelectTrigger>
+                      <SelectContent>{monthNames().map((m, i) => <SelectItem key={m} value={String(i + 1)}>{m}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <NumberField label={tr("filter_bar.ano")} value={form.year} onChange={(v) => set("year", v)} suffix="" step={1} disabled={ro} />
                 </div>
               )}
             </div>
 
-            <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {tr("month_editor.subsidio_de_alimentacao")}
+            <div className="rounded-xl bg-muted/40 px-4 py-3" aria-live="polite" data-testid="month-hero">
+              <p className="text-xs text-muted-foreground">{tr("month_editor.liquido_deste_mes")}</p>
+              <p className="tnum text-3xl font-bold tracking-tight" data-testid="month-net">{fmtEur(liquido)}</p>
+              <p className="tnum mt-0.5 text-xs leading-relaxed text-muted-foreground" style={{ whiteSpace: "normal" }}>
+                {tr("month_editor.bruto")} <b className="text-foreground">{fmtEur(grossOf(form))}</b> · {tr("month_editor.descontos")} <b className="text-foreground">− {fmtEur(descontosOf(form))}</b> · {tr("reconciliation_panel.disponivel")} <b className="text-foreground">{fmtEur(available)}</b>
               </p>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <NumberField label={tr("month_editor.valor_diario")} value={form.mealDaily} onChange={(v) => set("mealDaily", v)} />
-                <NumberField label={tr("month_editor.dias_no_mes")} value={form.mealDays} onChange={(v) => set("mealDays", v)} suffix="dias" step={0.5} />
-                <div className="space-y-1.5">
-                  <Label className="text-xs text-muted-foreground">{tr("dashboard.total")}</Label>
-                  <div className="tnum flex h-9 items-center rounded-md border border-border bg-muted/40 px-3 text-sm">
-                    {fmtEur(mealOf(form))}
-                  </div>
-                </div>
+            </div>
+
+            <div className="divide-y divide-border/50">
+              <NumberField row label={tr("month_editor.vencimento_base")} value={form.base} onChange={(v) => set("base", v)} testId="input-base" disabled={ro} />
+              <NumberField row label={tr("month_editor.valor_diario")} value={form.mealDaily} onChange={(v) => set("mealDaily", v)} disabled={ro} />
+              <NumberField row label={tr("month_editor.dias_no_mes")} value={form.mealDays} onChange={(v) => set("mealDays", v)} suffix="dias" step={0.5} disabled={ro} />
+              <div className="flex items-center justify-between gap-3 py-2 text-sm">
+                <span>{tr("month_editor.subsidio_de_alimentacao")}</span>
+                <b className="tnum" data-testid="month-meal-total">{fmtEur(mealOf(form))}</b>
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">{tr("month_editor.notas")}</Label>
-              <Textarea
-                value={form.notes}
-                onChange={(e) => set("notes", e.target.value)}
-                rows={2}
-                placeholder={tr("month_editor.ex_subsidio_de_ferias_pago_neste_mes")}
-                aria-label={tr("month_editor.notas_do_mes")}
-                className="text-sm"
-              />
+            <div>
+              <button type="button" aria-expanded={adjust} onClick={() => setAdjust((v) => !v)} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline pointer-coarse:min-h-11" data-testid="button-month-adjust">
+                {adjust ? "▾ " + tr("month_editor.esconder_ajustes") : "▸ " + tr("month_editor.ajustar_tudo")}
+              </button>
             </div>
 
-            <div className="grid gap-2 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-4">
-              <Summary label={tr("month_editor.bruto")} value={fmtEur(grossOf(form))} />
-              <Summary label={tr("month_editor.descontos")} value={fmtEur(descontosOf(form))} />
-              <Summary label={tr("month_editor.liquido")} value={fmtEur(available - (settings.includeMeal ? mealOf(form) : 0))} strong />
-              <Summary label={tr("reconciliation_panel.disponivel")} value={fmtEur(available)} strong />
-            </div>
-          {!isDraft && (features.divisao || features.movimentos) && <DivisionGlance month={month} onOpen={openDivision} />}
-        </div>
+            {adjust && (
+              <div className="space-y-3 border-t border-border/50 pt-3" data-testid="month-adjust">
+                <div role="tablist" className="flex gap-1 border-b border-border">
+                  {TABS.map(([k, label]) => (
+                    <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} data-testid={`month-tab-${k}`}
+                      className={cn("-mb-px border-b-2 px-3 py-2 text-sm font-medium pointer-coarse:min-h-11", tab === k ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {tab === "rend" && (
+                  <div className="divide-y divide-border/50" role="tabpanel">
+                    <NumberField row label={tr("month_editor.retribuicao_extraordinaria")} value={form.extraordinaria} onChange={(v) => set("extraordinaria", v)} disabled={ro} />
+                    <NumberField row label={tr("month_editor.outros_rend_suj_irs_e_ss")} value={form.outrosIrsSs} onChange={(v) => set("outrosIrsSs", v)} disabled={ro} />
+                    <NumberField row label={tr("month_editor.outros_rend_suj_irs")} value={form.outrosIrs} onChange={(v) => set("outrosIrs", v)} hint={settings.excludeOutrosIrsFromNet ? tr("month_editor.excluido_do_liquido_definicoes") : undefined} disabled={ro} />
+                    <NumberField row label={tr("month_editor.rendimentos_isentos")} value={form.isentos} onChange={(v) => set("isentos", v)} disabled={ro} />
+                    {features.irsJovem && (
+                      <div className="flex items-center justify-between gap-3 py-2">
+                        <Label className="text-sm">{tr("month_editor.irs_jovem")}</Label>
+                        <Select value={form.irsJovem || "nenhum"} disabled={ro} onValueChange={(v) => set("irsJovem", v === "nenhum" ? "" : v)}>
+                          <SelectTrigger aria-label={tr("month_editor.irs_jovem")} className="h-9 w-40 text-sm" data-testid="select-irs-jovem"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="nenhum">{tr("month_editor.nao_aplicavel")}</SelectItem>
+                            {["1º ano", "2º ano", "3º ano", "4º ano", "5º ano", "6º ano", "7º ano", "8º ano", "9º ano", "10º ano"].map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {tab === "desc" && (
+                  <div className="space-y-2" role="tabpanel">
+                    <Select value={form.descontosMode} disabled={ro} onValueChange={(v) => set("descontosMode", v)}>
+                      <SelectTrigger aria-label={tr("month_editor.modo_dos_descontos")} className="h-9 w-full text-sm sm:w-[260px]" data-testid="select-descontos-mode"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="auto">{tr("month_editor.calcular_pela_formula")}</SelectItem>
+                        <SelectItem value="manual">{tr("month_editor.valor_do_recibo_manual")}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <div className="divide-y divide-border/50">
+                      {form.descontosMode === "manual" ? (
+                        <NumberField row label={tr("month_editor.descontos_recibo")} value={form.descontosManual} onChange={(v) => set("descontosManual", v)} testId="input-descontos" disabled={ro} />
+                      ) : (
+                        <>
+                          <NumberField row label={tr("month_editor.taxa_seguranca_social")} value={form.taxaSs * 100} onChange={(v) => set("taxaSs", v / 100)} suffix="%" step={0.001} disabled={ro} />
+                          <NumberField row label={tr("month_editor.taxa_irs_base")} value={form.taxaIrsBase * 100} onChange={(v) => set("taxaIrsBase", v / 100)} suffix="%" step={0.0001} disabled={ro} />
+                          <NumberField row label={tr("month_editor.taxa_irs_extra")} value={form.taxaIrsExtra * 100} onChange={(v) => set("taxaIrsExtra", v / 100)} suffix="%" step={0.0001} disabled={ro} />
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {tab === "notas" && (
+                  <div className="space-y-1.5" role="tabpanel">
+                    <Label className="text-xs text-muted-foreground">{tr("month_editor.notas")}</Label>
+                    <Textarea value={form.notes} disabled={ro} onChange={(e) => set("notes", e.target.value)} rows={3} placeholder={tr("month_editor.ex_subsidio_de_ferias_pago_neste_mes")} aria-label={tr("month_editor.notas_do_mes")} className="text-sm" />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {!isDraft && (features.divisao || features.movimentos) && <DivisionGlance month={month} onOpen={openDivision} />}
+          </div>
         </div>
 
         <DialogFooter className="shrink-0 border-t border-border bg-background px-6 py-4">
