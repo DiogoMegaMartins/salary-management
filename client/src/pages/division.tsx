@@ -135,7 +135,13 @@ export default function DivisionPage() {
         </aside>
 
         <div className="min-w-0 space-y-4" data-testid="dividir-view" data-view={view}>
-          {view === "salario" && <SalaryInfo month={month} income={computed.available} carryIn={carry} previous={previous} />}
+          {view === "salario" && (
+            <SalaryInfo
+              month={month} income={computed.available} carryIn={carry} previous={previous} gross={computed.gross} descontos={computed.descontos}
+              previousTotal={previous ? (d.allComputed.find((c) => c.month.id === previous.id)?.available ?? 0) + (previous.carryIn ?? 0) : null}
+              onDistribute={() => setView("repartir")}
+            />
+          )}
           {view === "repartir" && splitPanel}
           {view === "gastos" && <MovementsPanel key={month.id} month={month} />}
           {view === "parcelas" && <ParcelsPanel />}
