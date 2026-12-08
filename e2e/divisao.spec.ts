@@ -51,8 +51,11 @@ test.describe("Página Divisão: estados", () => {
     test.skip(meses.length < 2, "precisa de dois meses");
     await page.goto("/#/divisao");
     await page.getByTestId("select-division-month").click();
-    await page.getByRole("option").nth(1).click();
-    await expect(page).toHaveURL(/#\/divisao\/\d+$/);
+    const outro = page.locator('[data-testid^="month-pick-"][aria-pressed="false"]').first();
+    const id = (await outro.getAttribute("data-testid"))!.replace(/\D/g, "");
+    await outro.click();
+    await expect(page).toHaveURL(new RegExp(`#/divisao/${id}$`));
+    await expect(page.getByTestId("month-picker")).toContainText(/\d{4}/);
   });
 
   test("os movimentos estão numa ferramenta própria, com o painel de movimentos", async ({ page }) => {

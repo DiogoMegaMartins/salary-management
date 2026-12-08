@@ -202,10 +202,10 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
 
             {adjust && (
               <div className="space-y-3 border-t border-border/50 pt-3" data-testid="month-adjust">
-                <div role="tablist" className="flex gap-1 border-b border-border">
+                <div role="tablist" className="grid grid-cols-3 border-b border-border">
                   {TABS.map(([k, label]) => (
                     <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} data-testid={`month-tab-${k}`}
-                      className={cn("-mb-px border-b-2 px-3 py-2 text-sm font-medium pointer-coarse:min-h-11", tab === k ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
+                      className={cn("-mb-px min-w-0 border-b-2 px-1.5 py-2 text-center text-sm font-medium leading-tight pointer-coarse:min-h-11", tab === k ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
                       {label}
                     </button>
                   ))}

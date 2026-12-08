@@ -27,12 +27,12 @@ async function limpar(request: APIRequestContext, ids: number[]) {
     await request.delete(`/api/months/${id}`, H());
   }
 }
-const abrirFecho = async (page: Page, rotulo: string) => {
-  await page.goto("/#/fecho");
+/** Abre o Plano do mês no mês pedido (pela rota) e passa ao passo Fecho. */
+const abrirFecho = async (page: Page, id: number) => {
+  await page.goto(`/#/divisao/${id}`);
   await page.reload();
+  await page.getByTestId("step-fechar").click();
   await expect(page.getByTestId("month-closing")).toBeVisible();
-  await page.getByTestId("select-closing-month").click();
-  await page.getByRole("option", { name: rotulo }).click();
 };
 
 test.describe("Fecho do mês: restante e transporte", () => {
@@ -42,12 +42,14 @@ test.describe("Fecho do mês: restante e transporte", () => {
 
   test("sem restante: fecha-se sem escolher destino", async ({ page, request }, info) => {
     const y = info.project.name === "telemovel" ? 2081 : 2080;
-    ids.push(await mes(request, y, 5, "Teste fecho zero", [700, 300]));
-    await abrirFecho(page, `Teste fecho zero ${y}`);
+    const zero = await mes(request, y, 5, "Teste fecho zero", [700, 300]);
+    ids.push(zero);
+    await abrirFecho(page, zero);
     await expect(page.getByTestId("closing-no-destination")).toContainText("sem escolher destino");
-    await expect(page.getByTestId("select-closing-dest")).toHaveCount(0);
+    await expect(page.getByTestId("closing-dest")).toHaveCount(0);
+    await expect(page.getByTestId("button-close-month"), "só fecha depois de confirmar").toBeDisabled();
+    await page.getByTestId("closing-confirm").click();
     await page.getByTestId("button-close-month").click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
     await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
   });
 
@@ -56,11 +58,11 @@ test.describe("Fecho do mês: restante e transporte", () => {
     const a = await mes(request, y, 5, "Teste fecho A", [700]); // restante 300
     const b = await mes(request, y, 6, "Teste fecho B", [500]);
     ids.push(a, b);
-    await abrirFecho(page, `Teste fecho A ${y}`);
-    await expect(page.getByTestId("select-closing-dest")).toContainText("Transportar");
+    await abrirFecho(page, a);
+    await expect(page.getByTestId("closing-dest-transportar")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByTestId("closing-happens")).toContainText("transportado para o mês seguinte");
+    await page.getByTestId("closing-confirm").click();
     await page.getByTestId("button-close-month").click();
-    await expect(page.getByRole("alertdialog")).toContainText("transportar para o mês seguinte");
-    await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
     await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
     expect((await estado(request)).months.find((m) => m.id === b)!.carryIn).toBe(300);
     // a Divisão do mês seguinte conta o transporte: 1000 + 300 - 500 = 800 por distribuir
@@ -73,11 +75,11 @@ test.describe("Fecho do mês: restante e transporte", () => {
 
   test("sem mês seguinte: 'transportar' não se pode escolher e fica 'manter' por defeito", async ({ page, request }, info) => {
     const y = info.project.name === "telemovel" ? 2085 : 2084;
-    ids.push(await mes(request, y, 5, "Teste fecho C", [700]));
-    await abrirFecho(page, `Teste fecho C ${y}`);
-    await expect(page.getByTestId("select-closing-dest")).toContainText("Manter");
-    await page.getByTestId("select-closing-dest").click();
-    await expect(page.getByRole("option", { name: /Transportar/ })).toHaveAttribute("aria-disabled", "true");
+    const c = await mes(request, y, 5, "Teste fecho C", [700]);
+    ids.push(c);
+    await abrirFecho(page, c);
+    await expect(page.getByTestId("closing-dest-manter")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByTestId("closing-dest-transportar")).toBeDisabled();
   });
 
   test("assistente: fechar um mês sem restante não pergunta o destino", async ({ page, request }, info) => {

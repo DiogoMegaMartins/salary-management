@@ -625,6 +625,12 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.74.0</H3>
+        <UL>
+          <li>When you opened the Monthly plan with «Distribute» or «Review», Closing showed a different month. There is now a single month choice, at the top (the month name opens a calendar showing each month's status), and it drives the whole page.</li>
+          <li>The steps are now Income, Distribution and Closing. Income shows the total, the change from the previous month and where it comes from; Closing shows the table by parcel, what happens when you close, and you press «Close month» after confirming.</li>
+          <li>In the month form, the tabs use the full width, with no scrolling. Where it said «split», it now says «distribute».</li>
+        </UL>
         <H3>1.73.0</H3>
         <UL>
           <li>In the month form, the button that opens the distribution moved to a strip at the bottom, next to Close and Save. It shows how much is left to distribute, a progress bar and the Distribute button (Start distributing for a new month, Review distribution for a closed month).</li>

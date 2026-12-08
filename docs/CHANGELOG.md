@@ -2,6 +2,18 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.74.0 | 2026-12-07
+
+Plano do mês renovado: o mês certo em toda a página, três passos com nomes novos e um fecho mais claro.
+
+- **Mês certo:** ao abrir o Plano do mês com «Distribuir» ou «Rever», o Fecho mostrava outro mês (tinha um seletor de mês próprio). Agora só há uma escolha de mês, no topo, e ela manda em toda a página. Fechar um mês deixa a página nesse mês.
+- **Escolha do mês:** o nome do mês abre um calendário de 12 meses com setas de ano. Cada mês tem uma bolinha (verde distribuído, amarelo falta distribuir, cinzento fechado) e o estado do mês aparece ao lado.
+- **Passos:** «Quanto entra», «Para onde vai» e «Fechar o mês» passam a «Rendimento», «Distribuição» e «Fecho».
+- **Rendimento:** o total em grande, com a diferença face ao mês anterior, e ao lado o bruto, os descontos, o salário líquido e o transportado. Os botões «Alterar salário» e «Distribuir» ficam por baixo de uma linha discreta.
+- **Fecho:** tabela por parcela (planeado, feito, por gastar), o que acontece ao fechar, o destino do restante em três botões, e «Fechar mês» só depois de confirmares.
+- **Formulário do mês:** os separadores «Outros rendimentos», «Descontos» e «Notas» ocupam a largura toda, sem deslocação.
+- Onde se dizia «repartir» ou «dividir» o salário, diz-se «distribuir».
+
 ## 1.73.0 | 2026-12-07
 
 A distribuição do mês passa para uma faixa por baixo do formulário, encostada aos botões.

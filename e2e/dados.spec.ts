@@ -17,14 +17,13 @@ test.describe("Fecho, importação e restauro", () => {
     const motivo = `Reabertura E2E ${sufixo(info.project.name)}`;
     await page.goto("/#/fecho");
     await expect(page.getByTestId("month-closing")).toBeVisible();
-    await expect(page.getByText("Aberto", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("closing-status")).toHaveText("Aberto");
 
     // "manter" não mexe noutros meses
-    await page.getByTestId("select-closing-dest").click();
-    await page.getByRole("option", { name: /manter/i }).click();
+    await page.getByTestId("closing-dest-manter").click();
+    await page.getByTestId("closing-confirm").click();
     await clicar(page.getByTestId("button-close-month"));
-    await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
-    await expect(page.getByText("Fechado", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
     await expect(page.getByTestId("closing-history")).toContainText(/fecho/i);
     expect((await estado(request)).months.some((m) => m.status === "fechado")).toBe(true);
 
@@ -32,7 +31,7 @@ test.describe("Fecho, importação e restauro", () => {
     const confirmar = page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" });
     await clicarAteAparecer(page.getByTestId("button-reopen-month"), confirmar);
     await confirmar.click();
-    await expect(page.getByText("Aberto", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("closing-status")).toHaveText("Aberto");
     await expect(page.getByTestId("closing-history")).toContainText(motivo);
     expect((await estado(request)).months.some((m) => m.status === "fechado")).toBe(false);
   });

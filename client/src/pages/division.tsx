@@ -1,11 +1,10 @@
-import { useRef, useState } from "react";
-import { monthLabelOf } from "@shared/calc";
+import { useEffect, useRef, useState } from "react";
 import { tr } from "@/i18n/core";
 import { Link, useLocation, useRoute } from "wouter";
 import { AppShell } from "@/components/layout";
 import { SectionCard } from "@/components/kpi";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MonthPicker } from "@/components/month-picker";
 import { useAppState, useDerived } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import { takePendingDividirTab, type DividirTab } from "@/lib/dividir-tab";
@@ -23,10 +22,14 @@ import { parseUiMode } from "@shared/ui-mode";
 
 type View = "salario" | "repartir" | "gastos" | "parcelas" | "fechar" | "recorrencias" | "simulador" | "composicao";
 const FROM_TAB: Record<DividirTab, View> = { divisao: "repartir", movimentos: "gastos", parcelas: "parcelas", fecho: "fechar" };
+/** O mês da rota; sem rota válida, o último mês aberto (ou o último, se todos estiverem fechados). */
+function pickMonth<T extends { id: number; status: string }>(months: T[], wanted: number): T | undefined {
+  return months.find((m) => m.id === wanted) ?? [...months].reverse().find((m) => m.status !== "fechado") ?? months[months.length - 1];
+}
 const hoje = () => new Date().toLocaleDateString("sv-SE");
 
 /**
- * Plano do mês (rota /divisao): à esquerda os 3 passos do mês (Quanto entra, Para onde vai, Fechar o mês) e as
+ * Plano do mês (rota /divisao): à esquerda os 3 passos do mês (Rendimento, Distribuição, Fecho) e as
  * ferramentas; à direita o que se escolheu. O Básico mostra só as ferramentas do dia a dia; o Detalhado junta as outras.
  * O mês vem da rota (`#/divisao/<id>`); sem id, usa o último mês aberto (ou o último, se todos estiverem fechados).
  */
@@ -39,6 +42,13 @@ export default function DivisionPage() {
   const [pending] = useState<DividirTab | null>(() => takePendingDividirTab());
   const [viewChoice, setView] = useState<View | null>(pending ? FROM_TAB[pending] : null);
   const openedAt = useRef<Record<number, View>>({}); // o passo em curso quando se abriu cada mês: a vista não salta sozinha ao mudar o estado
+
+  // fixa o mês na rota: assim, fechar o mês não faz a página saltar para outro mês
+  const routeId = Number(params?.mes);
+  const pickedId = d ? pickMonth(d.allMonths, routeId)?.id : undefined;
+  useEffect(() => {
+    if (pickedId != null && pickedId !== routeId) navigate(`/divisao/${pickedId}`, { replace: true });
+  }, [pickedId, routeId, navigate]);
 
   if (isLoading || !d || !data) {
     return (
@@ -62,11 +72,7 @@ export default function DivisionPage() {
     );
   }
 
-  const wanted = Number(params?.mes);
-  const month =
-    months.find((m) => m.id === wanted) ??
-    [...months].reverse().find((m) => m.status !== "fechado") ??
-    months[months.length - 1];
+  const month = pickMonth(months, routeId)!;
   const computed = computeMonth(month, data.allocations, data.parcels, data.settings);
   const carry = month.carryIn ?? 0;
   const { steps, current } = dividirSteps({ available: computed.available, remaining: computed.remaining, closed: month.status === "fechado", carryIn: carry });
@@ -104,16 +110,11 @@ export default function DivisionPage() {
       title={tr("division.plano_do_mes")}
       subtitle={subtitle}
       actions={
-        <Select value={String(month.id)} onValueChange={(v) => navigate(`/divisao/${v}`, { replace: true })}>
-          <SelectTrigger className="h-9 w-48 text-sm" aria-label={tr("inicio_summary.mes")} data-testid="select-division-month">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {[...months].reverse().map((m) => (
-              <SelectItem key={m.id} value={String(m.id)}>{monthLabelOf(m)} {m.year}{m.status === "fechado" ? " (fechado)" : ""}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <MonthPicker
+          months={months.map((m) => ({ id: m.id, year: m.year, month: m.month, label: m.label, status: m.status, remaining: d.allComputed.find((c) => c.month.id === m.id)?.remaining ?? 0 }))}
+          value={month.id}
+          onChange={(id) => navigate(`/divisao/${id}`, { replace: true })}
+        />
       }
     >
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]" data-testid="page-dividir">
@@ -141,14 +142,20 @@ export default function DivisionPage() {
         </aside>
 
         <div className="min-w-0 space-y-4" data-testid="dividir-view" data-view={view}>
-          {view === "salario" && <SalaryInfo month={month} income={computed.available} carryIn={carry} previous={previous} />}
+          {view === "salario" && (
+            <SalaryInfo
+              month={month} income={computed.available} carryIn={carry} previous={previous} gross={computed.gross} descontos={computed.descontos}
+              previousTotal={previous ? (d.allComputed.find((c) => c.month.id === previous.id)?.available ?? 0) + (previous.carryIn ?? 0) : null}
+              onDistribute={() => setView("repartir")}
+            />
+          )}
           {view === "repartir" && splitPanel}
           {view === "gastos" && <MovementsPanel key={month.id} month={month} />}
           {view === "parcelas" && <ParcelsPanel />}
           {view === "fechar" && (
             <>
               <ClosingChecklist items={checklist} />
-              <MonthClosing />
+              <MonthClosing key={month.id} monthId={month.id} />
             </>
           )}
           {view === "recorrencias" && <Recurring />}

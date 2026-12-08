@@ -91,6 +91,8 @@ test.describe("Editor do mês", () => {
     await expect(page.getByRole("tab")).toHaveCount(0);
     await page.getByTestId("button-month-adjust").click();
     await expect(page.getByRole("tab")).toHaveCount(3);
+    const semDeslocacao = await page.getByRole("tablist").evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+    expect(semDeslocacao, "os separadores cabem na largura, sem deslocação").toBe(true);
     await expect(page.getByTestId("division-glance")).toBeVisible();
     await page.getByTestId("button-close-month-editor").click();
 

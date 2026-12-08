@@ -1,10 +1,10 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { monthLabelOf } from "@shared/calc";
 import { tr } from "@/i18n/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { MonthInput } from "@/components/month-input";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,7 +14,8 @@ import { useAppState, useDerived } from "@/lib/app";
 import { apiRequest } from "@/lib/queryClient";
 import { errMsg } from "@/components/catalogs";
 import { goalCtx } from "@/components/goal-panel";
-import { fmtEur, goalBreakdown, monthKeyOf } from "@shared/calc";
+import { allocationAmount, fmtEur, goalBreakdown, monthKeyOf } from "@shared/calc";
+import { cn } from "@/lib/utils";
 import { composeTotal, executionOfMonth, nextMonthKey, simulateGoal, suggestedContribution, ymOf } from "@shared/evo08";
 import { closingPlan } from "@shared/closing";
 import type { ClosureRow, MonthSummary, PendingRow, RecurringRow, ReserveRow, VerifyResult } from "@/lib/api-types";
@@ -28,19 +29,20 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 const refresh = (qc: ReturnType<typeof useQueryClient>) => { qc.invalidateQueries({ queryKey: ["/api/state"] }); qc.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("/api/") }); };
 
 /* ------------------------------------------------------------------ fecho mensal */
-export function MonthClosing() {
+/** Fecho do mês escolhido na página (a escolha do mês faz-se só no topo do Plano do mês). */
+export function MonthClosing({ monthId }: { monthId: number }) {
   const { data } = useAppState();
   const d = useDerived(data);
   const qc = useQueryClient();
   const { toast } = useToast();
   const { ask, dialog } = useConfirm();
   const sorted = useMemo(() => [...(data?.months ?? [])].sort((a, b) => b.year * 12 + b.month - (a.year * 12 + a.month)), [data?.months]);
-  const [sel, setSel] = useState("");
   const [destChoice, setDestChoice] = useState<string | null>(null); // null = o destino por defeito
   const [target, setTarget] = useState(NONE);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const month = sorted.find((m) => String(m.id) === sel) ?? sorted[0];
+  const [sure, setSure] = useState(false); // confirmação expressa antes de fechar
+  const month = sorted.find((m) => m.id === monthId) ?? sorted[0];
   const summary = useQuery<MonthSummary>({ queryKey: ["/api/months", month?.id ?? 0, "summary"], enabled: !!month, staleTime: 0 });
   const history = useQuery<ClosureRow[]>({ queryKey: ["/api/closures"], staleTime: 0 });
   const pend = useQuery<PendingRow[]>({ queryKey: ["/api/recurring/pending"], staleTime: 0 });
@@ -72,78 +74,101 @@ export function MonthClosing() {
     try { await fn(); toast({ title: ok }); refresh(qc); } catch (e) { toast({ title: tr("closing.nao_foi_possivel_concluir"), description: errMsg(e), variant: "destructive" }); } finally { setBusy(false); }
   };
   const close = async () => {
-    const rem = s?.remainder ?? 0;
-    const label = dest === "transportar" ? tr("closing.transportar_para_o_mes_seguinte") : dest === "reforcar" ? tr("closing.reforcar_a_parcela_escolhida") : tr("closing.manter_como_nao_atribuido_2");
-    const quanto = plan?.needsDestination ? `Restante ${fmtEur(rem)}: ${label}.` : plan?.kind === "deficit" ? tr("closing.mes_em_defice_de_v1_fecha_sem_transpor", { v1: fmtEur(-rem) }) : tr("closing.sem_restante_por_distribuir");
-    if (!(await ask(tr("closing.fechar_label_year_quanto_um_mes_fechad", { label: monthLabelOf(month), year: month.year, quanto: quanto })))) return;
     await run(() => apiRequest("POST", `/api/months/${month.id}/close`, { destination: dest, targetParcelId: target === NONE ? null : Number(target), note }), "Mês fechado");
   };
+  const rem = s?.remainder ?? 0;
+  const restanteText = plan?.kind === "deficit"
+    ? tr("closing.acontece_defice", { v: fmtEur(-rem) })
+    : !plan?.needsDestination ? tr("closing.acontece_sem_restante")
+    : dest === "transportar" ? tr("closing.acontece_transporta", { v: fmtEur(rem) })
+    : dest === "reforcar" ? tr("closing.acontece_reforca", { v: fmtEur(rem) })
+    : tr("closing.acontece_manter", { v: fmtEur(rem) });
+  const rows = data.parcels.filter((p) => !p.archived).map((p) => {
+    const planned = data.allocations.filter((a) => a.monthId === month.id && a.parcelId === p.id).reduce((acc, a) => acc + allocationAmount(a, computed.available), 0);
+    const gastos = p.kind === "gastos";
+    const done = txs.filter((t) => t.parcelId === p.id && (gastos ? t.type === "expense" || t.type === "withdrawal" : t.type === "contribution")).reduce((acc, t) => acc + t.value, 0);
+    return { id: p.id, name: p.name, planned, done, left: gastos ? Math.max(0, Math.round((planned - done) * 100) / 100) : null };
+  }).filter((r) => r.planned > 0.005 || r.done > 0.005);
   const reopen = async () => {
     if (!note.trim()) return toast({ title: tr("closing.indica_o_motivo_da_reabertura"), variant: "destructive" });
     if (!(await ask(tr("closing.reabrir_label_year_a_decisao_de_transp", { label: month.label, year: month.year })))) return;
     await run(() => apiRequest("POST", `/api/months/${month.id}/reopen`, { note }), "Mês reaberto");
   };
-  const row = (l: string, v: number, strong = false) => (
-    <div className={`flex justify-between gap-3 py-1 text-sm ${strong ? "border-t border-border font-semibold" : ""}`}><span className="min-w-0">{l}</span><span className="tnum shrink-0">{fmtEur(v)}</span></div>
-  );
-
   return (
     <div className="space-y-4" data-testid="month-closing">
       {dialog}
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">{tr("expenses.mes")}</Label>
-          <Select value={String(month.id)} onValueChange={(v) => { setSel(v); setDestChoice(null); setTarget(NONE); }}>
-            <SelectTrigger aria-label={tr("expenses.mes")} className="h-9 w-52 text-sm" data-testid="select-closing-month"><SelectValue /></SelectTrigger>
-            <SelectContent>{sorted.map((m) => <SelectItem key={m.id} value={String(m.id)}>{monthLabelOf(m)} {m.year}{m.status === "fechado" ? " (fechado)" : ""}</SelectItem>)}</SelectContent>
-          </Select>
-        </div>
+      <div className="flex flex-wrap items-center gap-3">
         <span className={`rounded-full px-3 py-1 text-xs font-medium ${closed ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`} data-testid="closing-status">{closed ? tr("months.fechado") : tr("months.aberto")}</span>
       </div>
 
-      <section className="rounded-2xl border border-card-border bg-card p-4 sm:p-5" aria-label={tr("closing.1_rendimentos")}>
-        <h2 className="mb-1 text-sm font-semibold">{tr("closing.1_rendimentos")}</h2>
-        {row("Rendimento disponível", computed.available)}
-        {s && s.carryIn > 0 && row("Transporte recebido (não é rendimento)", s.carryIn)}
-      </section>
-      <section className="rounded-2xl border border-card-border bg-card p-4 sm:p-5" aria-label={tr("closing.2_despesas")}>
-        <h2 className="mb-1 text-sm font-semibold">{tr("closing.2_despesas_e_movimentos")}</h2>
-        {row("Executado (despesas e retiradas)", exec.executado)}
-        {row("Transferências internas (não são despesas)", exec.transferenciasInternas)}
-      </section>
-      <section className="rounded-2xl border border-card-border bg-card p-4 sm:p-5" aria-label={tr("closing.3_distribuicoes")}>
-        <h2 className="mb-1 text-sm font-semibold">{tr("closing.3_distribuicoes")}</h2>
-        {row("Planeado", exec.planeado)}
-        {row("Alocado (inclui aportes)", exec.alocado)}
-        {row("Por executar nas parcelas de gastos", exec.porExecutar)}
-      </section>
-      <section className="rounded-2xl border border-card-border bg-card p-4 sm:p-5" aria-label={tr("closing.4_pendencias")}>
-        <h2 className="mb-1 text-sm font-semibold">{tr("closing.4_pendencias")}</h2>
-        <ul className="space-y-1 text-sm" data-testid="closing-pending">
+      <section className="rounded-2xl border border-card-border bg-card p-4 sm:p-5" aria-label={tr("closing.por_parcela")} data-testid="closing-parcels">
+        <h2 className="mb-2 text-sm font-semibold">{tr("closing.por_parcela")}</h2>
+        {rows.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{tr("closing.sem_parcelas_neste_mes")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-muted-foreground">
+                  <th scope="col" className="py-1 pr-3 font-medium">{tr("closing.parcela")}</th>
+                  <th scope="col" className="px-2 py-1 text-right font-medium">{tr("closing.planeado")}</th>
+                  <th scope="col" className="px-2 py-1 text-right font-medium">{tr("closing.feito")}</th>
+                  <th scope="col" className="py-1 pl-2 text-right font-medium">{tr("closing.por_gastar")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id} className="border-t border-border/60" data-testid={`closing-parcel-${r.id}`}>
+                    <td className="py-1.5 pr-3">{r.name}</td>
+                    <td className="tnum px-2 py-1.5 text-right">{fmtEur(r.planned)}</td>
+                    <td className="tnum px-2 py-1.5 text-right">{fmtEur(r.done)}</td>
+                    <td className={`tnum py-1.5 pl-2 text-right ${r.left != null && r.left > 0.005 ? "text-warning" : "text-muted-foreground"}`}>{r.left == null ? "—" : fmtEur(r.left)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t border-border font-semibold">
+                  <td className="py-1.5 pr-3">{tr("closing.total")}</td>
+                  <td className="tnum px-2 py-1.5 text-right">{fmtEur(exec.planeado)}</td>
+                  <td className="tnum px-2 py-1.5 text-right">{fmtEur(exec.executado)}</td>
+                  <td className="tnum py-1.5 pl-2 text-right">{fmtEur(exec.porExecutar)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        )}
+        {exec.transferenciasInternas > 0.005 && <p className="mt-2 text-xs text-muted-foreground">{tr("closing.transferencias_internas_nota", { v: fmtEur(exec.transferenciasInternas) })}</p>}
+        <ul className="mt-3 space-y-1 border-t border-border/50 pt-3 text-sm" data-testid="closing-pending">
           <li>{pendingHere.length === 0 ? tr("closing.sem_recorrencias_pendentes") : tr("closing.length_recorrencia_s_por_confirmar_sep", { length: pendingHere.length })}</li>
           <li>{blocking === 0 ? tr("closing.verificacao_de_dados_sem_erros_bloquea") : tr("closing.blocking_erro_s_na_verificacao_de_dado", { blocking: blocking })}</li>
-          <li>{s && s.remainder > 0.004 ? tr("closing.restante_por_decidir_v1", { v1: fmtEur(s.remainder) }) : tr("closing.sem_restante_positivo")}</li>
         </ul>
       </section>
-      <section className="rounded-2xl border border-card-border bg-card p-4 sm:p-5" aria-label={tr("closing.5_fecho")}>
-        <h2 className="mb-2 text-sm font-semibold">{tr("closing.5_montante_restante_e_fecho")}</h2>
-        {row("Restante do mês", s?.remainder ?? 0, true)}
+      <section className="space-y-3 rounded-2xl border border-card-border bg-card p-4 sm:p-5" aria-label={tr("closing.o_que_acontece_ao_fechar")} data-testid="closing-action">
         {!closed ? (
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <>
+            <h2 className="text-sm font-semibold">{tr("closing.o_que_acontece_ao_fechar")}</h2>
+            <ol className="divide-y divide-border/60 text-sm">
+              <li className="flex items-start gap-3 py-2"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success/15 text-xs font-semibold text-success">1</span>{tr("closing.acontece_leitura")}</li>
+              <li className="flex items-start gap-3 py-2" data-testid="closing-happens"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success/15 text-xs font-semibold text-success">2</span>{restanteText}</li>
+              <li className="flex items-start gap-3 py-2"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success/15 text-xs font-semibold text-success">3</span>{tr("closing.acontece_historico")}</li>
+            </ol>
             {plan?.needsDestination ? (
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">{tr("closing.destino_do_restante")}</Label>
-                <Select value={dest} onValueChange={setDestChoice}>
-                  <SelectTrigger aria-label={tr("closing.destino_do_restante")} className="h-9 text-sm" data-testid="select-closing-dest"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="transportar" disabled={!plan.canCarry}>{tr("closing.transportar_mes_seguinte")}{plan.canCarry ? "" : tr("closing.cria_o_mes_seguinte_primeiro")}</SelectItem>
-                    <SelectItem value="reforcar">{tr("closing.reforcar_parcela_meta")}</SelectItem>
-                    <SelectItem value="manter">{tr("closing.manter_como_nao_atribuido")}</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="space-y-1.5">
+                <p id="closing-dest-label" className="text-xs text-muted-foreground">{tr("closing.destino_do_restante")}</p>
+                <div role="radiogroup" aria-labelledby="closing-dest-label" className="grid gap-1 rounded-lg border border-border bg-muted/40 p-1 sm:grid-cols-3" data-testid="closing-dest">
+                  {([["transportar", tr("closing.transportar_mes_seguinte"), !plan.canCarry], ["reforcar", tr("closing.reforcar_parcela_meta"), false], ["manter", tr("closing.manter_como_nao_atribuido"), false]] as const).map(([k, label, off]) => (
+                    <button
+                      key={k} type="button" role="radio" aria-checked={dest === k} disabled={off} onClick={() => setDestChoice(k)} data-testid={`closing-dest-${k}`}
+                      title={off ? tr("closing.cria_o_mes_seguinte_primeiro") : undefined}
+                      className={cn("rounded-md px-2.5 py-2 text-left text-xs font-medium transition-colors pointer-coarse:min-h-11 disabled:cursor-not-allowed disabled:opacity-50", dest === k ? "bg-primary text-primary-foreground" : "hover:bg-muted")}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
             ) : (
-              <p className="self-end text-sm text-muted-foreground" role="status" data-testid="closing-no-destination">
+              <p className="text-sm text-muted-foreground" role="status" data-testid="closing-no-destination">
                 {plan?.kind === "deficit"
                   ? `O mês está em défice de ${fmtEur(-(s?.remainder ?? 0))}: fecha-se sem transportar.`
                   : plan ? tr("closing.sem_restante_por_distribuir_podes_fech") : tr("closing.a_calcular_o_restante")}
@@ -158,17 +183,26 @@ export function MonthClosing() {
                 </Select>
               </div>
             )}
-            <div className="space-y-1 sm:col-span-2">
+            <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">{tr("closing.nota_opcional")}</Label>
               <Input value={note} onChange={(e) => setNote(e.target.value)} className="h-9 text-sm" aria-label={tr("closing.nota_do_fecho")} />
             </div>
-            <div className="sm:col-span-2"><Button disabled={busy || !plan || (dest === "reforcar" && target === NONE)} onClick={close} data-testid="button-close-month">{busy ? tr("closing.a_fechar") : tr("closing.fechar_mes")}</Button></div>
-          </div>
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11">
+              <Checkbox checked={sure} onCheckedChange={(v) => setSure(v === true)} data-testid="closing-confirm" />
+              {tr("closing.confirmo_tudo_certo")}
+            </label>
+            <div className="flex justify-end border-t border-border/50 pt-3">
+              <Button disabled={busy || !sure || !plan || (dest === "reforcar" && target === NONE)} onClick={close} data-testid="button-close-month">{busy ? tr("closing.a_fechar") : tr("closing.fechar_mes")}</Button>
+            </div>
+          </>
         ) : (
-          <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
-            <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={tr("closing.motivo_da_reabertura_obrigatorio")} aria-label={tr("closing.motivo_da_reabertura")} className="h-9 text-sm" data-testid="input-reopen-note" />
-            <Button variant="outline" disabled={busy} onClick={reopen} data-testid="button-reopen-month">{tr("closing.reabrir_mes")}</Button>
-          </div>
+          <>
+            <h2 className="text-sm font-semibold">{tr("closing.mes_fechado")}</h2>
+            <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+              <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={tr("closing.motivo_da_reabertura_obrigatorio")} aria-label={tr("closing.motivo_da_reabertura")} className="h-9 text-sm" data-testid="input-reopen-note" />
+              <Button variant="outline" disabled={busy} onClick={reopen} data-testid="button-reopen-month">{tr("closing.reabrir_mes")}</Button>
+            </div>
+          </>
         )}
       </section>
       <section className="rounded-2xl border border-card-border bg-card p-4 sm:p-5" aria-label={tr("closing.historico_de_fechos")}>

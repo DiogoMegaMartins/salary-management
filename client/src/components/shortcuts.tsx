@@ -8,7 +8,7 @@ const GO_SHORTCUTS: { key: string; href: string; label: string }[] = [
   { key: "p", href: "/", get label() { return tr("closing.inicio"); } },
   { key: "m", href: "/meses", get label() { return tr("expenses.meses"); } },
   { key: "d", href: "/despesas", get label() { return tr("expenses.despesas"); } },
-  { key: "f", href: "/fecho", get label() { return tr("dividir.fechar_o_mes"); } },
+  { key: "f", href: "/fecho", get label() { return tr("closing.fechar_mes"); } },
   { key: "a", href: "/parcelas", get label() { return tr("organize.parcelas_e_metas"); } },
   { key: "c", href: "/carteira", get label() { return tr("portfolio.carteira"); } },
   { key: "o", href: "/orcamento", get label() { return tr("budget.orcamento"); } },
