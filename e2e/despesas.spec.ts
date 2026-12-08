@@ -46,4 +46,37 @@ test.describe("Despesas: pesquisa em todos os meses", () => {
       void idCriada;
     }
   });
+
+  test("«Por categoria»: tocar numa categoria filtra a lista e voltar a tocar tira o filtro", async ({ page, request }, info) => {
+    await entrar(page);
+    const estado = await (await request.get("/api/state", { headers: cabecalhosApi() })).json();
+    const meses = [...estado.months].sort((a: any, b: any) => b.year * 12 + b.month - (a.year * 12 + a.month));
+    const mes = meses[0];
+    const sf = sufixo(info.project.name);
+    const cat = `Cat ${sf}`;
+    const criadas: number[] = [];
+    try {
+      for (const [valor, categoria, nota] of [[11, cat, `a ${sf}`], [22, "Outra categoria e2e", `b ${sf}`]] as const) {
+        const r = await request.post("/api/transactions", { headers: cabecalhosApi(), data: { monthId: mes.id, date: `${mes.year}-${String(mes.month).padStart(2, "0")}-06`, type: "expense", value: valor, category: categoria, note: nota } });
+        expect(r.ok()).toBe(true);
+        criadas.push((await r.json()).id);
+      }
+      await page.goto("/#/despesas");
+      await page.reload();
+      const painel = page.locator('[data-testid="expense-categories"], [data-testid="expense-categories-strip"]').filter({ visible: true });
+      await expect(painel).toBeVisible();
+      const a = page.locator('[data-testid^="row-expense-"]').filter({ hasText: `a ${sf}` });
+      const b = page.locator('[data-testid^="row-expense-"]').filter({ hasText: `b ${sf}` });
+      await expect(a).toBeVisible();
+      await expect(b).toBeVisible();
+      await painel.getByRole("button", { name: new RegExp(cat) }).click();
+      await expect(a).toBeVisible();
+      await expect(b).toHaveCount(0);
+      await expect(page.getByTestId("select-expense-category")).toContainText(cat);
+      await painel.getByRole("button", { name: new RegExp(cat) }).click();
+      await expect(b).toBeVisible();
+    } finally {
+      for (const id of criadas) await request.delete(`/api/transactions/${id}`, { headers: cabecalhosApi() });
+    }
+  });
 });

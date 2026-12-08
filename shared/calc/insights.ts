@@ -346,3 +346,48 @@ export function spendAnomalies(txs: Transaction[], allMonths: Month[], targetMon
   }
   return out.sort((a, b) => b.excess - a.excess);
 }
+
+export type CategoryCompareRow = {
+  category: string;
+  current: number;
+  /** média dos meses anteriores (0 se a categoria é nova) */
+  mean: number;
+  /** foge ao habitual (a mesma regra de `spendAnomalies`) */
+  flagged: boolean;
+  novo: boolean;
+};
+
+/**
+ * Cada categoria do mês `targetMonthId` contra o habitual (média dos até `window` meses anteriores), para o
+ * gráfico e a tabela de «Despesas fora do padrão». `flagged` segue a regra de `spendAnomalies`. Sem `minHistory`
+ * meses anteriores não há habitual: `hasHistory` é falso, as médias ficam a 0 e nada vem marcado.
+ */
+export function categoryComparison(txs: Transaction[], allMonths: Month[], targetMonthId: number, o: AnomalyOptions = {}): { rows: CategoryCompareRow[]; habitualTotal: number; hasHistory: boolean } {
+  const { minHistory = 3, window = 12, minAmount = 20 } = o;
+  const sorted = [...allMonths].sort((a, b) => a.year * 12 + a.month - (b.year * 12 + b.month));
+  const at = sorted.findIndex((m) => m.id === targetMonthId);
+  const history = at < 0 ? [] : sorted.slice(Math.max(0, at - window), at);
+  const current = expenseByCategory(txs, new Set([targetMonthId]));
+  if (history.length < minHistory) {
+    const rows = Array.from(current.values()).map((c) => ({ category: c.name, current: c.total, mean: 0, flagged: false, novo: false })).sort((a, b) => b.current - a.current);
+    return { rows, habitualTotal: 0, hasHistory: false };
+  }
+  const perMonth = history.map((m) => expenseByCategory(txs, new Set([m.id])));
+  const flagged = new Set(spendAnomalies(txs, allMonths, targetMonthId, o).map((a) => a.category.toLowerCase()));
+  const keys = new Set<string>(Array.from(current.keys()));
+  for (const pm of perMonth) for (const k of Array.from(pm.keys())) keys.add(k);
+  const rows: CategoryCompareRow[] = [];
+  let habitualTotal = 0;
+  for (const k of Array.from(keys)) {
+    const cur = current.get(k);
+    const values = perMonth.map((pm) => pm.get(k)?.total ?? 0);
+    const mean = values.reduce((a, b) => a + b, 0) / values.length;
+    habitualTotal += mean;
+    const total = cur?.total ?? 0;
+    if (total <= 0 && mean < minAmount) continue;
+    const name = cur?.name ?? perMonth.map((pm) => pm.get(k)?.name).find(Boolean) ?? k;
+    rows.push({ category: name, current: total, mean: Math.round(mean * 100) / 100, flagged: flagged.has(k), novo: mean === 0 && total > 0 });
+  }
+  rows.sort((a, b) => b.current - a.current);
+  return { rows, habitualTotal: Math.round(habitualTotal * 100) / 100, hasHistory: true };
+}

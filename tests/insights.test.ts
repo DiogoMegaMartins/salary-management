@@ -1,7 +1,7 @@
 // Ritmo das metas, comparação com o ano anterior e despesas fora do padrão (funções puras).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { goalPace, parseYearMonth, yearOverYear, compareMonthSets, categoryYearOverYear, parcelYearOverYear, spendAnomalies, expenseByCategory } from "../shared/calc";
+import { goalPace, parseYearMonth, yearOverYear, compareMonthSets, categoryYearOverYear, parcelYearOverYear, spendAnomalies, expenseByCategory, categoryComparison } from "../shared/calc";
 
 const now = { year: 2026, month: 6 };
 
@@ -174,4 +174,27 @@ test("compareMonthSets: meses do mesmo ano, médias quando os tamanhos diferem",
   assert.equal(media.current.net, 100);
   assert.ok(Math.abs(media.delta.net!) < 1e-9);
   assert.deepEqual(media.divisor, { current: 2, previous: 1 });
+});
+
+test("categoryComparison: cada categoria contra a média dos meses anteriores, com marca de fora do padrão", () => {
+  const meses = [mk(1, 2026, 1), mk(2, 2026, 2), mk(3, 2026, 3), mk(4, 2026, 4)];
+  const txs = [
+    tx(1, 1, 100, "Casa"), tx(2, 2, 100, "Casa"), tx(3, 3, 100, "Casa"), tx(4, 4, 105, "Casa"),
+    tx(5, 1, 30, "Café"), tx(6, 2, 30, "Café"), tx(7, 3, 30, "Café"),
+    tx(8, 1, 40, "Restaurantes"), tx(9, 2, 40, "Restaurantes"), tx(10, 3, 40, "Restaurantes"), tx(11, 4, 200, "Restaurantes"),
+    tx(12, 4, 60, "Novidade"),
+  ];
+  const r = categoryComparison(txs, meses, 4);
+  assert.equal(r.hasHistory, true);
+  const by = Object.fromEntries(r.rows.map((x) => [x.category, x]));
+  assert.equal(by["Restaurantes"].flagged, true);
+  assert.equal(by["Restaurantes"].mean, 40);
+  assert.equal(by["Casa"].flagged, false);
+  assert.equal(by["Novidade"].novo, true);
+  assert.equal(by["Café"].current, 0); // habitual 30 sem gasto este mês: aparece para comparar
+  assert.equal(r.habitualTotal, 170);
+  assert.deepEqual(r.rows.map((x) => x.category), ["Restaurantes", "Casa", "Novidade", "Café"]);
+  const poucos = categoryComparison(txs, meses.slice(2), 4);
+  assert.equal(poucos.hasHistory, false);
+  assert.ok(poucos.rows.every((x) => !x.flagged && x.mean === 0));
 });

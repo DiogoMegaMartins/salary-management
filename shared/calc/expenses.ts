@@ -49,3 +49,21 @@ export function expenseView<T extends { monthId: number; date: string; type: str
     excludedOthers: others.length,
   };
 }
+
+export type CategoryTotal = { key: string; name: string; total: number; count: number };
+
+/** Total por categoria das despesas de uma lista por dia (a chave `UNCLASSIFIED` junta as sem categoria), da maior para a menor. */
+export function categoryTotals(days: { items: { value: number; category: string }[] }[]): CategoryTotal[] {
+  const out = new Map<string, { name: string; cents: number; count: number }>();
+  for (const d of days) {
+    for (const t of d.items) {
+      const name = t.category.trim();
+      const key = name === "" ? UNCLASSIFIED : name;
+      const row = out.get(key) ?? { name, cents: 0, count: 0 };
+      row.cents += toCents(t.value);
+      row.count += 1;
+      out.set(key, row);
+    }
+  }
+  return Array.from(out.entries()).map(([key, r]) => ({ key, name: r.name, total: r.cents / 100, count: r.count })).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+}

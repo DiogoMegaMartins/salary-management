@@ -66,6 +66,21 @@ test.describe("Leituras sobre o histórico", () => {
       await expect(item).toBeVisible();
       await expect(item).toContainText("300,00");
       await expect(item).toContainText("habitual");
+      // o aviso no topo nomeia a categoria e filtra a lista
+      const aviso = page.getByTestId("expense-alert");
+      await expect(aviso).toContainText("Anomalia E2E");
+      await expect(aviso).toContainText("acima do habitual");
+      await page.getByTestId("button-alert-see").click();
+      await expect(page.getByTestId("select-expense-category")).toContainText("Anomalia E2E");
+      await page.getByTestId("button-alert-see").click();
+      await expect(page.getByTestId("select-expense-category")).not.toContainText("Anomalia E2E");
+      // gráfico (por defeito), tabela e ambos
+      await expect(page.getByTestId("out-chart")).toBeVisible();
+      await page.getByTestId("out-mode-tab").click();
+      await expect(page.getByTestId("out-chart")).toHaveCount(0);
+      await expect(page.getByTestId("anomaly-row-anomalia-e2e")).toContainText("+");
+      await page.getByTestId("out-mode-graf").click();
+      await expect(page.getByTestId("out-table")).toHaveCount(0);
     } finally {
       for (const id of criados) await request.delete(`/api/transactions/${id}`, { headers: cabecalhosApi() });
     }
