@@ -1,8 +1,9 @@
 import { useMemo } from "react";
-import { CheckCircle2, Info } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { tr } from "@/i18n/core";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { Derived } from "@/lib/app";
 import { categoryComparison, fmtEur, type CategoryCompareRow } from "@shared/calc";
 
@@ -112,5 +113,41 @@ export function OutOfPattern({ d, monthId, mode }: { d: Derived; monthId: number
         </div>
       )}
     </div>
+  );
+}
+
+/** Faixa no topo das Despesas: a categoria que mais foge ao habitual, com um botão que filtra a lista por ela. */
+export function OutOfPatternAlert({ d, monthId, active, onToggle }: { d: Derived; monthId: number; active: string | null; onToggle: (category: string | null) => void }) {
+  const c = useCategoryComparison(d, monthId);
+  const top = c.hasHistory ? topDeviation(c.rows) : null;
+  if (!top) return null;
+  const on = active === top.category;
+  return (
+    <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-sm" data-testid="expense-alert">
+      <span className="flex items-start gap-2">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+        <span>
+          {top.novo
+            ? tr("out_of_pattern.aviso_novo", { c: top.category, cur: fmtEur(top.current) })
+            : tr("out_of_pattern.aviso_acima", { c: top.category, x: (top.current / top.mean).toFixed(1).replace(".", ","), cur: fmtEur(top.current), mean: fmtEur(top.mean) })}
+        </span>
+      </span>
+      <Button variant="outline" size="sm" className="h-8 bg-background" onClick={() => onToggle(on ? null : top.category)} aria-pressed={on} data-testid="button-alert-see">
+        {on ? tr("out_of_pattern.ver_todas") : tr("out_of_pattern.ver_despesas")}
+      </Button>
+    </div>
+  );
+}
+
+/** Quanto o mês vai acima ou abaixo do habitual (soma das categorias), junto ao total de despesas. */
+export function HabitualChip({ d, monthId }: { d: Derived; monthId: number }) {
+  const c = useCategoryComparison(d, monthId);
+  if (!c.hasHistory || c.habitualTotal <= 0) return null;
+  const delta = Math.round((c.rows.reduce((a, r) => a + r.current, 0) - c.habitualTotal) * 100) / 100;
+  if (Math.abs(delta) < 0.005) return null;
+  return (
+    <span className={cn("mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-medium", delta > 0 ? "bg-warning/15 text-warning" : "bg-success/15 text-success")} style={{ whiteSpace: "normal" }} data-testid="expense-vs-habitual">
+      {tr("out_of_pattern.face_ao_habitual", { v: `${delta > 0 ? "+" : "−"} ${fmtEur(Math.abs(delta))}` })}
+    </span>
   );
 }

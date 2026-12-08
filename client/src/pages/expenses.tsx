@@ -16,7 +16,7 @@ import { ToastAction } from "@/components/ui/toast";
 import { useAppState, useDerived, useSave } from "@/lib/app";
 import { useUiMode } from "@/lib/ui-mode";
 import { SectionCard } from "@/components/kpi";
-import { OutOfPattern, OutOfPatternSwitch, type OutMode } from "@/components/out-of-pattern";
+import { HabitualChip, OutOfPattern, OutOfPatternAlert, OutOfPatternSwitch, type OutMode } from "@/components/out-of-pattern";
 import { errMsg } from "@/components/catalogs";
 import { UNCLASSIFIED, expenseView, fmtEur } from "@shared/calc";
 import type { Transaction } from "@shared/schema";
@@ -172,6 +172,7 @@ export default function ExpensesPage() {
           <div className="rounded-xl border border-card-border bg-card px-4 py-2" data-testid="expense-month-total">
             <p className="text-xs text-muted-foreground">{allMonths ? tr("expenses.total_de_despesas_todos_os_meses") : tr("expenses.total_de_despesas_do_mes")}</p>
             <p className="tnum text-lg font-semibold">{fmtEur(view.monthTotal)}</p>
+            {detailed && derived && !allMonths && <HabitualChip d={derived} monthId={month.id} />}
           </div>
           {view.filteredCount !== view.count && (
             <div className="rounded-xl border border-card-border bg-card px-4 py-2" data-testid="expense-filtered-total">
@@ -183,6 +184,8 @@ export default function ExpensesPage() {
             <Plus className="h-4 w-4" />{tr("expenses.nova_despesa")}
           </Button>
         </div>
+
+        {detailed && derived && !allMonths && <OutOfPatternAlert d={derived} monthId={month.id} active={cat === ALL ? null : cat} onToggle={(c) => setCat(c ?? ALL)} />}
 
         <p className="text-xs text-muted-foreground">
           {tr("expenses.nota_total", { transf: view.excludedTransfers > 0 ? tr("expenses.transferencias_e", { n: view.excludedTransfers }) : "" })}
