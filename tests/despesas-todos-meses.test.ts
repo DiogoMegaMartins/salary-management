@@ -1,7 +1,7 @@
 // Despesas: pesquisa em todos os meses (monthId = null).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { expenseView } from "../shared/calc/expenses";
+import { UNCLASSIFIED, categoryTotals, expenseView } from "../shared/calc/expenses";
 
 const tx = (id: number, monthId: number, date: string, value: number, category: string, note: string, type = "expense") =>
   ({ id, monthId, date, type, value, parcelId: 1, category, note });
@@ -27,4 +27,11 @@ test("a pesquisa em todos os meses encontra em qualquer mês e agrupa por dia", 
 
 test("transferências continuam fora do total", () => {
   assert.equal(expenseView(txs, null).excludedTransfers, 1);
+});
+
+test("categoryTotals: soma por categoria, junta as sem categoria e ordena do maior para o menor", () => {
+  const t = (id: number, value: number, category: string) => ({ id, monthId: 1, date: "2026-01-05", type: "expense", value, parcelId: null, category, note: "" });
+  const v = expenseView([t(1, 10.1, "Casa"), t(2, 20.2, "Casa"), t(3, 5, ""), t(4, 40, "Café"), t(5, 1, "  ")], 1);
+  const r = categoryTotals(v.days);
+  assert.deepEqual(r.map((x) => [x.key, x.total, x.count]), [["Café", 40, 1], ["Casa", 30.3, 2], [UNCLASSIFIED, 6, 2]]);
 });

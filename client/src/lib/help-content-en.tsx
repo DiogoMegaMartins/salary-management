@@ -625,6 +625,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.75.0</H3>
+        <UL>
+          <li>In Expenses, the «By category» panel shows how much you spent in each one (beside the list on a computer, in a strip above it on a phone). Tap a category to filter the list; tap again to clear the filter.</li>
+          <li>In Detailed mode, a notice at the top says which category is furthest above the usual, with a «Show expenses» button. The «Expenses out of the pattern» card now has Chart, Table or Both.</li>
+        </UL>
         <H3>1.74.0</H3>
         <UL>
           <li>When you opened the Monthly plan with «Distribute» or «Review», Closing showed a different month. There is now a single month choice, at the top (the month name opens a calendar showing each month's status), and it drives the whole page.</li>

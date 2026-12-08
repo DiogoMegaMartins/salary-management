@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.75.0 | 2026-12-08
+
+Despesas renovadas: categorias à vista, aviso quando algo foge ao habitual e um quadro com gráfico ou tabela.
+
+- **Por categoria:** no computador, um painel com barras ao lado da lista; no telemóvel, uma faixa de mosaicos por cima. Tocar numa categoria filtra a lista e voltar a tocar tira o filtro. As que fogem ao habitual têm um aviso.
+- **Aviso no topo (modo Detalhado):** diz qual a categoria que mais se afasta do habitual («Restaurantes está 2,3× acima do habitual: 92,00 € contra 40,00 €») e tem um botão «Ver despesas» que filtra a lista. O total do mês mostra a diferença face ao habitual.
+- **Despesas fora do padrão:** passa a mostrar todas as categorias do mês contra o habitual, em Gráfico (barras com uma risca no habitual), Tabela (com a diferença em %) ou Ambos (só no computador). A escolha fica guardada.
+
 ## 1.74.0 | 2026-12-07
 
 Plano do mês renovado: o mês certo em toda a página, três passos com nomes novos e um fecho mais claro.

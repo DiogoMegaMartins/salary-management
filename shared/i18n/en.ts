@@ -614,6 +614,8 @@ export const en: Record<keyof typeof pt, string> = {
   "out_of_pattern.diferenca": "Difference",
   "out_of_pattern.habitual_v": "usual {v}",
   "out_of_pattern.legenda": "The mark shows the usual spend for each category.",
+  "expense_categories.por_categoria": "By category",
+  "expense_categories.acima_do_habitual": "Above the usual",
   "months.fechado": "Closed",
   "months.aberto": "Open",
   "months.duplicar_label": "Duplicate {label}",

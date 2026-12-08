@@ -612,6 +612,8 @@ export const pt = {
   "out_of_pattern.diferenca": "Diferença",
   "out_of_pattern.habitual_v": "habitual {v}",
   "out_of_pattern.legenda": "A risca marca o gasto habitual de cada categoria.",
+  "expense_categories.por_categoria": "Por categoria",
+  "expense_categories.acima_do_habitual": "Acima do habitual",
   "months.fechado": "Fechado",
   "months.aberto": "Aberto",
   "months.duplicar_label": "Duplicar {label}",

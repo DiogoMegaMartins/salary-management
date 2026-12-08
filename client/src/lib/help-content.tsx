@@ -622,6 +622,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.75.0</H3>
+        <UL>
+          <li>Nas Despesas, o painel «Por categoria» mostra quanto gastaste em cada uma (ao lado da lista no computador, numa faixa por cima no telemóvel). Toca numa categoria para filtrar a lista; toca outra vez para tirar o filtro.</li>
+          <li>No modo Detalhado, um aviso no topo diz qual a categoria que mais foge ao habitual, com um botão «Ver despesas». O quadro «Despesas fora do padrão» tem agora Gráfico, Tabela ou Ambos.</li>
+        </UL>
         <H3>1.74.0</H3>
         <UL>
           <li>Ao abrir o Plano do mês com «Distribuir» ou «Rever», o Fecho mostrava outro mês. Agora a escolha do mês é só uma, no topo (o nome do mês abre um calendário com o estado de cada mês), e manda em toda a página.</li>
