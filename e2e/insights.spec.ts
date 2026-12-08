@@ -66,6 +66,13 @@ test.describe("Leituras sobre o histórico", () => {
       await expect(item).toBeVisible();
       await expect(item).toContainText("300,00");
       await expect(item).toContainText("habitual");
+      // gráfico (por defeito), tabela e ambos
+      await expect(page.getByTestId("out-chart")).toBeVisible();
+      await page.getByTestId("out-mode-tab").click();
+      await expect(page.getByTestId("out-chart")).toHaveCount(0);
+      await expect(page.getByTestId("anomaly-row-anomalia-e2e")).toContainText("+");
+      await page.getByTestId("out-mode-graf").click();
+      await expect(page.getByTestId("out-table")).toHaveCount(0);
     } finally {
       for (const id of criados) await request.delete(`/api/transactions/${id}`, { headers: cabecalhosApi() });
     }

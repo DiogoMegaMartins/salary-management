@@ -16,7 +16,7 @@ import { ToastAction } from "@/components/ui/toast";
 import { useAppState, useDerived, useSave } from "@/lib/app";
 import { useUiMode } from "@/lib/ui-mode";
 import { SectionCard } from "@/components/kpi";
-import { AnomaliesCard } from "@/components/insights";
+import { OutOfPattern, OutOfPatternSwitch, type OutMode } from "@/components/out-of-pattern";
 import { errMsg } from "@/components/catalogs";
 import { UNCLASSIFIED, expenseView, fmtEur } from "@shared/calc";
 import type { Transaction } from "@shared/schema";
@@ -62,6 +62,7 @@ export default function ExpensesPage() {
   const platform = detailed ? platformSaved : ALL; // no Básico não há filtro por plataforma, por isso nunca fica um filtro escondido
   const [search, setSearch] = usePersisted("sm.exp.search", "");
   const [allMonths, setAllMonths] = usePersisted("sm.exp.all", false); // pesquisar em todo o histórico
+  const [outMode, setOutMode] = usePersisted<OutMode>("sm.exp.out", "graf"); // gráfico, tabela ou ambos em «Despesas fora do padrão»
   const [favs, setFavs] = usePersisted<string[]>("sm.exp.favs", []);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false); // protege contra duplo envio
@@ -337,8 +338,8 @@ export default function ExpensesPage() {
           </div>
         )}
         {detailed && derived && (
-          <SectionCard className="min-h-0" title={tr("expenses.despesas_fora_do_padrao")} description={tr("expenses.contra_habitual", { mes: `${monthLabelOf(month)} ${month.year}` })}>
-            <AnomaliesCard d={derived} monthId={month.id} />
+          <SectionCard className="min-h-0" title={tr("expenses.despesas_fora_do_padrao")} description={tr("expenses.contra_habitual", { mes: `${monthLabelOf(month)} ${month.year}` })} actions={<OutOfPatternSwitch mode={outMode} onMode={setOutMode} />}>
+            <OutOfPattern d={derived} monthId={month.id} mode={outMode} />
           </SectionCard>
         )}
       </div>
