@@ -241,8 +241,10 @@ export const HELP_SECTIONS: HelpSection[] = [
         </P>
         <H3>Registar uma despesa</H3>
         <P>
-          Ao registar um movimento do tipo "Despesa" num mês, pode escolher uma categoria existente na
-          lista ou escrever uma categoria livre.
+          Em <KBD>Despesas</KBD> carrega em «Nova despesa» (ou, no modo Básico, em «Registar despesa» no Início). Escreve o valor, escolhe a
+          categoria (as mais usadas e as favoritas estão à mão) e, se quiseres, uma sugestão recente preenche a descrição e a categoria.
+          Se a categoria tem orçamento, vês quanto estava gasto e quanto fica depois. <KBD>Enter</KBD> guarda; <KBD>Ctrl+Enter</KBD> guarda e adiciona outra;
+          logo a seguir aparece «Desfazer». Para corrigir, carrega no lápis da despesa: vês o que muda e podes eliminá-la ali mesmo.
         </P>
         <H3>Filtrar por categoria</H3>
         <StepsWithScreen
@@ -691,6 +693,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.79.0</H3>
+        <UL>
+          <li>O formulário de despesa foi renovado (nas Despesas e no «Registar despesa»): valor em grande, sugestões recentes, categorias à mão, data em atalhos e o efeito no orçamento da categoria. Enter guarda e Ctrl+Enter guarda e adiciona outra.</li>
+          <li>Ao editar uma despesa vês o que muda, e podes eliminá-la na própria janela (com «Desfazer» depois).</li>
+        </UL>
         <H3>1.78.0</H3>
         <UL>
           <li>No início da Ajuda há «Perguntas rápidas»: toca numa pergunta para ver a resposta, o caminho na app e o botão para o artigo.</li>

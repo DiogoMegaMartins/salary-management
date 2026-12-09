@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.79.0 | 2026-12-09
+
+Formulário de despesa renovado, para criar e para editar (nas Despesas e no botão «Registar despesa» do Início).
+
+- **Valor em grande:** o campo do valor abre o teclado numérico (no telemóvel) e destaca-se no topo.
+- **Mais depressa:** sugestões recentes (um toque preenche descrição, categoria e parcela), as categorias mais usadas e as favoritas à mão, e a data em atalhos (Hoje, Ontem).
+- **Orçamento à vista:** se a categoria tem orçamento, mostra quanto estava gasto, quanto fica depois e quanto sobra ou excede.
+- **Teclado:** Enter guarda; Ctrl+Enter guarda e adiciona outra. Depois de guardar aparece «guardado» com «Desfazer».
+- **Ao editar:** mostra o valor anterior e o que muda, e dá para eliminar ali mesmo, com a confirmação na própria janela.
+
 ## 1.78.0 | 2026-12-09
 
 Ajuda com perguntas rápidas e passos com imagens do ecrã.

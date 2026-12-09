@@ -244,8 +244,10 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
         </P>
         <H3>Record an expense</H3>
         <P>
-          When you record a transaction of the "Expense" type in a month, you can choose an existing category from the
-          list or type a free one.
+          In <KBD>Expenses</KBD> press «New expense» (or, in Basic mode, «Record expense» on Home). Type the amount, choose the category (the most used
+          and your favourites are at hand) and, if you like, a recent suggestion fills in the description and category. If the category has a budget, you see
+          how much was spent and how much is left afterwards. <KBD>Enter</KBD> saves; <KBD>Ctrl+Enter</KBD> saves and adds another; right after, «Undo»
+          appears. To fix one, press the pencil on the expense: you see what changes and can delete it right there.
         </P>
         <H3>Filter by category</H3>
         <StepsWithScreen
@@ -694,6 +696,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.79.0</H3>
+        <UL>
+          <li>The expense form was redesigned (in Expenses and in «Record expense»): big amount, recent suggestions, categories at hand, date shortcuts and the effect on the category budget. Enter saves and Ctrl+Enter saves and adds another.</li>
+          <li>When editing an expense you see what changes, and you can delete it in the same window (with «Undo» afterwards).</li>
+        </UL>
         <H3>1.78.0</H3>
         <UL>
           <li>The start of Help now has «Quick questions»: tap a question to see the answer, the path in the app and the button to the article.</li>

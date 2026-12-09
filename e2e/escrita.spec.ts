@@ -13,10 +13,10 @@ test.describe("Fluxos de escrita", () => {
     const total = page.getByTestId("expense-month-total");
     await expect(total).toBeVisible();
     await page.getByTestId("button-new-expense").click();
-    await expect(page.getByTestId("expense-form")).toBeVisible();
-    await page.getByTestId("input-expense-value").fill("12,34");
-    await page.getByTestId("input-expense-note").fill(nota);
-    await clicar(page.getByTestId("button-save-expense"));
+    await expect(page.getByTestId("expense-dialog")).toBeVisible();
+    await page.getByTestId("register-value").fill("12,34");
+    await page.getByTestId("register-note").fill(nota);
+    await clicar(page.getByTestId("register-save"));
     const linha = page.locator('[data-testid^="row-expense-"]', { hasText: nota });
     await expect(linha).toBeVisible();
 
