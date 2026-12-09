@@ -5,6 +5,7 @@ import { tr } from "@/i18n/core";
 import { useMemo, useState } from "react";
 import { usePersisted } from "@/lib/persisted";
 import { ExpenseDialog } from "@/components/expense-dialog";
+import { ExpenseSplitDialog } from "@/components/expense-split-dialog";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { Button } from "@/components/ui/button";
@@ -49,6 +50,7 @@ export default function ExpensesPage() {
   const [search, setSearch] = usePersisted("sm.exp.search", "");
   const [allMonths, setAllMonths] = usePersisted("sm.exp.all", false); // pesquisar em todo o histórico
   const [outMode, setOutMode] = usePersisted<OutMode>("sm.exp.out", "graf"); // gráfico, tabela ou ambos em «Despesas fora do padrão»
+  const [splitting, setSplitting] = useState<Transaction | null>(null); // despesa a dividir por categorias
   const [dialog, setDialog] = useState<{ edit: Transaction | null } | null>(null); // formulário de despesa (nova ou a editar)
 
   const month = sorted.find((m) => String(m.id) === monthSel) ?? sorted[0];
@@ -109,7 +111,8 @@ export default function ExpensesPage() {
     <AppShell title={tr("expenses.despesas")} subtitle={tr("expenses.os_mesmos_movimentos_dos_meses_agrupad")}>
       <div className="space-y-4" data-testid="page-expenses">
         {confirmDialog}
-        <ExpenseDialog open={dialog != null} onOpenChange={(o) => !o && setDialog(null)} edit={dialog?.edit ?? null} defaultDate={defaultDate} testId="expense-dialog" />
+        <ExpenseDialog open={dialog != null} onOpenChange={(o) => !o && setDialog(null)} edit={dialog?.edit ?? null} defaultDate={defaultDate} onSplit={setSplitting} testId="expense-dialog" />
+        <ExpenseSplitDialog tx={splitting} open={splitting != null} onOpenChange={(o) => !o && setSplitting(null)} />
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground">{tr("expenses.mes")}</Label>

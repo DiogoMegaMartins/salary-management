@@ -7,7 +7,7 @@ import {
   idParamSchema, platformCreateSchema, platformPatchSchema, parcelTypeCreateSchema, parcelTypePatchSchema,
   txTypeCreateSchema, txTypePatchSchema, goalEntryCreateSchema, goalEntryPatchSchema, subgoalCreateSchema, subgoalPatchSchema,
   contributionLinkCreateSchema, fxRateCreateSchema, valuationCreateSchema, recurringSchema, reserveSchema, reservePaySchema, occurrenceKeySchema,
-  closeMonthSchema, reopenMonthSchema, bulkTransactionsSchema,
+  closeMonthSchema, reopenMonthSchema, bulkTransactionsSchema, splitTransactionSchema,
 } from "./route-schemas";
 import { aiStatus, parseSentence } from "./ai";
 import { settingsPatchSchema, monthCreateSchema, monthPatchSchema, parcelCreateSchema, parcelPatchSchema, categoryCreateSchema, issueMessage } from "./validation";
@@ -390,6 +390,28 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       return ids.length;
     });
     res.json({ ok: true, count });
+  });
+
+  /**
+   * Divide uma despesa por categorias: a original fica com a primeira parte e nascem as outras, com a mesma data, parcela e descrição.
+   * Tudo ou nada: se algo falhar (mês fechado, por exemplo), nada muda. As partes têm de somar o valor da despesa ao cêntimo.
+   */
+  app.post("/api/transactions/:id/split", (req, res) => {
+    const id = pid(req.params.id);
+    const b = parse(splitTransactionSchema, req.body ?? {});
+    const cur = storage.getState().transactions.find((t) => t.id === id);
+    if (!cur) throw httpError(404, tr("srv_storage.movimento_nao_encontrado"));
+    if (cur.type !== "expense") throw httpError(400, tr("srv_routes.so_se_dividem_despesas"));
+    const cents = (n: number) => Math.round(n * 100 + 1e-9);
+    if (b.parts.reduce((a, p) => a + cents(p.value), 0) !== cents(cur.value)) throw httpError(400, tr("srv_routes.as_partes_tem_de_somar_o_valor_da_despesa"));
+    const out = storage.transaction(() => {
+      const first = storage.updateTransaction(id, { value: b.parts[0].value, category: b.parts[0].category.trim() });
+      const rest = b.parts.slice(1).map((p) => storage.createTransaction({
+        monthId: cur.monthId, date: cur.date, type: cur.type, typeId: cur.typeId, value: p.value, parcelId: cur.parcelId, targetParcelId: cur.targetParcelId, category: p.category.trim(), note: cur.note,
+      }));
+      return [first, ...rest];
+    });
+    res.json({ ok: true, transactions: out });
   });
 
   app.delete("/api/transactions/:id", (req, res) => {

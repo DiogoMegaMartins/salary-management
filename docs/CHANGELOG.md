@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.81.0 | 2026-12-09
+
+Dividir uma despesa por categorias.
+
+- Ao editar uma despesa há agora o botão «Dividir». Abre uma janela onde reparte o valor por várias categorias (por exemplo, 70 € de uma compra: 52,30 € de Supermercado e 17,70 € de Casa), com «Distribuir igualmente», «Pôr o resto aqui», uma barra de cores e a soma com a diferença (que tem de ser 0,00 €).
+- A despesa original fica com a primeira parte e nascem as outras, com a mesma data, parcela e descrição. É tudo ou nada: se algo falhar (um mês fechado, por exemplo), nada muda. As partes têm de somar o valor da despesa ao cêntimo.
+
 ## 1.80.0 | 2026-12-09
 
 Formulários da nova parcela e da nova submeta renovados.

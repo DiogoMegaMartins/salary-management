@@ -120,3 +120,9 @@ export const bulkTransactionsSchema = z.strictObject({
   action: z.enum(["update", "delete"]),
   patch: z.strictObject({ category: text(100).optional(), parcelId: id.nullable().optional() }).optional(),
 }).refine((v) => v.action === "delete" || (v.patch && Object.keys(v.patch).length > 0), { error: () => tr("srv_route_schemas.indica_o_que_mudar"), path: ["patch"] });
+
+/* ------------------------------------------------- dividir uma despesa por categorias */
+/** As partes em que uma despesa se divide: cada uma com o seu valor e a sua categoria. Tudo ou nada. */
+export const splitTransactionSchema = z.strictObject({
+  parts: z.array(z.strictObject({ value: z.number().positive(), category: text(100) })).min(2, { error: () => tr("srv_route_schemas.indica_pelo_menos_duas_partes") }).max(12, { error: () => tr("srv_route_schemas.no_maximo_12_partes") }),
+});
