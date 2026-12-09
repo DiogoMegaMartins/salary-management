@@ -622,6 +622,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.76.0</H3>
+        <UL>
+          <li>Nas Definições, os separadores já não deslizam para o lado: ficam todos à vista (no telemóvel, em duas linhas quando são mais de quatro).</li>
+          <li>O Histórico de alterações tem filtro por tipo e páginas de 10 em 10, com «Anterior» e «Seguinte» no telemóvel.</li>
+        </UL>
         <H3>1.75.0</H3>
         <UL>
           <li>Nas Despesas, o painel «Por categoria» mostra quanto gastaste em cada uma (ao lado da lista no computador, numa faixa por cima no telemóvel). Toca numa categoria para filtrar a lista; toca outra vez para tirar o filtro.</li>

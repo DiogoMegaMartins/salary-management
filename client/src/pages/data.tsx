@@ -34,10 +34,15 @@ import { AppearanceSettings } from "@/components/appearance-settings";
 import { parseUiMode, visibleSettingsTabs } from "@shared/ui-mode";
 import { AiSettings } from "@/components/ai-settings";
 import { OfflineSettings } from "@/components/offline-status";
-import { daysSince } from "@/lib/utils";
+import { cn, daysSince } from "@/lib/utils";
 import { isValidDecimalDraft, parseDecimalDraft } from "@/components/months/number-field";
 import { comoErro } from "@/lib/erro";
 import type { ImportPreview } from "@/lib/api-types";
+
+/** Separadores todos à vista, sem deslocação: até 4 numa linha; 5 ou 6 em duas linhas de 3 no telemóvel e numa linha no resto. */
+const TAB_COLS: Record<number, string> = { 0: "grid-cols-1", 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4", 5: "grid-cols-3 sm:grid-cols-5", 6: "grid-cols-3 sm:grid-cols-6" };
+/** Cada separador usa a largura da sua coluna e o texto quebra em duas linhas, se for preciso. */
+const TAB_CELL = "min-w-0 shrink whitespace-normal px-1 text-center text-[13px] leading-tight sm:px-2 sm:text-sm";
 
 export default function DataPage() {
   const { data, isLoading } = useAppState();
@@ -94,13 +99,13 @@ export default function DataPage() {
   return (
     <AppShell title={tr("data.definicoes")} subtitle={tr("data.calculo_catalogos_backups_seguranca_e_")}>
       <Tabs value={activeTab} onValueChange={setTab} className="space-y-4" data-testid="settings-tabs">
-        <TabsList className="sticky-tabs" data-testid="settings-tablist">
-          {shown.includes("calculo") && <TabsTrigger value="calculo" data-testid="settings-tab-calculo">{tr("data.calculo")}</TabsTrigger>}
-          {shown.includes("funcionalidades") && <TabsTrigger value="funcionalidades" data-testid="settings-tab-funcionalidades">{tr("data.funcionalidades")}</TabsTrigger>}
-          {shown.includes("aparencia") && <TabsTrigger value="aparencia" data-testid="settings-tab-aparencia">{tr("data.aparencia")}</TabsTrigger>}
-          {shown.includes("backups") && <TabsTrigger value="backups" data-testid="settings-tab-backups">{tr("data.backups_e_importacao")}</TabsTrigger>}
-          {shown.includes("seguranca") && <TabsTrigger value="seguranca" data-testid="settings-tab-seguranca">{tr("data.seguranca")}</TabsTrigger>}
-          {shown.includes("historico") && <TabsTrigger value="historico" data-testid="settings-tab-historico">{tr("data.historico")}</TabsTrigger>}
+        <TabsList className={cn("sticky-tabs grid touch-auto gap-x-0 overflow-x-visible", TAB_COLS[Math.min(shown.length, 6)])} data-testid="settings-tablist">
+          {shown.includes("calculo") && <TabsTrigger value="calculo" className={TAB_CELL} data-testid="settings-tab-calculo">{tr("data.calculo")}</TabsTrigger>}
+          {shown.includes("funcionalidades") && <TabsTrigger value="funcionalidades" className={TAB_CELL} data-testid="settings-tab-funcionalidades">{tr("data.funcionalidades")}</TabsTrigger>}
+          {shown.includes("aparencia") && <TabsTrigger value="aparencia" className={TAB_CELL} data-testid="settings-tab-aparencia">{tr("data.aparencia")}</TabsTrigger>}
+          {shown.includes("backups") && <TabsTrigger value="backups" className={TAB_CELL} data-testid="settings-tab-backups">{tr("data.backups_e_importacao")}</TabsTrigger>}
+          {shown.includes("seguranca") && <TabsTrigger value="seguranca" className={TAB_CELL} data-testid="settings-tab-seguranca">{tr("data.seguranca")}</TabsTrigger>}
+          {shown.includes("historico") && <TabsTrigger value="historico" className={TAB_CELL} data-testid="settings-tab-historico">{tr("data.historico")}</TabsTrigger>}
         </TabsList>
         <TabsContent value="calculo" className="mt-0"><div className="grid gap-4 xl:grid-cols-2">
         <SectionCard title={tr("data.regras_de_calculo")} description={tr("data.definem_como_o_liquido_e_o_valor_dispo")}>

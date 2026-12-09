@@ -625,6 +625,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.76.0</H3>
+        <UL>
+          <li>In Settings, the tabs no longer scroll sideways: they are all visible (on a phone, on two rows when there are more than four).</li>
+          <li>The Change history has a filter by type and pages of 10, with «Previous» and «Next» on a phone.</li>
+        </UL>
         <H3>1.75.0</H3>
         <UL>
           <li>In Expenses, the «By category» panel shows how much you spent in each one (beside the list on a computer, in a strip above it on a phone). Tap a category to filter the list; tap again to clear the filter.</li>

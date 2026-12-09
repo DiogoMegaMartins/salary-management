@@ -86,3 +86,20 @@ test("Detalhado: Definições mostra todos os separadores", async ({ page }) => 
   for (const t of ["calculo", "funcionalidades", "aparencia", "backups", "seguranca", "historico"]) await expect(page.getByTestId(`settings-tab-${t}`)).toBeVisible();
   await expect(page.getByTestId("settings-tab-catalogos")).toHaveCount(0); // os catálogos passaram para Organizar
 });
+
+test("Definições: os separadores cabem todos na largura, sem deslocação lateral (Básico e Detalhado)", async ({ page }) => {
+  await entrar(page);
+  for (const [m, quantos] of [["basico", 4], ["detalhado", 6]] as const) {
+    await modo(page, m);
+    await page.goto("/#/dados");
+    await page.reload();
+    const lista = page.getByTestId("settings-tablist");
+    await expect(lista.getByRole("tab")).toHaveCount(quantos);
+    const semDeslocacao = await lista.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+    expect(semDeslocacao, `${m}: separadores sem deslocação`).toBe(true);
+    // todos dentro do ecrã: o último também
+    const ultimo = await lista.getByRole("tab").last().boundingBox();
+    const largura = await page.evaluate(() => window.innerWidth);
+    expect(ultimo!.x + ultimo!.width, `${m}: último separador visível`).toBeLessThanOrEqual(largura + 1);
+  }
+});
