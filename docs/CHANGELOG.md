@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.77.0 | 2026-12-09
+
+Ajuda posta de acordo com a app.
+
+- Os artigos e as tarefas da Ajuda diziam «Quanto entra», «Para onde vai», «Fechar o mês», «Painel», «Divisão» e «Fecho e planeamento», que já não existem. Passam a dizer Rendimento, Distribuição, Fecho, Início e Plano do mês.
+- O artigo «Meses» foi reescrito (agrupado por ano, pesquisa, período, estado, botão «Distribuir», menu ⋯). O artigo do Plano do mês e fecho descreve o calendário de meses, os três passos e o botão «Fechar mês». As Despesas ganham a secção «Por categoria» e o aviso de despesas fora do padrão.
+- Onde se dizia «repartir» ou «dividir» o salário, diz-se «distribuir». Os avisos de mês fechado já apontam para Plano do mês › Fecho.
+
 ## 1.76.0 | 2026-12-09
 
 Definições: separadores sempre à vista e histórico por páginas.

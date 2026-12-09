@@ -14,15 +14,15 @@ export const HELP_SECTIONS: HelpSection[] = [
           <li>Abre <KBD>Meses</KBD> e cria ou seleciona o mês a tratar.</li>
           <li>Introduz os rendimentos e descontos; confirma o valor de líquido disponível apresentado.</li>
         </OL>
-        <H3>Dividir e registar despesas</H3>
+        <H3>Distribuir e registar despesas</H3>
         <OL start={3}>
-          <li>Regista despesas por categoria no menu <KBD>Divisão</KBD>, separador <KBD>Movimentos</KBD>, ou usa a divisão por parcelas para o modelo agregado.</li>
-          <li>Distribui o dinheiro pelas parcelas, se aplicável (poupança, investimento, etc.).</li>
-          <li>Verifica o valor <em>por alocar</em> e decide se deve ficar disponível ou ser alocado a uma parcela.</li>
+          <li>Abre <KBD>Plano do mês</KBD>, passo <KBD>Distribuição</KBD>, e define o valor (€) ou a percentagem (%) de cada parcela (poupança, investimento, etc.).</li>
+          <li>Confirma que o <em>Por distribuir</em> chega a 0 €, ou usa <KBD>Distribuir o que sobra</KBD>.</li>
+          <li>Regista as despesas por categoria em <KBD>Despesas</KBD> (ou no botão <KBD>Registar despesa</KBD>).</li>
         </OL>
         <H3>Acompanhar e guardar</H3>
         <OL start={6}>
-          <li>Consulta o <KBD>Painel</KBD> e revê alertas, taxa de poupança e progresso das metas.</li>
+          <li>Consulta o <KBD>Início</KBD> e revê alertas, taxa de poupança e progresso das metas.</li>
           <li>Exporta um backup JSON regularmente em <KBD>Definições, separador Backups e importação</KBD>.</li>
         </OL>
         <P>Todo o conteúdo desta página é genérico — não reflete dados pessoais introduzidos na aplicação.</P>
@@ -37,7 +37,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     body: (
       <>
         <P>
-          O Partição do Salário ajuda a planear e acompanhar a divisão do rendimento líquido mensal
+          O Partição do Salário ajuda a planear e acompanhar a distribuição do rendimento líquido mensal
           entre despesas, poupança e investimento, mês a mês.
         </P>
         <H3>Três conceitos distintos</H3>
@@ -91,12 +91,12 @@ export const HELP_SECTIONS: HelpSection[] = [
   },
   {
     slug: "painel",
-    title: "Painel",
+    title: "Início",
     group: "Áreas da aplicação",
-    keywords: ["kpi", "dashboard", "gráficos", "alertas", "período", "comparação"],
+    keywords: ["início", "painel", "kpi", "dashboard", "gráficos", "alertas", "período", "comparação"],
     body: (
       <>
-        <P>O Painel resume o período selecionado no filtro (mês, ano, intervalo personalizado ou preset).</P>
+        <P>O Início resume o período selecionado no filtro (mês, ano, intervalo personalizado ou preset).</P>
         <H3>KPIs</H3>
         <UL>
           <li><strong>Líquido total</strong> — soma do vencimento líquido de todos os meses no período filtrado.</li>
@@ -127,7 +127,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           Quando uma meta tem objetivo e <KBD>Data alvo</KBD>, o cartão Metas compara o ritmo dos últimos 3 meses com o prazo.
           Se, a esse ritmo, o objetivo só chega depois do prazo, aparece um aviso a dizer em que mês chega e quanto seria preciso
           poupar por mês para chegar a tempo. Também avisa quando não há contribuições recentes ou o prazo já passou. As metas fora do
-          ritmo ficam resumidas numa faixa no topo do Painel. Sem data alvo, a meta mostra só o tempo estimado.
+          ritmo ficam resumidas numa faixa no topo do Início. Sem data alvo, a meta mostra só o tempo estimado.
         </P>
         <H3>Comparação mensal e anual</H3>
         <P>
@@ -142,13 +142,13 @@ export const HELP_SECTIONS: HelpSection[] = [
         <P>Se nenhum dos meses escolhidos tiver par no ano de comparação, o cartão explica porquê.</P>
         <H3>Despesas fora do padrão</H3>
         <P>
-          Está na página Despesas e olha para o mês escolhido ali. Assinala as categorias que ficaram bem acima do habitual: mais de duas
+          Está na página Despesas, no quadro «Despesas fora do padrão» (vês em Gráfico, Tabela ou Ambos), e olha para o mês escolhido ali. No modo Detalhado, aparece também um aviso no topo quando uma categoria foge ao habitual. Assinala as categorias que ficaram bem acima do habitual: mais de duas
           vezes o desvio dos até 12 meses anteriores, pelo menos 1,5 vezes a média e acima de 20 €. Uma categoria sem gasto nos meses
           anteriores aparece como <em>Novo</em> a partir de 40 €. São precisos pelo menos 3 meses anteriores com dados.
         </P>
         <H3>Relatório em PDF</H3>
         <P>
-          O botão <KBD>Relatório</KBD> (no Painel e no Orçamento) gera uma fotografia em PDF. Em <em>O que incluir</em> escolhes o
+          O botão <KBD>Relatório</KBD> (no Início e no Orçamento) gera uma fotografia em PDF. Em <em>O que incluir</em> escolhes o
           período filtrado (indicadores, orçamento contra o real, parcelas e meses incluídos) ou um <strong>ano completo</strong>
           (resumo contra o ano anterior, mês a mês, parcelas, despesas por categoria e valor da carteira). O ficheiro é criado no teu
           dispositivo e a opção <em>Ocultar valores de património</em> troca os montantes por marcadores.
@@ -163,16 +163,23 @@ export const HELP_SECTIONS: HelpSection[] = [
     keywords: ["criar mês", "duplicar", "concluir", "editar"],
     body: (
       <>
-        <P>A página <KBD>Meses</KBD> lista todos os meses registados, com o resumo de bruto, descontos, líquido e restante.</P>
+        <P>A página <KBD>Meses</KBD> lista todos os meses registados, agrupados por ano. O cabeçalho de cada ano mostra os totais.</P>
+        <H3>Encontrar um mês</H3>
+        <UL>
+          <li><strong>Pesquisa</strong> — escreve para filtrar; as etiquetas (mês, ano, situação) ajudam a afinar.</li>
+          <li><strong>Período</strong> — escolhe os anos e os meses a mostrar.</li>
+          <li><strong>Ordenar</strong> — muda a ordem da lista.</li>
+        </UL>
         <H3>Criar e editar</H3>
         <UL>
           <li><strong>Criar</strong> — botão "Novo mês" no topo da página.</li>
-          <li><strong>Editar</strong> — clicar numa linha abre o editor do vencimento, com um resumo da divisão e um botão para abrir a Divisão desse mês.</li>
+          <li><strong>Estado</strong> — cada mês está <em>Aberto</em> ou <em>Fechado</em>. O botão <KBD>Distribuir</KBD> abre o Plano do mês desse mês (num mês fechado chama-se <KBD>Rever</KBD>).</li>
+          <li><strong>Editar</strong> — no menu <KBD>⋯</KBD> do mês, «Editar» (ou «Ver vencimento», se estiver fechado). O formulário mostra o líquido em destaque, o vencimento base, o valor diário e os dias do subsídio. <KBD>Ajustar tudo</KBD> abre os separadores Outros rendimentos, Descontos e Notas; <KBD>Etiqueta, mês e ano</KBD> muda a identificação. Por baixo, uma faixa diz «Falta distribuir…» e tem o botão <KBD>Distribuir</KBD>. Num mês fechado o formulário é só de leitura, com <KBD>Reabrir mês</KBD>.</li>
         </UL>
-        <H3>Duplicar um mês</H3>
-        <P><strong>Duplicar</strong> — disponível no menu de ações de cada mês, copia rendimentos e divisão como ponto de partida para o mês seguinte.</P>
-        <H3>Concluir e rever</H3>
-        <P><strong>Concluir/rever</strong> — a reconciliação do mês mostra o estado (zero, excedente ou défice) e, quando há excedente relevante, sugere uma distribuição editável antes de aplicar.</P>
+        <H3>Duplicar, fechar e eliminar</H3>
+        <P>No menu <KBD>⋯</KBD> de cada mês: <strong>Duplicar</strong> copia rendimentos e distribuição como ponto de partida para o mês seguinte; <strong>Fecho do mês</strong> abre o passo de fecho no Plano do mês; <strong>Eliminar</strong> remove o mês.</P>
+        <H3>Rever a reconciliação</H3>
+        <P>A reconciliação do mês mostra o estado (zero, excedente ou défice) e, quando há excedente relevante, sugere uma distribuição editável antes de aplicar.</P>
       </>
     ),
   },
@@ -199,8 +206,8 @@ export const HELP_SECTIONS: HelpSection[] = [
         </P>
         <H3>Subsídio de refeição</H3>
         <P>
-          O subsídio de refeição é diário e pode, opcionalmente, contar para o valor disponível a dividir (configurável
-          em Definições).
+          O subsídio de refeição é diário e pode, opcionalmente, contar para o valor disponível a distribuir (configurável
+          em Definições › Cálculo).
         </P>
       </>
     ),
@@ -214,13 +221,18 @@ export const HELP_SECTIONS: HelpSection[] = [
       <>
         <H3>Criar categorias</H3>
         <P>
-          As categorias criam-se em <KBD>Definições</KBD> ou diretamente na página <KBD>Orçamento</KBD>,
+          As categorias criam-se em <KBD>Organizar › Categorias</KBD> ou diretamente na página <KBD>Orçamento</KBD>,
           com nome, orçamento mensal e uma marcação de essencial/não essencial.
         </P>
         <H3>Registar uma despesa</H3>
         <P>
           Ao registar um movimento do tipo "Despesa" num mês, pode escolher uma categoria existente na
           lista ou escrever uma categoria livre.
+        </P>
+        <H3>Ver para onde vai o dinheiro</H3>
+        <P>
+          Na página <KBD>Despesas</KBD>, o painel <KBD>Por categoria</KBD> mostra o peso de cada categoria; toca numa para filtrar a lista.
+          No modo Detalhado, um aviso no topo diz quando uma categoria foge ao habitual.
         </P>
         <H3>Despesas essenciais</H3>
         <P>
@@ -241,6 +253,8 @@ export const HELP_SECTIONS: HelpSection[] = [
         <P>
           Cada parcela tem um tipo (gastos, poupança ou investimento), uma regra de alocação por defeito
           (valor fixo ou percentagem do disponível) e, opcionalmente, um valor-meta e uma data-alvo.
+          Distribuis o dinheiro pelas parcelas em <KBD>Plano do mês</KBD>, passo <KBD>Distribuição</KBD>; geres as parcelas e metas
+          em <KBD>Plano do mês › Mais ferramentas › Parcelas e metas</KBD> ou em <KBD>Organizar › Parcelas e metas</KBD>.
         </P>
         <H3>Como se calcula o acumulado</H3>
         <P>
@@ -283,20 +297,20 @@ export const HELP_SECTIONS: HelpSection[] = [
           como &quot;gastei 40 no supermercado ontem&quot;. A frase, a data de hoje e os nomes das categorias saem da app para a Anthropic; os teus valores e saldos nunca saem. A IA só preenche os
           campos: o cartão de confirmação é o mesmo e só grava quem confirma. Há um limite de 50 pedidos por dia. Como ativar: <KBD>docs/ASSISTENTE-IA.md</KBD>.
         </P>
-        <H3>Dividir o salário pelas parcelas</H3>
+        <H3>Distribuir o salário pelas parcelas</H3>
         <P>
-          No menu Divisão, o resumo mostra o disponível, uma barra com o peso de cada parcela e o que falta distribuir (a verde, &quot;Tudo distribuído&quot;).
+          No <KBD>Plano do mês</KBD>, passo <KBD>Distribuição</KBD>, o resumo mostra o disponível, uma barra com o peso de cada parcela e o que falta distribuir (a verde, &quot;Tudo distribuído&quot;).
           Cada parcela tem um interruptor &quot;entra neste mês&quot;: se ficar de fora, não conta, mas o valor fica guardado para quando voltar.
           Ajusta com − e + ou escrevendo, em € ou em %. &quot;Distribuir o que sobra&quot; mostra o resultado antes de aplicar (tudo para uma parcela ou proporcional).
         </P>
         <H3>Modelo para os meses novos</H3>
         <P>
           &quot;Guardar como modelo&quot; guarda, por parcela, se entra, o valor, as plataformas e os ativos do mês aberto. Um mês novo já nasce com o modelo aplicado;
-          &quot;Aplicar modelo&quot; também o repõe num mês existente (pede confirmação se já tiver divisão). Um mês duplicado copia o mês de origem, não o modelo.
+          &quot;Aplicar modelo&quot; também o repõe num mês existente (pede confirmação se já tiver distribuição). Um mês duplicado copia o mês de origem, não o modelo.
         </P>
         <H3>Detalhar por plataforma (mês)</H3>
         <P>
-          Em cada parcela, &quot;Detalhar por plataforma&quot; (opcional) reparte o valor de uma parcela por
+          Em cada parcela, &quot;Detalhar por plataforma&quot; (opcional) distribui o valor de uma parcela por
           plataformas, por valor (€) ou por percentagem, nunca os dois ao mesmo tempo. Sem linhas, o valor fica todo na
           parcela; uma distribuição parcial mostra o restante; exceder o total bloqueia a gravação. Em percentagem, os
           valores recalculam quando a parcela muda; em valor, reduzir a parcela abaixo da soma exige corrigir primeiro.
@@ -309,15 +323,15 @@ export const HELP_SECTIONS: HelpSection[] = [
           distribuir. Não há preço, quantidade nem cotação.
         </P>
         <H3>Meta, submetas, histórico e definições</H3>
-        <P>Em Parcelas e metas, escolhe uma parcela na lista. O detalhe tem quatro separadores:</P>
+        <P>Em Parcelas e metas (em <KBD>Plano do mês › Mais ferramentas</KBD> ou em <KBD>Organizar</KBD>), escolhe uma parcela na lista. O detalhe tem estes separadores:</P>
         <UL>
           <li><strong>Meta:</strong> acumulado (o que puseste), meta e data alvo, progresso e de onde vem o total. Botões &quot;Registar entrada/saída&quot; e &quot;Registar valor de mercado&quot;.</li>
-          <li><strong>Entrada/saída:</strong> dinheiro que entrou ou saiu fora da divisão dos meses; muda o acumulado. &quot;Corrigir total&quot; regista a diferença para o total que escreveres. &quot;Transferir&quot; passa dinheiro entre a meta principal e uma submeta (na mesma moeda) sem mudar o total.</li>
+          <li><strong>Entrada/saída:</strong> dinheiro que entrou ou saiu fora da distribuição dos meses; muda o acumulado. &quot;Corrigir total&quot; regista a diferença para o total que escreveres. &quot;Transferir&quot; passa dinheiro entre a meta principal e uma submeta (na mesma moeda) sem mudar o total.</li>
           <li><strong>Valor de mercado:</strong> quanto vale a parcela numa data (ex.: o saldo da corretora). Não muda o acumulado; mostra o ganho ou a perda face ao que puseste até essa data. Também aparece na Carteira.</li>
-          <li><strong>Submetas:</strong> partes da parcela com saldo próprio, marcadas como Objetivo (ex.: Casa) ou Plataforma (ex.: XTB), com moeda, objetivo e prazo. As alocações dos meses ficam em &quot;não distribuído&quot; até as transferires. Aportes e retiradas das Despesas podem ser repartidos pelas submetas.</li>
+          <li><strong>Submetas:</strong> partes da parcela com saldo próprio, marcadas como Objetivo (ex.: Casa) ou Plataforma (ex.: XTB), com moeda, objetivo e prazo. As alocações dos meses ficam em &quot;não distribuído&quot; até as transferires. Aportes e retiradas das Despesas podem ser distribuídos pelas submetas.</li>
           <li><strong>Moedas:</strong> numa submeta noutra moeda, a taxa (1 moeda = taxa × euros) aparece junto dela, com &quot;atualizar&quot;. Sem taxa, a submeta fica fora do total, que é marcado como incompleto.</li>
           <li><strong>Histórico:</strong> saldo inicial, entradas, saídas e valores de mercado da parcela, do mais recente para o mais antigo. O lápis edita valor, data e nota; o caixote remove.</li>
-          <li><strong>Definições:</strong> nome, cor, tipo, regra de divisão, plataformas e saldo inicial (o que já lá tinhas antes de uma data: o mês dessa data e os seguintes contam como novos). Arquivar e Eliminar ficam aqui.</li>
+          <li><strong>Definições:</strong> nome, cor, tipo, regra de distribuição, plataformas e saldo inicial (o que já lá tinhas antes de uma data: o mês dessa data e os seguintes contam como novos). Arquivar e Eliminar ficam aqui.</li>
         </UL>
         <P>Estas distribuições e saldos são planeamento: não criam movimentos nem posições na Carteira.</P>
         <H3>Despesas por mês e dia</H3>
@@ -352,26 +366,34 @@ export const HELP_SECTIONS: HelpSection[] = [
         <H3>Comparação mensal e anual</H3>
         <P>
           Em baixo, o Orçamento mostra a despesa por categoria contra os mesmos meses do ano que escolheres (com a variação em euros e em
-          percentagem), com a escolha do Painel. As categorias que fugiram ao habitual ficam na página Despesas.
+          percentagem), com a escolha do Início. As categorias que fugiram ao habitual ficam na página Despesas.
         </P>
       </>
     ),
   },
   {
     slug: "fecho-e-planeamento",
-    title: "Fecho e planeamento",
+    title: "Plano do mês e fecho",
     group: "Áreas da aplicação",
-    keywords: ["fecho", "transporte", "recorrências", "reservas", "simulador", "csv", "verificar dados"],
+    keywords: ["plano do mês", "distribuir", "rendimento", "distribuição", "fecho", "transporte", "recorrências", "reservas", "simulador", "csv", "verificar dados"],
     body: (
       <>
-        <P>O menu "Fecho e planeamento" reúne o fecho mensal, as recorrências e reservas, o simulador de metas e a composição dos totais.</P>
-        <H3>Fecho mensal</H3>
+        <P>O <KBD>Plano do mês</KBD> é onde distribuis o salário de um mês e o fecho. No topo escolhes o mês: o nome do mês abre um calendário de 12 meses, com setas para mudar de ano e uma bolinha de estado (verde: distribuído; amarelo: falta distribuir; cinzento: fechado).</P>
+        <H3>Os 3 passos</H3>
+        <UL>
+          <li><strong>Rendimento</strong> — o total do mês, a diferença face ao mês anterior, o bruto, os descontos, o salário líquido e o valor transportado. Os botões <KBD>Alterar salário</KBD> e <KBD>Distribuir</KBD> levam-te ao vencimento e ao passo seguinte.</li>
+          <li><strong>Distribuição</strong> — defines o valor (€) ou a percentagem (%) de cada parcela e vês o <em>Por distribuir</em>. <KBD>Distribuir o que sobra</KBD> mostra o resultado antes de aplicar, <KBD>Aplicar modelo</KBD> repõe o modelo e cada parcela pode ser detalhada por plataforma.</li>
+          <li><strong>Fecho</strong> — ver abaixo.</li>
+        </UL>
+        <H3>Fechar o mês</H3>
         <OL>
-          <li>Reveja rendimentos, despesas, distribuições e pendências.</li>
-          <li>Se sobrar dinheiro, decide o destino do restante: transportar para o mês seguinte (já vem escolhido, desde que o mês seguinte exista e esteja aberto), reforçar uma parcela/meta ou manter como não atribuído. Sem restante, ou com o mês em défice, fecha-se sem escolher nada.</li>
-          <li>Feche o mês. Um mês fechado recusa alterações financeiras; reabra-o indicando o motivo.</li>
+          <li>Na tabela por parcela, revê rendimentos, despesas e distribuições, e o que acontece ao fechar.</li>
+          <li>Se sobrar dinheiro, escolhe o destino do restante num de três botões: <KBD>Transportar para o mês seguinte</KBD> (já vem escolhido, desde que o mês seguinte exista e esteja aberto), <KBD>Reforçar parcela ou meta</KBD> ou <KBD>Manter como não atribuído</KBD>. Sem restante, ou com o mês em défice, fecha-se sem escolher nada.</li>
+          <li>Se quiseres, escreve uma nota, marca <KBD>Confirmo que está tudo certo</KBD> e carrega em <KBD>Fechar mês</KBD>.</li>
         </OL>
-        <P>O transporte aparece no mês seguinte como "Transporte" e nunca conta como rendimento, mas entra no que há por distribuir: a Divisão mostra-o e inclui-o no disponível e no "Por distribuir". Também podes fechar o mês com o assistente ("Fechar o mês").</P>
+        <P>Um mês fechado recusa alterações financeiras. Para o alterar, abre o passo Fecho, escreve o motivo e carrega em <KBD>Reabrir mês</KBD>. O transporte aparece no mês seguinte como "Transporte" e nunca conta como rendimento, mas entra no que há por distribuir: o Plano do mês mostra-o e inclui-o no disponível e no "Por distribuir". Também podes fechar o mês com o assistente ("Fechar o mês").</P>
+        <H3>Mais ferramentas</H3>
+        <P>Em <KBD>Mais ferramentas</KBD> encontras <KBD>Gastos do mês</KBD> e <KBD>Parcelas e metas</KBD> e, no modo Detalhado, <KBD>Recorrências e reservas</KBD>, <KBD>Simulador de metas</KBD> e <KBD>Composição dos totais</KBD>.</P>
         <H3>Recorrências e reservas</H3>
         <UL>
           <li>As recorrências criam ocorrências pendentes: confirmar cria a despesa uma única vez; ignorar retira-a.</li>
@@ -390,31 +412,31 @@ export const HELP_SECTIONS: HelpSection[] = [
     slug: "usar-no-telemovel",
     title: "Usar no telemóvel",
     group: "Telemóvel e offline",
-    keywords: ["iphone", "android", "barra inferior", "dividir valores", "toque", "ecrã pequeno"],
+    keywords: ["iphone", "android", "barra inferior", "distribuir", "toque", "ecrã pequeno"],
     body: (
       <>
         <P>No telemóvel, a navegação principal fica numa barra no fundo do ecrã, ao alcance do polegar.</P>
         <H3>Barra inferior</H3>
         <UL>
-          <li><KBD>Painel</KBD>, <KBD>Meses</KBD>, <KBD>Divisão</KBD> e <KBD>Despesas</KBD> abrem diretamente a área correspondente; o separador ativo fica destacado.</li>
-          <li><KBD>Mais</KBD> abre as restantes áreas: Fecho e planeamento, Parcelas e metas, Carteira, Orçamento, Definições e esta ajuda.</li>
+          <li><KBD>Início</KBD>, <KBD>Plano do mês</KBD> e <KBD>Meses</KBD> abrem diretamente a área correspondente; o separador ativo fica destacado.</li>
+          <li><KBD>Mais</KBD> abre as restantes áreas: Organizar, Despesas, Carteira, Orçamento, Definições e esta ajuda.</li>
           <li>Um ponto de aviso aparece em <KBD>Mais</KBD> quando existem alterações guardadas só neste dispositivo, ou um conflito para rever.</li>
           <li>A barra esconde-se enquanto o teclado está aberto, para não tapar o campo que estás a editar.</li>
         </UL>
         <H3>Distribuir valores por mês</H3>
         <OL>
           <li>Em <KBD>Meses</KBD>, toca em <KBD>Distribuir</KBD> no cartão do mês (num mês fechado, o botão chama-se <KBD>Rever</KBD>).</li>
-          <li>A janela abre diretamente na divisão, em ecrã inteiro. O resumo de disponível, alocado e restante fica sempre visível.</li>
-          <li>Cada parcela é um cartão com o nome completo, o modo (valor fixo, percentagem ou restante), o valor e o montante calculado.</li>
-          <li>Os valores da divisão são guardados ao sair de cada campo. A distribuição por plataformas e ativos está no mesmo cartão.</li>
-          <li>Toca em <KBD>Concluir</KBD> para fechar. Um mês fechado não aceita alterações até ser reaberto.</li>
+          <li>Abre-se o <KBD>Plano do mês</KBD> desse mês. No passo <KBD>Distribuição</KBD> vês o disponível e o <em>Por distribuir</em>.</li>
+          <li>Cada parcela tem o seu valor (€) ou percentagem (%) e o montante calculado. O detalhe por plataformas e ativos fica na própria parcela.</li>
+          <li>Os valores são guardados ao sair de cada campo. Para acabar, passa ao passo <KBD>Fecho</KBD>.</li>
+          <li>Um mês fechado não aceita alterações até ser reaberto com <KBD>Reabrir mês</KBD>.</li>
         </OL>
         <H3>Gráficos</H3>
         <P>Toca num ponto do gráfico para ver os valores desse mês. No computador, basta passar o rato.</P>
         <H3>Tablet, campos e layouts</H3>
         <P>Os formulários adaptam as colunas ao espaço disponível no próprio cartão. Janelas e painéis respeitam a largura e a altura do ecrã; tabelas financeiras largas podem ter deslocação horizontal dentro da tabela, sem alargar a página.</P>
         <P>A navegação lateral persistente aparece a partir de 1024 px de largura do ecrã. Os cartões personalizados empilham abaixo de 900 px de largura útil, sem alterar automaticamente as posições guardadas para computador. Guardar um layout no modo compacto continua a aplicar esse layout globalmente, conforme o aviso no editor.</P>
-        <P>Para mudar a disposição, usa o botão Editar layout (ícone de grelha) no cabeçalho, junto de mostrar valores e do tema. Existe no Painel, na Carteira e no Orçamento; cada cartão, incluindo os indicadores de topo, move-se e redimensiona-se sozinho.</P>
+        <P>Para mudar a disposição, usa o botão Editar layout (ícone de grelha) no cabeçalho, junto de mostrar valores e do tema. Existe no Início, na Carteira e no Orçamento; cada cartão, incluindo os indicadores de topo, move-se e redimensiona-se sozinho.</P>
       </>
     ),
   },
@@ -437,7 +459,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         <H3>O que funciona sem internet</H3>
         <UL>
           <li>Consultar os dados já descarregados e as vistas calculadas a partir deles.</li>
-          <li>Editar vencimentos e divisões de meses abertos, incluindo plataformas e ativos.</li>
+          <li>Editar vencimentos e distribuições de meses abertos, incluindo plataformas e ativos.</li>
           <li>Registar despesas.</li>
         </UL>
         <H3>O que exige ligação</H3>
@@ -490,7 +512,7 @@ descontos = ss + irs`}</CODE>
         <P>No modo "manual", o valor de descontos é introduzido diretamente e substitui este cálculo.</P>
         <H3>Vencimento líquido</H3>
         <CODE>{`liquido = bruto - descontos - (outrosIrs, se "excluir outros IRS do líquido" estiver ativo)`}</CODE>
-        <H3>Valor disponível para dividir</H3>
+        <H3>Valor disponível para distribuir</H3>
         <CODE>{`disponivel = liquido + subsidioRefeicao  (só se "incluir subsídio" estiver ativo)`}</CODE>
         <H3>Por alocar (reconciliação do mês)</H3>
         <CODE>{`despesasTotais = soma(movimentos do tipo "despesa" e "retirada")
@@ -586,13 +608,13 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     body: (
       <>
         <H3>O valor "por alocar" está negativo. O que significa?</H3>
-        <P>Foi gasto ou alocado mais do que o valor disponível nesse mês. Reveja as despesas e alocações do mês em causa, ou ajuste a divisão.</P>
+        <P>Foi gasto ou alocado mais do que o valor disponível nesse mês. Reveja as despesas e alocações do mês em causa, ou ajuste a distribuição.</P>
         <H3>Porque é que a taxa de poupança pode passar de 100%?</H3>
         <P>Acontece quando o valor alocado a poupança/investimento no período excede o disponível desse período — normalmente por transferências de saldo acumulado de meses anteriores.</P>
         <H3>Os meses antigos não têm movimentos individuais no drill-down. É um erro?</H3>
         <P>Não. Meses criados antes da funcionalidade de movimentos individuais continuam representados apenas por alocações agregadas por parcela, sem detalhe de transação — por desenho, para não alterar dados históricos retroativamente.</P>
         <H3>Como corrijo um valor de um mês passado?</H3>
-        <P>Abra o mês em <KBD>Meses</KBD> e edite os campos de vencimento, divisão ou movimentos diretamente. Não há bloqueio de edição de meses passados.</P>
+        <P>Abra o mês em <KBD>Meses</KBD> e edite os campos de vencimento, distribuição ou movimentos diretamente. Não há bloqueio de edição de meses passados.</P>
       </>
     ),
   },
@@ -606,9 +628,9 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
         <UL>
           <li><strong>Líquido disponível</strong> — vencimento líquido, mais subsídio de refeição se configurado para contar.</li>
           <li><strong>Por alocar</strong> — parte do disponível que ainda não foi gasta nem alocada a nenhuma parcela nesse mês; pode ser negativo.</li>
-          <li><strong>Alocação</strong> — regra que define quanto de cada mês vai para uma parcela, em valor fixo ou percentagem do disponível.</li>
+          <li><strong>Alocação</strong> — regra que define quanto de cada mês vai para uma parcela (a distribuição no Plano do mês), em valor fixo ou percentagem do disponível.</li>
           <li><strong>Parcela</strong> — destino do dinheiro (ex.: Fundos de Emergência, ETFs); tem um tipo (gastos/poupança/investimento) e pode ter uma meta.</li>
-          <li><strong>Despesa essencial</strong> — despesa cuja categoria está marcada como essencial em Definições; usada no cálculo de runway.</li>
+          <li><strong>Despesa essencial</strong> — despesa cuja categoria está marcada como essencial (em Organizar › Categorias ou no Orçamento); usada no cálculo de runway.</li>
           <li><strong>Taxa de poupança</strong> — percentagem do disponível que foi alocada a poupança ou investimento.</li>
           <li><strong>Runway</strong> — número de meses que o saldo da reserva de emergência cobriria, ao ritmo médio de despesas essenciais.</li>
         </UL>
@@ -622,6 +644,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.77.0</H3>
+        <UL>
+          <li>A Ajuda foi posta de acordo com a app: os artigos e as tarefas já falam de Rendimento, Distribuição, Fecho, Início e Plano do mês. O artigo «Meses» foi reescrito e o das Despesas ganhou a secção «Por categoria».</li>
+        </UL>
         <H3>1.76.0</H3>
         <UL>
           <li>Nas Definições, os separadores já não deslizam para o lado: ficam todos à vista (no telemóvel, em duas linhas quando são mais de quatro).</li>

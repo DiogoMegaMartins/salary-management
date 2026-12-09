@@ -64,7 +64,7 @@ const groupMeta = (): Record<string, { icon: ReactNode; text: string }> => ({
 type Task = { key: string; cat: "planear" | "dia" | "dados"; icon: ReactNode; title: string; text: string; steps: string[]; where: string; tip: string; slug: string; related: string[] };
 /** Tarefas mais comuns: passos curtos, onde carregar, uma dica e as ligações para os artigos completos. */
 const tasks = (): Task[] => [
-  { key: "dividir", cat: "planear", icon: <Split className="h-4 w-4" />, title: tr("help.dividir_o_meu_salario"), text: tr("help.parcelas_percentagens_e_o_que_sobra"), slug: "parcelas-e-metas", related: ["parcelas-e-metas", "formulas-e-calculos"],
+  { key: "dividir", cat: "planear", icon: <Split className="h-4 w-4" />, title: tr("help.dividir_o_meu_salario"), text: tr("help.parcelas_percentagens_e_o_que_sobra"), slug: "fecho-e-planeamento", related: ["fecho-e-planeamento", "parcelas-e-metas", "formulas-e-calculos"],
     steps: [tr("help.t0"), tr("help.t0b"), tr("help.t0c")], where: tr("help.ot.dividir.onde"), tip: tr("help.ot.dividir.dica") },
   { key: "meta", cat: "planear", icon: <Flag className="h-4 w-4" />, title: tr("help.criar_e_acompanhar_uma_meta"), text: tr("help.ferias_emergencia_entrada_de_casa"), slug: "plataformas-e-metas-avancadas", related: ["plataformas-e-metas-avancadas", "parcelas-e-metas"],
     steps: [tr("help.t2"), tr("help.t2b"), tr("help.t2c")], where: tr("help.ot.meta.onde"), tip: tr("help.ot.meta.dica") },
