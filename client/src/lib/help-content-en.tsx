@@ -1,4 +1,4 @@
-import { ArchitectureDiagram, CODE, H3, KBD, OL, P, UL, type HelpSection } from "@/lib/help-parts";
+import { ArchitectureDiagram, CODE, H3, KBD, OL, P, ScreenBtn, ScreenChip, ScreenFrame, ScreenPin, ScreenRow, StepsWithScreen, UL, type HelpSection } from "@/lib/help-parts";
 
 /**
  * English version of the help articles. Same slugs, same order and same groups as `HELP_SECTIONS` (the groups keep the
@@ -18,11 +18,11 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
           <li>Open <KBD>Months</KBD> and create or choose the month to work on.</li>
           <li>Enter the income and deductions; check the available net amount shown.</li>
         </OL>
-        <H3>Split and record expenses</H3>
+        <H3>Distribute and record expenses</H3>
         <OL start={3}>
-          <li>Record expenses by category in the <KBD>Monthly plan</KBD> menu, under <KBD>Transactions</KBD>, or use the split by parcels for the aggregated model.</li>
-          <li>Distribute the money across the parcels, if it applies (savings, investment, etc.).</li>
-          <li>Check the <em>unallocated</em> amount and decide whether it should stay available or be allocated to a parcel.</li>
+          <li>Open <KBD>Monthly plan</KBD>, step <KBD>Distribution</KBD>, and set the amount (€) or percentage (%) of each parcel (savings, investment, etc.).</li>
+          <li>Check that <em>Left to split</em> reaches €0, or use <KBD>Distribute what is left</KBD>.</li>
+          <li>Record expenses by category in <KBD>Expenses</KBD> (or with the <KBD>Record expense</KBD> button).</li>
         </OL>
         <H3>Follow up and keep a copy</H3>
         <OL start={6}>
@@ -41,7 +41,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
     body: (
       <>
         <P>
-          Personal Salary Management helps you plan and follow how your monthly net income is split between
+          Personal Salary Management helps you plan and follow how your monthly net income is distributed between
           spending, savings and investment, month by month.
         </P>
         <H3>Three separate ideas</H3>
@@ -97,7 +97,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
     slug: "painel",
     title: "Home",
     group: "Áreas da aplicação",
-    keywords: ["kpi", "dashboard", "charts", "alerts", "period", "comparison"],
+    keywords: ["home", "dashboard", "kpi", "charts", "alerts", "period", "comparison"],
     body: (
       <>
         <P>Home summarises the period selected in the filter (month, year, custom range or preset).</P>
@@ -146,7 +146,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
         <P>If none of the chosen months has a match in the comparison year, the card explains why.</P>
         <H3>Unusual expenses</H3>
         <P>
-          It is on the Expenses page and looks at the month chosen there. It flags categories that went well above the usual: more than twice
+          It is on the Expenses page, in the «Unusual expenses» card (shown as Chart, Table or Both), and looks at the month chosen there. In Detailed mode, a notice at the top also appears when a category goes beyond the usual. It flags categories that went well above the usual: more than twice
           the spread of the previous 12 months, at least 1.5 times the average and above €20. A category with no spending in the previous
           months shows as <em>New</em> from €40. At least 3 previous months with data are needed.
         </P>
@@ -167,16 +167,38 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
     keywords: ["create month", "duplicate", "finish", "edit"],
     body: (
       <>
-        <P>The <KBD>Months</KBD> page lists all the months recorded, with a summary of gross, deductions, net and remaining.</P>
+        <P>The <KBD>Months</KBD> page lists all the months recorded, grouped by year. Each year's header shows the totals.</P>
+        <H3>Find a month</H3>
+        <UL>
+          <li><strong>Search</strong> — type to filter; the tags (month, year, status) help narrow it down.</li>
+          <li><strong>Period</strong> — choose the years and months to show.</li>
+          <li><strong>Sort</strong> — changes the order of the list.</li>
+        </UL>
         <H3>Create and edit</H3>
         <UL>
           <li><strong>Create</strong> — the "New month" button at the top of the page.</li>
-          <li><strong>Edit</strong> — clicking a row opens the salary editor, with a summary of the split and a button to open that month's Monthly plan.</li>
+          <li><strong>Status</strong> — each month is <em>Open</em> or <em>Closed</em>. The <KBD>Distribute</KBD> button opens that month's Monthly plan (on a closed month it is called <KBD>Review</KBD>).</li>
+          <li><strong>Edit</strong> — in the month's <KBD>⋯</KBD> menu, «Edit salary» (or «View salary» if it is closed). The form shows the net amount prominently, the base salary, the daily amount and the allowance days. <KBD>Adjust everything</KBD> opens the tabs Other income, Deductions and Notes; <KBD>Label, month and year</KBD> changes the identification. Below, a strip says what is left to distribute and has the <KBD>Distribute</KBD> button. A closed month is read-only, with <KBD>Reopen month</KBD>.</li>
         </UL>
-        <H3>Duplicate a month</H3>
-        <P><strong>Duplicate</strong> — available in each month's actions menu, it copies income and split as a starting point for the next month.</P>
-        <H3>Finish and review</H3>
-        <P><strong>Finish/review</strong> — the month's reconciliation shows the status (zero, surplus or deficit) and, when there is a relevant surplus, suggests an editable distribution before applying.</P>
+        <H3>Distribute a month</H3>
+        <StepsWithScreen
+          caption="Months appear as rows; the «Distribute» button sits at the right of the month."
+          steps={[
+            <>Open <KBD>Months</KBD> and find the month (by name, year or status).</>,
+            <>Press <KBD>Distribute</KBD>, at the right of the month's row.</>,
+            <>In the Monthly plan, go to the <KBD>Distribution</KBD> step and bring «Left to distribute» to zero.</>,
+          ]}
+        >
+          <ScreenFrame>
+            <ScreenRow><b>August</b><ScreenChip ok>✓ Open</ScreenChip><ScreenBtn hot>Distribute</ScreenBtn></ScreenRow>
+            <ScreenRow soft><b>July</b><ScreenChip ok>✓ Open</ScreenChip><ScreenBtn>Distribute</ScreenBtn></ScreenRow>
+            <ScreenPin n={2} className="-top-2 right-3" />
+          </ScreenFrame>
+        </StepsWithScreen>
+        <H3>Duplicate, close and delete</H3>
+        <P>In each month's <KBD>⋯</KBD> menu: <strong>Duplicate</strong> copies income and distribution as a starting point for the next month; <strong>Month closing</strong> opens the Closing step in the Monthly plan; <strong>Delete</strong> removes the month.</P>
+        <H3>Review the reconciliation</H3>
+        <P>The month's reconciliation shows the status (zero, surplus or deficit) and, when there is a relevant surplus, suggests an editable distribution before applying.</P>
       </>
     ),
   },
@@ -203,7 +225,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
         </P>
         <H3>Meal allowance</H3>
         <P>
-          The meal allowance is daily and can, optionally, count towards the available amount to split (configurable in Settings).
+          The meal allowance is daily and can, optionally, count towards the available amount to distribute (configurable in Settings › Calculation).
         </P>
       </>
     ),
@@ -217,13 +239,34 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
       <>
         <H3>Create categories</H3>
         <P>
-          Categories are created in <KBD>Settings</KBD> or directly on the <KBD>Budget</KBD> page,
+          Categories are created in <KBD>Organise › Categories</KBD> or directly on the <KBD>Budget</KBD> page,
           with a name, a monthly budget and an essential/non-essential mark.
         </P>
         <H3>Record an expense</H3>
         <P>
           When you record a transaction of the "Expense" type in a month, you can choose an existing category from the
           list or type a free one.
+        </P>
+        <H3>Filter by category</H3>
+        <StepsWithScreen
+          caption="The «By category» panel: each row shows how much you spent; the ones above the usual have a warning."
+          steps={[
+            <>Open <KBD>Expenses</KBD> and choose the month.</>,
+            <>In the <KBD>By category</KBD> panel, press a category to see only those expenses.</>,
+            <>Press it again (or «Show all», in the notice) to clear the filter.</>,
+          ]}
+        >
+          <ScreenFrame>
+            <ScreenRow><span>Groceries</span><b className="tnum">€310.00</b></ScreenRow>
+            <ScreenRow><span className="font-semibold text-primary">Restaurants ⚠</span><b className="tnum">€132.00</b></ScreenRow>
+            <ScreenRow soft><span>Transport</span><b className="tnum">€95.00</b></ScreenRow>
+            <ScreenPin n={2} className="top-9 -right-2" />
+          </ScreenFrame>
+        </StepsWithScreen>
+        <H3>See where the money goes</H3>
+        <P>
+          On the <KBD>Expenses</KBD> page, the <KBD>By category</KBD> panel shows the weight of each category; tap one to filter the list.
+          In Detailed mode, a notice at the top says when a category goes beyond the usual.
         </P>
         <H3>Essential expenses</H3>
         <P>
@@ -244,6 +287,8 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
         <P>
           Each parcel has a type (spending, savings or investment), a default allocation rule
           (fixed amount or percentage of the available amount) and, optionally, a target amount and a target date.
+          You distribute the money across the parcels in <KBD>Monthly plan</KBD>, step <KBD>Distribution</KBD>; you manage parcels and goals
+          in <KBD>Monthly plan › More tools › Parcels and goals</KBD> or in <KBD>Organise › Parcels and goals</KBD>.
         </P>
         <H3>How the accumulated amount is worked out</H3>
         <P>
@@ -286,20 +331,20 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
           like &quot;I spent 40 on groceries yesterday&quot;. The sentence, today's date and the names of the categories leave the app for Anthropic; your amounts and balances never do. The AI only fills in the
           fields: the confirmation card is the same and nothing is saved unless you confirm. There is a limit of 50 requests a day. How to turn it on: <KBD>docs/ASSISTENTE-IA.md</KBD>.
         </P>
-        <H3>Splitting the salary across parcels</H3>
+        <H3>Distributing the salary across parcels</H3>
         <P>
-          In the Monthly plan menu, the summary shows the available amount, a bar with the weight of each parcel and what is left to distribute (in green, &quot;All distributed&quot;).
+          In the <KBD>Monthly plan</KBD>, step <KBD>Distribution</KBD>, the summary shows the available amount, a bar with the weight of each parcel and what is left to distribute (in green, &quot;All distributed&quot;).
           Each parcel has an &quot;takes part this month&quot; switch: if it is left out, it does not count, but the amount is kept for when it comes back.
           Adjust with − and + or by typing, in € or in %. &quot;Distribute what is left&quot; shows the result before applying (all to one parcel, or in proportion).
         </P>
         <H3>Template for new months</H3>
         <P>
           &quot;Save as template&quot; keeps, per parcel, whether it takes part, the amount, the platforms and the assets of the open month. A new month is born with the template applied;
-          &quot;Apply template&quot; also restores it in an existing month (it asks for confirmation if the month already has a split). A duplicated month copies the source month, not the template.
+          &quot;Apply template&quot; also restores it in an existing month (it asks for confirmation if the month already has a distribution). A duplicated month copies the source month, not the template.
         </P>
         <H3>Detail by platform (month)</H3>
         <P>
-          In each parcel, &quot;Detail by platform&quot; (optional) splits a parcel's amount across
+          In each parcel, &quot;Detail by platform&quot; (optional) distributes a parcel's amount across
           platforms, by amount (€) or by percentage, never both at the same time. Without rows, the whole amount stays in the
           parcel; a partial distribution shows the remainder; exceeding the total blocks saving. In percentage, the
           amounts are recalculated when the parcel changes; in amount, reducing the parcel below the sum requires fixing it first.
@@ -312,15 +357,15 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
           undistributed. There is no price, quantity or quote.
         </P>
         <H3>Goal, sub-goals, history and settings</H3>
-        <P>In Parcels and goals, choose a parcel from the list. The detail has four tabs:</P>
+        <P>In Parcels and goals (in <KBD>Monthly plan › More tools</KBD> or in <KBD>Organise</KBD>), choose a parcel from the list. The detail has these tabs:</P>
         <UL>
           <li><strong>Goal:</strong> accumulated amount (what you put in), goal and target date, progress and where the total comes from. &quot;Record money in/out&quot; and &quot;Record market value&quot; buttons.</li>
-          <li><strong>Money in/out:</strong> money that came in or went out outside the monthly split; it changes the accumulated amount. &quot;Correct total&quot; records the difference to the total you type. &quot;Transfer&quot; moves money between the main goal and a sub-goal (in the same currency) without changing the total.</li>
+          <li><strong>Money in/out:</strong> money that came in or went out outside the monthly distribution; it changes the accumulated amount. &quot;Correct total&quot; records the difference to the total you type. &quot;Transfer&quot; moves money between the main goal and a sub-goal (in the same currency) without changing the total.</li>
           <li><strong>Market value:</strong> what the parcel is worth on a date (e.g. the broker balance). It does not change the accumulated amount; it shows the gain or loss against what you put in up to that date. It also appears in the Portfolio.</li>
           <li><strong>Sub-goals:</strong> parts of the parcel with their own balance, marked as Target (e.g. House) or Platform (e.g. XTB), with a currency, target and deadline. Monthly allocations stay in &quot;undistributed&quot; until you transfer them. Contributions and withdrawals from Expenses can be split across sub-goals.</li>
           <li><strong>Currencies:</strong> for a sub-goal in another currency, the rate (1 currency = rate × euros) appears next to it, with &quot;update&quot;. Without a rate, the sub-goal is left out of the total, which is marked as incomplete.</li>
           <li><strong>History:</strong> starting balance, money in, money out and market values of the parcel, from newest to oldest. The pencil edits amount, date and note; the bin removes.</li>
-          <li><strong>Settings:</strong> name, colour, type, split rule, platforms and starting balance (what was already there before a date: the month of that date and the following ones count as new). Archive and Delete are here.</li>
+          <li><strong>Settings:</strong> name, colour, type, distribution rule, platforms and starting balance (what was already there before a date: the month of that date and the following ones count as new). Archive and Delete are here.</li>
         </UL>
         <P>These distributions and balances are planning: they do not create transactions or positions in the Portfolio.</P>
         <H3>Expenses by month and day</H3>
@@ -362,19 +407,43 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
   },
   {
     slug: "fecho-e-planeamento",
-    title: "Closing and planning",
+    title: "Monthly plan and closing",
     group: "Áreas da aplicação",
-    keywords: ["closing", "carry-over", "recurring", "reserves", "simulator", "csv", "check data"],
+    keywords: ["monthly plan", "distribute", "income", "distribution", "closing", "carry-over", "recurring", "reserves", "simulator", "csv", "check data"],
     body: (
       <>
-        <P>The "Closing and planning" menu brings together the monthly closing, recurring items and reserves, the goal simulator and the breakdown of totals.</P>
-        <H3>Monthly closing</H3>
+        <P>The <KBD>Monthly plan</KBD> is where you distribute a month's salary and close it. At the top you choose the month: the month name opens a 12-month calendar, with arrows to change year and a status dot (green: distributed; yellow: left to distribute; grey: closed).</P>
+        <H3>The 3 steps</H3>
+        <UL>
+          <li><strong>Income</strong> — the month's total, the change from the previous month, gross, deductions, net salary and the carried-over amount. The <KBD>Edit salary</KBD> and <KBD>Distribute</KBD> buttons take you to the salary and to the next step.</li>
+          <li><strong>Distribution</strong> — you set the amount (€) or percentage (%) of each parcel and see what is <em>Left to split</em>. <KBD>Distribute what is left</KBD> shows the result before applying, <KBD>Apply template</KBD> restores the template and each parcel can be detailed by platform.</li>
+          <li><strong>Closing</strong> — see below.</li>
+        </UL>
+        <H3>Close the month</H3>
         <OL>
-          <li>Review income, expenses, distributions and pending items.</li>
-          <li>If money is left over, decide what to do with the remainder: carry it over to the next month (already chosen, as long as the next month exists and is open), top up a parcel/goal or keep it as unassigned. With no remainder, or with the month in deficit, it closes without choosing anything.</li>
-          <li>Close the month. A closed month refuses financial changes; reopen it giving the reason.</li>
+          <li>In the table by parcel, review income, expenses and distributions, and what happens when you close.</li>
+          <li>If money is left over, choose where the remainder goes with one of three buttons: <KBD>Carry over to the next month</KBD> (already chosen, as long as the next month exists and is open), <KBD>Top up parcel/goal</KBD> or <KBD>Keep as unassigned</KBD>. With no remainder, or with the month in deficit, it closes without choosing anything.</li>
+          <li>If you like, write a note, tick <KBD>I confirm everything is right</KBD> and press <KBD>Close month</KBD>.</li>
         </OL>
-        <P>The carry-over shows up in the next month as "Carry-over" and never counts as income, but it is part of what is left to distribute: the Monthly plan shows it and includes it in the available amount and in "Left to split". You can also close the month with the assistant ("Close the month").</P>
+        <P>A closed month refuses financial changes. To change it, open the Closing step, write the reason and press <KBD>Reopen month</KBD>. The carry-over shows up in the next month as "Carry-over" and never counts as income, but it is part of what is left to distribute: the Monthly plan shows it and includes it in the available amount and in "Left to split". You can also close the month with the assistant ("Close the month").</P>
+        <H3>Close a month, step by step</H3>
+        <StepsWithScreen
+          caption="At the end of the Closing step: where the remainder goes, the confirmation and the «Close month» button."
+          steps={[
+            <>Choose where the remainder goes: <KBD>Carry over</KBD>, <KBD>Top up</KBD> or <KBD>Keep</KBD>.</>,
+            <>Tick <KBD>I confirm everything is right</KBD>.</>,
+            <>Press <KBD>Close month</KBD>. The button only becomes active once you confirm.</>,
+          ]}
+        >
+          <ScreenFrame>
+            <div className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/40 p-1"><ScreenBtn hot>Carry over</ScreenBtn><ScreenBtn>Top up</ScreenBtn><ScreenBtn>Keep</ScreenBtn></div>
+            <ScreenRow><span>☑ I confirm everything is right</span></ScreenRow>
+            <div className="flex justify-end border-t border-border/60 pt-1.5"><ScreenBtn hot>Close month</ScreenBtn></div>
+            <ScreenPin n={1} className="-top-2 -left-2" /><ScreenPin n={3} className="-bottom-2 right-3" />
+          </ScreenFrame>
+        </StepsWithScreen>
+        <H3>More tools</H3>
+        <P>Under <KBD>More tools</KBD> you find <KBD>Spending for the month</KBD> and <KBD>Parcels and goals</KBD> and, in Detailed mode, <KBD>Recurring items and reserves</KBD>, <KBD>Goal simulator</KBD> and <KBD>Breakdown of totals</KBD>.</P>
         <H3>Recurring items and reserves</H3>
         <UL>
           <li>Recurring items create pending occurrences: confirming creates the expense once; ignoring removes it.</li>
@@ -393,24 +462,24 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
     slug: "usar-no-telemovel",
     title: "Using it on your phone",
     group: "Telemóvel e offline",
-    keywords: ["iphone", "android", "bottom bar", "split amounts", "touch", "small screen"],
+    keywords: ["iphone", "android", "bottom bar", "distribute", "touch", "small screen"],
     body: (
       <>
         <P>On a phone, the main navigation sits in a bar at the bottom of the screen, within reach of your thumb.</P>
         <H3>Bottom bar</H3>
         <UL>
-          <li><KBD>Home</KBD>, <KBD>Months</KBD>, <KBD>Monthly plan</KBD> and <KBD>Expenses</KBD> open the matching area directly; the active tab is highlighted.</li>
-          <li><KBD>More</KBD> opens the other areas: Closing and planning, Parcels and goals, Portfolio, Budget, Settings and this help.</li>
+          <li><KBD>Home</KBD>, <KBD>Monthly plan</KBD> and <KBD>Months</KBD> open the matching area directly; the active tab is highlighted.</li>
+          <li><KBD>More</KBD> opens the other areas: Organise, Expenses, Portfolio, Budget, Settings and this help.</li>
           <li>A warning dot appears on <KBD>More</KBD> when there are changes saved only on this device, or a conflict to review.</li>
           <li>The bar hides while the keyboard is open, so it does not cover the field you are editing.</li>
         </UL>
-        <H3>Splitting amounts by month</H3>
+        <H3>Distributing amounts by month</H3>
         <OL>
           <li>In <KBD>Months</KBD>, tap <KBD>Distribute</KBD> on the month's card (on a closed month the button is called <KBD>Review</KBD>).</li>
-          <li>The window opens directly on the split, full screen. The summary of available, allocated and remaining is always visible.</li>
-          <li>Each parcel is a card with its full name, the mode (fixed amount, percentage or remainder), the amount and the calculated sum.</li>
-          <li>The split values are saved when you leave each field. The distribution by platforms and assets is on the same card.</li>
-          <li>Tap <KBD>Finish</KBD> to close. A closed month does not accept changes until it is reopened.</li>
+          <li>That month's <KBD>Monthly plan</KBD> opens. In the <KBD>Distribution</KBD> step you see the available amount and what is <em>Left to split</em>.</li>
+          <li>Each parcel has its amount (€) or percentage (%) and the calculated sum. The detail by platforms and assets is on the parcel itself.</li>
+          <li>The values are saved when you leave each field. To finish, go to the <KBD>Closing</KBD> step.</li>
+          <li>A closed month does not accept changes until it is reopened with <KBD>Reopen month</KBD>.</li>
         </OL>
         <H3>Charts</H3>
         <P>Tap a point on the chart to see that month's values. On a computer, just hover.</P>
@@ -440,7 +509,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
         <H3>What works without internet</H3>
         <UL>
           <li>Viewing the data already downloaded and the views calculated from it.</li>
-          <li>Editing salaries and splits of open months, including platforms and assets.</li>
+          <li>Editing salaries and distributions of open months, including platforms and assets.</li>
           <li>Recording expenses.</li>
         </UL>
         <H3>What needs a connection</H3>
@@ -493,7 +562,7 @@ deductions = ss + irs`}</CODE>
         <P>In "manual" mode, the deductions amount is entered directly and replaces this calculation.</P>
         <H3>Net salary</H3>
         <CODE>{`net = gross - deductions - (outrosIrs, if "exclude other IRS from net" is on)`}</CODE>
-        <H3>Available amount to split</H3>
+        <H3>Available amount to distribute</H3>
         <CODE>{`available = net + mealAllowance  (only if "include allowance" is on)`}</CODE>
         <H3>Unallocated (month reconciliation)</H3>
         <CODE>{`totalExpenses = sum(transactions of type "expense" and "withdrawal")
@@ -589,13 +658,13 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     body: (
       <>
         <H3>The "unallocated" amount is negative. What does it mean?</H3>
-        <P>More was spent or allocated than the amount available in that month. Review the expenses and allocations of that month, or adjust the split.</P>
+        <P>More was spent or allocated than the amount available in that month. Review the expenses and allocations of that month, or adjust the distribution.</P>
         <H3>Why can the savings rate go above 100%?</H3>
         <P>It happens when the amount allocated to savings/investment in the period exceeds the available amount of that period — usually through transfers of accumulated balance from earlier months.</P>
         <H3>Old months have no individual transactions in the drill-down. Is that an error?</H3>
         <P>No. Months created before the individual transactions feature are still represented only by aggregated allocations per parcel, with no transaction detail — by design, so as not to change historical data retroactively.</P>
         <H3>How do I fix a value of a past month?</H3>
-        <P>Open the month in <KBD>Months</KBD> and edit the salary, split or transaction fields directly. There is no block on editing past months.</P>
+        <P>Open the month in <KBD>Months</KBD> and edit the salary, distribution or transaction fields directly. There is no block on editing past months.</P>
       </>
     ),
   },
@@ -611,7 +680,7 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
           <li><strong>Unallocated</strong> — the part of the available amount that has not been spent or allocated to any parcel that month; it can be negative.</li>
           <li><strong>Allocation</strong> — the rule that sets how much of each month goes to a parcel, as a fixed amount or a percentage of the available amount.</li>
           <li><strong>Parcel</strong> — a destination for the money (e.g. Emergency Funds, ETFs); it has a type (spending/savings/investment) and can have a goal.</li>
-          <li><strong>Essential expense</strong> — an expense whose category is marked as essential in Settings; used in the runway calculation.</li>
+          <li><strong>Essential expense</strong> — an expense whose category is marked as essential (in Organise › Categories or in the Budget); used in the runway calculation.</li>
           <li><strong>Savings rate</strong> — the percentage of the available amount that was allocated to savings or investment.</li>
           <li><strong>Runway</strong> — the number of months the emergency reserve balance would cover, at the average pace of essential spending.</li>
         </UL>
@@ -625,6 +694,15 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.78.0</H3>
+        <UL>
+          <li>The start of Help now has «Quick questions»: tap a question to see the answer, the path in the app and the button to the article.</li>
+          <li>The «Months», «Monthly plan and closing» and «Expenses» articles have steps with a screen snippet, with the right button highlighted.</li>
+        </UL>
+        <H3>1.77.0</H3>
+        <UL>
+          <li>Help now matches the app: the articles and tasks talk about Income, Distribution, Closing, Home and Monthly plan. The «Months» article was rewritten and the Expenses one gained a «By category» section.</li>
+        </UL>
         <H3>1.76.0</H3>
         <UL>
           <li>In Settings, the tabs no longer scroll sideways: they are all visible (on a phone, on two rows when there are more than four).</li>

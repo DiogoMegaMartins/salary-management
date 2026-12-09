@@ -25,8 +25,13 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await expect(page.getByTestId("link-help-comecar-rapidamente")).toBeHidden();
     await page.getByTestId("help-all").locator("summary").click();
     await expect(page.getByTestId("link-help-comecar-rapidamente")).toBeVisible();
-    await page.getByTestId("help-faq").locator("summary").first().click();
-    await expect(page.getByTestId("help-faq")).toContainText("Foi gasto ou alocado mais");
+    // perguntas rápidas: uma de cada vez, com o caminho na app e o botão para o artigo
+    await page.getByTestId("faq-q-0").click();
+    await expect(page.getByTestId("faq-a-0")).toContainText("Foi gasto ou alocado mais");
+    await expect(page.getByTestId("faq-a-0")).toContainText("Plano do mês");
+    await page.getByTestId("faq-q-3").click();
+    await expect(page.getByTestId("faq-a-3")).toContainText("Fechar mês");
+    await expect(page.getByTestId("faq-a-0")).toHaveCount(0);
   });
 
   test("um artigo é feito de tópicos que se abrem e fecham", async ({ page }) => {
@@ -72,4 +77,14 @@ test("a Ajuda só descarrega os artigos do idioma em uso", async ({ page }) => {
   await page.goto("/#/ajuda");
   await expect(page.getByTestId("help-home")).toBeVisible();
   expect(pedidos).toEqual(["help-content"]);
+});
+
+test("os artigos têm passos com um excerto do ecrã", async ({ page }) => {
+  await entrar(page);
+  await page.goto("/#/ajuda/meses");
+  await page.getByTestId("help-open-all").click();
+  const passos = page.getByTestId("help-steps-screen").first();
+  await expect(passos).toBeVisible();
+  await expect(passos).toContainText("Distribuir");
+  await expect(passos.getByRole("listitem")).toHaveCount(3);
 });
