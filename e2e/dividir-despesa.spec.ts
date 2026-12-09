@@ -33,13 +33,13 @@ test("dividir uma despesa por categorias: partes que somam o total, 'resto aqui'
   await expect(page.getByTestId("split-save")).toBeDisabled();
   // a segunda parte: outra categoria e o resto
   await page.getByTestId("split-value-0").fill("52,3");
-  await expect(page.getByTestId("split-diff")).toContainText("17,70");
+  await expect(page.getByTestId("split-diff")).toContainText("Falta 17,70");
   await clicar(page.getByTestId("split-category-1"));
   await page.getByRole("option", { name: outra, exact: true }).click();
-  await clicar(page.getByTestId("split-rest-1"));
+  await clicar(page.getByTestId("split-rest"));
   await expect(page.getByTestId("split-value-1")).toHaveValue("17,7");
-  await expect(page.getByTestId("split-diff")).toContainText("0,00");
-  await expect(page.getByTestId("split-diff")).toContainText("✓");
+  await expect(page.getByTestId("split-diff")).toContainText("Soma certa");
+  await expect(page.getByTestId("split-rest")).toHaveCount(0);
   await clicar(page.getByTestId("split-save"));
   await expect(page.getByTestId("split-dialog")).toHaveCount(0);
   await expect.poll(async () => (await doNome(page, nota)).length).toBe(2);
