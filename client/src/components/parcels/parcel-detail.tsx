@@ -354,7 +354,7 @@ export function ParcelDetail({
 
       <MovementDialog parcelId={p.id} targets={targets} initial={movement?.subgoalId ?? null} open={!!movement} onOpenChange={(o) => !o && setMovement(null)} />
       <ValuationDialog parcels={[p]} parcelId={p.id} open={valuing} onOpenChange={setValuing} />
-      <SubgoalDialog state={state} parcelId={p.id} refCurrency={cur} editing={subDialog?.editing ?? null} open={!!subDialog} onOpenChange={(o) => !o && setSubDialog(null)} />
+      <SubgoalDialog state={state} parcelId={p.id} refCurrency={cur} editing={subDialog?.editing ?? null} open={!!subDialog} onOpenChange={(o) => !o && setSubDialog(null)} context={{ parcelName: p.name, parcelTotal: br.total, parcelTarget: p.targetAmount ?? null, subs: br.subs.map((x) => ({ id: x.sub.id, target: x.sub.target ?? null, currency: x.sub.currency, balance: x.balance })) }} />
     </div>
   );
 }

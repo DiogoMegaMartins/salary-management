@@ -5,6 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
+import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
+import { MonthInput } from "@/components/month-input";
+import { isValidDecimalDraft, parseDecimalDraft } from "@/components/months/number-field";
+import { emergencyIdsWith, sharePct } from "@shared/parcel-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -29,6 +34,7 @@ import { PlatformPicker, CreateTypeDialog } from "@/components/catalogs";
 import { ParcelDetail, parcelFigures, type ParcelTab } from "@/components/parcels/parcel-detail";
 import { comoErro } from "@/lib/erro";
 
+const NEW_PARCEL = { name: "", kind: "investimento", color: "#2f9e8f", typeId: null as number | null, mode: "percentagem" as "fixo" | "percentagem", value: "", goal: false, target: "", deadline: "", emergency: false };
 const PALETTE = ["#2f9e8f", "#3b7dd8", "#7a5cd0", "#c9a227", "#d97757", "#c2477f", "#2aa7c0", "#4b9c5c"];
 
 /** Parcelas e metas, para usar dentro de Dividir. */
@@ -39,7 +45,7 @@ export function ParcelsPanel() {
   const { toast } = useToast();
   const [deleting, setDeleting] = useState<Parcel | null>(null);
   const [adding, setAdding] = useState(false);
-  const [draft, setDraft] = useState({ name: "", kind: "investimento", color: PALETTE[0], typeId: null as number | null });
+  const [draft, setDraft] = useState(NEW_PARCEL);
   const [draftPlatforms, setDraftPlatforms] = useState<number[]>([]);
   const [newTypeFor, setNewTypeFor] = useState<null | { parcelId: number | null }>(null);
   const [selected, setSelected] = useState<number | null>(null);
@@ -59,6 +65,12 @@ export function ParcelsPanel() {
     .reduce((a, p) => a + p.defaultValue, 0);
   const fixedSum = active.filter((p) => p.defaultMode === "fixo").reduce((a, p) => a + p.defaultValue, 0);
 
+  const latest = [...d.allComputed].reverse().find((c) => c.month.status !== "fechado") ?? d.allComputed[d.allComputed.length - 1];
+  const draftValue = draft.value.trim() === "" ? 0 : parseDecimalDraft(draft.value);
+  const goalTarget = draft.target.trim() === "" ? null : parseDecimalDraft(draft.target);
+  const previewPct = draftValue == null ? null : sharePct(draft.mode, draftValue, latest?.available ?? 0);
+  const kindLabel = (draft.typeId ? (data.parcelTypes ?? []).find((t) => t.id === draft.typeId)?.name : KINDS.find((k) => k.value === draft.kind)?.label) ?? "";
+  const previewText = `${kindLabel} · ${draftValue == null ? "—" : draft.mode === "percentagem" ? tr("parcel_form.do_liquido", { v: fmtPct((draftValue ?? 0) / 100, 1) }) : tr("parcel_form.por_mes", { v: fmtEur(draftValue ?? 0) })}`;
   const sel = active.find((p) => p.id === selected) ?? (isMobile ? null : active[0] ?? null);
   const figures = (p: Parcel) => parcelFigures(data, d, p);
   const detail = sel && (
@@ -200,6 +212,17 @@ export function ParcelsPanel() {
             <DialogTitle>{tr("parcels.nova_parcela")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
+            <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/30 p-3" data-testid="parcel-preview">
+              <svg width="52" height="52" viewBox="0 0 52 52" className="shrink-0" aria-hidden="true">
+                <circle cx="26" cy="26" r="21" fill="none" stroke="hsl(var(--muted))" strokeWidth="6" />
+                <circle cx="26" cy="26" r="21" fill="none" stroke={draft.color} strokeWidth="6" strokeLinecap="round" strokeDasharray={`${((previewPct ?? 0) / 100) * 131.9} 131.9`} transform="rotate(-90 26 26)" />
+                <text x="26" y="30" textAnchor="middle" fontSize="11" fontWeight="700" fill="currentColor">{previewPct == null ? "—" : `${Math.round(previewPct)}%`}</text>
+              </svg>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{draft.name.trim() || tr("parcel_form.nome_da_parcela")}</p>
+                <p className="text-xs text-muted-foreground">{previewText}</p>
+              </div>
+            </div>
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{tr("budget.nome")}</Label>
               <Input
@@ -235,6 +258,42 @@ export function ParcelsPanel() {
               </Select>
             </div>
             <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground">{tr("parcel_form.valor_por_omissao")}</Label>
+              <div className="flex gap-2">
+                <div role="group" aria-label={tr("parcel_form.tipo_de_valor")} className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5">
+                  {([["percentagem", "%"], ["fixo", "€"]] as const).map(([m, label]) => (
+                    <button key={m} type="button" aria-pressed={draft.mode === m} onClick={() => setDraft({ ...draft, mode: m })} data-testid={`button-parcel-mode-${m}`}
+                      className={cn("min-w-9 rounded-md px-2.5 py-1.5 text-sm font-medium pointer-coarse:min-h-10", draft.mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>{label}</button>
+                  ))}
+                </div>
+                <Input inputMode="decimal" value={draft.value} onChange={(e) => isValidDecimalDraft(e.target.value) && setDraft({ ...draft, value: e.target.value })} placeholder={draft.mode === "percentagem" ? "10" : "100"} aria-label={tr("parcel_form.valor_por_omissao")} className="tnum" data-testid="input-new-parcel-value" />
+              </div>
+            </div>
+            {draft.kind !== "gastos" && (
+              <div className="space-y-2 rounded-lg border border-border p-2.5">
+                <label className="flex items-center justify-between gap-3">
+                  <span><span className="block text-sm font-medium">{tr("parcel_form.definir_uma_meta")}</span><span className="block text-xs text-muted-foreground">{tr("parcel_form.objetivo_e_prazo")}</span></span>
+                  <Switch checked={draft.goal} onCheckedChange={(v) => setDraft({ ...draft, goal: v })} data-testid="switch-new-parcel-goal" />
+                </label>
+                {draft.goal && (
+                  <div className="grid gap-2 min-[560px]:grid-cols-2">
+                    <div className="space-y-1">
+                      <Label htmlFor="new-parcel-target" className="text-xs text-muted-foreground">{tr("parcel_form.objetivo")}</Label>
+                      <Input id="new-parcel-target" inputMode="decimal" value={draft.target} onChange={(e) => isValidDecimalDraft(e.target.value) && setDraft({ ...draft, target: e.target.value })} placeholder="4000" className="tnum" data-testid="input-new-parcel-target" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-muted-foreground">{tr("parcel_form.prazo")}</Label>
+                      <MonthInput clearable aria-label={tr("parcel_form.prazo")} value={draft.deadline} onChange={(v) => setDraft({ ...draft, deadline: v })} />
+                    </div>
+                  </div>
+                )}
+                <label className="flex cursor-pointer items-center gap-2 text-sm pointer-coarse:min-h-11">
+                  <Checkbox checked={draft.emergency} onCheckedChange={(v) => setDraft({ ...draft, emergency: v === true })} data-testid="checkbox-new-parcel-emergency" />
+                  {tr("parcel_form.e_a_reserva_de_emergencia")}
+                </label>
+              </div>
+            )}
+            <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{tr("organize.plataformas")}</Label>
               <PlatformPicker state={data} value={draftPlatforms} onChange={setDraftPlatforms} testId="input-draft-platforms" />
             </div>
@@ -257,16 +316,21 @@ export function ParcelsPanel() {
           <DialogFooter>
             <Button variant="ghost" onClick={() => setAdding(false)}>{tr("budget.cancelar")}</Button>
             <Button
-              disabled={!draft.name.trim()}
+              disabled={!draft.name.trim() || draftValue == null || (draft.goal && draft.kind !== "gastos" && draft.target.trim() !== "" && (goalTarget == null || goalTarget <= 0))}
               data-testid="button-create-parcel"
               onClick={() => {
                 save.createParcel.mutate(
-                  { ...draft, platformIds: draftPlatforms, sortOrder: d.allParcels.length, defaultMode: "fixo", defaultValue: 0 },
+                  {
+                    name: draft.name, kind: draft.kind, color: draft.color, typeId: draft.typeId, platformIds: draftPlatforms, sortOrder: d.allParcels.length,
+                    defaultMode: draft.mode, defaultValue: draftValue ?? 0,
+                    ...(draft.kind !== "gastos" && draft.goal && goalTarget != null && goalTarget > 0 ? { targetAmount: goalTarget, targetDate: draft.deadline || null } : {}),
+                  },
                   {
                     onSuccess: (created: { id?: number }) => {
                       if (created?.id) { setSelected(created.id); setTab("definicoes"); }
+                      if (created?.id && draft.emergency && draft.kind !== "gastos") save.settings.mutate({ emergencyParcelIds: emergencyIdsWith(data.settings.emergencyParcelIds, created.id) });
                       toast({ title: tr("parcels.parcela_criada"), description: draft.name });
-                      setDraft({ name: "", kind: "investimento", color: PALETTE[0], typeId: null });
+                      setDraft(NEW_PARCEL);
                       setDraftPlatforms([]);
                       setAdding(false);
                     },
