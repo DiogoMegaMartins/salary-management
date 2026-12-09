@@ -696,6 +696,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.80.0</H3>
+        <UL>
+          <li>In the new parcel form, a card shows how it will look, and you can already set the default amount, the goal (target and deadline) and whether it is the emergency fund.</li>
+          <li>In the new sub-goal form, you see the goal it belongs to, pick quick deadlines, and the app tells you how much to save per month to get there on time and whether the sub-goals' targets fit within the goal's.</li>
+        </UL>
         <H3>1.79.0</H3>
         <UL>
           <li>The expense form was redesigned (in Expenses and in «Record expense»): big amount, recent suggestions, categories at hand, date shortcuts and the effect on the category budget. Enter saves and Ctrl+Enter saves and adds another.</li>

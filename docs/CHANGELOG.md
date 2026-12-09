@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.80.0 | 2026-12-09
+
+Formulários da nova parcela e da nova submeta renovados.
+
+- **Nova parcela:** um cartão no topo mostra como a parcela vai aparecer (nome, tipo, cor e quanto pesa no disponível, num anel). Já se define o valor por omissão (em % ou em €). Nas parcelas de poupança e investimento pode definir-se logo a meta (objetivo e prazo) e marcar a parcela como reserva de emergência.
+- **Nova submeta:** mostra a meta onde entra (quantas submetas já tem e quanto está acumulado) e prazos rápidos (3, 6, 12 e 24 meses). Com o objetivo e o prazo, diz quanto guardar por mês para chegar a tempo e como os objetivos das submetas encaixam no objetivo da meta (avisa se o passam).
+
 ## 1.79.0 | 2026-12-09
 
 Formulário de despesa renovado, para criar e para editar (nas Despesas e no botão «Registar despesa» do Início).

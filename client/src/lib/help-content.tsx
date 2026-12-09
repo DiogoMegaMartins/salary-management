@@ -693,6 +693,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.80.0</H3>
+        <UL>
+          <li>Na nova parcela, um cartão mostra como ela vai aparecer e já se define o valor por omissão, a meta (objetivo e prazo) e se é a reserva de emergência.</li>
+          <li>Na nova submeta, vês a meta onde entra, escolhes prazos rápidos e a app diz quanto guardar por mês para chegar a tempo e se os objetivos das submetas cabem no da meta.</li>
+        </UL>
         <H3>1.79.0</H3>
         <UL>
           <li>O formulário de despesa foi renovado (nas Despesas e no «Registar despesa»): valor em grande, sugestões recentes, categorias à mão, data em atalhos e o efeito no orçamento da categoria. Enter guarda e Ctrl+Enter guarda e adiciona outra.</li>

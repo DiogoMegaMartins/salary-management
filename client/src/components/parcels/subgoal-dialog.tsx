@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { cn } from "@/lib/utils";
+import { addMonthsYm } from "@shared/parcel-form";
+import { suggestedContribution } from "@shared/evo08";
 import { tr } from "@/i18n/core";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +14,7 @@ import { useSave, type AppState } from "@/lib/app";
 import { errMsg } from "@/components/catalogs";
 import { isValidDecimalDraft, parseDecimalDraft } from "@/components/months/number-field";
 import { localToday } from "@/lib/utils";
-import { convertAmount } from "@shared/calc";
+import { convertAmount, fmtEur } from "@shared/calc";
 import type { Subgoal } from "@shared/schema";
 
 const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "BRL"];
@@ -28,6 +31,7 @@ export function SubgoalDialog({
   editing,
   open,
   onOpenChange,
+  context,
 }: {
   state: AppState;
   parcelId: number;
@@ -35,6 +39,8 @@ export function SubgoalDialog({
   editing: Subgoal | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** a meta onde a submeta entra: nome, acumulado, objetivo e as submetas que já tem (para as contas do ritmo) */
+  context?: { parcelName: string; parcelTotal: number; parcelTarget: number | null; subs: { id: number; target: number | null; currency: string; balance: number }[] };
 }) {
   const save = useSave();
   const { toast } = useToast();
@@ -55,6 +61,13 @@ export function SubgoalDialog({
   const rate = f.rate.trim() === "" ? null : parseDecimalDraft(f.rate);
   const valid = !!f.name.trim() && (f.target.trim() === "" || (target != null && target >= 0)) && (f.rate.trim() === "" || (rate != null && rate > 0)) && /^[A-Z]{3}$/.test(f.currency);
   const fail = (title: string) => (e: unknown) => toast({ title, description: errMsg(e), variant: "destructive" });
+  const nowYm = localToday().slice(0, 7);
+  const accumulated = editing ? (context?.subs.find((x) => x.id === editing.id)?.balance ?? 0) : 0;
+  const pace = target != null && target > 0 && f.deadline ? suggestedContribution({ target, reserved: accumulated, dueMonth: f.deadline, status: "ativa" }, nowYm) : null;
+  // objetivos de todas as submetas (a que se edita conta com o valor do formulário), na moeda da meta
+  const inRef = (v: number | null, cur: string) => (v == null ? 0 : cur === refCurrency ? v : (convertAmount(v, cur, refCurrency, state.fxRates ?? []) ?? 0));
+  const subsTargets = context ? context.subs.filter((x) => x.id !== editing?.id).reduce((a, x) => a + inRef(x.target, x.currency), 0) + inRef(target, f.currency) : 0;
+  const parcelTarget = context?.parcelTarget ?? null;
 
   const submit = () => {
     if (!valid) return;
@@ -77,6 +90,15 @@ export function SubgoalDialog({
           <DialogDescription>{tr("subgoal_dialog.uma_parte_da_parcela_com_saldo_proprio")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
+          {context && (
+            <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs" data-testid="subgoal-context">
+              <p>{tr("subgoal_dialog.meta_label")}: <b>{context.parcelName}</b></p>
+              <p className="tnum text-muted-foreground">
+                {tr("subgoal_dialog.ja_tem_n", { n: context.subs.length })}
+                {context.parcelTarget ? ` · ${tr("subgoal_dialog.x_de_y", { x: fmtEur(context.parcelTotal), y: fmtEur(context.parcelTarget) })}` : ` · ${fmtEur(context.parcelTotal)}`}
+              </p>
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor="subgoal-name" className="text-xs text-muted-foreground">{tr("parcel_detail.nome")}</Label>
             <Input id="subgoal-name" value={f.name} maxLength={80} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder={tr("subgoal_dialog.ex_acoes_eua_ou_casa")} className="h-9 text-sm" data-testid="input-subgoal-name" />
@@ -111,7 +133,7 @@ export function SubgoalDialog({
               {!hasRate && f.rate.trim() === "" && <p className="text-xs text-warning">{tr("subgoal_dialog.sem_taxa_esta_submeta_nao_entra_no_tot")}</p>}
             </div>
           )}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 min-[560px]:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="subgoal-target" className="text-xs text-muted-foreground">Objetivo ({f.currency})</Label>
               <Input id="subgoal-target" inputMode="decimal" value={f.target} onChange={(e) => isValidDecimalDraft(e.target.value) && setF({ ...f, target: e.target.value })} placeholder={tr("subgoal_dialog.opcional")} className="tnum h-9 text-sm" data-testid="input-subgoal-target" />
@@ -121,6 +143,36 @@ export function SubgoalDialog({
               <MonthInput clearable aria-label={tr("subgoal_dialog.prazo")} value={f.deadline} onChange={(v) => setF({ ...f, deadline: v })} className="h-9 text-sm" />
             </div>
           </div>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr("subgoal_dialog.prazo_rapido")} data-testid="subgoal-deadline-chips">
+            {[3, 6, 12, 24].map((n) => {
+              const ym = addMonthsYm(nowYm, n - 1); // o mês de hoje já conta: «12 meses» são 12 contribuições
+              return (
+                <button key={n} type="button" aria-pressed={f.deadline === ym} onClick={() => setF({ ...f, deadline: ym })} data-testid={`subgoal-deadline-${n}`}
+                  className={cn("rounded-full border px-3 py-1 text-xs font-medium pointer-coarse:min-h-9", f.deadline === ym ? "border-primary bg-primary/10 text-primary" : "border-border")}>
+                  {tr("subgoal_dialog.n_meses", { n })}
+                </button>
+              );
+            })}
+          </div>
+          {(pace || (parcelTarget != null && parcelTarget > 0 && target != null && target > 0)) && (
+            <div className="space-y-1.5 rounded-xl bg-muted/50 p-3 text-xs" data-testid="subgoal-pace" aria-live="polite">
+              {target != null && target > 0 && (
+                <div className="flex justify-between gap-2 text-muted-foreground"><span>{tr("subgoal_dialog.ja_acumulado")}</span><b className="tnum text-foreground">{fmtEur(accumulated)}</b></div>
+              )}
+              {pace && (
+                <div className="flex justify-between gap-2 text-muted-foreground" data-testid="subgoal-pace-month">
+                  <span>{pace.overdue ? tr("subgoal_dialog.prazo_passou") : tr("subgoal_dialog.para_chegar_a_tempo")}</span>
+                  <b className="tnum text-foreground">{pace.missing <= 0 ? tr("subgoal_dialog.ja_atingido") : pace.overdue ? fmtEur(pace.missing) : tr("subgoal_dialog.por_mes", { v: fmtEur(pace.perMonth) })}</b>
+                </div>
+              )}
+              {parcelTarget != null && parcelTarget > 0 && target != null && target > 0 && (
+                <div className="flex justify-between gap-2 text-muted-foreground" data-testid="subgoal-fit">
+                  <span>{tr("subgoal_dialog.objetivos_das_submetas")}</span>
+                  <b className={cn("tnum", subsTargets > parcelTarget ? "text-warning" : "text-foreground")}>{tr("subgoal_dialog.x_de_y", { x: fmtEur(subsTargets), y: fmtEur(parcelTarget) })}</b>
+                </div>
+              )}
+            </div>
+          )}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>{tr("parcel_detail.cancelar")}</Button>
