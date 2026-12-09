@@ -53,12 +53,11 @@ test.describe("Interface: erros visíveis, confirmações e teclado", () => {
     await entrar(page);
     for (const rota of ["/#/meses", "/#/ajuda"]) {
       await page.goto(rota);
-      const icones = page.getByTestId("header-icons").first();
+      const icones = page.getByTestId("header-icons").filter({ visible: true }).first();
       await expect(icones).toBeVisible();
       const vp = page.viewportSize()!;
-      const caixa = (await icones.boundingBox())!;
-      const folga = vp.width - (caixa.x + caixa.width);
-      expect(folga, `ícones colados à direita em ${rota} (folga ${folga}px)`).toBeLessThan(40);
+      // a caixa pode estar a ser redesenhada neste instante: repete até estar estável
+      await expect.poll(async () => { const c = await icones.boundingBox(); return c ? vp.width - (c.x + c.width) : 9999; }, { message: `ícones colados à direita em ${rota}` }).toBeLessThan(40);
     }
   });
 });
