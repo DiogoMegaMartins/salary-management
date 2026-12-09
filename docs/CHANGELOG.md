@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.76.0 | 2026-12-09
+
+Definições: separadores sempre à vista e histórico por páginas.
+
+- **Separadores:** deixam de deslizar para o lado. No telemóvel ficam todos visíveis (quatro numa linha; cinco ou seis em duas linhas de três), com o nome completo, que quebra em duas linhas se for preciso.
+- **Histórico:** filtro por tipo (Tudo e cada tipo, com a contagem) e páginas de 10 alterações, com números de página no computador e «Anterior» e «Seguinte» grandes no telemóvel.
+
 ## 1.75.0 | 2026-12-08
 
 Despesas renovadas: categorias à vista, aviso quando algo foge ao habitual e um quadro com gráfico ou tabela.
