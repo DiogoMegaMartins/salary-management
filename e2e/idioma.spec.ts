@@ -145,7 +145,7 @@ test("idioma: o histórico de alterações traduz-se ao mostrar (e fica gravado 
     await clicar(page.getByTestId("settings-tab-historico"));
     await clicar(page.getByTestId("button-history"));
     const lista = page.getByTestId("history-list");
-    await expect(lista).toContainText("transaction · create · Expense €12.34");
+    await expect(lista).toContainText(/transaction.*create.*Expense €12\.34/);
   } finally {
     if (id) await request.delete(`/api/transactions/${id}`, { headers: cabecalhosApi() });
     await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });

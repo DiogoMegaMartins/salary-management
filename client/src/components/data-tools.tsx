@@ -14,6 +14,7 @@ import { Link } from "wouter";
 import { useAppState } from "@/lib/app";
 import { cn, daysSince } from "@/lib/utils";
 import { parseCsv } from "@shared/evo08";
+import { paginate, pageWindow } from "@shared/pagination";
 import type { AppInfo, ChangeLogRow, CsvPreview, VerifyResult } from "@/lib/api-types";
 
 const NONE = "-1";
@@ -81,11 +82,20 @@ export function VerifyData() {
   );
 }
 
-/** Histórico de alterações financeiras relevantes. */
+/** Alterações por página no Histórico. */
+const HISTORY_PAGE = 10;
+
+/** Histórico de alterações financeiras relevantes: filtro por tipo e paginação (números no computador, Anterior/Seguinte no telemóvel). */
 export function ChangeHistory() {
   const q = useQuery<ChangeLogRow[]>({ queryKey: ["/api/change-log"], staleTime: 0, enabled: false });
   const [shown, setShown] = useState(false);
-  const rows = q.data ?? [];
+  const [kind, setKind] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const all = (q.data ?? []).map((l) => ({ l, d: describeChange(l) }));
+  const kinds = Array.from(all.reduce((m, r) => m.set(r.d.entity, (m.get(r.d.entity) ?? 0) + 1), new Map<string, number>()).entries());
+  const rows = kind ? all.filter((r) => r.d.entity === kind) : all;
+  const pg = paginate(rows, page, HISTORY_PAGE);
+  const go = (n: number) => setPage(Math.min(Math.max(0, n), pg.pages - 1));
   return (
     <SectionCard
       className="h-auto min-h-0"
@@ -93,16 +103,43 @@ export function ChangeHistory() {
       description={tr("data_tools.registo_das_alteracoes_financeiras_rel")}
       collapse={{ open: shown, onToggle: () => { if (shown) setShown(false); else { setShown(true); q.refetch(); } }, panelId: "history-panel", testId: "button-history" }}
     >
-      <div className="space-y-2">
+      <div className="space-y-3">
         {shown && q.isFetching && rows.length === 0 && <p className="text-sm text-muted-foreground">{tr("data_tools.a_carregar")}</p>}
-        {shown && !q.isFetching && rows.length === 0 && <p className="text-sm text-muted-foreground">{tr("data_tools.sem_registos")}</p>}
-        {shown && rows.length > 0 && (
-          <ul className="max-h-72 space-y-1 overflow-y-auto text-xs" data-testid="history-list">
-            {rows.slice(0, 200).map((l) => {
-              const d = describeChange(l);
-              return <li key={l.id} className="border-b border-border/50 pb-1"><span className="text-muted-foreground">{l.at.slice(0, 16).replace("T", " ")}</span> · {d.entity} · {d.action}{d.summary ? ` · ${d.summary}` : ""}</li>;
-            })}
-          </ul>
+        {shown && !q.isFetching && all.length === 0 && <p className="text-sm text-muted-foreground">{tr("data_tools.sem_registos")}</p>}
+        {shown && all.length > 0 && (
+          <>
+            <div role="group" aria-label={tr("data_tools.historico_filtrar_por_tipo")} className="flex flex-wrap gap-1.5" data-testid="history-filters">
+              {([[null, tr("data_tools.historico_tudo"), all.length], ...kinds.map(([k, n]) => [k, k, n] as const)] as const).map(([k, label, n]) => (
+                <button
+                  key={k ?? "todos"} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setPage(0); }} data-testid={`history-filter-${k ?? "todos"}`}
+                  className={cn("rounded-full border px-3 py-1 text-xs font-medium pointer-coarse:min-h-9", kind === k ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:text-foreground")}
+                >
+                  {label} <span className="tnum opacity-70">{n}</span>
+                </button>
+              ))}
+            </div>
+            <ul className="divide-y divide-border/60" data-testid="history-list">
+              {pg.items.map(({ l, d }) => (
+                <li key={l.id} className="grid gap-x-3 gap-y-0.5 py-2 text-sm sm:grid-cols-[8.5rem_7rem_minmax(0,1fr)] sm:items-baseline">
+                  <span className="tnum text-xs text-muted-foreground">{l.at.slice(0, 16).replace("T", " ")}</span>
+                  <span className="text-xs font-medium">{d.entity}</span>
+                  <span className="min-w-0">{d.action}{d.summary ? <span className="text-muted-foreground"> · {d.summary}</span> : null}</span>
+                </li>
+              ))}
+            </ul>
+            <nav className="flex flex-wrap items-center justify-between gap-2" aria-label={tr("data_tools.historico_paginas")} data-testid="history-pager">
+              <span className="tnum text-xs text-muted-foreground" aria-live="polite" data-testid="history-range">{tr("data_tools.historico_intervalo", { de: pg.from, a: pg.to, total: rows.length })}</span>
+              <div className="flex items-center gap-1">
+                <Button variant="outline" size="sm" className="pointer-coarse:min-h-11" disabled={pg.page === 0} onClick={() => go(pg.page - 1)} data-testid="history-prev">{tr("data_tools.historico_anterior")}</Button>
+                <span className="hidden items-center gap-1 sm:flex">
+                  {pageWindow(pg.page, pg.pages).map((n, i) => n == null
+                    ? <span key={`e${i}`} className="px-1 text-xs text-muted-foreground" aria-hidden="true">…</span>
+                    : <Button key={n} variant={n === pg.page ? "default" : "ghost"} size="sm" className="h-8 min-w-8 px-2 tnum" aria-current={n === pg.page ? "page" : undefined} aria-label={tr("data_tools.historico_pagina_n", { n: n + 1 })} onClick={() => go(n)} data-testid={`history-page-${n + 1}`}>{n + 1}</Button>)}
+                </span>
+                <Button variant="outline" size="sm" className="pointer-coarse:min-h-11" disabled={pg.page >= pg.pages - 1} onClick={() => go(pg.page + 1)} data-testid="history-next">{tr("data_tools.historico_seguinte")}</Button>
+              </div>
+            </nav>
+          </>
         )}
       </div>
     </SectionCard>
