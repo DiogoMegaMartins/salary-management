@@ -291,3 +291,30 @@ export function suggestSurplusDistribution(
 
   return items;
 }
+
+export type BudgetImpact = {
+  /** orçamento mensal da categoria (0 = sem orçamento) */
+  budget: number;
+  /** gasto da categoria no mês, sem esta despesa */
+  before: number;
+  /** gasto da categoria no mês, com esta despesa */
+  after: number;
+  /** o que sobra do orçamento depois (negativo = excede) */
+  left: number;
+  over: boolean;
+};
+
+/**
+ * Efeito de uma despesa no orçamento da categoria nesse mês: quanto estava gasto antes e quanto fica depois.
+ * `excludeId` tira a própria despesa quando se está a editá-la. Devolve `null` se a categoria não tem orçamento.
+ */
+export function budgetImpact(txs: Transaction[], cats: Category[], monthId: number, categoryName: string, value: number, excludeId?: number): BudgetImpact | null {
+  const key = catKey(categoryName);
+  if (!key) return null;
+  const cat = cats.find((c) => c.active && catKey(c.name) === key);
+  if (!cat || !(cat.monthlyBudget > 0)) return null;
+  const before = Math.round(txs.filter((t) => t.type === "expense" && t.monthId === monthId && t.id !== excludeId && catKey(t.category ?? "") === key).reduce((a, t) => a + t.value, 0) * 100) / 100;
+  const after = Math.round((before + Math.max(0, value)) * 100) / 100;
+  const left = Math.round((cat.monthlyBudget - after) * 100) / 100;
+  return { budget: cat.monthlyBudget, before, after, left, over: left < 0 };
+}

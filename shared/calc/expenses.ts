@@ -67,3 +67,36 @@ export function categoryTotals(days: { items: { value: number; category: string 
   }
   return Array.from(out.entries()).map(([key, r]) => ({ key, name: r.name, total: r.cents / 100, count: r.count })).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 }
+
+export type RecentExpense = { note: string; category: string; parcelId: number | null };
+
+/**
+ * As despesas mais recentes que valem como sugestão: a mais nova primeiro, sem repetir a mesma descrição, categoria e parcela,
+ * e só as que têm descrição (é o que se vê na etiqueta).
+ */
+export function recentExpenses(txs: { id: number; type: string; note: string; category: string; parcelId: number | null }[], max = 5): RecentExpense[] {
+  const out: RecentExpense[] = [];
+  const seen = new Set<string>();
+  for (const t of [...txs].sort((a, b) => b.id - a.id)) {
+    if (t.type !== "expense") continue;
+    const note = t.note.trim();
+    if (!note) continue;
+    const k = `${note.toLowerCase()}|${t.category.trim().toLowerCase()}|${t.parcelId ?? ""}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push({ note, category: t.category.trim(), parcelId: t.parcelId });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/** As categorias mais usadas nas despesas recentes (as favoritas primeiro), para os atalhos do formulário. */
+export function topCategories(txs: { id: number; type: string; category: string }[], favs: string[] = [], max = 3): string[] {
+  const count = new Map<string, number>();
+  for (const t of [...txs].sort((a, b) => b.id - a.id).slice(0, 200)) {
+    const c = t.category.trim();
+    if (t.type === "expense" && c) count.set(c, (count.get(c) ?? 0) + 1);
+  }
+  const ranked = Array.from(count.entries()).sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  return Array.from(new Set([...favs.filter((f) => f.trim()), ...ranked])).slice(0, max);
+}
