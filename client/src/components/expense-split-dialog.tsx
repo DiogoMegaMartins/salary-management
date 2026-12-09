@@ -61,31 +61,33 @@ export function ExpenseSplitDialog({ tx, open, onOpenChange }: { tx: Transaction
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); guardar(); }}>
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/50 p-3 text-sm">
             <span className="min-w-0">{tx.note?.trim() || tr("expenses.sem_descricao")} · {tr("expense_split.total")} <b className="tnum">{fmtEur(total)}</b></span>
-            <Button type="button" variant="outline" size="sm" onClick={() => setRows(rows.map((r, i) => ({ ...r, value: fmt(splitEqually(total, rows.length)[i]) })))} data-testid="split-equal">{tr("expense_split.repartir_igualmente")}</Button>
+            <Button type="button" variant="outline" size="sm" className="h-9" onClick={() => setRows(rows.map((r, i) => ({ ...r, value: fmt(splitEqually(total, rows.length)[i]) })))} data-testid="split-equal">{tr("expense_split.repartir_igualmente")}</Button>
           </div>
           <div className="flex h-2.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={tr("expense_split.barra_aria")}>
             {values.map((v, i) => <span key={i} style={{ width: `${Math.max(0, Math.min(100, (Number.isFinite(v) ? v : 0) / total * 100))}%`, background: COLORS[i % COLORS.length] }} />)}
           </div>
           <ul className="space-y-2">
             {rows.map((r, i) => (
-              <li key={i} className="grid grid-cols-[auto_minmax(0,1fr)_5.5rem_auto] items-center gap-2" data-testid={`split-row-${i}`}>
+              <li key={i} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 sm:grid-cols-[auto_minmax(0,1fr)_5.5rem_auto]" data-testid={`split-row-${i}`}>
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: COLORS[i % COLORS.length] }} aria-hidden="true" />
                 <Select value={r.category} onValueChange={(v) => set(i, { category: v })}>
-                  <SelectTrigger aria-label={tr("expense_split.categoria_n", { n: i + 1 })} className="h-9 text-sm [&>span]:truncate" data-testid={`split-category-${i}`}><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label={tr("expense_split.categoria_n", { n: i + 1 })} className="h-10 w-full text-sm sm:h-9 [&>span]:truncate" data-testid={`split-category-${i}`}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value={NONE}>{tr("register_expense.sem_categoria")}</SelectItem>
                     {Array.from(new Set([...categories, ...(r.category !== NONE ? [r.category] : [])])).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                   </SelectContent>
                 </Select>
-                <Input inputMode="decimal" value={r.value} onChange={(e) => isValidDecimalDraft(e.target.value) && set(i, { value: e.target.value })} aria-label={tr("expense_split.valor_n", { n: i + 1 })} className="h-9 text-right text-sm tnum" data-testid={`split-value-${i}`} />
-                <span className="flex items-center">
-                  <button type="button" onClick={() => set(i, { value: fmt(splitRest(total, values.map((v) => (Number.isFinite(v) ? v : 0)), i)) })} className="rounded-md px-1.5 py-1 text-[11px] font-medium text-primary hover:underline pointer-coarse:min-h-9" aria-label={tr("expense_split.por_o_resto_aqui")} data-testid={`split-rest-${i}`}><span className="sm:hidden">{tr("expense_split.resto_curto")}</span><span className="hidden sm:inline">{tr("expense_split.por_o_resto_aqui")}</span></button>
-                  {rows.length > 2 && <button type="button" onClick={() => setRows(rows.filter((_, k) => k !== i))} aria-label={tr("expense_split.remover_parte_n", { n: i + 1 })} className="rounded-md p-1.5 text-muted-foreground hover:text-destructive pointer-coarse:p-2.5"><X className="h-4 w-4" aria-hidden="true" /></button>}
+                <span className="col-start-2 flex items-center gap-2 sm:contents">
+                  <Input inputMode="decimal" value={r.value} onChange={(e) => isValidDecimalDraft(e.target.value) && set(i, { value: e.target.value })} aria-label={tr("expense_split.valor_n", { n: i + 1 })} className="h-10 min-w-0 flex-1 text-right text-sm tnum sm:h-9 sm:flex-none" data-testid={`split-value-${i}`} />
+                  <span className="flex shrink-0 items-center gap-1">
+                    <Button type="button" variant="outline" size="sm" onClick={() => set(i, { value: fmt(splitRest(total, values.map((v) => (Number.isFinite(v) ? v : 0)), i)) })} className="h-10 px-3 text-xs sm:h-8" data-testid={`split-rest-${i}`}>{tr("expense_split.por_o_resto_aqui")}</Button>
+                    {rows.length > 2 && <Button type="button" variant="ghost" size="icon" onClick={() => setRows(rows.filter((_, k) => k !== i))} aria-label={tr("expense_split.remover_parte_n", { n: i + 1 })} className="h-10 w-10 text-muted-foreground hover:text-destructive sm:h-8 sm:w-8"><X className="h-4 w-4" aria-hidden="true" /></Button>}
+                  </span>
                 </span>
               </li>
             ))}
           </ul>
-          {rows.length < 12 && <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => setRows([...rows, { category: NONE, value: "" }])} data-testid="split-add"><Plus className="h-3.5 w-3.5" aria-hidden="true" />{tr("expense_split.adicionar_categoria")}</Button>}
+          {rows.length < 12 && <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5" onClick={() => setRows([...rows, { category: NONE, value: "" }])} data-testid="split-add"><Plus className="h-3.5 w-3.5" aria-hidden="true" />{tr("expense_split.adicionar_categoria")}</Button>}
           <div className="space-y-1 rounded-xl bg-muted/50 p-3 text-sm" data-testid="split-summary">
             <div className="flex justify-between text-muted-foreground"><span>{tr("expense_split.soma")}</span><b className="tnum text-foreground">{fmtEur(values.reduce((a, v) => a + (Number.isFinite(v) ? v : 0), 0))}</b></div>
             <div className="flex justify-between text-muted-foreground"><span>{tr("expense_split.diferenca")}</span><b className={cn("tnum", diff === 0 ? "text-success" : "text-warning")} data-testid="split-diff">{fmtEur(diff)}{diff === 0 ? " ✓" : ""}</b></div>
