@@ -247,7 +247,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
           In <KBD>Expenses</KBD> press «New expense» (or, in Basic mode, «Record expense» on Home). Type the amount, choose the category (the most used
           and your favourites are at hand) and, if you like, a recent suggestion fills in the description and category. If the category has a budget, you see
           how much was spent and how much is left afterwards. <KBD>Enter</KBD> saves; <KBD>Ctrl+Enter</KBD> saves and adds another; right after, «Undo»
-          appears. To fix one, press the pencil on the expense: you see what changes and can delete it right there.
+          appears. To fix one, press the pencil on the expense: you see what changes and can delete it right there. If a purchase mixes categories, press «Split» and divide the amount across categories.
         </P>
         <H3>Filter by category</H3>
         <StepsWithScreen
@@ -696,6 +696,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.81.0</H3>
+        <UL>
+          <li>You can split an expense across categories: when editing it, press «Split» and divide the amount (the sum must equal the total). The original expense keeps the first part and the others are created with the same date, parcel and description.</li>
+        </UL>
         <H3>1.80.0</H3>
         <UL>
           <li>In the new parcel form, a card shows how it will look, and you can already set the default amount, the goal (target and deadline) and whether it is the emergency fund.</li>

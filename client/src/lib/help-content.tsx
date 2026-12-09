@@ -244,7 +244,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           Em <KBD>Despesas</KBD> carrega em «Nova despesa» (ou, no modo Básico, em «Registar despesa» no Início). Escreve o valor, escolhe a
           categoria (as mais usadas e as favoritas estão à mão) e, se quiseres, uma sugestão recente preenche a descrição e a categoria.
           Se a categoria tem orçamento, vês quanto estava gasto e quanto fica depois. <KBD>Enter</KBD> guarda; <KBD>Ctrl+Enter</KBD> guarda e adiciona outra;
-          logo a seguir aparece «Desfazer». Para corrigir, carrega no lápis da despesa: vês o que muda e podes eliminá-la ali mesmo.
+          logo a seguir aparece «Desfazer». Para corrigir, carrega no lápis da despesa: vês o que muda e podes eliminá-la ali mesmo. Se uma compra mistura categorias, carrega em «Dividir» e reparte o valor por categorias.
         </P>
         <H3>Filtrar por categoria</H3>
         <StepsWithScreen
@@ -693,6 +693,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.81.0</H3>
+        <UL>
+          <li>Podes dividir uma despesa por categorias: ao editá-la, carrega em «Dividir» e reparte o valor (a soma tem de dar o total). A despesa original fica com a primeira parte e nascem as outras, com a mesma data, parcela e descrição.</li>
+        </UL>
         <H3>1.80.0</H3>
         <UL>
           <li>Na nova parcela, um cartão mostra como ela vai aparecer e já se define o valor por omissão, a meta (objetivo e prazo) e se é a reserva de emergência.</li>

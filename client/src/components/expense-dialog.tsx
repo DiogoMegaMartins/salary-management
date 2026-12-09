@@ -32,6 +32,8 @@ type Props = {
   defaultDate?: string;
   /** chamado depois de guardar uma despesa existente (`moved`: passou para outro mês) */
   onEdited?: (moved: boolean) => void;
+  /** pede para dividir a despesa por categorias (só ao editar); a página abre o diálogo da divisão */
+  onSplit?: (t: Transaction) => void;
   testId?: string;
 };
 
@@ -40,7 +42,7 @@ type Props = {
  * categorias à mão, data em atalhos e o efeito no orçamento da categoria. Enter guarda; Ctrl+Enter guarda e adiciona outra.
  * Ao editar mostra o que mudou e deixa eliminar ali mesmo, com confirmação na própria janela.
  */
-export function ExpenseDialog({ open, onOpenChange, edit = null, defaultDate, onEdited, testId = "register-dialog" }: Props) {
+export function ExpenseDialog({ open, onOpenChange, edit = null, defaultDate, onEdited, onSplit, testId = "register-dialog" }: Props) {
   const { data } = useAppState();
   const save = useSave();
   const { toast } = useToast();
@@ -272,7 +274,12 @@ export function ExpenseDialog({ open, onOpenChange, edit = null, defaultDate, on
           {error && <p role="alert" className="text-sm text-destructive" data-testid="register-error">{error}</p>}
 
           <DialogFooter className="gap-2 sm:items-center">
-            {edit && !confirmDelete && <Button type="button" variant="ghost" className="mr-auto text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)} data-testid="register-delete">{tr("expenses.remover")}</Button>}
+            {edit && !confirmDelete && (
+              <span className="mr-auto flex gap-1">
+                <Button type="button" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)} data-testid="register-delete">{tr("expenses.remover")}</Button>
+                {onSplit && edit.type === "expense" && <Button type="button" variant="ghost" onClick={() => { onOpenChange(false); onSplit(edit); }} data-testid="register-split">{tr("expense_split.dividir")}</Button>}
+              </span>
+            )}
             {edit && confirmDelete ? (
               <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-2" role="alert" data-testid="register-confirm-delete">
                 <span className="text-sm">{tr("expense_dialog.eliminar_esta_despesa")}</span>
