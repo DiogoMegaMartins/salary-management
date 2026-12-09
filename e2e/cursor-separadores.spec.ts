@@ -37,19 +37,16 @@ test.describe("Cursor e barras de separadores", () => {
     });
   }
 
-  test("a barra de separadores só desloca na horizontal (não mexe para os lados nem para cima e para baixo)", async ({ page }) => {
+  test("os separadores das Definições cabem na largura: a barra não desloca nem mexe a página ao escolher um", async ({ page }) => {
     await page.goto("/#/dados");
     const lista = page.getByTestId("settings-tablist");
-    const css = await lista.evaluate((e) => {
-      const s = getComputedStyle(e);
-      return { overflowY: s.overflowY, touchAction: s.touchAction, overscrollX: s.overscrollBehaviorX };
-    });
-    expect(css.overflowY).toBe("hidden");
-    expect(css.touchAction).toContain("pan-x");
-    expect(css.overscrollX).toBe("contain");
-    // escolher um separador não mexe na página nem desloca a barra na vertical
+    const medidas = await lista.evaluate((e) => ({ cabe: e.scrollWidth <= e.clientWidth + 1, overflowY: getComputedStyle(e).overflowY }));
+    expect(medidas.cabe).toBe(true);
+    expect(medidas.overflowY).toBe("hidden");
+    // escolher um separador não mexe na página nem desloca a barra
     await page.getByTestId("settings-tab-historico").click();
     expect(await lista.evaluate((e) => e.scrollTop)).toBe(0);
+    expect(await lista.evaluate((e) => e.scrollLeft)).toBe(0);
     expect(await page.evaluate(() => document.scrollingElement!.scrollTop)).toBe(0);
   });
 });
