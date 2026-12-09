@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import { APP_VERSION } from "@shared/version";
 import { tr } from "@/i18n/core";
 
@@ -28,6 +29,40 @@ export const CODE = ({ children }: { children: ReactNode }) => (
 export const KBD = ({ children }: { children: ReactNode }) => (
   <code className="rounded-sm bg-muted px-1.5 py-0.5 text-xs font-medium">{children}</code>
 );
+
+/**
+ * Passos numerados com um excerto do ecrã ao lado (por baixo no telemóvel). O excerto é um desenho feito com
+ * `ScreenFrame` e companhia, não uma fotografia: não fica desatualizado com o tema nem com o idioma.
+ */
+export function StepsWithScreen({ steps, caption, children }: { steps: ReactNode[]; caption: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-4 rounded-xl border border-border bg-muted/30 p-3 sm:p-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-start" data-testid="help-steps-screen">
+      <ol className="space-y-3 text-sm text-foreground/90">
+        {steps.map((st, i) => (
+          <li key={i} className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-2.5">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{i + 1}</span>
+            <span className="pt-0.5">{st}</span>
+          </li>
+        ))}
+      </ol>
+      <figure className="min-w-0 space-y-1.5">
+        <div aria-hidden="true" className="relative">{children}</div>
+        <figcaption className="text-xs text-muted-foreground">{caption}</figcaption>
+      </figure>
+    </div>
+  );
+}
+
+/** Moldura do desenho do ecrã. */
+export const ScreenFrame = ({ children }: { children: ReactNode }) => <div className="relative space-y-1.5 rounded-xl border border-border bg-background p-2.5 text-xs">{children}</div>;
+/** Uma linha do desenho (um mês, uma categoria…). */
+export const ScreenRow = ({ children, soft }: { children: ReactNode; soft?: boolean }) => <div className={cn("flex items-center justify-between gap-2 whitespace-nowrap rounded-lg border border-border px-2.5 py-1.5", soft ? "bg-muted/60 opacity-70" : "bg-card")}>{children}</div>;
+/** Um botão desenhado; `hot` é o que o passo manda carregar. */
+export const ScreenBtn = ({ children, hot }: { children: ReactNode; hot?: boolean }) => <span className={cn("inline-flex shrink-0 items-center rounded-md border px-2 py-1 font-medium", hot ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card")}>{children}</span>;
+/** Etiqueta pequena do desenho. */
+export const ScreenChip = ({ children, ok }: { children: ReactNode; ok?: boolean }) => <span className={cn("inline-flex shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium", ok ? "bg-success/15 text-success" : "bg-muted text-muted-foreground")}>{children}</span>;
+/** Número do passo posto sobre o desenho. */
+export const ScreenPin = ({ n, className }: { n: number; className?: string }) => <span className={cn("absolute grid h-5 w-5 place-items-center rounded-full bg-warning text-[11px] font-bold text-background ring-2 ring-warning/30", className)}>{n}</span>;
 
 /** Diagrama simples da arquitetura; usa as cores do tema para funcionar em claro e escuro. */
 export function ArchitectureDiagram() {

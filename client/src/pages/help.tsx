@@ -89,7 +89,16 @@ function nova(key: string, cat: Task["cat"], icon: ReactNode, slug: string, rela
 }
 const CATS = ["planear", "dia", "dados"] as const;
 const catLabel = (c: (typeof CATS)[number]) => tr(`help.cat.${c}` as TKey);
-const FAQ = [0, 1, 2] as const;
+/** Perguntas rápidas do início da Ajuda: n é o número das chaves help.faq.q/a/w; `slug` é o artigo completo (se houver). */
+const QUICK: { n: number; slug?: string }[] = [
+  { n: 3, slug: "fecho-e-planeamento" },
+  { n: 4, slug: "meses" },
+  { n: 0, slug: "fecho-e-planeamento" },
+  { n: 1, slug: "meses" },
+  { n: 5, slug: "dados-e-backups" },
+  { n: 6 },
+  { n: 2, slug: "formulas-e-calculos" },
+];
 
 const GROUP_KEYS: Record<string, TKey> = { "Introdução": "help.grupo.introducao", "Áreas da aplicação": "help.grupo.areas", "Telemóvel e offline": "help.grupo.telemovel", "Referência": "help.grupo.referencia" };
 /** Os grupos dos artigos vêm escritos em português; no ecrã seguem o idioma. */
@@ -162,6 +171,7 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
   const [copied, setCopied] = useState<string | null>(null);
   const [cat, setCat] = useState<(typeof CATS)[number]>("planear");
   const [taskKey, setTaskKey] = useState("dividir");
+  const [openQ, setOpenQ] = useState<number | null>(null); // pergunta rápida aberta (só uma de cada vez)
   const [toc, setToc] = useState<{ id: string; text: string }[]>([]);
   const articleRef = useRef<HTMLElement>(null);
   const sectionsWithText = useMemo(() => sections.map((s) => ({ ...s, plainText: extractText(s.body) })), [sections]);
@@ -352,13 +362,31 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
 
             <section aria-label={tr("help.faq.titulo")} data-testid="help-faq">
               <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("help.faq.titulo")}</h2>
-              <div className="rounded-xl border border-card-border bg-card px-4">
-                {FAQ.map((n) => (
-                  <details key={n} className="border-b border-card-border py-2 last:border-0">
-                    <summary className="min-h-8 cursor-pointer text-sm font-semibold">{tr(`help.faq.q${n}` as TKey)}</summary>
-                    <p className="pb-1 pt-1 text-sm text-muted-foreground">{tr(`help.faq.a${n}` as TKey)}</p>
-                  </details>
-                ))}
+              <div className="space-y-2">
+                {QUICK.map(({ n, slug }) => {
+                  const open = openQ === n;
+                  const where = tr(`help.faq.w${n}` as TKey);
+                  return (
+                    <div key={n} className="rounded-xl border border-card-border bg-card">
+                      <button
+                        type="button" aria-expanded={open} aria-controls={`faq-a-${n}`} onClick={() => setOpenQ(open ? null : n)} data-testid={`faq-q-${n}`}
+                        className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm font-semibold"
+                      >
+                        {tr(`help.faq.q${n}` as TKey)}
+                        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} aria-hidden />
+                      </button>
+                      {open && (
+                        <div id={`faq-a-${n}`} role="region" className="space-y-2 px-4 pb-3" data-testid={`faq-a-${n}`}>
+                          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                            {where.split(" › ").map((w, i, all) => (<span key={i} className="flex items-center gap-1.5"><span className="rounded-md border border-card-border bg-background px-1.5 py-0.5">{w}</span>{i < all.length - 1 && <span aria-hidden>›</span>}</span>))}
+                          </p>
+                          <p className="text-sm text-muted-foreground">{tr(`help.faq.a${n}` as TKey)}</p>
+                          {slug && <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate(`/ajuda/${slug}`)}>{tr("help.faq.abrir_artigo")}<ArrowRight className="h-3.5 w-3.5" /></Button>}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
                 <button type="button" className="min-h-10 py-2 text-sm text-primary underline" onClick={() => navigate("/ajuda/perguntas-frequentes")}>{tr("help.faq.mais")}</button>
               </div>
             </section>

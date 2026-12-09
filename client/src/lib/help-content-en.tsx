@@ -1,4 +1,4 @@
-import { ArchitectureDiagram, CODE, H3, KBD, OL, P, UL, type HelpSection } from "@/lib/help-parts";
+import { ArchitectureDiagram, CODE, H3, KBD, OL, P, ScreenBtn, ScreenChip, ScreenFrame, ScreenPin, ScreenRow, StepsWithScreen, UL, type HelpSection } from "@/lib/help-parts";
 
 /**
  * English version of the help articles. Same slugs, same order and same groups as `HELP_SECTIONS` (the groups keep the
@@ -180,6 +180,21 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
           <li><strong>Status</strong> — each month is <em>Open</em> or <em>Closed</em>. The <KBD>Distribute</KBD> button opens that month's Monthly plan (on a closed month it is called <KBD>Review</KBD>).</li>
           <li><strong>Edit</strong> — in the month's <KBD>⋯</KBD> menu, «Edit salary» (or «View salary» if it is closed). The form shows the net amount prominently, the base salary, the daily amount and the allowance days. <KBD>Adjust everything</KBD> opens the tabs Other income, Deductions and Notes; <KBD>Label, month and year</KBD> changes the identification. Below, a strip says what is left to distribute and has the <KBD>Distribute</KBD> button. A closed month is read-only, with <KBD>Reopen month</KBD>.</li>
         </UL>
+        <H3>Distribute a month</H3>
+        <StepsWithScreen
+          caption="Months appear as rows; the «Distribute» button sits at the right of the month."
+          steps={[
+            <>Open <KBD>Months</KBD> and find the month (by name, year or status).</>,
+            <>Press <KBD>Distribute</KBD>, at the right of the month's row.</>,
+            <>In the Monthly plan, go to the <KBD>Distribution</KBD> step and bring «Left to distribute» to zero.</>,
+          ]}
+        >
+          <ScreenFrame>
+            <ScreenRow><b>August</b><ScreenChip ok>✓ Open</ScreenChip><ScreenBtn hot>Distribute</ScreenBtn></ScreenRow>
+            <ScreenRow soft><b>July</b><ScreenChip ok>✓ Open</ScreenChip><ScreenBtn>Distribute</ScreenBtn></ScreenRow>
+            <ScreenPin n={2} className="-top-2 right-3" />
+          </ScreenFrame>
+        </StepsWithScreen>
         <H3>Duplicate, close and delete</H3>
         <P>In each month's <KBD>⋯</KBD> menu: <strong>Duplicate</strong> copies income and distribution as a starting point for the next month; <strong>Month closing</strong> opens the Closing step in the Monthly plan; <strong>Delete</strong> removes the month.</P>
         <H3>Review the reconciliation</H3>
@@ -232,6 +247,22 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
           When you record a transaction of the "Expense" type in a month, you can choose an existing category from the
           list or type a free one.
         </P>
+        <H3>Filter by category</H3>
+        <StepsWithScreen
+          caption="The «By category» panel: each row shows how much you spent; the ones above the usual have a warning."
+          steps={[
+            <>Open <KBD>Expenses</KBD> and choose the month.</>,
+            <>In the <KBD>By category</KBD> panel, press a category to see only those expenses.</>,
+            <>Press it again (or «Show all», in the notice) to clear the filter.</>,
+          ]}
+        >
+          <ScreenFrame>
+            <ScreenRow><span>Groceries</span><b className="tnum">€310.00</b></ScreenRow>
+            <ScreenRow><span className="font-semibold text-primary">Restaurants ⚠</span><b className="tnum">€132.00</b></ScreenRow>
+            <ScreenRow soft><span>Transport</span><b className="tnum">€95.00</b></ScreenRow>
+            <ScreenPin n={2} className="top-9 -right-2" />
+          </ScreenFrame>
+        </StepsWithScreen>
         <H3>See where the money goes</H3>
         <P>
           On the <KBD>Expenses</KBD> page, the <KBD>By category</KBD> panel shows the weight of each category; tap one to filter the list.
@@ -395,6 +426,22 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
           <li>If you like, write a note, tick <KBD>I confirm everything is right</KBD> and press <KBD>Close month</KBD>.</li>
         </OL>
         <P>A closed month refuses financial changes. To change it, open the Closing step, write the reason and press <KBD>Reopen month</KBD>. The carry-over shows up in the next month as "Carry-over" and never counts as income, but it is part of what is left to distribute: the Monthly plan shows it and includes it in the available amount and in "Left to split". You can also close the month with the assistant ("Close the month").</P>
+        <H3>Close a month, step by step</H3>
+        <StepsWithScreen
+          caption="At the end of the Closing step: where the remainder goes, the confirmation and the «Close month» button."
+          steps={[
+            <>Choose where the remainder goes: <KBD>Carry over</KBD>, <KBD>Top up</KBD> or <KBD>Keep</KBD>.</>,
+            <>Tick <KBD>I confirm everything is right</KBD>.</>,
+            <>Press <KBD>Close month</KBD>. The button only becomes active once you confirm.</>,
+          ]}
+        >
+          <ScreenFrame>
+            <div className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/40 p-1"><ScreenBtn hot>Carry over</ScreenBtn><ScreenBtn>Top up</ScreenBtn><ScreenBtn>Keep</ScreenBtn></div>
+            <ScreenRow><span>☑ I confirm everything is right</span></ScreenRow>
+            <div className="flex justify-end border-t border-border/60 pt-1.5"><ScreenBtn hot>Close month</ScreenBtn></div>
+            <ScreenPin n={1} className="-top-2 -left-2" /><ScreenPin n={3} className="-bottom-2 right-3" />
+          </ScreenFrame>
+        </StepsWithScreen>
         <H3>More tools</H3>
         <P>Under <KBD>More tools</KBD> you find <KBD>Spending for the month</KBD> and <KBD>Parcels and goals</KBD> and, in Detailed mode, <KBD>Recurring items and reserves</KBD>, <KBD>Goal simulator</KBD> and <KBD>Breakdown of totals</KBD>.</P>
         <H3>Recurring items and reserves</H3>
@@ -647,6 +694,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.78.0</H3>
+        <UL>
+          <li>The start of Help now has «Quick questions»: tap a question to see the answer, the path in the app and the button to the article.</li>
+          <li>The «Months», «Monthly plan and closing» and «Expenses» articles have steps with a screen snippet, with the right button highlighted.</li>
+        </UL>
         <H3>1.77.0</H3>
         <UL>
           <li>Help now matches the app: the articles and tasks talk about Income, Distribution, Closing, Home and Monthly plan. The «Months» article was rewritten and the Expenses one gained a «By category» section.</li>

@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.78.0 | 2026-12-09
+
+Ajuda com perguntas rápidas e passos com imagens do ecrã.
+
+- **Perguntas rápidas:** no início da Ajuda, uma lista de perguntas (Como fecho o mês? Como altero o salário de um mês? Como faço uma cópia de segurança? Como mudo o idioma?…). Tocar numa abre a resposta, com o caminho na app («Plano do mês › Fecho») e um botão para o artigo; só uma fica aberta de cada vez.
+- **Passos com imagem:** os artigos «Meses», «Plano do mês e fecho» e «Despesas» ganham passos com um excerto do ecrã ao lado (por baixo, no telemóvel), com o botão certo realçado.
+
 ## 1.77.0 | 2026-12-09
 
 Ajuda posta de acordo com a app.

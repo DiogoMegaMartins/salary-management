@@ -1,4 +1,4 @@
-import { ArchitectureDiagram, CODE, H3, KBD, OL, P, UL, type HelpSection } from "@/lib/help-parts";
+import { ArchitectureDiagram, CODE, H3, KBD, OL, P, ScreenBtn, ScreenChip, ScreenFrame, ScreenPin, ScreenRow, StepsWithScreen, UL, type HelpSection } from "@/lib/help-parts";
 
 export const HELP_SECTIONS: HelpSection[] = [
   {
@@ -176,6 +176,21 @@ export const HELP_SECTIONS: HelpSection[] = [
           <li><strong>Estado</strong> — cada mês está <em>Aberto</em> ou <em>Fechado</em>. O botão <KBD>Distribuir</KBD> abre o Plano do mês desse mês (num mês fechado chama-se <KBD>Rever</KBD>).</li>
           <li><strong>Editar</strong> — no menu <KBD>⋯</KBD> do mês, «Editar» (ou «Ver vencimento», se estiver fechado). O formulário mostra o líquido em destaque, o vencimento base, o valor diário e os dias do subsídio. <KBD>Ajustar tudo</KBD> abre os separadores Outros rendimentos, Descontos e Notas; <KBD>Etiqueta, mês e ano</KBD> muda a identificação. Por baixo, uma faixa diz «Falta distribuir…» e tem o botão <KBD>Distribuir</KBD>. Num mês fechado o formulário é só de leitura, com <KBD>Reabrir mês</KBD>.</li>
         </UL>
+        <H3>Distribuir um mês</H3>
+        <StepsWithScreen
+          caption="Os meses aparecem em linhas; o botão «Distribuir» fica à direita do mês."
+          steps={[
+            <>Abre <KBD>Meses</KBD> e procura o mês (pelo nome, ano ou estado).</>,
+            <>Carrega em <KBD>Distribuir</KBD>, à direita da linha do mês.</>,
+            <>No Plano do mês, vai ao passo <KBD>Distribuição</KBD> e põe a zero o «Por distribuir».</>,
+          ]}
+        >
+          <ScreenFrame>
+            <ScreenRow><b>Agosto</b><ScreenChip ok>✓ Aberto</ScreenChip><ScreenBtn hot>Distribuir</ScreenBtn></ScreenRow>
+            <ScreenRow soft><b>Julho</b><ScreenChip ok>✓ Aberto</ScreenChip><ScreenBtn>Distribuir</ScreenBtn></ScreenRow>
+            <ScreenPin n={2} className="-top-2 right-3" />
+          </ScreenFrame>
+        </StepsWithScreen>
         <H3>Duplicar, fechar e eliminar</H3>
         <P>No menu <KBD>⋯</KBD> de cada mês: <strong>Duplicar</strong> copia rendimentos e distribuição como ponto de partida para o mês seguinte; <strong>Fecho do mês</strong> abre o passo de fecho no Plano do mês; <strong>Eliminar</strong> remove o mês.</P>
         <H3>Rever a reconciliação</H3>
@@ -229,6 +244,22 @@ export const HELP_SECTIONS: HelpSection[] = [
           Ao registar um movimento do tipo "Despesa" num mês, pode escolher uma categoria existente na
           lista ou escrever uma categoria livre.
         </P>
+        <H3>Filtrar por categoria</H3>
+        <StepsWithScreen
+          caption="O painel «Por categoria»: cada linha mostra quanto gastaste; as que fogem ao habitual têm um aviso."
+          steps={[
+            <>Abre <KBD>Despesas</KBD> e escolhe o mês.</>,
+            <>No painel <KBD>Por categoria</KBD>, carrega numa categoria para ver só essas despesas.</>,
+            <>Volta a carregar nela (ou em «Ver todas», no aviso) para tirar o filtro.</>,
+          ]}
+        >
+          <ScreenFrame>
+            <ScreenRow><span>Supermercado</span><b className="tnum">310,00 €</b></ScreenRow>
+            <ScreenRow><span className="font-semibold text-primary">Restaurantes ⚠</span><b className="tnum">132,00 €</b></ScreenRow>
+            <ScreenRow soft><span>Transportes</span><b className="tnum">95,00 €</b></ScreenRow>
+            <ScreenPin n={2} className="top-9 -right-2" />
+          </ScreenFrame>
+        </StepsWithScreen>
         <H3>Ver para onde vai o dinheiro</H3>
         <P>
           Na página <KBD>Despesas</KBD>, o painel <KBD>Por categoria</KBD> mostra o peso de cada categoria; toca numa para filtrar a lista.
@@ -392,6 +423,22 @@ export const HELP_SECTIONS: HelpSection[] = [
           <li>Se quiseres, escreve uma nota, marca <KBD>Confirmo que está tudo certo</KBD> e carrega em <KBD>Fechar mês</KBD>.</li>
         </OL>
         <P>Um mês fechado recusa alterações financeiras. Para o alterar, abre o passo Fecho, escreve o motivo e carrega em <KBD>Reabrir mês</KBD>. O transporte aparece no mês seguinte como "Transporte" e nunca conta como rendimento, mas entra no que há por distribuir: o Plano do mês mostra-o e inclui-o no disponível e no "Por distribuir". Também podes fechar o mês com o assistente ("Fechar o mês").</P>
+        <H3>Fechar um mês, passo a passo</H3>
+        <StepsWithScreen
+          caption="No fim do passo Fecho: o destino do restante, a confirmação e o botão «Fechar mês»."
+          steps={[
+            <>Escolhe o destino do restante: <KBD>Transportar</KBD>, <KBD>Reforçar</KBD> ou <KBD>Manter</KBD>.</>,
+            <>Marca <KBD>Confirmo que está tudo certo</KBD>.</>,
+            <>Carrega em <KBD>Fechar mês</KBD>. O botão só fica ativo depois de confirmares.</>,
+          ]}
+        >
+          <ScreenFrame>
+            <div className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/40 p-1"><ScreenBtn hot>Transportar</ScreenBtn><ScreenBtn>Reforçar</ScreenBtn><ScreenBtn>Manter</ScreenBtn></div>
+            <ScreenRow><span>☑ Confirmo que está tudo certo</span></ScreenRow>
+            <div className="flex justify-end border-t border-border/60 pt-1.5"><ScreenBtn hot>Fechar mês</ScreenBtn></div>
+            <ScreenPin n={1} className="-top-2 -left-2" /><ScreenPin n={3} className="-bottom-2 right-3" />
+          </ScreenFrame>
+        </StepsWithScreen>
         <H3>Mais ferramentas</H3>
         <P>Em <KBD>Mais ferramentas</KBD> encontras <KBD>Gastos do mês</KBD> e <KBD>Parcelas e metas</KBD> e, no modo Detalhado, <KBD>Recorrências e reservas</KBD>, <KBD>Simulador de metas</KBD> e <KBD>Composição dos totais</KBD>.</P>
         <H3>Recorrências e reservas</H3>
@@ -644,6 +691,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.78.0</H3>
+        <UL>
+          <li>No início da Ajuda há «Perguntas rápidas»: toca numa pergunta para ver a resposta, o caminho na app e o botão para o artigo.</li>
+          <li>Os artigos «Meses», «Plano do mês e fecho» e «Despesas» têm passos com um excerto do ecrã, com o botão certo realçado.</li>
+        </UL>
         <H3>1.77.0</H3>
         <UL>
           <li>A Ajuda foi posta de acordo com a app: os artigos e as tarefas já falam de Rendimento, Distribuição, Fecho, Início e Plano do mês. O artigo «Meses» foi reescrito e o das Despesas ganhou a secção «Por categoria».</li>
