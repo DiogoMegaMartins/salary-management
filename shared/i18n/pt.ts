@@ -688,6 +688,8 @@ export const pt = {
   "expense_split.soma_certa": "Soma certa",
   "expense_split.falta_v": "Falta {v}",
   "expense_split.excede_v": "Excede {v}",
+  "update_notice.texto": "Há uma versão nova da app ({nova}). Esta janela ainda usa a {atual}.",
+  "update_notice.atualizar": "Atualizar",
   "months.fechado": "Fechado",
   "months.aberto": "Aberto",
   "months.duplicar_label": "Duplicar {label}",

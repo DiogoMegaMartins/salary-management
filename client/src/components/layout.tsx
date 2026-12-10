@@ -10,6 +10,7 @@ import { layoutEditor, useLayoutEditor } from "@/lib/layout-editor";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { OfflineStatus } from "@/components/offline-status";
+import { UpdateNotice } from "@/components/update-notice";
 import { KeyboardShortcuts } from "@/components/shortcuts";
 import { RegisterBar } from "@/components/register-expense";
 import { LogoutButton } from "@/components/logout";
@@ -250,6 +251,7 @@ export function AppShell({
         </div>
         {filters}
         <OfflineStatus />
+        <UpdateNotice />
       </header>
       <KeyboardShortcuts />
 

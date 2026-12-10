@@ -690,6 +690,8 @@ export const en: Record<keyof typeof pt, string> = {
   "expense_split.soma_certa": "Sum is right",
   "expense_split.falta_v": "{v} missing",
   "expense_split.excede_v": "{v} over",
+  "update_notice.texto": "There is a new version of the app ({nova}). This window is still on {atual}.",
+  "update_notice.atualizar": "Update",
   "months.fechado": "Closed",
   "months.aberto": "Open",
   "months.duplicar_label": "Duplicate {label}",
