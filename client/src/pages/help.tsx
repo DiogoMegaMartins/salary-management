@@ -312,6 +312,37 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
           </section>
         ) : (
           <>
+            <section aria-label={tr("help.faq.titulo")} data-testid="help-faq">
+              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("help.faq.titulo")}</h2>
+              <div className="space-y-2">
+                {QUICK.map(({ n, slug }) => {
+                  const open = openQ === n;
+                  const where = tr(`help.faq.w${n}` as TKey);
+                  return (
+                    <div key={n} className="rounded-xl border border-card-border bg-card">
+                      <button
+                        type="button" aria-expanded={open} aria-controls={`faq-a-${n}`} onClick={() => setOpenQ(open ? null : n)} data-testid={`faq-q-${n}`}
+                        className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm font-semibold"
+                      >
+                        {tr(`help.faq.q${n}` as TKey)}
+                        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} aria-hidden />
+                      </button>
+                      {open && (
+                        <div id={`faq-a-${n}`} role="region" className="space-y-2 px-4 pb-3" data-testid={`faq-a-${n}`}>
+                          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                            {where.split(" › ").map((w, i, all) => (<span key={i} className="flex items-center gap-1.5"><span className="rounded-md border border-card-border bg-background px-1.5 py-0.5">{w}</span>{i < all.length - 1 && <span aria-hidden>›</span>}</span>))}
+                          </p>
+                          <p className="text-sm text-muted-foreground">{tr(`help.faq.a${n}` as TKey)}</p>
+                          {slug && <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate(`/ajuda/${slug}`)}>{tr("help.faq.abrir_artigo")}<ArrowRight className="h-3.5 w-3.5" /></Button>}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                <button type="button" className="min-h-10 py-2 text-sm text-primary underline" onClick={() => navigate("/ajuda/perguntas-frequentes")}>{tr("help.faq.mais")}</button>
+              </div>
+            </section>
+
             <section aria-label={tr("help.o_que_queres_fazer")} data-testid="help-tasks">
               <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("help.o_que_queres_fazer")}</h2>
               <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={tr("help.o_que_queres_fazer")}>
@@ -357,37 +388,6 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
                     </div>
                   )}
                 </div>
-              </div>
-            </section>
-
-            <section aria-label={tr("help.faq.titulo")} data-testid="help-faq">
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("help.faq.titulo")}</h2>
-              <div className="space-y-2">
-                {QUICK.map(({ n, slug }) => {
-                  const open = openQ === n;
-                  const where = tr(`help.faq.w${n}` as TKey);
-                  return (
-                    <div key={n} className="rounded-xl border border-card-border bg-card">
-                      <button
-                        type="button" aria-expanded={open} aria-controls={`faq-a-${n}`} onClick={() => setOpenQ(open ? null : n)} data-testid={`faq-q-${n}`}
-                        className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm font-semibold"
-                      >
-                        {tr(`help.faq.q${n}` as TKey)}
-                        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} aria-hidden />
-                      </button>
-                      {open && (
-                        <div id={`faq-a-${n}`} role="region" className="space-y-2 px-4 pb-3" data-testid={`faq-a-${n}`}>
-                          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                            {where.split(" › ").map((w, i, all) => (<span key={i} className="flex items-center gap-1.5"><span className="rounded-md border border-card-border bg-background px-1.5 py-0.5">{w}</span>{i < all.length - 1 && <span aria-hidden>›</span>}</span>))}
-                          </p>
-                          <p className="text-sm text-muted-foreground">{tr(`help.faq.a${n}` as TKey)}</p>
-                          {slug && <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate(`/ajuda/${slug}`)}>{tr("help.faq.abrir_artigo")}<ArrowRight className="h-3.5 w-3.5" /></Button>}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-                <button type="button" className="min-h-10 py-2 text-sm text-primary underline" onClick={() => navigate("/ajuda/perguntas-frequentes")}>{tr("help.faq.mais")}</button>
               </div>
             </section>
 

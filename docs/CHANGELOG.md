@@ -9,6 +9,7 @@ Correções no telemóvel, apanhadas depois do deploy.
 - **Orçamento:** quem tem categorias com orçamento via a página a deslizar para o lado no telemóvel (um controlo escondido de cada linha da tabela esticava a página). Corrigido.
 - **Despesas:** os títulos dos dias passam a ter o nível certo para quem usa leitor de ecrã (saltavam do título da página para um nível abaixo).
 - **Fecho:** a tabela por parcela pode ser percorrida com o teclado quando não cabe no ecrã (o mesmo para a tabela de «Despesas fora do padrão»).
+- **Ajuda:** as «Perguntas rápidas» passam para logo a seguir à pesquisa, no início da página (estavam por baixo de «O que queres fazer?»).
 - **Aviso de versão nova:** se o servidor já tem uma versão mais nova do que a da janela aberta (depois de um deploy, com a app aberta ou no ecrã inicial), aparece «Há uma versão nova da app» com o botão «Atualizar». A data de «Ajuda atualizada em» também estava desatualizada.
 - Os testes de acessibilidade e de deslocação horizontal passam a correr com dados a sério (uma categoria com orçamento e uma despesa), que é onde estes defeitos apareciam.
 
