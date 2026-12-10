@@ -1,6 +1,27 @@
 import { expect, test } from "@playwright/test";
 import { cabecalhosApi, clicar, entrar, sufixo } from "./helpers";
 
+test.describe("Despesas: seletor de mês", () => {
+  test("as setas e o calendário mudam o mês, com o estado ao lado", async ({ page, request }) => {
+    const estado = await (await request.get("/api/state", { headers: cabecalhosApi() })).json();
+    test.skip(estado.months.length < 2, "precisa de dois meses");
+    await entrar(page);
+    await page.goto("/#/despesas");
+    const seletor = page.getByTestId("select-expense-month");
+    await expect(page.getByTestId("month-picker-status")).toBeVisible();
+    await expect(page.getByTestId("month-next")).toBeDisabled(); // abre no mês mais recente
+    const antes = await seletor.textContent();
+    await clicar(page.getByTestId("month-prev"));
+    await expect(seletor).not.toHaveText(antes!);
+    await expect(page.getByTestId("month-next")).toBeEnabled();
+    await seletor.click();
+    await page.locator('[data-testid^="month-pick-"][aria-pressed="false"]').first().click();
+    await expect(seletor).not.toHaveText(antes!);
+    // deixa tudo como estava para os outros testes
+    await clicar(page.getByTestId("month-next"));
+  });
+});
+
 test.describe("Despesas: pesquisa em todos os meses", () => {
   test("o botão 'Todos os meses' muda o total e a escolha fica guardada", async ({ page }) => {
     await entrar(page);

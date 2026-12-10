@@ -1,6 +1,7 @@
 import { localToday } from "@/lib/utils";
 import { storedText } from "@shared/i18n/stored";
 import { monthLabelOf } from "@shared/calc";
+import { MonthPicker } from "@/components/month-picker";
 import { tr } from "@/i18n/core";
 import { useMemo, useState } from "react";
 import { usePersisted } from "@/lib/persisted";
@@ -113,28 +114,33 @@ export default function ExpensesPage() {
         {confirmDialog}
         <ExpenseDialog open={dialog != null} onOpenChange={(o) => !o && setDialog(null)} edit={dialog?.edit ?? null} defaultDate={defaultDate} onSplit={setSplitting} testId="expense-dialog" />
         <ExpenseSplitDialog tx={splitting} open={splitting != null} onOpenChange={(o) => !o && setSplitting(null)} />
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">{tr("expenses.mes")}</Label>
-            <Select value={String(month.id)} onValueChange={setMonthSel}>
-              <SelectTrigger aria-label={tr("expenses.mes")} className="h-9 w-48 text-sm" data-testid="select-expense-month"><SelectValue /></SelectTrigger>
-              <SelectContent>{sorted.map((m) => <SelectItem key={m.id} value={String(m.id)}>{monthLabelOf(m)} {m.year}</SelectItem>)}</SelectContent>
-            </Select>
+        <div className="flex flex-col gap-4 rounded-2xl border border-card-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-5" data-testid="expense-month-header">
+          <div className="min-w-0 space-y-1.5 sm:space-y-0">
+            <Label className="text-xs text-muted-foreground sm:sr-only">{tr("expenses.mes")}</Label>
+            <MonthPicker
+              variant="setas"
+              triggerTestId="select-expense-month"
+              months={data.months.map((m) => ({ id: m.id, year: m.year, month: m.month, label: m.label, status: m.status, remaining: derived?.allComputed.find((c) => c.month.id === m.id)?.remaining ?? 0 }))}
+              value={month.id}
+              onChange={(id) => setMonthSel(String(id))}
+            />
           </div>
-          <div className="rounded-xl border border-card-border bg-card px-4 py-2" data-testid="expense-month-total">
-            <p className="text-xs text-muted-foreground">{allMonths ? tr("expenses.total_de_despesas_todos_os_meses") : tr("expenses.total_de_despesas_do_mes")}</p>
-            <p className="tnum text-lg font-semibold">{fmtEur(view.monthTotal)}</p>
-            {detailed && derived && !allMonths && <HabitualChip d={derived} monthId={month.id} />}
-          </div>
-          {view.filteredCount !== view.count && (
-            <div className="rounded-xl border border-card-border bg-card px-4 py-2" data-testid="expense-filtered-total">
-              <p className="text-xs text-muted-foreground">{tr("expenses.filtrado_n", { n: view.filteredCount })}</p>
-              <p className="tnum text-lg font-semibold">{fmtEur(view.filteredTotal)}</p>
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 sm:justify-end">
+            <div data-testid="expense-month-total">
+              <p className="text-xs text-muted-foreground">{allMonths ? tr("expenses.total_de_despesas_todos_os_meses") : tr("expenses.total_de_despesas_do_mes")}</p>
+              <p className="tnum text-xl font-semibold">{fmtEur(view.monthTotal)}</p>
+              {detailed && derived && !allMonths && <HabitualChip d={derived} monthId={month.id} />}
             </div>
-          )}
-          <Button size="sm" className="ml-auto gap-1.5" onClick={() => setDialog({ edit: null })} data-testid="button-new-expense">
-            <Plus className="h-4 w-4" />{tr("expenses.nova_despesa")}
-          </Button>
+            {view.filteredCount !== view.count && (
+              <div data-testid="expense-filtered-total">
+                <p className="text-xs text-muted-foreground">{tr("expenses.filtrado_n", { n: view.filteredCount })}</p>
+                <p className="tnum text-xl font-semibold">{fmtEur(view.filteredTotal)}</p>
+              </div>
+            )}
+            <Button size="sm" className="gap-1.5" onClick={() => setDialog({ edit: null })} data-testid="button-new-expense">
+              <Plus className="h-4 w-4" />{tr("expenses.nova_despesa")}
+            </Button>
+          </div>
         </div>
 
         {detailed && derived && !allMonths && <OutOfPatternAlert d={derived} monthId={month.id} active={cat === ALL ? null : cat} onToggle={(c) => setCat(c ?? ALL)} />}
