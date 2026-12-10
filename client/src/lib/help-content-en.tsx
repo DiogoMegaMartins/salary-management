@@ -696,6 +696,15 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.82.0</H3>
+        <UL>
+          <li>After splitting an expense, an «Undo» button appears and puts the parts back into the original expense.</li>
+          <li>On a phone, the Month plan («More tools») no longer scrolls sideways and the Expenses filters take less space. When editing an expense, the delete button says «Delete».</li>
+        </UL>
+        <H3>1.81.1</H3>
+        <UL>
+          <li>On a phone, Budget no longer scrolls sideways when there are categories with a budget. In Expenses, the day headings are at the right level for screen readers, and the tables in Closing and «Expenses out of the pattern» can be scrolled with the keyboard. If the window is on an old version, a «There is a new version of the app» notice appears with an «Update» button.</li>
+        </UL>
         <H3>1.81.0</H3>
         <UL>
           <li>You can split an expense across categories: when editing it, press «Split» and divide the amount (the sum must equal the total). The original expense keeps the first part and the others are created with the same date, parcel and description.</li>

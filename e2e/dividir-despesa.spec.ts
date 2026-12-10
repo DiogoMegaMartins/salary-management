@@ -48,6 +48,8 @@ test("dividir uma despesa por categorias: partes que somam o total, 'resto aqui'
   expect(Math.round(partes.reduce((a: number, t: any) => a + t.value, 0) * 100)).toBe(7000);
   expect(new Set(partes.map((t: any) => t.date)).size).toBe(1);
   } finally {
+    // as partes da despesa usam a categoria: sem elas, o servidor deixa eliminá-la
+    for (const t of await doNome(page, nota)) await page.request.delete(`/api/transactions/${t.id}`, { headers: cabecalhosApi() });
     await page.request.delete(`/api/categories/${cat.id}`, { headers: cabecalhosApi() });
   }
 });
@@ -83,4 +85,31 @@ test("dividir (servidor): soma errada e movimentos que não são despesas são r
   const ok = await request.post(`/api/transactions/${id}/split`, { headers: h, data: { parts: [{ value: 20, category: "A" }, { value: 50, category: "B" }] } });
   expect(ok.ok()).toBe(true);
   expect((await doNome(page, nota)).length).toBe(2);
+  // desfazer: com valor errado é recusado e não muda nada; com o valor certo tudo volta ao que era
+  const nascida = (await ok.json()).transactions[1].id as number;
+  const mal2 = await request.post(`/api/transactions/${id}/unsplit`, { headers: h, data: { ids: [nascida], value: 60, category: "Supermercado" } });
+  expect(mal2.status()).toBe(400);
+  expect((await doNome(page, nota)).length).toBe(2);
+  const volta = await request.post(`/api/transactions/${id}/unsplit`, { headers: h, data: { ids: [nascida], value: 70, category: "Supermercado" } });
+  expect(volta.ok()).toBe(true);
+  const depois = await doNome(page, nota);
+  expect(depois.length).toBe(1);
+  expect([depois[0].value, depois[0].category]).toEqual([70, "Supermercado"]);
+});
+
+test("dividir: «Desfazer» logo a seguir devolve a despesa inteira", async ({ page }, info) => {
+  const nota = `DividirUndo ${sufixo(info.project.name)}`;
+  const id = await preparar(page, nota);
+  await entrar(page);
+  await page.goto("/#/despesas");
+  await page.reload();
+  await clicar(page.getByTestId(`button-edit-expense-${id}`));
+  await clicar(page.getByTestId("register-split"));
+  await clicar(page.getByTestId("split-equal"));
+  await clicar(page.getByTestId("split-save"));
+  await expect.poll(async () => (await doNome(page, nota)).length).toBe(2);
+  await clicar(page.getByTestId("button-undo-split"));
+  await expect.poll(async () => (await doNome(page, nota)).length).toBe(1);
+  const t = (await doNome(page, nota))[0];
+  expect([t.value, t.category]).toEqual([70, "Supermercado"]);
 });

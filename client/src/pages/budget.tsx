@@ -250,7 +250,7 @@ export default function BudgetPage() {
             {tr("budget.ainda_nao_ha_categorias_cria_a_primeir")}
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-card-border text-left text-xs text-muted-foreground">

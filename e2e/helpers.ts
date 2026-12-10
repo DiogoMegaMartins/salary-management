@@ -74,3 +74,23 @@ export async function guardarTransacoes(page: Page) {
     for (const id of await ler()) if (!antes.has(id)) await page.request.delete(`/api/transactions/${id}`, { headers: cabecalhosApi() });
   };
 }
+
+/**
+ * Cria uma categoria com orçamento e uma despesa nela, no mês aberto mais recente, para os testes que olham para os ecrãs com dados a sério
+ * (a tabela do Orçamento, os dias das Despesas, a tabela por parcela do Fecho). Devolve a limpeza: primeiro a despesa, depois a categoria
+ * (com movimentos, o servidor recusa eliminar a categoria).
+ */
+export async function criarDadosDeExemplo(page: Page, nome: string): Promise<() => Promise<void>> {
+  const h = cabecalhosApi();
+  const e = await (await page.request.get("/api/state", { headers: h })).json();
+  const meses = [...e.months].sort((a: any, b: any) => b.year * 12 + b.month - (a.year * 12 + a.month));
+  const mes = meses.find((m: any) => m.status !== "fechado") ?? meses[0];
+  const parcela = e.parcels.find((p: any) => !p.archived && p.kind === "gastos") ?? e.parcels.find((p: any) => !p.archived);
+  const cat = await (await page.request.post("/api/categories", { headers: h, data: { name: nome, monthlyBudget: 200 } })).json();
+  const t = await (await page.request.post("/api/transactions", { headers: h, data: { monthId: mes.id, date: `${mes.year}-${String(mes.month).padStart(2, "0")}-10`, type: "expense", value: 100, parcelId: parcela.id, category: nome, note: `Dados ${nome}` } })).json();
+  return async () => {
+    await page.request.delete(`/api/transactions/${t.id}`, { headers: h });
+    await page.request.delete(`/api/categories/${cat.id}`, { headers: h });
+  };
+}
+

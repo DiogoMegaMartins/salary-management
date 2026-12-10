@@ -2,6 +2,26 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.82.0 | 2026-12-10
+
+Dividir despesa com «Desfazer», e menos deslocação no telemóvel.
+
+- **Dividir despesa:** depois de dividir, aparece «Desfazer» durante uns segundos. Junta as partes outra vez na despesa original, com o valor e a categoria de antes. O servidor só aceita se as partes forem mesmo as que nasceram da divisão (mesma data, parcela e descrição) e se as contas baterem ao cêntimo; se algo falhar, nada muda.
+- **Plano do mês:** a lista «Mais ferramentas» quebra para a linha de baixo no telemóvel, em vez de deslizar para o lado e cortar o último nome.
+- **Despesas:** os filtros ocupam menos altura no telemóvel (pesquisa numa linha e as escolhas em duas colunas).
+- **Despesas:** no formulário de editar, o botão de apagar passa a dizer «Eliminar», como no resto da app.
+
+## 1.81.1 | 2026-12-10
+
+Correções no telemóvel, apanhadas depois do deploy.
+
+- **Orçamento:** quem tem categorias com orçamento via a página a deslizar para o lado no telemóvel (um controlo escondido de cada linha da tabela esticava a página). Corrigido.
+- **Despesas:** os títulos dos dias passam a ter o nível certo para quem usa leitor de ecrã (saltavam do título da página para um nível abaixo).
+- **Fecho:** a tabela por parcela pode ser percorrida com o teclado quando não cabe no ecrã (o mesmo para a tabela de «Despesas fora do padrão»).
+- **Ajuda:** as «Perguntas rápidas» passam para logo a seguir à pesquisa, no início da página (estavam por baixo de «O que queres fazer?»).
+- **Aviso de versão nova:** se o servidor já tem uma versão mais nova do que a da janela aberta (depois de um deploy, com a app aberta ou no ecrã inicial), aparece «Há uma versão nova da app» com o botão «Atualizar». A data de «Ajuda atualizada em» também estava desatualizada.
+- Os testes de acessibilidade e de deslocação horizontal passam a correr com dados a sério (uma categoria com orçamento e uma despesa), que é onde estes defeitos apareciam.
+
 ## 1.81.0 | 2026-12-09
 
 Dividir uma despesa por categorias.

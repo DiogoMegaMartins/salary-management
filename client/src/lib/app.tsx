@@ -142,6 +142,7 @@ export function useSave() {
     });
   const bulkTransactions = mk<{ ok: boolean; count: number }, Record<string, unknown>>("POST", () => "/api/transactions/bulk");
   const splitTransaction = mk<{ ok: boolean }, { id: number; parts: { value: number; category: string }[] }>("POST", (v) => `/api/transactions/${v.id}/split`, (v) => ({ parts: v.parts }));
+  const unsplitTransaction = mk<{ ok: boolean }, { id: number; ids: number[]; value: number; category: string }>("POST", (v) => `/api/transactions/${v.id}/unsplit`, (v) => ({ ids: v.ids, value: v.value, category: v.category }));
   const createPlatform = mk<Platform, Partial<Platform>>("POST", () => "/api/platforms");
   const updatePlatform = mk<Platform, Upd<Platform>>("PATCH", (v) => `/api/platforms/${v.id}`, (v) => v.patch);
   const deletePlatform = mk<unknown, number>("DELETE", (v) => `/api/platforms/${v}`, () => undefined);
@@ -199,6 +200,7 @@ export function useSave() {
     updateTransaction,
     deleteTransaction,
     splitTransaction,
+    unsplitTransaction,
     reconciliation,
     createCategory,
     updateCategory,

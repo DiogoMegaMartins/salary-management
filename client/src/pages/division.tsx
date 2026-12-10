@@ -125,12 +125,12 @@ export default function DivisionPage() {
           {shownTools.length > 0 && (
             <nav className="rounded-2xl border border-card-border bg-card p-3" aria-label={tr("division.mais_ferramentas")} data-testid="dividir-tools">
               <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{tr("division.mais_ferramentas")}</p>
-              <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+              <ul className="flex flex-wrap gap-1 lg:flex-col">
                 {shownTools.map((t) => (
-                  <li key={t.key} className="shrink-0 lg:shrink">
+                  <li key={t.key}>
                     <button
                       type="button" onClick={() => setView(t.key)} data-testid={t.testId} aria-current={view === t.key ? "page" : undefined}
-                      className={cn("w-full whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-muted/60 lg:whitespace-normal", view === t.key ? "bg-accent font-medium text-primary" : "text-foreground")}
+                      className={cn("w-full rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-muted/60", view === t.key ? "bg-accent font-medium text-primary" : "text-foreground")}
                     >
                       {t.label}
                     </button>
