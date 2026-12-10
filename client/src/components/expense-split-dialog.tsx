@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { useAppState, useSave } from "@/lib/app";
 import { errMsg } from "@/components/catalogs";
@@ -50,7 +51,20 @@ export function ExpenseSplitDialog({ tx, open, onOpenChange }: { tx: Transaction
     if (!valid || save.splitTransaction.isPending) return;
     save.splitTransaction.mutate(
       { id: tx.id, parts: rows.map((r, i) => ({ value: values[i], category: r.category === NONE ? "" : r.category })) },
-      { onSuccess: () => { onOpenChange(false); toast({ title: tr("expense_split.despesa_dividida"), description: tr("expense_split.em_n_partes", { n: rows.length }) }); }, onError: (e) => setError(errMsg(e)) },
+      {
+        onSuccess: (r: { ok: boolean; transactions?: Transaction[] }) => {
+          onOpenChange(false);
+          const nascidas = (r.transactions ?? []).slice(1).map((t) => t.id);
+          const antes = { id: tx.id, value: tx.value, category: tx.category ?? "" };
+          toast({
+            title: tr("expense_split.despesa_dividida"), description: tr("expense_split.em_n_partes", { n: rows.length }),
+            action: nascidas.length ? (
+              <ToastAction altText={tr("expenses.desfazer")} data-testid="button-undo-split" onClick={() => save.unsplitTransaction.mutate({ id: antes.id, ids: nascidas, value: antes.value, category: antes.category }, { onError: (e) => toast({ title: tr("expense_dialog.nao_foi_possivel_desfazer"), description: errMsg(e), variant: "destructive" }) })}>{tr("expenses.desfazer")}</ToastAction>
+            ) : undefined,
+          });
+        },
+        onError: (e) => setError(errMsg(e)),
+      },
     );
   };
 

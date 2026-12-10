@@ -690,6 +690,7 @@ export const pt = {
   "expense_split.excede_v": "Excede {v}",
   "update_notice.texto": "Há uma versão nova da app ({nova}). Esta janela ainda usa a {atual}.",
   "update_notice.atualizar": "Atualizar",
+  "srv_routes.so_se_desfaz_uma_divisao_de_despesas_iguais": "Só se desfaz uma divisão de despesas do mesmo dia, parcela e descrição.",
   "months.fechado": "Fechado",
   "months.aberto": "Aberto",
   "months.duplicar_label": "Duplicar {label}",

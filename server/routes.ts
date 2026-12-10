@@ -7,7 +7,7 @@ import {
   idParamSchema, platformCreateSchema, platformPatchSchema, parcelTypeCreateSchema, parcelTypePatchSchema,
   txTypeCreateSchema, txTypePatchSchema, goalEntryCreateSchema, goalEntryPatchSchema, subgoalCreateSchema, subgoalPatchSchema,
   contributionLinkCreateSchema, fxRateCreateSchema, valuationCreateSchema, recurringSchema, reserveSchema, reservePaySchema, occurrenceKeySchema,
-  closeMonthSchema, reopenMonthSchema, bulkTransactionsSchema, splitTransactionSchema,
+  closeMonthSchema, reopenMonthSchema, bulkTransactionsSchema, splitTransactionSchema, unsplitTransactionSchema,
 } from "./route-schemas";
 import { aiStatus, parseSentence } from "./ai";
 import { settingsPatchSchema, monthCreateSchema, monthPatchSchema, parcelCreateSchema, parcelPatchSchema, categoryCreateSchema, issueMessage } from "./validation";
@@ -412,6 +412,29 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       return [first, ...rest];
     });
     res.json({ ok: true, transactions: out });
+  });
+
+  /**
+   * Desfaz uma divisão: a despesa `:id` volta ao `value` e à `category` de antes e as partes `ids` (as que nasceram da divisão) são eliminadas.
+   * Só se aceita se essas partes forem despesas do mesmo mês, data, parcela e descrição, e se tudo somar o `value` ao cêntimo. Tudo ou nada.
+   */
+  app.post("/api/transactions/:id/unsplit", (req, res) => {
+    const id = pid(req.params.id);
+    const b = parse(unsplitTransactionSchema, req.body ?? {});
+    const all = storage.getState().transactions;
+    const cur = all.find((t) => t.id === id);
+    if (!cur) throw httpError(404, tr("srv_storage.movimento_nao_encontrado"));
+    const ids = Array.from(new Set(b.ids)).filter((x) => x !== id);
+    const parts = ids.map((i) => all.find((t) => t.id === i));
+    const cents = (n: number) => Math.round(n * 100 + 1e-9);
+    const same = (t: (typeof all)[number] | undefined) => !!t && t.type === "expense" && t.monthId === cur.monthId && t.date === cur.date && t.parcelId === cur.parcelId && t.note === cur.note;
+    if (cur.type !== "expense" || !ids.length || parts.some((t) => !same(t))) throw httpError(400, tr("srv_routes.so_se_desfaz_uma_divisao_de_despesas_iguais"));
+    if (cents(cur.value) + parts.reduce((a, t) => a + cents(t!.value), 0) !== cents(b.value)) throw httpError(400, tr("srv_routes.as_partes_tem_de_somar_o_valor_da_despesa"));
+    const out = storage.transaction(() => {
+      for (const i of ids) storage.deleteTransaction(i);
+      return storage.updateTransaction(id, { value: b.value, category: b.category.trim() });
+    });
+    res.json({ ok: true, transaction: out });
   });
 
   app.delete("/api/transactions/:id", (req, res) => {

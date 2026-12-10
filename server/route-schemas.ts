@@ -126,3 +126,10 @@ export const bulkTransactionsSchema = z.strictObject({
 export const splitTransactionSchema = z.strictObject({
   parts: z.array(z.strictObject({ value: z.number().positive(), category: text(100) })).min(2, { error: () => tr("srv_route_schemas.indica_pelo_menos_duas_partes") }).max(12, { error: () => tr("srv_route_schemas.no_maximo_12_partes") }),
 });
+
+/** Desfazer uma divisão: a despesa volta ao valor e à categoria de antes e as partes que nasceram da divisão são eliminadas. Tudo ou nada. */
+export const unsplitTransactionSchema = z.strictObject({
+  ids: z.array(id).min(1).max(11),
+  value: z.number().positive(),
+  category: text(100),
+});
