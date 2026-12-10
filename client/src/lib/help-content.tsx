@@ -693,6 +693,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.82.0</H3>
+        <UL>
+          <li>Depois de dividir uma despesa aparece «Desfazer», que volta a juntar as partes na despesa original.</li>
+          <li>No telemóvel, o Plano do mês («Mais ferramentas») já não desliza para o lado e os filtros das Despesas ocupam menos espaço. Ao editar uma despesa, o botão de apagar diz «Eliminar».</li>
+        </UL>
         <H3>1.81.1</H3>
         <UL>
           <li>No telemóvel, o Orçamento já não desliza para o lado quando há categorias com orçamento. Nas Despesas, os títulos dos dias ficam no nível certo para leitores de ecrã, e as tabelas do Fecho e de «Despesas fora do padrão» podem ser percorridas com o teclado. Se a janela estiver numa versão antiga, aparece um aviso «Há uma versão nova da app» com o botão «Atualizar».</li>

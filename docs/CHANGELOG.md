@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.82.0 | 2026-12-10
+
+Dividir despesa com «Desfazer», e menos deslocação no telemóvel.
+
+- **Dividir despesa:** depois de dividir, aparece «Desfazer» durante uns segundos. Junta as partes outra vez na despesa original, com o valor e a categoria de antes. O servidor só aceita se as partes forem mesmo as que nasceram da divisão (mesma data, parcela e descrição) e se as contas baterem ao cêntimo; se algo falhar, nada muda.
+- **Plano do mês:** a lista «Mais ferramentas» quebra para a linha de baixo no telemóvel, em vez de deslizar para o lado e cortar o último nome.
+- **Despesas:** os filtros ocupam menos altura no telemóvel (pesquisa numa linha e as escolhas em duas colunas).
+- **Despesas:** no formulário de editar, o botão de apagar passa a dizer «Eliminar», como no resto da app.
+
 ## 1.81.1 | 2026-12-10
 
 Correções no telemóvel, apanhadas depois do deploy.
