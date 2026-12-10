@@ -696,6 +696,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.81.1</H3>
+        <UL>
+          <li>On a phone, Budget no longer scrolls sideways when there are categories with a budget. In Expenses, the day headings are at the right level for screen readers, and the tables in Closing and «Expenses out of the pattern» can be scrolled with the keyboard.</li>
+        </UL>
         <H3>1.81.0</H3>
         <UL>
           <li>You can split an expense across categories: when editing it, press «Split» and divide the amount (the sum must equal the total). The original expense keeps the first part and the others are created with the same date, parcel and description.</li>

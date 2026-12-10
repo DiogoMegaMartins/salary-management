@@ -106,7 +106,7 @@ export function MonthClosing({ monthId }: { monthId: number }) {
         {rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">{tr("closing.sem_parcelas_neste_mes")}</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto" tabIndex={0}>
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-muted-foreground">

@@ -200,7 +200,7 @@ export default function ExpensesPage() {
                 {view.days.map((d) => (
                   <section key={d.date} data-testid={`day-${d.date}`}>
                     <div className="flex items-baseline justify-between border-b border-border pb-1 text-xs">
-                      <h3 className="font-semibold">{dayLabel(d.date, allMonths)}</h3>
+                      <h2 className="font-semibold">{dayLabel(d.date, allMonths)}</h2>
                       <span className="tnum font-semibold" data-testid={`day-total-${d.date}`}>{fmtEur(d.total)}</span>
                     </div>
                     {d.items.map((t) => (

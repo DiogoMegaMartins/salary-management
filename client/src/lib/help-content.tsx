@@ -693,6 +693,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.81.1</H3>
+        <UL>
+          <li>No telemóvel, o Orçamento já não desliza para o lado quando há categorias com orçamento. Nas Despesas, os títulos dos dias ficam no nível certo para leitores de ecrã, e as tabelas do Fecho e de «Despesas fora do padrão» podem ser percorridas com o teclado.</li>
+        </UL>
         <H3>1.81.0</H3>
         <UL>
           <li>Podes dividir uma despesa por categorias: ao editá-la, carrega em «Dividir» e reparte o valor (a soma tem de dar o total). A despesa original fica com a primeira parte e nascem as outras, com a mesma data, parcela e descrição.</li>

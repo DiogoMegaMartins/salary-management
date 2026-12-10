@@ -48,6 +48,8 @@ test("dividir uma despesa por categorias: partes que somam o total, 'resto aqui'
   expect(Math.round(partes.reduce((a: number, t: any) => a + t.value, 0) * 100)).toBe(7000);
   expect(new Set(partes.map((t: any) => t.date)).size).toBe(1);
   } finally {
+    // as partes da despesa usam a categoria: sem elas, o servidor deixa eliminá-la
+    for (const t of await doNome(page, nota)) await page.request.delete(`/api/transactions/${t.id}`, { headers: cabecalhosApi() });
     await page.request.delete(`/api/categories/${cat.id}`, { headers: cabecalhosApi() });
   }
 });

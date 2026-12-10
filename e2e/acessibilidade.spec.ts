@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { SCREENS, cabecalhosApi, entrar } from "./helpers";
+import { SCREENS, cabecalhosApi, criarDadosDeExemplo, entrar } from "./helpers";
 
 /**
  * Verificação automática de acessibilidade (axe, regras WCAG 2.0/2.1 A e AA) em todas as páginas, nos dois temas
@@ -25,15 +25,15 @@ for (const tema of ["claro", "escuro"] as const) {
     test(`acessibilidade: todas as páginas sem violações (${tema}, ${uiMode})`, async ({ page }) => {
       test.setTimeout(120_000);
       await modo(page, uiMode);
-      // com uma categoria a sério o Orçamento mostra a tabela com os controlos de cada linha (switch, ações)
-      const cat = await (await page.request.post("/api/categories", { data: { name: `Cat a11y ${tema}-${uiMode}-${Date.now()}` }, headers: cabecalhosApi() })).json();
+      // com dados a sério: o Orçamento mostra a tabela com os controlos de cada linha (switch, ações), as Despesas os dias e o Fecho a tabela por parcela
+      const limpar = await criarDadosDeExemplo(page, `Cat a11y ${tema}-${uiMode}-${Date.now()}`);
       await page.addInitScript((m) => localStorage.setItem("sm.appearance", JSON.stringify({ palette: "ceu", mode: m })), tema);
       await entrar(page);
       const todas: string[] = [];
       try {
         for (const { route, title } of SCREENS) todas.push(...(await verificar(page, route, title)));
       } finally {
-        await page.request.delete(`/api/categories/${cat.id}`, { headers: cabecalhosApi() });
+        await limpar();
       }
       expect(todas).toEqual([]);
     });

@@ -75,7 +75,7 @@ export function OutOfPattern({ d, monthId, mode }: { d: Derived; monthId: number
     </div>
   );
   const table = (
-    <div className="overflow-x-auto" data-testid="out-table">
+    <div className="relative overflow-x-auto" tabIndex={0} data-testid="out-table">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-xs text-muted-foreground">

@@ -81,6 +81,8 @@ test("formulário de despesa: mostra o efeito no orçamento da categoria", async
     await page.getByTestId("register-value").fill("150");
     await expect(efeito).toContainText("excede 50,00");
   } finally {
+    // primeiro as despesas da categoria: com movimentos, o servidor recusa eliminar a categoria (e ela ficava para os outros testes)
+    for (const t of await transacoes(page, `Base ${sf}`)) await request.delete(`/api/transactions/${t.id}`, { headers: cabecalhosApi() });
     await request.delete(`/api/categories/${cat.id}`, { headers: cabecalhosApi() });
   }
 });

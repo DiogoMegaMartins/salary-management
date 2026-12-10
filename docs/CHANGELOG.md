@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.81.1 | 2026-12-10
+
+Correções no telemóvel, apanhadas depois do deploy.
+
+- **Orçamento:** quem tem categorias com orçamento via a página a deslizar para o lado no telemóvel (um controlo escondido de cada linha da tabela esticava a página). Corrigido.
+- **Despesas:** os títulos dos dias passam a ter o nível certo para quem usa leitor de ecrã (saltavam do título da página para um nível abaixo).
+- **Fecho:** a tabela por parcela pode ser percorrida com o teclado quando não cabe no ecrã (o mesmo para a tabela de «Despesas fora do padrão»).
+- Os testes de acessibilidade e de deslocação horizontal passam a correr com dados a sério (uma categoria com orçamento e uma despesa), que é onde estes defeitos apareciam.
+
 ## 1.81.0 | 2026-12-09
 
 Dividir uma despesa por categorias.
