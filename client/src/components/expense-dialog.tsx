@@ -276,7 +276,7 @@ export function ExpenseDialog({ open, onOpenChange, edit = null, defaultDate, on
           <DialogFooter className="gap-2 sm:items-center">
             {edit && !confirmDelete && (
               <span className="mr-auto flex gap-1">
-                <Button type="button" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)} data-testid="register-delete">{tr("expenses.remover")}</Button>
+                <Button type="button" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)} data-testid="register-delete">{tr("organize_movements.eliminar")}</Button>
                 {onSplit && edit.type === "expense" && <Button type="button" variant="ghost" onClick={() => { onOpenChange(false); onSplit(edit); }} data-testid="register-split">{tr("expense_split.dividir")}</Button>}
               </span>
             )}
@@ -285,7 +285,7 @@ export function ExpenseDialog({ open, onOpenChange, edit = null, defaultDate, on
                 <span className="text-sm">{tr("expense_dialog.eliminar_esta_despesa")}</span>
                 <span className="flex gap-2">
                   <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmDelete(false)}>{tr("platform_distribution.cancelar")}</Button>
-                  <Button type="button" variant="destructive" size="sm" onClick={eliminar} data-testid="register-delete-confirm">{tr("expenses.remover")}</Button>
+                  <Button type="button" variant="destructive" size="sm" onClick={eliminar} data-testid="register-delete-confirm">{tr("organize_movements.eliminar")}</Button>
                 </span>
               </div>
             ) : (
