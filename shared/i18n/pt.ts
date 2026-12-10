@@ -920,7 +920,7 @@ export const pt = {
   "budget.dentro_do_orcamento": "Dentro do orçamento",
   "budget.sem_limite": "sem limite",
   "budget.comparacao_mensal_e_anual": "Comparação mensal e anual",
-  "budget.despesa_por_categoria_a_escolha_e_a_me": "Despesa por categoria; a escolha é a mesma do Painel",
+  "budget.despesa_por_categoria_a_escolha_e_a_me": "Despesa por categoria; a escolha é a mesma do Início",
   "budget.nome": "Nome",
   "budget.ex_mercado": "Ex.: mercado",
   "budget.orcamento_mensal": "Orçamento mensal (€)",
