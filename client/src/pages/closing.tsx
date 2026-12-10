@@ -97,9 +97,8 @@ export function MonthClosing({ monthId }: { monthId: number }) {
   return (
     <div className="space-y-4" data-testid="month-closing">
       {dialog}
-      <div className="flex flex-wrap items-center gap-3">
-        <span className={`rounded-full px-3 py-1 text-xs font-medium ${closed ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`} data-testid="closing-status">{closed ? tr("months.fechado") : tr("months.aberto")}</span>
-      </div>
+      {/* o estado do mês já se vê no topo da página; aqui fica só para leitores de ecrã */}
+      <span className="sr-only" data-testid="closing-status">{closed ? tr("months.fechado") : tr("months.aberto")}</span>
 
       <section className="rounded-2xl border border-card-border bg-card p-4 sm:p-5" aria-label={tr("closing.por_parcela")} data-testid="closing-parcels">
         <h2 className="mb-2 text-sm font-semibold">{tr("closing.por_parcela")}</h2>
