@@ -19,6 +19,10 @@ import type { Subgoal } from "@shared/schema";
 
 const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "BRL"];
 
+type Context = { parcelName: string; parcelTotal: number; parcelTarget: number | null; subs: { id: number; target: number | null; currency: string; balance: number }[] };
+/** Uma meta onde a submeta pode entrar (para o botão «Mudar»). */
+export type MetaChoice = { id: number; currency: string; context: Context };
+
 /**
  * Criar ou editar uma submeta. Uma submeta pode ser um objetivo (ex.: Casa) ou o dinheiro numa plataforma
  * (ex.: XTB); com plataforma escolhida, a lista mostra-a como "Plataforma". Noutra moeda, pede a taxa se ainda
@@ -26,12 +30,13 @@ const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "BRL"];
  */
 export function SubgoalDialog({
   state,
-  parcelId,
-  refCurrency,
+  parcelId: parcelId0,
+  refCurrency: refCurrency0,
   editing,
   open,
   onOpenChange,
-  context,
+  context: context0,
+  choices,
 }: {
   state: AppState;
   parcelId: number;
@@ -40,19 +45,30 @@ export function SubgoalDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** a meta onde a submeta entra: nome, acumulado, objetivo e as submetas que já tem (para as contas do ritmo) */
-  context?: { parcelName: string; parcelTotal: number; parcelTarget: number | null; subs: { id: number; target: number | null; currency: string; balance: number }[] };
+  context?: Context;
+  /** as metas entre as quais se pode escolher ao criar uma submeta (com mais do que uma, aparece «Mudar») */
+  choices?: MetaChoice[];
 }) {
   const save = useSave();
   const { toast } = useToast();
-  const [f, setF] = useState({ name: "", platformId: "", currency: refCurrency, target: "", deadline: "", rate: "" });
+  const [f, setF] = useState({ name: "", platformId: "", currency: refCurrency0, target: "", deadline: "", rate: "" });
   const [wasOpen, setWasOpen] = useState(false);
+  const [metaId, setMetaId] = useState(parcelId0); // a meta escolhida (só muda ao criar, com «Mudar»)
+  const [choosing, setChoosing] = useState(false); // a lista de metas está aberta
+  const choice = !editing ? choices?.find((c) => c.id === metaId) : undefined;
+  const parcelId = choice?.id ?? parcelId0;
+  const refCurrency = choice?.currency ?? refCurrency0;
+  const context = choice?.context ?? context0;
+  const canChange = !editing && (choices?.length ?? 0) > 1;
   if (open !== wasOpen) {
     setWasOpen(open);
+    setMetaId(parcelId0);
+    setChoosing(false);
     if (open)
       setF(
         editing
           ? { name: editing.name, platformId: editing.platformId != null ? String(editing.platformId) : "", currency: editing.currency, target: editing.target != null ? String(editing.target).replace(".", ",") : "", deadline: editing.deadline ?? "", rate: "" }
-          : { name: "", platformId: "", currency: refCurrency, target: "", deadline: "", rate: "" },
+          : { name: "", platformId: "", currency: refCurrency0, target: "", deadline: "", rate: "" },
       );
   }
   const other = f.currency !== refCurrency;
@@ -90,13 +106,29 @@ export function SubgoalDialog({
           <DialogDescription>{tr("subgoal_dialog.uma_parte_da_parcela_com_saldo_proprio")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          {context && (
-            <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs" data-testid="subgoal-context">
-              <p>{tr("subgoal_dialog.meta_label")}: <b>{context.parcelName}</b></p>
-              <p className="tnum text-muted-foreground">
-                {tr("subgoal_dialog.ja_tem_n", { n: context.subs.length })}
-                {context.parcelTarget ? ` · ${tr("subgoal_dialog.x_de_y", { x: fmtEur(context.parcelTotal), y: fmtEur(context.parcelTarget) })}` : ` · ${fmtEur(context.parcelTotal)}`}
-              </p>
+          {context && choosing && canChange && (
+            <div className="overflow-hidden rounded-xl border border-primary bg-card" data-testid="subgoal-meta-list" role="group" aria-label={tr("subgoal_dialog.escolhe_a_meta")}>
+              <div className="flex items-center justify-between border-b border-border px-3 py-2 text-xs font-semibold text-muted-foreground">
+                <span>{tr("subgoal_dialog.escolhe_a_meta")}</span>
+                <button type="button" className="rounded-md px-1.5 py-0.5 hover:text-foreground pointer-coarse:min-h-9" onClick={() => setChoosing(false)} data-testid="button-subgoal-meta-close">{tr("subgoal_dialog.fechar")}</button>
+              </div>
+              {(choices ?? []).map((c) => {
+                const on = c.id === parcelId;
+                return (
+                  <button key={c.id} type="button" aria-pressed={on} data-testid={`subgoal-meta-option-${c.id}`}
+                    onClick={() => { if (!on) { if (f.currency === refCurrency) setF({ ...f, currency: c.currency }); setMetaId(c.id); } setChoosing(false); }}
+                    className={cn("flex w-full items-center gap-3 border-b border-border px-3 py-2.5 text-left last:border-b-0 hover:bg-muted/60 pointer-coarse:min-h-14", on && "bg-primary/10")}>
+                    <span className={cn("grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-2", on ? "border-primary" : "border-border")}>{on && <span className="h-2 w-2 rounded-full bg-primary" />}</span>
+                    <span className="min-w-0 flex-1"><MetaSummary context={c.context} name /></span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {context && !(choosing && canChange) && (
+            <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/40 p-3 text-xs" data-testid="subgoal-context">
+              <div className="min-w-0 flex-1"><MetaSummary context={context} label /></div>
+              {canChange && <Button type="button" variant="outline" size="sm" className="shrink-0 text-primary" onClick={() => setChoosing(true)} aria-expanded={false} data-testid="button-subgoal-change">{tr("subgoal_dialog.mudar")}</Button>}
             </div>
           )}
           <div className="space-y-1.5">
@@ -180,5 +212,21 @@ export function SubgoalDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Nome (ou «Meta: nome»), quantas submetas tem, quanto já juntou e a barra de progresso. */
+function MetaSummary({ context, name, label }: { context: Context; name?: boolean; label?: boolean }) {
+  const pct = context.parcelTarget ? Math.min(100, Math.max(0, (context.parcelTotal / context.parcelTarget) * 100)) : null;
+  return (
+    <span className="block min-w-0">
+      {label && <span className="block text-xs text-muted-foreground">{tr("subgoal_dialog.meta_label")}</span>}
+      <b className={cn("block truncate", name ? "text-sm" : "text-sm")}>{context.parcelName}</b>
+      <span className="tnum block text-xs text-muted-foreground" style={{ whiteSpace: "normal" }}>
+        {context.subs.length === 0 ? tr("subgoal_dialog.sem_submetas") : tr("subgoal_dialog.ja_tem_n", { n: context.subs.length })}
+        {context.parcelTarget ? ` · ${tr("subgoal_dialog.x_de_y", { x: fmtEur(context.parcelTotal), y: fmtEur(context.parcelTarget) })}` : ` · ${fmtEur(context.parcelTotal)}`}
+      </span>
+      {pct != null && <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-border" aria-hidden="true"><span className="block h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></span>}
+    </span>
   );
 }

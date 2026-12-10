@@ -101,6 +101,14 @@ export function ParcelDetail({
   const [movement, setMovement] = useState<{ subgoalId: number | null } | null>(null);
   const [valuing, setValuing] = useState(false);
   const [subDialog, setSubDialog] = useState<{ editing: Subgoal | null } | null>(null);
+  // as metas onde uma submeta nova pode entrar (para o «Mudar» da janela)
+  const metaChoices = useMemo(
+    () => (!subDialog || subDialog.editing ? [] : state.parcels.filter((q) => q.id === p.id || (!q.archived && q.kind !== "gastos")).sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id).map((q) => {
+      const b = parcelFigures(state, d, q).br;
+      return { id: q.id, currency: q.currency || "EUR", context: { parcelName: q.name, parcelTotal: b.total, parcelTarget: q.targetAmount ?? null, subs: b.subs.map((x) => ({ id: x.sub.id, target: x.sub.target ?? null, currency: x.sub.currency, balance: x.balance })) } };
+    })),
+    [subDialog, state, d, p.id],
+  );
   const targets: MovementTarget[] = [
     { subgoalId: null, label: subs.length ? tr("parcel_detail.meta_principal_nao_distribuido") : tr("parcel_detail.meta_principal"), currency: cur, current: subs.length ? br.unallocated : br.total },
     ...br.subs.map((s) => ({ subgoalId: s.sub.id, label: s.sub.name, currency: s.sub.currency, current: s.balance })),
@@ -354,7 +362,7 @@ export function ParcelDetail({
 
       <MovementDialog parcelId={p.id} targets={targets} initial={movement?.subgoalId ?? null} open={!!movement} onOpenChange={(o) => !o && setMovement(null)} />
       <ValuationDialog parcels={[p]} parcelId={p.id} open={valuing} onOpenChange={setValuing} />
-      <SubgoalDialog state={state} parcelId={p.id} refCurrency={cur} editing={subDialog?.editing ?? null} open={!!subDialog} onOpenChange={(o) => !o && setSubDialog(null)} context={{ parcelName: p.name, parcelTotal: br.total, parcelTarget: p.targetAmount ?? null, subs: br.subs.map((x) => ({ id: x.sub.id, target: x.sub.target ?? null, currency: x.sub.currency, balance: x.balance })) }} />
+      <SubgoalDialog state={state} choices={metaChoices} parcelId={p.id} refCurrency={cur} editing={subDialog?.editing ?? null} open={!!subDialog} onOpenChange={(o) => !o && setSubDialog(null)} context={{ parcelName: p.name, parcelTotal: br.total, parcelTarget: p.targetAmount ?? null, subs: br.subs.map((x) => ({ id: x.sub.id, target: x.sub.target ?? null, currency: x.sub.currency, balance: x.balance })) }} />
     </div>
   );
 }

@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.85.0 | 2026-12-10
+
+Nova submeta: dá para mudar a meta onde ela entra.
+
+- **Nova submeta:** o cartão «Meta» tem agora o botão «Mudar». Abre a lista das metas, cada uma com quantas submetas tem, quanto já juntou e uma barra de progresso; escolhe-se uma e a lista fecha. O cartão e as contas do ritmo («para chegar a tempo», «objetivos das submetas») passam a usar a meta escolhida. Se ainda não tinhas mudado a moeda, passa a ser a da meta nova. Ao editar uma submeta o botão não aparece (uma submeta não muda de meta).
+
 ## 1.84.0 | 2026-12-10
 
 Despesas: «Repetir» no formulário e ícones nas categorias.
