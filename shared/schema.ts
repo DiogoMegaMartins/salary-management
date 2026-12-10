@@ -353,6 +353,11 @@ export const recurringExpenses = sqliteTable("recurring_expenses", {
   startMonth: text("start_month").notNull(), // AAAA-MM
   endMonth: text("end_month"), // AAAA-MM ou nulo
   active: integer("active", { mode: "boolean" }).notNull().default(true),
+  frequency: text("frequency").notNull().default("mes"), // dia | semana | mes | ano
+  intervalN: integer("interval_n").notNull().default(1), // «a cada N»
+  weekdays: text("weekdays").notNull().default(""), // semanais: «0,3» (0 = segunda … 6 = domingo)
+  startDate: text("start_date").notNull().default(""), // AAAA-MM-DD; vazio nas antigas (usam o mês de início e o dia do mês)
+  endAfter: integer("end_after"), // termina após N ocorrências
 });
 export type RecurringExpense = typeof recurringExpenses.$inferSelect;
 

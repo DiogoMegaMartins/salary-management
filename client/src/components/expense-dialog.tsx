@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Star } from "lucide-react";
+import { Ellipsis, Star } from "lucide-react";
 import { tr } from "@/i18n/core";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,9 @@ import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { useAppState, useSave } from "@/lib/app";
 import { usePersisted } from "@/lib/persisted";
+import { apiRequest, queryClient as sharedQueryClient } from "@/lib/queryClient";
+import { categoryLook } from "@/lib/category-icons";
+import { NO_REPEAT, RecurrenceField, repeatError, repeatPayload, type Repeat } from "@/components/recurrence-field";
 import { errMsg } from "@/components/catalogs";
 import { defaultRegisterDate, monthOfDate, parseAmount } from "@shared/assistant";
 import { budgetImpact, fmtEur, recentExpenses, topCategories } from "@shared/calc";
@@ -20,7 +23,6 @@ import type { Transaction } from "@shared/schema";
 const NONE = "__none__";
 const NEW = "__new__";
 const hoje = () => new Date().toLocaleDateString("sv-SE");
-const ontem = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.toLocaleDateString("sv-SE"); };
 const cents = (n: number) => String(n).replace(".", ",");
 
 type Props = {
@@ -57,11 +59,12 @@ export function ExpenseDialog({ open, onOpenChange, edit = null, defaultDate, on
   const [saved, setSaved] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [favs, setFavs] = usePersisted<string[]>("sm.exp.favs", []);
+  const [repeat, setRepeat] = useState<Repeat>(NO_REPEAT); // «Repetir» (só nas despesas novas)
 
   // cada vez que abre: valores iniciais (os da despesa, ao editar)
   useEffect(() => {
     if (!open || !data) return;
-    setError(null); setSaved(null); setConfirmDelete(false); setNewCat(null); busy.current = false;
+    setError(null); setSaved(null); setConfirmDelete(false); setNewCat(null); setRepeat(NO_REPEAT); busy.current = false;
     if (edit) {
       setValue(cents(edit.value)); setCategory(edit.category?.trim() ? edit.category : NONE); setParcel(edit.parcelId != null ? String(edit.parcelId) : NONE);
       setDate(edit.date.slice(0, 10)); setNote(edit.note ?? "");
@@ -77,7 +80,9 @@ export function ExpenseDialog({ open, onOpenChange, edit = null, defaultDate, on
   const parcels = (data?.parcels ?? []).filter((p) => !p.archived);
   const categories = (data?.categories ?? []).filter((c) => c.active).map((c) => c.name);
   const recents = useMemo(() => (edit || !data ? [] : recentExpenses(data.transactions, 5)), [edit, data]);
-  const tops = useMemo(() => (data ? topCategories(data.transactions, favs, 3) : []), [data, favs]);
+  const tops = useMemo(() => (data ? topCategories(data.transactions, favs, 7) : []), [data, favs]);
+  // os mosaicos: a categoria escolhida (se não for das mais usadas) e as mais usadas; as outras ficam em «Mais»
+  const tiles = useMemo(() => { const base = tops.filter((c) => c !== category); return (category !== NONE ? [category, ...base] : base).slice(0, 7); }, [tops, category]);
   const amount = parseAmount(value);
   const month = data && /^\d{4}-\d{2}-\d{2}$/.test(date) ? monthOfDate(data.months, date) : null;
   const impact = data && month && category !== NONE && amount != null && amount > 0 ? budgetImpact(data.transactions, data.categories, month.id, category, amount, edit?.id) : null;
@@ -117,6 +122,8 @@ export function ExpenseDialog({ open, onOpenChange, edit = null, defaultDate, on
     const m = monthOfDate(data.months, date);
     if (!m) return setError(tr("register_expense.nao_ha_mes_para_esta_data_cria_o_mes_e"));
     if (m.status === "fechado") return setError(tr("register_expense.esse_mes_esta_fechado_escolhe_a_data_d"));
+    const repErr = !edit ? repeatError(repeat, date) : null;
+    if (repErr) return setError(repErr);
     busy.current = true;
     if (edit) {
       save.updateTransaction.mutate({ id: edit.id, patch: body(v) }, {
@@ -131,8 +138,14 @@ export function ExpenseDialog({ open, onOpenChange, edit = null, defaultDate, on
         const undo = (
           <ToastAction altText={tr("expenses.desfazer")} data-testid="button-undo-create" onClick={() => save.deleteTransaction.mutate(t.id, { onError: (e) => toast({ title: tr("expense_dialog.nao_foi_possivel_desfazer"), description: errMsg(e), variant: "destructive" }) })}>{tr("expenses.desfazer")}</ToastAction>
         );
-        toast({ title: `${fmtEur(v)} guardado`, description: tr("register_expense.a_despesa_ja_esta_em_despesas"), action: undo });
-        if (outra) { setValue(""); setNote(""); setError(null); setSaved(`${fmtEur(v)} guardado`); }
+        if (repeat.on) {
+          const payload = repeatPayload(repeat, { date, name: note.trim() || (category === NONE ? tr("register_expense.registar_despesa") : category), value: v, category: category === NONE ? "" : category, parcelId: parcel === NONE ? null : Number(parcel), transactionId: t.id });
+          apiRequest("POST", "/api/recurring", payload)
+            .then(() => { void sharedQueryClient.invalidateQueries({ queryKey: ["/api/recurring"] }); void sharedQueryClient.invalidateQueries({ queryKey: ["/api/recurring/pending"] }); void sharedQueryClient.invalidateQueries({ queryKey: ["/api/state"] }); })
+            .catch((e) => toast({ title: tr("recurrence.guardada_sem_repeticao", { erro: errMsg(e) }), variant: "destructive" }));
+        }
+        toast({ title: repeat.on ? tr("recurrence.guardada_e_repetida", { valor: fmtEur(v) }) : `${fmtEur(v)} guardado`, description: tr("register_expense.a_despesa_ja_esta_em_despesas"), action: undo });
+        if (outra) { setValue(""); setNote(""); setRepeat(NO_REPEAT); setError(null); setSaved(`${fmtEur(v)} guardado`); }
         else onOpenChange(false);
       },
       onError: (e) => { busy.current = false; setError(e instanceof Error ? e.message : tr("register_expense.nao_foi_possivel_guardar_tenta_de_novo")); },
@@ -195,19 +208,14 @@ export function ExpenseDialog({ open, onOpenChange, edit = null, defaultDate, on
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="register-category">{tr("yoy.categoria")}</Label>
-            {tops.length > 0 && newCat === null && (
-              <div className="flex flex-wrap items-center gap-1.5" data-testid="register-top-categories">
-                {tops.map((c) => (
-                  <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(category === c ? NONE : c)} className={cn("rounded-lg border px-3 py-1.5 text-xs font-medium pointer-coarse:min-h-9", category === c ? "border-primary bg-primary/10 text-primary" : "border-border")}>{c}</button>
-                ))}
-                {category !== NONE && (
-                  <button type="button" aria-pressed={isFav} aria-label={isFav ? tr("expenses.remover_favorita") : tr("expenses.marcar_favorita")} title={isFav ? tr("expenses.remover_favorita") : tr("expenses.marcar_favorita")} onClick={() => setFavs(isFav ? favs.filter((x) => x !== category) : [...favs, category])} className="rounded-md p-1.5 text-muted-foreground hover:text-foreground pointer-coarse:p-2.5" data-testid="register-fav">
-                    <Star className={cn("h-4 w-4", isFav && "fill-warning text-warning")} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            )}
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="register-category">{tr("yoy.categoria")}</Label>
+              {category !== NONE && newCat === null && (
+                <button type="button" aria-pressed={isFav} aria-label={isFav ? tr("expenses.remover_favorita") : tr("expenses.marcar_favorita")} title={isFav ? tr("expenses.remover_favorita") : tr("expenses.marcar_favorita")} onClick={() => setFavs(isFav ? favs.filter((x) => x !== category) : [...favs, category])} className="-my-1 rounded-md p-1.5 text-muted-foreground hover:text-foreground pointer-coarse:p-2.5" data-testid="register-fav">
+                  <Star className={cn("h-4 w-4", isFav && "fill-warning text-warning")} aria-hidden="true" />
+                </button>
+              )}
+            </div>
             {newCat !== null ? (
               <div className="flex gap-1.5">
                 <Input id="register-category" data-testid="register-new-category" autoComplete="off" autoFocus maxLength={60} value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder={tr("register_expense.nome_da_categoria")} aria-label={tr("register_expense.nome_da_nova_categoria")}
@@ -215,26 +223,36 @@ export function ExpenseDialog({ open, onOpenChange, edit = null, defaultDate, on
                 <Button type="button" onClick={criarCategoria} disabled={save.createCategory.isPending} data-testid="register-create-category">{tr("register_expense.criar")}</Button>
               </div>
             ) : (
-              <Select value={category} onValueChange={(v) => (v === NEW ? setNewCat("") : setCategory(v))}>
-                <SelectTrigger id="register-category" data-testid="register-category"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NONE}>{tr("register_expense.sem_categoria")}</SelectItem>
-                  {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                  {category !== NONE && !categories.includes(category) && <SelectItem value={category}>{category}</SelectItem>}
-                  <SelectItem value={NEW}>{tr("register_expense.criar_categoria")}</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={tr("recurrence.categoria_favorita_aria")} data-testid="register-top-categories">
+                {tiles.map((c) => {
+                  const { Icon, hue } = categoryLook(c);
+                  const on = category === c;
+                  return (
+                    <button key={c} type="button" aria-pressed={on} onClick={() => setCategory(on ? NONE : c)} data-testid="register-category-tile"
+                      className={cn("flex min-w-0 flex-col items-center gap-1 rounded-lg border px-1 py-1.5 text-[11px] font-medium leading-tight pointer-coarse:min-h-14", on ? "border-primary bg-primary/10 text-primary" : "border-border bg-card")}>
+                      <span className="grid h-6 w-6 place-items-center rounded-full" style={{ background: `hsl(${hue} 60% 45% / 0.15)`, color: `hsl(${hue} 60% 38%)` }}><Icon className="h-3.5 w-3.5" aria-hidden="true" /></span>
+                      <span className="w-full truncate text-center">{c}</span>
+                    </button>
+                  );
+                })}
+                <Select value={category} onValueChange={(v) => (v === NEW ? setNewCat("") : setCategory(v))}>
+                  <SelectTrigger id="register-category" aria-label={tr("recurrence.mais_categorias_aria")} data-testid="register-category" className="h-auto min-w-0 flex-col gap-1 rounded-lg border-border bg-card px-1 py-1.5 text-[11px] font-medium leading-tight shadow-none pointer-coarse:min-h-14 [&>svg]:hidden">
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-muted text-muted-foreground"><Ellipsis className="h-3.5 w-3.5" aria-hidden="true" /></span>
+                    <span>{tr("recurrence.mais_categorias")}</span>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE}>{tr("register_expense.sem_categoria")}</SelectItem>
+                    {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    <SelectItem value={NEW}>{tr("register_expense.criar_categoria")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             )}
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="register-date">{tr("transactions_panel.data")}</Label>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {([[hoje(), tr("expense_dialog.hoje")], [ontem(), tr("expense_dialog.ontem")]] as const).map(([d, label]) => (
-                <button key={d} type="button" aria-pressed={date === d} onClick={() => setDate(d)} className={cn("rounded-full border px-3 py-1 text-xs font-medium pointer-coarse:min-h-9", date === d ? "border-primary bg-primary/10 text-primary" : "border-border")}>{label}</button>
-              ))}
-              <Input id="register-date" data-testid="register-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-9 w-auto min-w-0 flex-1 text-xs" />
-            </div>
+            <Input id="register-date" data-testid="register-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-9 w-full text-sm" />
           </div>
 
           <div className="space-y-1">
@@ -251,6 +269,8 @@ export function ExpenseDialog({ open, onOpenChange, edit = null, defaultDate, on
             <Label htmlFor="register-note">{tr("register_expense.nota_opcional")}</Label>
             <Input id="register-note" data-testid="register-note" autoComplete="off" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
           </div>
+
+          {!edit && <RecurrenceField value={repeat} onChange={setRepeat} date={date} />}
 
           {impact && (
             <div className="space-y-1.5 rounded-xl bg-muted/50 p-3 text-xs" data-testid="register-impact">

@@ -157,22 +157,106 @@ export const isClosed = (m: { status?: string }) => m.status === "fechado";
 export const ymOf = (year: number, month: number) => `${year}-${String(month).padStart(2, "0")}`;
 export const daysInMonth = (year: number, month: number) => new Date(Date.UTC(year, month, 0)).getUTCDate();
 
-export type Rec = { id: number; name: string; value: number; category: string; parcelId: number | null; dayOfMonth: number; startMonth: string; endMonth: string | null; active: boolean };
+export type Frequency = "dia" | "semana" | "mes" | "ano";
+export type Rec = {
+  id: number; name: string; value: number; category: string; parcelId: number | null; dayOfMonth: number; startMonth: string; endMonth: string | null; active: boolean;
+  /** Como se repete. Em falta (bases antigas): todos os meses, no dia `dayOfMonth`. */
+  frequency?: string; intervalN?: number; weekdays?: string; startDate?: string; endAfter?: number | null;
+};
 
-/** Ocorrências esperadas de uma recorrência em AAAA-MM: o dia é ajustado ao último dia do mês (ex. 31 em fevereiro). */
-export function occurrenceFor(r: Rec, year: number, month: number): { key: string; date: string } | null {
-  const ym = ymOf(year, month);
-  if (!r.active || ym < r.startMonth || (r.endMonth && ym > r.endMonth)) return null;
-  const day = Math.min(Math.max(1, r.dayOfMonth), daysInMonth(year, month));
-  return { key: `${r.id}:${ym}`, date: `${ym}-${String(day).padStart(2, "0")}` };
+const pad2 = (n: number) => String(n).padStart(2, "0");
+const isoOf = (t: number) => { const d = new Date(t); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`; };
+const tOf = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+const DAY = 86400000;
+/** 0 = segunda … 6 = domingo. */
+export const weekdayOf = (iso: string) => (new Date(tOf(iso)).getUTCDay() + 6) % 7;
+export const parseWeekdays = (csv: string | undefined) => Array.from(new Set((csv ?? "").split(",").filter((x) => x !== "").map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 6))).sort((a, b) => a - b);
+
+/** Primeiro dia da recorrência: a data indicada ou, nas antigas, o dia do mês de início. */
+export function startDateOf(r: Rec): string {
+  if (r.startDate && /^\d{4}-\d{2}-\d{2}$/.test(r.startDate)) return r.startDate;
+  const [y, m] = r.startMonth.split("-").map(Number);
+  return `${r.startMonth}-${pad2(Math.min(Math.max(1, r.dayOfMonth), daysInMonth(y, m)))}`;
 }
 
-/** Ocorrências pendentes: esperadas, ainda sem movimento com a mesma chave e não ignoradas. */
-export function pendingOccurrences(recs: Rec[], months: { year: number; month: number }[], existingKeys: Set<string>, skipped: Set<string>) {
+/** Chave de uma ocorrência: AAAA-MM nas mensais e anuais (como sempre foi), AAAA-MM-DD nas diárias e semanais. */
+export const occurrenceKeyOf = (r: Rec, date: string) => {
+  const f = r.frequency ?? "mes";
+  return `${r.id}:${f === "dia" || f === "semana" ? date : date.slice(0, 7)}`;
+};
+
+/**
+ * Datas de uma recorrência desde o início até ao último dia de `untilYm` (AAAA-MM), por ordem.
+ * Respeita o intervalo («a cada N»), os dias da semana, o mês de fim e o «após N vezes».
+ */
+export function occurrenceDates(r: Rec, untilYm: string): string[] {
+  if (!r.active) return [];
+  const f = (r.frequency ?? "mes") as Frequency;
+  const n = Math.max(1, Math.floor(r.intervalN ?? 1));
+  const start = startDateOf(r);
+  const [uy, um] = untilYm.split("-").map(Number);
+  const limitIso = `${untilYm}-${pad2(daysInMonth(uy, um))}`;
+  const endYm = r.endMonth && r.endMonth < untilYm ? r.endMonth : untilYm;
+  const [ey, em] = endYm.split("-").map(Number);
+  const last = `${endYm}-${pad2(daysInMonth(ey, em))}`;
+  const max = r.endAfter && r.endAfter > 0 ? r.endAfter : Infinity;
+  const out: string[] = [];
+  if (last < start) return out;
+  const [sy, sm] = start.split("-").map(Number);
+  const wantDay = Math.min(Math.max(1, r.dayOfMonth), 31);
+  if (f === "dia" || f === "semana") {
+    const wds = f === "semana" ? (parseWeekdays(r.weekdays).length ? parseWeekdays(r.weekdays) : [weekdayOf(start)]) : [];
+    const t0 = tOf(start);
+    const weekStart = t0 - weekdayOf(start) * DAY; // segunda-feira da semana de início
+    for (let t = t0, guard = 0; t <= tOf(last) && out.length < max && guard < 20000; t += DAY, guard++) {
+      const iso = isoOf(t);
+      if (f === "dia") { if (Math.round((t - t0) / DAY) % n === 0) out.push(iso); }
+      else if (wds.includes(weekdayOf(iso)) && Math.floor((t - weekStart) / (7 * DAY)) % n === 0) out.push(iso);
+    }
+  } else {
+    // mensal e anual: avança de n em n meses (ou anos), ajustando o dia ao último dia do mês
+    const stepMonths = f === "ano" ? 12 * n : n;
+    for (let i = 0, guard = 0; out.length < max && guard < 5000; i++, guard++) {
+      const idx = sy * 12 + (sm - 1) + i * stepMonths;
+      const y = Math.floor(idx / 12), m = (idx % 12) + 1;
+      const iso = `${y}-${pad2(m)}-${pad2(Math.min(wantDay, daysInMonth(y, m)))}`;
+      if (iso > last) break;
+      out.push(iso);
+    }
+  }
+  return out.filter((d) => d <= limitIso);
+}
+
+/** Ocorrências esperadas de uma recorrência em AAAA-MM (várias nas diárias e semanais). */
+export function occurrencesIn(r: Rec, year: number, month: number): { key: string; date: string }[] {
+  const ym = ymOf(year, month);
+  return occurrenceDates(r, ym).filter((d) => d.startsWith(ym)).map((date) => ({ key: occurrenceKeyOf(r, date), date }));
+}
+
+/** Compatibilidade: a primeira ocorrência do mês, se houver. */
+export function occurrenceFor(r: Rec, year: number, month: number): { key: string; date: string } | null {
+  return occurrencesIn(r, year, month)[0] ?? null;
+}
+
+/**
+ * Ocorrências pendentes: esperadas, ainda sem movimento com a mesma chave e não ignoradas.
+ * As diárias e semanais só contam até `today` (AAAA-MM-DD), para não encher a lista com dias que ainda não chegaram.
+ */
+export function pendingOccurrences(recs: Rec[], months: { year: number; month: number }[], existingKeys: Set<string>, skipped: Set<string>, today?: string) {
   const out: { key: string; date: string; rec: Rec; year: number; month: number }[] = [];
-  for (const r of recs) for (const m of months) {
-    const o = occurrenceFor(r, m.year, m.month);
-    if (o && !existingKeys.has(o.key) && !skipped.has(o.key)) out.push({ ...o, rec: r, year: m.year, month: m.month });
+  if (months.length === 0) return out;
+  const wanted = new Set(months.map((m) => ymOf(m.year, m.month)));
+  const lastYm = [...wanted].sort().slice(-1)[0];
+  for (const r of recs) {
+    const f = r.frequency ?? "mes";
+    for (const date of occurrenceDates(r, lastYm)) {
+      const ym = date.slice(0, 7);
+      if (!wanted.has(ym)) continue;
+      if (today && (f === "dia" || f === "semana") && date > today) continue;
+      const key = occurrenceKeyOf(r, date);
+      if (existingKeys.has(key) || skipped.has(key)) continue;
+      out.push({ key, date, rec: r, year: Number(ym.slice(0, 4)), month: Number(ym.slice(5, 7)) });
+    }
   }
   return out;
 }

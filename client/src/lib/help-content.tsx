@@ -693,6 +693,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.84.0</H3>
+        <UL>
+          <li>Ao registar uma despesa, o interruptor «Repetir» faz com que ela volte todos os dias, todas as semanas, todos os meses ou todos os anos, ou à tua medida («a cada 2 semanas», só à segunda e quinta…), com fim opcional. As seguintes aparecem como pendentes no Fecho, e há «Confirmar todas».</li>
+          <li>No formulário, as categorias mais usadas aparecem em mosaicos com ícone e cor, e o campo da data já não tem «Hoje» e «Ontem».</li>
+        </UL>
         <H3>1.83.0</H3>
         <UL>
           <li>Nas Despesas, o mês escolhe-se num calendário igual ao do Plano do mês, com setas ‹ › para ir ao mês anterior ou seguinte. O mês, o estado, o total e «Nova despesa» ficam todos num só cartão.</li>

@@ -93,6 +93,13 @@ export const recurringSchema = z.strictObject({
   startMonth: yearMonth,
   endMonth: yearMonth.nullable().optional(),
   active: z.boolean().optional(),
+  // repetição por dia, semana, mês ou ano (em falta: todos os meses)
+  frequency: z.enum(["dia", "semana", "mes", "ano"]).optional(),
+  intervalN: z.number().int().min(1).max(99).optional(),
+  weekdays: z.string().max(13).optional(), // «0,3»: 0 = segunda … 6 = domingo
+  startDate: z.string().max(10).optional(),
+  endAfter: z.number().int().min(1).max(999).nullable().optional(),
+  linkTransactionId: id.optional(),
 });
 
 export const reserveSchema = z.strictObject({

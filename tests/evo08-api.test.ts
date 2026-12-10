@@ -137,6 +137,21 @@ test("recorrências: validação, pendentes, confirmar uma única vez, ignorar",
   assert.ok(!(await call("GET", "/api/recurring/pending")).json.some((x: any) => x.key === abr.key));
 });
 
+test("recorrências: semanal com dias, ligação à despesa guardada e validação", async () => {
+  assert.equal((await call("POST", "/api/recurring", { name: "R", value: 10, startMonth: "2027-02", frequency: "quinzenal" })).status, 400);
+  assert.equal((await call("POST", "/api/recurring", { name: "R", value: 10, startMonth: "2027-02", frequency: "semana", weekdays: "9" })).status, 400);
+  assert.equal((await call("POST", "/api/recurring", { name: "R", value: 10, startMonth: "2027-02", startDate: "2027-03-01" })).status, 400);
+  const m = state().months.find((x) => x.year === 2027 && x.month === 2)!;
+  const tx = (await call("POST", "/api/transactions", { monthId: m.id, date: "2027-02-01", type: "expense", value: 12, parcelId: p1.id, category: "", note: "Ginásio semanal" })).json;
+  const r = (await call("POST", "/api/recurring", { name: "Ginásio semanal", value: 12, parcelId: p1.id, startMonth: "2027-02", startDate: "2027-02-01", frequency: "semana", weekdays: "0", intervalN: 1, endMonth: "2027-02", linkTransactionId: tx.id })).json;
+  assert.equal(r.frequency, "semana");
+  const ligada = state().transactions.find((t: any) => t.id === tx.id) as any;
+  assert.equal(ligada.occurrenceKey, `${r.id}:2027-02-01`); // a despesa guardada é a primeira ocorrência
+  const keys = (await call("GET", "/api/recurring/pending")).json.map((x: any) => x.key).filter((k: string) => k.startsWith(`${r.id}:`));
+  assert.ok(!keys.includes(`${r.id}:2027-02-01`));
+  assert.ok(!keys.includes(`${r.id}:2027-03-01`)); // depois do fim
+});
+
 test("reservas: sugestão separada de despesas pagas; pagar cria a despesa só nesse momento", async () => {
   const before = state().transactions.length;
   const r = (await call("POST", "/api/reserves", { name: "Seguro teste", target: 600, dueMonth: "2027-12", reserved: 150, parcelId: p1.id })).json;

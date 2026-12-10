@@ -7,7 +7,7 @@ import { db, storage, httpError } from "./storage";
 import { sqlite } from "./db";
 import { months, transactions, monthClosures, changeLog, recurringExpenses, recurrenceSkips, reserves, importBatches } from "@shared/schema";
 import { availableOf, allocatedTotal } from "@shared/calc";
-import { checkConsistency, monthRemainder, nextMonthKey, isClosed, pendingOccurrences, parseCsv, validateCsvRows, fingerprint, round2, type CsvMapping } from "@shared/evo08";
+import { checkConsistency, monthRemainder, nextMonthKey, isClosed, pendingOccurrences, occurrenceDates, occurrenceKeyOf, parseWeekdays, parseCsv, validateCsvRows, fingerprint, round2, type CsvMapping } from "@shared/evo08";
 
 export { APP_VERSION } from "@shared/version";
 export const ENV_NAME = process.env.NODE_ENV === "production" ? "produção" : "desenvolvimento";
@@ -180,9 +180,20 @@ export function saveRecurring(d: z.infer<typeof recurringSchema>, id?: number) {
   if (d.endMonth && !/^\d{4}-\d{2}$/.test(String(d.endMonth))) throw httpError(400, tr("srv_evo08.mes_de_fim_invalido_aaaa_mm"));
   const day = Math.round(Number(d.dayOfMonth ?? 1));
   if (!(day >= 1 && day <= 31)) throw httpError(400, tr("srv_evo08.dia_do_mes_invalido"));
-  const row = { name, value, category: String(d.category ?? ""), parcelId: d.parcelId != null ? Number(d.parcelId) : null, dayOfMonth: day, startMonth: d.startMonth, endMonth: d.endMonth || null, active: d.active !== false };
+  const frequency = d.frequency ?? "mes";
+  const intervalN = Math.max(1, Math.min(99, Math.round(Number(d.intervalN ?? 1))));
+  if (d.startDate && (!/^\d{4}-\d{2}-\d{2}$/.test(d.startDate) || d.startDate.slice(0, 7) !== d.startMonth)) throw httpError(400, tr("srv_evo08.data_de_inicio_invalida"));
+  const weekdays = parseWeekdays(d.weekdays).join(",");
+  if (d.weekdays && weekdays !== d.weekdays) throw httpError(400, tr("srv_evo08.dias_da_semana_invalidos"));
+  const row = { name, value, category: String(d.category ?? ""), parcelId: d.parcelId != null ? Number(d.parcelId) : null, dayOfMonth: d.startDate ? Number(d.startDate.slice(8, 10)) : day, startMonth: d.startMonth, endMonth: d.endMonth || null, active: d.active !== false, frequency, intervalN, weekdays: frequency === "semana" ? weekdays : "", startDate: d.startDate ?? "", endAfter: d.endAfter ?? null };
   const r = id == null ? db.insert(recurringExpenses).values(row).returning().get() : db.update(recurringExpenses).set(row).where(eq(recurringExpenses.id, id)).returning().get();
   if (!r) throw httpError(404, tr("srv_evo08.recorrencia_nao_encontrada"));
+  // despesa que acabou de ser guardada com «Repetir»: fica ligada à primeira ocorrência, para não aparecer também como pendente
+  if (id == null && d.linkTransactionId != null) {
+    const tx = db.select().from(transactions).where(eq(transactions.id, d.linkTransactionId)).get();
+    const first = tx && occurrenceDates(r, r.startMonth)[0];
+    if (tx && first && tx.date.slice(0, 10) === first && !tx.occurrenceKey) db.update(transactions).set({ recurrenceId: r.id, occurrenceKey: occurrenceKeyOf(r, first) }).where(eq(transactions.id, tx.id)).run();
+  }
   logChange("recorrência", r.id, id == null ? "criar" : "alterar", `${name} ${value} €`);
   return r;
 }
@@ -196,7 +207,7 @@ export function pending() {
   const open = st.months.filter((m) => !isClosed(m));
   // com meses repetidos (mesmo ano e mês) a ocorrência é uma só, e vai para um mês aberto
   const seen = new Set<string>();
-  return pendingOccurrences(recs, open, keys, skipped)
+  return pendingOccurrences(recs, open, keys, skipped, new Date().toISOString().slice(0, 10))
     .filter((p) => (seen.has(p.key) ? false : (seen.add(p.key), true)))
     .map((p) => ({ key: p.key, date: p.date, recurrenceId: p.rec.id, name: p.rec.name, value: p.rec.value, category: p.rec.category, parcelId: p.rec.parcelId, monthId: open.find((m) => m.year === p.year && m.month === p.month)!.id }));
 }

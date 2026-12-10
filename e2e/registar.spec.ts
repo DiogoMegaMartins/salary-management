@@ -154,7 +154,7 @@ test("registar: se a categoria ainda não existe, dá para a criar ali mesmo", a
   await page.getByRole("option", { name: /Criar categoria/ }).click();
   await page.getByTestId("register-new-category").fill(nome);
   await page.getByTestId("register-create-category").click();
-  await expect(page.getByTestId("register-category")).toContainText(nome);
+  await expect(page.getByTestId("register-top-categories").getByRole("button", { name: nome, pressed: true })).toBeVisible();
   await page.getByTestId("register-save").click();
   await expect(page.getByTestId("register-dialog")).toBeHidden();
   const t = await transacoes(page, nota);

@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.84.0 | 2026-12-10
+
+Despesas: «Repetir» no formulário e ícones nas categorias.
+
+- **Repetir:** ao registar uma despesa, o interruptor «Repetir» cria uma despesa que se repete todos os dias, todas as semanas, todos os meses ou todos os anos, ou à medida: a cada N dias, semanas, meses ou anos, com os dias da semana (nas semanais) e com fim («Nunca», «Após N vezes» ou «Numa data»). Uma frase mostra exatamente o que vai acontecer. A despesa que estás a guardar fica logo como a primeira; as seguintes aparecem como pendentes no Fecho, para confirmares.
+- **Fecho:** as pendentes ganham o botão «Confirmar todas». As diárias e semanais só aparecem até ao dia de hoje.
+- **Categorias:** no formulário de despesa, as mais usadas aparecem em mosaicos com um ícone e uma cor (casa, supermercado, carro, saúde…), escolhidos pelo nome da categoria; «Mais» abre a lista completa.
+- **Data:** saem os atalhos «Hoje» e «Ontem»; fica só o campo da data.
+- Por dentro: as despesas que se repetem passam a guardar a frequência, o intervalo, os dias da semana e o fim. As que já existiam continuam a repetir-se todos os meses, como antes.
+
 ## 1.83.0 | 2026-12-10
 
 Despesas: escolher o mês num calendário, igual ao do Plano do mês.
