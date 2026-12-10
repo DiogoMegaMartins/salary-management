@@ -148,12 +148,12 @@ export default function ExpensesPage() {
           </button>
         )}
 
-        <div className="flex flex-wrap gap-2">
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("expenses.pesquisar_descricao")} aria-label={tr("expenses.pesquisar_descricao")} className="h-9 w-56 text-sm" data-testid="input-expense-search" />
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" data-testid="expense-filters">
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("expenses.pesquisar_descricao")} aria-label={tr("expenses.pesquisar_descricao")} className="col-span-2 h-9 w-full text-sm sm:w-56" data-testid="input-expense-search" />
           <Button
             variant={allMonths ? "default" : "outline"}
             size="sm"
-            className="h-9"
+            className="h-9 w-full sm:w-auto"
             aria-pressed={allMonths}
             title={tr("expenses.procura_em_todos_os_meses_nao_so_no_es")}
             onClick={() => setAllMonths(!allMonths)}
@@ -162,7 +162,7 @@ export default function ExpensesPage() {
             {tr("expenses.todos_os_meses")}
           </Button>
           <Select value={cat} onValueChange={setCat}>
-            <SelectTrigger className="h-9 w-44 text-xs" aria-label={tr("expenses.categoria")} data-testid="select-expense-category"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-9 w-full text-xs sm:w-44" aria-label={tr("expenses.categoria")} data-testid="select-expense-category"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>{tr("expenses.todas_as_categorias")}</SelectItem>
               <SelectItem value={UNCLASSIFIED}>{tr("expenses.sem_categoria")}</SelectItem>
@@ -170,14 +170,14 @@ export default function ExpensesPage() {
             </SelectContent>
           </Select>
           <Select value={parcel} onValueChange={setParcel}>
-            <SelectTrigger className="h-9 w-44 text-xs" aria-label={tr("expenses.parcela")}><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-9 w-full text-xs sm:w-44" aria-label={tr("expenses.parcela")}><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>{tr("expenses.todas_as_parcelas")}</SelectItem>
               {parcels.map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
             </SelectContent>
           </Select>
           {detailed && <Select value={platform} onValueChange={setPlatform}>
-            <SelectTrigger className="h-9 w-44 text-xs" aria-label={tr("expenses.plataforma")}><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-9 w-full text-xs sm:w-44" aria-label={tr("expenses.plataforma")}><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>{tr("expenses.todas_as_plataformas")}</SelectItem>
               {data.platforms.filter((p) => !p.archived).map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
