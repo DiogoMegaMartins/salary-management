@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.99.0</H3>
+        <UL>
+          <li>Nova opção «Descartar alterações por enviar» nas definições da cópia offline, com confirmação. A cópia dos dados mantém-se.</li>
+        </UL>
         <H3>1.98.0</H3>
         <UL>
           <li>O valor por dia na página Início conta o dia de hoje.</li>

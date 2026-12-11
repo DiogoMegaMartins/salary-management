@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.99.0 | 2026-12-11
+
+Cópia offline: descartar as alterações por enviar
+
+- Nas definições da cópia offline há um botão «Descartar alterações por enviar», com confirmação, para limpar uma fila que o servidor recusa. A cópia dos dados continua no dispositivo e o botão «Remover cópia deste dispositivo» continua bloqueado enquanto houver alterações por enviar.
+
 ## 1.98.0 | 2026-12-11
 
 Início: o valor por dia conta o dia de hoje

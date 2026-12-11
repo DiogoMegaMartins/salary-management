@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.99.0</H3>
+        <UL>
+          <li>New «Discard changes waiting to sync» option in the offline copy settings, with confirmation. The data copy stays.</li>
+        </UL>
         <H3>1.98.0</H3>
         <UL>
           <li>The per-day amount on the Home page now counts today.</li>

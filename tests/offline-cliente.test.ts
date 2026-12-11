@@ -81,3 +81,15 @@ test("cofre offline: uma cópia guardada com outro código fica assinalada", asy
   assert.equal(await off.unlockOffline(CODIGO), true);
   assert.equal(off.offlineInfo().lockedCopy, false);
 });
+
+test("cofre offline: descartar as alterações por enviar mantém a cópia dos dados", async () => {
+  const off = await import("../client/src/lib/offline");
+  (navigator as { onLine: boolean }).onLine = false;
+  await off.unlockOffline(CODIGO).catch(() => {});
+  if (!off.offlineInfo().enabled) await off.enableOffline(CODIGO);
+  await off.offlineRequest("POST", "/api/transactions", despesa("presa"));
+  assert.ok(off.offlineInfo().count >= 1);
+  await off.discardPendingOffline();
+  assert.equal(off.offlineInfo().count, 0);
+  assert.equal(off.offlineInfo().enabled, true, "a cópia continua ativa");
+});
