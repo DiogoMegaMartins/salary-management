@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.94.0</H3>
+        <UL>
+          <li>Desfazer a remoção de uma despesa repetida volta a ligá-la à repetição, sem aparecer duplicada como pendente.</li>
+        </UL>
         <H3>1.93.0</H3>
         <UL>
           <li>A sugestão de distribuição do excedente usa o saldo real de cada parcela.</li>

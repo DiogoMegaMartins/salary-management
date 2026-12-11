@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.94.0 | 2026-12-11
+
+Desfazer a remoção de uma despesa repetida já não a duplica
+
+- Ao desfazer a remoção de uma despesa que vinha de uma repetição (renda, ginásio...), a despesa volta ligada à repetição. Antes ficava solta e a mesma ocorrência voltava a aparecer como pendente.
+- Desfazer também mantém o tipo de movimento personalizado.
+
 ## 1.93.0 | 2026-12-11
 
 Sugestão de excedente e terminar sessão mais fiáveis

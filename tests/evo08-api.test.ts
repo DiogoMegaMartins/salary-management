@@ -244,3 +244,19 @@ test("restauro: estado de fecho, recorrências, reservas e histórico fazem ida 
   assert.equal(state().recurringExpenses!.length, exp.recurringExpenses.length);
   assert.equal(state().reserves!.length, exp.reserves.length);
 });
+
+test("desfazer a remoção de uma despesa repetida mantém a ligação e não duplica a ocorrência", async () => {
+  const r = (await call("POST", "/api/recurring", { name: "Ginásio teste", value: 30, category: "Saúde", parcelId: p1.id, dayOfMonth: 5, startMonth: "2027-03", endMonth: "2027-03" })).json;
+  const key = `${r.id}:2027-03`;
+  const mMar = mk(2027, 3);
+  assert.equal((await call("POST", "/api/recurring/confirm", { key })).status, 200);
+  const tx = state().transactions.find((t: any) => t.occurrenceKey === key) as any;
+  assert.equal((await call("DELETE", `/api/transactions/${tx.id}`)).status, 200);
+  const back = await call("POST", "/api/transactions", { monthId: mMar.id, date: tx.date.slice(0, 10), type: "expense", value: tx.value, parcelId: tx.parcelId, category: tx.category, note: tx.note, recurrenceId: r.id, occurrenceKey: key });
+  assert.equal(back.status, 200);
+  assert.equal(back.json.occurrenceKey, key);
+  assert.ok(!(await call("GET", "/api/recurring/pending")).json.some((x: any) => x.key === key));
+  // chave repetida ou falsa é ignorada
+  const again = await call("POST", "/api/transactions", { monthId: mMar.id, date: tx.date.slice(0, 10), type: "expense", value: 1, occurrenceKey: key, recurrenceId: r.id });
+  assert.equal(again.json.occurrenceKey, null);
+});

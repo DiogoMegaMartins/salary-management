@@ -344,8 +344,21 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     if (b.type === "transfer" && (!b.parcelId || !b.targetParcelId)) {
       return res.status(400).json({ message: tr("srv_routes.transferencia_exige_origem_e_destino") });
     }
+    // desfazer a remoção de uma despesa que vinha de uma repetição: mantém a ligação, para a ocorrência
+    // não voltar a aparecer como pendente ao lado da despesa restaurada
+    let recurrenceId: number | null = null;
+    let occurrenceKey: string | null = null;
+    if (typeof b.occurrenceKey === "string" && Number.isInteger(Number(b.recurrenceId))) {
+      const rid = Number(b.recurrenceId);
+      if (new RegExp(`^${rid}:\\d{4}-\\d{2}$`).test(b.occurrenceKey) && !storage.getState().transactions.some((x) => x.occurrenceKey === b.occurrenceKey)) {
+        recurrenceId = rid;
+        occurrenceKey = b.occurrenceKey;
+      }
+    }
     res.json(
       storage.createTransaction({
+        recurrenceId,
+        occurrenceKey,
         monthId: Number(b.monthId),
         date: String(b.date ?? new Date().toISOString().slice(0, 10)),
         type: b.type,

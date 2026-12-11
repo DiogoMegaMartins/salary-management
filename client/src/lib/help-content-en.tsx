@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.94.0</H3>
+        <UL>
+          <li>Undoing the removal of a repeated expense reconnects it to the repetition, without a duplicate pending entry.</li>
+        </UL>
         <H3>1.93.0</H3>
         <UL>
           <li>The surplus suggestion uses each parcel's real balance.</li>
