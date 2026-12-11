@@ -16,13 +16,14 @@ export function OfflineStatus() {
     window.addEventListener("sm:offline", update);
     return () => window.removeEventListener("sm:offline", update);
   }, []);
-  if (!info.enabled && info.online) return null;
+  if (!info.enabled && info.online && !info.lockedCopy) return null;
   return <div className="flex flex-wrap items-center gap-2 text-xs" role="status" data-testid="offline-status">
     <span>{!info.online ? tr("offline_status.sem_internet") : info.syncing ? tr("offline_status.a_sincronizar") : info.count ? tr("offline_status.guardado_neste_dispositivo") : tr("offline_status.sincronizado")}
       {info.count > 0 ? ` · ${tr("offline_status.por_sincronizar", { n: info.count })}` : ""}</span>
     {info.at && <span className="text-muted-foreground">{tr("offline_status.copia")} {new Date(info.at).toLocaleString(currentLocale())}</span>}
     {info.count > 0 && <Button variant="outline" size="sm" disabled={!info.online || info.syncing} onClick={() => void syncOffline()} data-testid="button-sync">{tr("offline_status.sincronizar_agora")}</Button>}
     {info.conflict && <Button variant="outline" size="sm" disabled={!info.online || busy} data-testid="button-review-conflict" onClick={async () => { setReviewError(""); try { setReview(await reviewConflict()); } catch (e) { setReviewError(comoErro(e).message); } }}>{tr("offline_status.rever_conflito")}</Button>}
+    {info.lockedCopy && !info.enabled && <span className="w-full text-destructive" role="alert" data-testid="offline-locked-copy">{tr("offline_status.copia_outro_codigo")}</span>}
     {info.error && <span className="w-full text-destructive" role="alert">{info.error}</span>}
     {reviewError && <span className="w-full text-destructive" role="alert">{reviewError}</span>}
     <Dialog open={!!review} onOpenChange={open => !open && setReview(null)}>

@@ -2405,6 +2405,7 @@ export const pt = {
   "offline.sem_ligacao": "Sem ligação. Alterações preservadas.",
   "offline.sem_conflito": "Não há um conflito confirmado para rever.",
   "offline.versao": "Versão do servidor indisponível.",
+  "offline_status.copia_outro_codigo": "A cópia offline deste dispositivo foi guardada com outro código e não abriu. Se tinha alterações por enviar, entra com o código antigo para as recuperar.",
   "offline.mudaram": "As alterações locais mudaram. Abre uma nova revisão.",
   "offline.limite": "Limite de 500 alterações offline. Sincroniza antes de continuar.",
   "offline.sync_primeiro": "Sincroniza primeiro as alterações pendentes. Esta operação exige ligação.",

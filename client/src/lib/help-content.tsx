@@ -769,6 +769,14 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.89.0</H3>
+        <UL>
+          <li>Em modo offline, valores que o servidor recusaria (percentagem acima de 100 %, dias do mês a mais) são recusados logo, e a fila já não fica presa.</li>
+          <li>Se a ligação cai a meio de uma sincronização, o telemóvel reenvia o mesmo lote e as despesas novas seguem depois.</li>
+          <li>O botão «Rever conflito» aparece também com a app em inglês.</li>
+          <li>Desligar uma parcela do mês offline passa a ter efeito no ecrã.</li>
+          <li>Se a cópia offline não abre com o código atual, a app avisa que foi guardada com outro código.</li>
+        </UL>
         <H3>1.88.0</H3>
         <UL>
           <li>O Excel e o PDF do relatório mensal saem no idioma escolhido (colunas, folha das parcelas e rodapé das páginas).</li>

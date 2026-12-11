@@ -2407,6 +2407,7 @@ export const en: Record<keyof typeof pt, string> = {
   "offline.sem_ligacao": "No connection. Changes are preserved.",
   "offline.sem_conflito": "There is no confirmed conflict to review.",
   "offline.versao": "Server version unavailable.",
+  "offline_status.copia_outro_codigo": "The offline copy on this device was saved with a different code and did not open. If it had changes waiting to be sent, sign in with the old code to recover them.",
   "offline.mudaram": "The local changes changed. Open a new review.",
   "offline.limite": "Limit of 500 offline changes reached. Sync before continuing.",
   "offline.sync_primeiro": "Sync the pending changes first. This operation needs a connection.",

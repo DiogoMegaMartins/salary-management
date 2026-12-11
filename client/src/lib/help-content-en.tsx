@@ -772,6 +772,14 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.89.0</H3>
+        <UL>
+          <li>Offline mode: values the server would refuse (a percentage above 100 %, too many days in the month) are refused straight away, so the queue no longer gets stuck.</li>
+          <li>If the connection drops during a sync, the phone resends the same batch and new expenses follow afterwards.</li>
+          <li>The “Review conflict” button now also shows when the app is in English.</li>
+          <li>Turning a parcel off for the month while offline now takes effect on screen.</li>
+          <li>If the offline copy does not open with the current code, the app warns that it was saved with another code.</li>
+        </UL>
         <H3>1.88.0</H3>
         <UL>
           <li>The Excel file and the monthly report PDF come out in the chosen language (columns, parcels sheet and page footer).</li>

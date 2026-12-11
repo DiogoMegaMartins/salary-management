@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.89.0 | 2026-12-11
+
+Cópia offline: a fila deixa de ficar presa e o aviso de conflito funciona em inglês.
+
+- **Valores que o servidor recusa:** uma percentagem acima de 100 %, um valor enorme ou dados do mês fora dos limites (por exemplo 220 dias) são recusados logo no telemóvel, em vez de ficarem na fila e bloquearem todas as sincronizações.
+- **Resposta perdida:** se a ligação cai depois de o servidor receber as alterações, o telemóvel volta a enviar exatamente o mesmo lote; as despesas feitas entretanto seguem noutro lote. Antes, a fila ficava recusada para sempre.
+- **Conflito em inglês:** o servidor passa a enviar um código para o conflito, e o botão «Rever conflito» aparece em qualquer idioma.
+- **«Entra neste mês»:** desligar uma parcela offline passa a ter efeito logo no ecrã.
+- **Código mudado noutro aparelho:** se a cópia offline não abre com o código atual, aparece um aviso a pedir o código antigo, em vez de as alterações ficarem esquecidas.
+
 ## 1.88.0 | 2026-12-11
 
 Inglês, fase 3: o Excel e o PDF exportados saem no idioma escolhido.

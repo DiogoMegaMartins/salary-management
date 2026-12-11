@@ -14,7 +14,7 @@ export function stateVersion(state: ReturnType<typeof storage.getState>) {
   const { changeLog: _log, ...rest } = state;
   return createHash("sha256").update(JSON.stringify({ ...rest, settings: { ...state.settings, accessCode: "" } })).digest("hex");
 }
-const fail = (status: number, message: string): never => { throw Object.assign(new Error(message), { status }); };
+const fail = (status: number, message: string, code?: string): never => { throw Object.assign(new Error(message), { status, code }); };
 export function registerOffline(app: Express) {
   // Additive only. A batch receipt and its financial writes commit in the SAME SQLite transaction.
   sqlite.exec("CREATE TABLE IF NOT EXISTS offline_receipts (id TEXT PRIMARY KEY, payload_hash TEXT NOT NULL)");
@@ -30,7 +30,7 @@ export function registerOffline(app: Express) {
           if (receipt.payload_hash !== hash) fail(409, tr("srv_offline.identificador_de_sincronizacao_reutili"));
           return { replay: true };
         }
-        if (stateVersion(storage.getState()) !== version) fail(409, tr("srv_offline.conflito_os_dados_do_servidor_mudaram_"));
+        if (stateVersion(storage.getState()) !== version) fail(409, tr("srv_offline.conflito_os_dados_do_servidor_mudaram_"), "offline_conflict");
         for (const op of operations as OfflineOp[]) {
           if (!supportsOffline(op.method, op.url) || !op.data || typeof op.data !== "object") fail(400, tr("srv_offline.operacao_offline_nao_permitida"));
           const d = op.data, parts = op.url.split("/");
@@ -62,8 +62,9 @@ export function registerOffline(app: Express) {
       const state = storage.getState();
       res.json({ ...result, state: publicState(state), version: stateVersion(state) });
     } catch (err) {
-      const e = err as { status?: number; message?: string };
-      res.status(e.status ?? 400).json({ message: e.message ?? tr("srv_offline.sincronizacao_recusada_alteracoes_loca") });
+      const e = err as { status?: number; message?: string; code?: string };
+      // `code` deixa o cliente reconhecer um conflito sem depender do idioma da mensagem
+      res.status(e.status ?? 400).json({ message: e.message ?? tr("srv_offline.sincronizacao_recusada_alteracoes_loca"), ...(e.code ? { code: e.code } : {}) });
     }
   });
 }
