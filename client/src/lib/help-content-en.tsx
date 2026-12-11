@@ -772,6 +772,12 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.91.0</H3>
+        <UL>
+          <li>The year projection now counts what you have already saved this month.</li>
+          <li>Runway only uses closed months.</li>
+          <li>The runway window chosen in settings now shows when you open Budget.</li>
+        </UL>
         <H3>1.90.0</H3>
         <UL>
           <li>Amounts like 1.450 are now read as 1450 in every field.</li>

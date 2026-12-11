@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.91.0 | 2026-12-11
+
+Orçamento: projeção do ano e runway mais certos
+
+- A projeção do ano passa a contar o que já poupaste no mês corrente (antes ficava de fora).
+- O runway deixa de usar o mês a meio e os meses futuros na média das despesas essenciais.
+- A janela do runway escolhida nas definições passa a ser a que aparece ao abrir a página.
+
 ## 1.90.0 | 2026-12-11
 
 Valores e formulários: números escritos com mais cuidado

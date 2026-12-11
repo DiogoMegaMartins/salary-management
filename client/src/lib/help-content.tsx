@@ -769,6 +769,12 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.91.0</H3>
+        <UL>
+          <li>A projeção do ano conta o que já poupaste este mês.</li>
+          <li>O runway só usa meses já fechados.</li>
+          <li>A janela do runway escolhida nas definições aparece ao abrir o Orçamento.</li>
+        </UL>
         <H3>1.90.0</H3>
         <UL>
           <li>Valores como 1.450 passam a ser lidos como 1450 em todos os campos.</li>

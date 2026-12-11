@@ -50,7 +50,10 @@ export default function BudgetPage() {
   const [draft, setDraft] = useState({ name: "", monthlyBudget: "", essential: false });
   const [alertThreshold, setAlertThreshold] = useState(10);
   const [projMethod, setProjMethod] = useState<ProjectionMethod>("media_simples");
-  const [runwayWindow, setRunwayWindow] = useState<3 | 6 | 12>(3);
+  const [runwayChoice, setRunwayChoice] = useState<3 | 6 | 12 | null>(null);
+  const savedWindow = data?.settings?.runwayMonthsWindow;
+  const runwayWindow: 3 | 6 | 12 = runwayChoice ?? (savedWindow === 6 || savedWindow === 12 ? savedWindow : 3);
+  const setRunwayWindow = setRunwayChoice;
 
   if (isLoading || !d || !data) {
     return (
@@ -97,7 +100,10 @@ export default function BudgetPage() {
     (acc, p) => acc + goalTotalOf(data, p, d.allComputed),
     0,
   );
-  const orderedMonthIds = sortMonths(data.months).map((m) => m.id);
+  // o runway usa meses já fechados: o mês corrente (a meio) e os futuros não entram na média
+  const sortedMonths = sortMonths(data.months);
+  const currentIdx = currentMonth ? sortedMonths.findIndex((m) => m.id === currentMonth.id) : -1;
+  const orderedMonthIds = (currentIdx >= 0 ? sortedMonths.slice(0, currentIdx) : sortedMonths).map((m) => m.id);
   const runway = runwayOf(saldoReserva, d.essentialExpensesByMonthId, orderedMonthIds, runwayWindow);
 
   function saveCategory() {

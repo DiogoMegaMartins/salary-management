@@ -66,7 +66,7 @@ test("projeção anual conta meses do calendário, não linhas de mês", () => {
   const saved = Object.fromEntries(ms.map((m) => [m.id, 100]));
   const p = projectYearEnd(ms, saved, 11, 2026, 1200);
   assert.equal(p.mesesRestantes, 1); // só falta Dezembro
-  assert.equal(p.projecaoAnual, 800 + 100 * 1);
+  assert.equal(p.projecaoAnual, 900 + 100 * 1); // 8 meses fechados + mês corrente + Dezembro
   // sem mês corrente: depois do último mês registado
   assert.equal(projectYearEnd(ms, saved, null, 2026, 1200).mesesRestantes, 1);
 });
@@ -163,4 +163,12 @@ test("meses repetidos: a data escolhe o mês aberto e as recorrências vão para
   const t = await call("POST", "/api/transactions", { monthId: outro.id, date: "2035-12-10", type: "expense", value: 5, parcelId: p.id });
   assert.ok(t.status === 200 || t.status === 201, JSON.stringify(t.json));
   assert.equal(t.json.monthId, aberto.id);
+});
+
+test("projeção anual: a poupança do mês corrente conta uma vez, e a média só usa meses fechados", () => {
+  const ms = [1, 2, 3].map((month) => ({ id: month, year: 2026, month, sortOrder: month }) as any);
+  const p = projectYearEnd(ms, { 1: 100, 2: 100, 3: 40 }, 3, 2026, 0);
+  assert.equal(p.poupancaAcumulada, 240);
+  assert.equal(p.mediaMensalSelecionada, 100);
+  assert.equal(p.projecaoAnual, 240 + 100 * 9);
 });
