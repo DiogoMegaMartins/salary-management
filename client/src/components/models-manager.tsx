@@ -76,7 +76,7 @@ function ReciboModel({ state }: { state: AppState }) {
     const m = state.months.find((x) => String(x.id) === from);
     if (!m) return;
     if (template && !(await ask(tr("models_manager.substituir_o_modelo"), tr("models_manager.o_modelo_passa_a_ter_os_valores_de_v1", { v1: monthName(m) })))) return;
-    store(monthTemplateJson(m), `Modelo guardado a partir de ${monthName(m)}.`);
+    store(monthTemplateJson(m), tr("models_manager.modelo_guardado_de", { mes: monthName(m) }));
   };
 
   return (

@@ -32,8 +32,8 @@ export function AccountCard() {
   const resetReady = !!status.data?.setup?.reset;
 
   const check = (pw: string) => {
-    if (pw.length < MIN) return `A palavra-passe precisa de pelo menos ${MIN} caracteres.`;
-    if (pw !== again) return "As duas palavras-passe não são iguais.";
+    if (pw.length < MIN) return tr("account.min_chars", { min: MIN });
+    if (pw !== again) return tr("account.nao_iguais");
     return "";
   };
   const run = async (path: string, body: unknown, done: string, reload: boolean) => {
@@ -56,14 +56,14 @@ export function AccountCard() {
     const p = check(password);
     if (!email.trim()) return setError(tr("login.val.emailVazio"));
     if (p) return setError(p);
-    void run("/api/account", { email, password }, "Conta criada. A partir de agora entras com o email e a palavra-passe.", true);
+    void run("/api/account", { email, password }, tr("account.conta_criada"), true);
   };
   const change = (e: React.FormEvent) => {
     e.preventDefault();
     const p = check(password);
     if (!current) return setError(tr("account_card.indica_a_palavra_passe_atual"));
     if (p) return setError(p);
-    void run("/api/account/password", { current, next: password }, "Palavra-passe alterada. As outras sessões foram fechadas.", false);
+    void run("/api/account/password", { current, next: password }, tr("account.pw_alterada"), false);
   };
 
   return (

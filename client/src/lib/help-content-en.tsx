@@ -1,4 +1,4 @@
-import { ArchitectureDiagram, CODE, H3, KBD, OL, P, ScreenBtn, ScreenChip, ScreenFrame, ScreenPin, ScreenRow, StepsWithScreen, UL, type HelpSection } from "@/lib/help-parts";
+import { ArchitectureDiagram, CODE, H3, KBD, OL, P, ScreenBtn, ScreenChip, ScreenFrame, ScreenPin, ScreenField, ScreenBar, ScreenRow, ScreenSwitch, ScreenTabs, StepsEach, StepsWithScreen, UL, type HelpSection } from "@/lib/help-parts";
 
 /**
  * English version of the help articles. Same slugs, same order and same groups as `HELP_SECTIONS` (the groups keep the
@@ -370,6 +370,45 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
           <li><strong>Settings:</strong> name, colour, type, distribution rule, platforms and starting balance (what was already there before a date: the month of that date and the following ones count as new). Archive and Delete are here.</li>
         </UL>
         <P>These distributions and balances are planning: they do not create transactions or positions in the Portfolio.</P>
+        <H3>Create a sub-goal, step by step</H3>
+        <StepsEach
+          caption="Parcels and goals › parcel › Sub-goals."
+          steps={[
+            { text: <>Choose the parcel and open the <KBD>Sub-goals</KBD> tab. Press <KBD>New sub-goal</KBD>.</>, screen: <><ScreenTabs tabs={["Goal", "Sub-goals", "History", "Settings"]} on={1} /><ScreenRow><span>House</span><ScreenBtn hot>New sub-goal</ScreenBtn></ScreenRow></> },
+            { text: <>Type the name and the target. If the sub-goal belongs in another goal, press <KBD>Change</KBD> on the «Goal» card.</>, screen: <><ScreenRow><span>Goal</span><span className="flex items-center gap-1.5">Savings<ScreenBtn>Change</ScreenBtn></span></ScreenRow><ScreenField label="Name" value="House" /><ScreenField label="Target" value="€20,000" /></> },
+            { text: <>Press <KBD>Save</KBD>. The sub-goal shows up in the list, with its progress bar.</>, screen: <><ScreenRow><span>House</span><ScreenChip>0 of €20,000</ScreenChip></ScreenRow><ScreenBar pct={6} /><div className="flex justify-end"><ScreenBtn hot>Save</ScreenBtn></div></> },
+          ]}
+        />
+        <H3>Record money in or out, step by step</H3>
+        <P>For money that came in or went out outside the monthly distribution.</P>
+        <StepsEach
+          caption="The parcel’s Goal tab."
+          steps={[
+            { text: <>On the <KBD>Goal</KBD> tab, press <KBD>Record inflow/outflow</KBD>.</>, screen: <><ScreenTabs tabs={["Goal", "Sub-goals", "History", "Settings"]} on={0} /><ScreenRow><span>Saved so far</span><b>€1,250</b></ScreenRow><div className="flex gap-1.5"><ScreenBtn hot>Record inflow/outflow</ScreenBtn></div></> },
+            { text: <>Choose <KBD>Inflow</KBD> or <KBD>Outflow</KBD>, the amount and the date.</>, screen: <><ScreenTabs tabs={["Inflow", "Outflow"]} on={0} /><ScreenField label="Amount" value="€200" /><ScreenField label="Date" value="10/12" /></> },
+            { text: <>Save. The total changes and the entry is kept in <KBD>History</KBD>.</>, screen: <><ScreenRow><span>Saved so far</span><b>€1,450</b></ScreenRow><ScreenRow><span>Inflow · 10/12</span><span>+€200</span></ScreenRow><div className="flex justify-end"><ScreenBtn hot>Save</ScreenBtn></div></> },
+          ]}
+        />
+        <H3>Transfer to a sub-goal, step by step</H3>
+        <P>Moves money from one place to another inside the parcel. The total does not change.</P>
+        <StepsEach
+          caption="Sub-goals tab, in the same currency."
+          steps={[
+            { text: <>On the <KBD>Sub-goals</KBD> tab, see how much is «unallocated».</>, screen: <><ScreenRow><span>Unallocated</span><b>€400</b></ScreenRow><ScreenRow><span>House</span><b>€0</b></ScreenRow></> },
+            { text: <>Press <KBD>Transfer</KBD> and choose the source, the destination and the amount.</>, screen: <><ScreenField label="From" value="Unallocated" /><ScreenField label="To" value="House" /><ScreenField label="Amount" value="€400" /></> },
+            { text: <>Confirm. The parcel total stays the same; only the split changed.</>, screen: <><ScreenRow><span>Unallocated</span><b>€0</b></ScreenRow><ScreenRow><span>House</span><b>€400</b></ScreenRow></> },
+          ]}
+        />
+        <H3>Archive a parcel, step by step</H3>
+        <P>Archiving keeps the history and takes the parcel out of new months.</P>
+        <StepsEach
+          caption="The parcel’s Settings tab."
+          steps={[
+            { text: <>Open the parcel’s <KBD>Settings</KBD> tab.</>, screen: <><ScreenTabs tabs={["Goal", "Sub-goals", "History", "Settings"]} on={3} /><ScreenField label="Name" value="Trips" /></> },
+            { text: <>Press <KBD>Archive</KBD>. <KBD>Delete</KBD> also removes the allocations, so use it only if you are sure.</>, screen: <div className="flex gap-1.5"><ScreenBtn hot>Archive</ScreenBtn><ScreenBtn>Delete</ScreenBtn></div> },
+            { text: <>The parcel no longer appears in new months; its history stays saved.</>, screen: <ScreenRow soft><span>Trips</span><ScreenChip>Archived</ScreenChip></ScreenRow> },
+          ]}
+        />
         <H3>Expenses by month and day</H3>
         <P>
           The Expenses menu shows the month's transactions grouped by day, with daily and monthly totals. It is the same list as in
@@ -605,6 +644,43 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
           <li><strong>Import/Restore</strong> — loads a JSON file exported earlier and replaces the current data after confirmation.</li>
           <li><strong>Validate</strong> — checks the structure of a file before restoring, without changing data.</li>
         </UL>
+        <H3>Export a backup, step by step</H3>
+        <StepsEach
+          caption="Settings › Backups and import."
+          steps={[
+            { text: <>Open <KBD>Settings</KBD> and the <KBD>Backups and import</KBD> tab.</>, screen: <ScreenTabs tabs={["Features", "Appearance", "Backups and import", "Security"]} on={2} /> },
+            { text: <>Press <KBD>JSON backup</KBD>. <KBD>Export Excel</KBD> does the same in a spreadsheet.</>, screen: <><ScreenRow><span>Full copy</span><ScreenBtn hot>JSON backup</ScreenBtn></ScreenRow><ScreenRow><span>Spreadsheet</span><ScreenBtn>Export Excel</ScreenBtn></ScreenRow></> },
+            { text: <>Keep the file somewhere private. It holds all your data in plain text.</>, screen: <ScreenRow><span>backup-2026-12-10.json</span><ScreenChip ok>✓ Saved</ScreenChip></ScreenRow> },
+          ]}
+        />
+        <H3>Restore from a backup, step by step</H3>
+        <StepsEach
+          caption="Settings › Backups and import."
+          steps={[
+            { text: <>On <KBD>Backups and import</KBD>, press <KBD>Restore backup</KBD> and choose the JSON file.</>, screen: <ScreenRow><span>JSON file</span><ScreenBtn hot>Restore backup</ScreenBtn></ScreenRow> },
+            { text: <>The app asks «Replace everything with this backup?». Before replacing, it makes an automatic backup of the current state.</>, screen: <><ScreenRow><span>Replace everything with this backup?</span></ScreenRow><div className="flex justify-end gap-1.5"><ScreenBtn>Cancel</ScreenBtn><ScreenBtn hot>Replace everything</ScreenBtn></div></> },
+            { text: <>Press <KBD>Replace everything</KBD>. Your current data becomes the file’s data.</>, screen: <ScreenRow><span>Backup restored</span><ScreenChip ok>✓ Done</ScreenChip></ScreenRow> },
+          ]}
+        />
+        <H3>Choose colour, mode and language, step by step</H3>
+        <StepsEach
+          caption="Settings › Appearance. Your choice is saved to your account."
+          steps={[
+            { text: <>Open the <KBD>Appearance</KBD> tab.</>, screen: <ScreenTabs tabs={["Features", "Appearance", "Backups and import", "Security"]} on={1} /> },
+            { text: <>Choose the app colour and the <KBD>Light</KBD>, <KBD>Dark</KBD> or <KBD>Automatic</KBD> mode.</>, screen: <><div className="flex gap-2"><i className="h-5 w-5 rounded-full bg-cyan-600" /><i className="h-5 w-5 rounded-full bg-emerald-600 ring-2 ring-primary" /><i className="h-5 w-5 rounded-full bg-orange-300" /><i className="h-5 w-5 rounded-full bg-violet-400" /></div><ScreenTabs tabs={["Light", "Dark", "Automatic"]} on={1} /></> },
+            { text: <>Choose the language: <KBD>Português</KBD> or <KBD>English</KBD>.</>, screen: <ScreenTabs tabs={["Português", "English"]} on={0} /> },
+          ]}
+        />
+        <H3>Turn features on or off, step by step</H3>
+        <P>What you turn off disappears from the menu; your data stays saved.</P>
+        <StepsEach
+          caption="Settings › Features."
+          steps={[
+            { text: <>Open the <KBD>Features</KBD> tab.</>, screen: <ScreenTabs tabs={["Features", "Appearance", "Backups and import", "Security"]} on={0} /> },
+            { text: <>Turn each area on or off with its switch.</>, screen: <><ScreenRow><span>Parcels and goals</span><ScreenSwitch on /></ScreenRow><ScreenRow><span>Portfolio</span><ScreenSwitch /></ScreenRow></> },
+            { text: <>The change applies at once. To go back, turn it on again: nothing is lost.</>, screen: <ScreenRow><span>Portfolio</span><ScreenChip ok>✓ On</ScreenChip></ScreenRow> },
+          ]}
+        />
         <H3>Good practice</H3>
         <P>
           It is recommended to export a JSON backup after relevant changes and always before importing
@@ -696,6 +772,14 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.87.0</H3>
+        <UL>
+          <li>In English, the remaining notices and errors, the goal simulator, CSV import, the Organise › Transactions filters, month and weekday names and the offline copy messages are now translated.</li>
+        </UL>
+        <H3>1.86.0</H3>
+        <UL>
+          <li>In Help, «Platforms, distribution and advanced goals» (where sub-goals are) and «Settings (data and backups)» now have steps with a drawing for each step: create a sub-goal, record money in or out, transfer, archive, export and restore backups, appearance and features.</li>
+        </UL>
         <H3>1.85.0</H3>
         <UL>
           <li>When you create a sub-goal, the goal card has a «Change» button to put it in another goal, showing the progress of each one.</li>

@@ -32,14 +32,14 @@ export function AppInfo({ updatedAt }: { updatedAt?: string }) {
   return (
     <p className="flex flex-wrap items-center gap-y-0.5" data-testid="app-info">
       <span>{tr("data_tools.versao", { v: q.data?.version ?? "…" })}</span>
-      {q.data && <>{sep}<span>{tr("data_tools.ambiente", { v: q.data.environment })}</span>{sep}<span>{tr("data_tools.formato_backup", { v: q.data.schemaVersion })}</span></>}
+      {q.data && <>{sep}<span>{tr("data_tools.ambiente", { v: q.data.environment === "produção" ? tr("data_tools.env_producao") : q.data.environment === "desenvolvimento" ? tr("data_tools.env_desenvolvimento") : q.data.environment })}</span>{sep}<span>{tr("data_tools.formato_backup", { v: q.data.schemaVersion })}</span></>}
       {updatedAt && <>{sep}<span>{tr("data_tools.ajuda_atualizada", { v: updatedAt })}</span></>}
       {s && (
         <>
           {sep}
           <Link href="/dados" data-testid="backup-status" className={cn("underline-offset-2 hover:underline", overdue && "font-medium text-warning")}>
             {since === null ? tr("data_tools.ainda_sem_backup_guardado") : since === 0 ? tr("data_tools.backup_guardado_hoje") : tr("data_tools.ultimo_backup_ha_since_v2", { dias: tr("unit.dias", { n: since }) })}
-            {overdue ? ": guarda um novo" : ""}
+            {overdue ? tr("data_tools.guarda_um_novo") : ""}
           </Link>
         </>
       )}
@@ -178,7 +178,7 @@ export function CsvImport() {
   const preview = async () => {
     setBusy(true);
     try { setPv(await (await apiRequest("POST", "/api/import/csv/preview", { text, mapping: mapping(), hasHeader: true, allowPositive: allowPos })).json()); }
-    catch (e) { fail("Não foi possível pré-visualizar")(e); } finally { setBusy(false); }
+    catch (e) { fail(tr("fail.previsualizar"))(e); } finally { setBusy(false); }
   };
   const doImport = async (force = false) => {
     if (busy) return;
@@ -190,7 +190,7 @@ export function CsvImport() {
       setDone(`${r.imported} movimento(s) importado(s).`); setPv(null); setText("");
       qc.invalidateQueries({ queryKey: ["/api/state"] });
       toast({ title: tr("data_tools.importacao_concluida") });
-    } catch (e) { fail("Não foi possível importar")(e); } finally { setBusy(false); }
+    } catch (e) { fail(tr("fail.importar"))(e); } finally { setBusy(false); }
   };
   const colOpts = header.map((h, i) => <SelectItem key={i} value={String(i)}>{h || `Coluna ${i + 1}`}</SelectItem>);
   const sel = (k: keyof typeof map, label: string, optional = false) => (
@@ -205,10 +205,10 @@ export function CsvImport() {
       {dialog}
       <div className="space-y-3 text-sm" data-testid="csv-import">
         <input ref={fileRef} type="file" accept=".csv,text/csv,text/plain" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} data-testid="input-csv-file" />
-        <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()} data-testid="button-csv-choose">{name || "Escolher ficheiro CSV"}</Button>
+        <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()} data-testid="button-csv-choose">{name || tr("csv.escolher")}</Button>
         {text && (
           <>
-            <div className="grid gap-2 sm:grid-cols-4">{sel("date", "Coluna da data")}{sel("amount", "Coluna do montante")}{sel("category", "Categoria", true)}{sel("note", "Descrição", true)}</div>
+            <div className="grid gap-2 sm:grid-cols-4">{sel("date", tr("csv.col_data"))}{sel("amount", tr("csv.col_montante"))}{sel("category", tr("yoy.categoria"), true)}{sel("note", tr("expenses.descricao_2"), true)}</div>
             <div className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
               <div className="space-y-1"><Label className="text-xs text-muted-foreground">{tr("data_tools.parcela_de_destino")}</Label>
                 <Select value={parcel} onValueChange={setParcel}><SelectTrigger aria-label={tr("data_tools.parcela_das_linhas_importadas")} className="h-9 text-xs" data-testid="csv-parcel"><SelectValue placeholder={tr("data_tools.escolher_parcela")} /></SelectTrigger><SelectContent>{parcels.map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}</SelectContent></Select></div>

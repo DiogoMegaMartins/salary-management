@@ -53,6 +53,30 @@ export function StepsWithScreen({ steps, caption, children }: { steps: ReactNode
   );
 }
 
+/**
+ * Passos com um desenho por passo: o texto à esquerda e o desenho do ecrã desse passo à direita (por baixo no telemóvel),
+ * ligados por uma linha. Cada passo é `{ text, screen }`.
+ */
+export function StepsEach({ steps, caption }: { steps: { text: ReactNode; screen: ReactNode }[]; caption?: string }) {
+  return (
+    <div className="rounded-xl border border-border bg-muted/30 px-3 pb-1 pt-3 sm:px-4" data-testid="help-steps-each">
+      <ol className="text-sm text-foreground/90">
+        {steps.map((st, i) => (
+          <li key={i} className="relative grid grid-cols-[1.5rem_minmax(0,1fr)] gap-2.5 pb-4">
+            {i < steps.length - 1 && <span aria-hidden="true" className="absolute bottom-0.5 left-3 top-7 w-0.5 -translate-x-1/2 bg-border" />}
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{i + 1}</span>
+            <div className="grid min-w-0 gap-2 md:grid-cols-2 md:items-start">
+              <span className="pt-0.5">{st.text}</span>
+              <div aria-hidden="true" className="min-w-0"><ScreenFrame>{st.screen}</ScreenFrame></div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {caption && <p className="pb-3 text-xs text-muted-foreground">{caption}</p>}
+    </div>
+  );
+}
+
 /** Moldura do desenho do ecrã. */
 export const ScreenFrame = ({ children }: { children: ReactNode }) => <div className="relative space-y-1.5 rounded-xl border border-border bg-background p-2.5 text-xs">{children}</div>;
 /** Uma linha do desenho (um mês, uma categoria…). */
@@ -63,6 +87,19 @@ export const ScreenBtn = ({ children, hot }: { children: ReactNode; hot?: boolea
 export const ScreenChip = ({ children, ok }: { children: ReactNode; ok?: boolean }) => <span className={cn("inline-flex shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium", ok ? "bg-success/15 text-success" : "bg-muted text-muted-foreground")}>{children}</span>;
 /** Número do passo posto sobre o desenho. */
 export const ScreenPin = ({ n, className }: { n: number; className?: string }) => <span className={cn("absolute grid h-5 w-5 place-items-center rounded-full bg-warning text-[11px] font-bold text-background ring-2 ring-warning/30", className)}>{n}</span>;
+
+/** Separadores desenhados; `on` é o índice do ativo. */
+export const ScreenTabs = ({ tabs, on }: { tabs: string[]; on: number }) => (
+  <div className="flex flex-wrap gap-0.5 rounded-lg bg-muted p-0.5">
+    {tabs.map((t, i) => <span key={t} className={cn("flex-auto rounded-md px-1.5 py-1 text-center text-[11px] font-semibold", i === on ? "bg-card text-primary shadow-sm" : "text-muted-foreground")}>{t}</span>)}
+  </div>
+);
+/** Campo desenhado: nome à esquerda, valor à direita. */
+export const ScreenField = ({ label, value }: { label: string; value: string }) => <div className="flex items-center justify-between gap-2 whitespace-nowrap rounded-lg border border-border bg-card px-2.5 py-1.5 text-muted-foreground"><span>{label}</span><span className="truncate">{value}</span></div>;
+/** Interruptor desenhado. */
+export const ScreenSwitch = ({ on }: { on?: boolean }) => <span className={cn("relative inline-block h-[18px] w-[30px] shrink-0 rounded-full", on ? "bg-primary" : "bg-border")}><span className={cn("absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white", on ? "left-4" : "left-0.5")} /></span>;
+/** Barra de progresso desenhada (percentagem). */
+export const ScreenBar = ({ pct }: { pct: number }) => <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${pct}%` }} /></div>;
 
 /** Diagrama simples da arquitetura; usa as cores do tema para funcionar em claro e escuro. */
 export function ArchitectureDiagram() {
@@ -128,4 +165,4 @@ export function ArchitectureDiagram() {
 
 
 export const HELP_VERSION = APP_VERSION;
-export const HELP_UPDATED_AT = "2026-12-10";
+export const HELP_UPDATED_AT = "2026-12-11";

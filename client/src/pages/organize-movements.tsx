@@ -71,14 +71,14 @@ export function MovementsManager() {
   const apply = () => {
     const patch = change === "category" ? { category: choice === NO_CATEGORY ? "" : choice } : { parcelId: Number(choice) };
     save.bulkTransactions.mutate({ ids: chosen, action: "update", patch }, {
-      ...done(change === "category" ? "com a categoria mudada" : "passaram para outra parcela"),
-      onError: fail("Não foi possível mudar"),
+      ...done(change === "category" ? tr("bulk.categoria_mudada") : tr("bulk.outra_parcela")),
+      onError: fail(tr("fail.mudar")),
       onSettled: () => setChange(null),
     });
   };
   const remove = async () => {
     if (!(await ask(tr("organize_movements.eliminar_length_v2", { mov: tr("unit.movimentos", { n: chosen.length }) }), tr("organize_movements.esta_acao_nao_se_desfaz_se_algum_estiv")))) return;
-    save.bulkTransactions.mutate({ ids: chosen, action: "delete" }, { ...done("eliminados"), onError: fail("Não foi possível eliminar") });
+    save.bulkTransactions.mutate({ ids: chosen, action: "delete" }, { ...done(tr("bulk.eliminados")), onError: fail(tr("fail.eliminar")) });
   };
   const open = (kind: "category" | "parcel") => { setChoice(kind === "category" ? (categoryNames[0] ?? NO_CATEGORY) : String(parcels[0]?.id ?? "")); setChange(kind); };
 
@@ -98,10 +98,10 @@ export function MovementsManager() {
           <Input value={search} onChange={(e) => { setSearch(e.target.value); setSelected(new Set()); setLimit(LIMIT); }} placeholder={tr("organize_movements.procurar_por_nota_categoria_ou_valor")} aria-label={tr("organize_movements.procurar_movimentos")} className="h-10 pl-9" data-testid="mov-search" />
         </div>
         <div className="grid w-full grid-cols-2 gap-2 sm:contents">
-        {select("Mês", month, setMonth, [{ value: ALL, label: tr("expenses.todos_os_meses") }, ...months.map((m) => ({ value: String(m.id), label: `${m.label} ${m.year}` }))], "mov-month")}
-        {select("Categoria", category, setCategory, [{ value: ALL, label: tr("expenses.todas_as_categorias") }, { value: NO_CATEGORY, label: tr("expenses.sem_categoria") }, ...categoryNames.map((c) => ({ value: c, label: c }))], "mov-category")}
-        {select("Parcela", parcel, setParcel, [{ value: ALL, label: tr("expenses.todas_as_parcelas") }, ...parcels.map((p) => ({ value: String(p.id), label: p.name }))], "mov-parcel")}
-        {select("Tipo", type, setType, [{ value: ALL, label: tr("organize_movements.todos_os_tipos") }, ...TRANSACTION_TYPES.map((t) => ({ value: t.value, label: t.label }))], "mov-type")}
+        {select(tr("inicio_summary.mes"), month, setMonth, [{ value: ALL, label: tr("expenses.todos_os_meses") }, ...months.map((m) => ({ value: String(m.id), label: `${m.label} ${m.year}` }))], "mov-month")}
+        {select(tr("yoy.categoria"), category, setCategory, [{ value: ALL, label: tr("expenses.todas_as_categorias") }, { value: NO_CATEGORY, label: tr("expenses.sem_categoria") }, ...categoryNames.map((c) => ({ value: c, label: c }))], "mov-category")}
+        {select(tr("expenses.parcela"), parcel, setParcel, [{ value: ALL, label: tr("expenses.todas_as_parcelas") }, ...parcels.map((p) => ({ value: String(p.id), label: p.name }))], "mov-parcel")}
+        {select(tr("filter_bar.tipo"), type, setType, [{ value: ALL, label: tr("organize_movements.todos_os_tipos") }, ...TRANSACTION_TYPES.map((t) => ({ value: t.value, label: t.label }))], "mov-type")}
         </div>
       </div>
 

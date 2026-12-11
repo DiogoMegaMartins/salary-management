@@ -207,3 +207,23 @@ test("idioma: o inglês só se descarrega quando é preciso (em português não 
     await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
   }
 });
+
+test("idioma: textos de Organizar, Despesas e Fecho em inglês (filtros, avisos e simulador)", async ({ page, request }) => {
+  try {
+    await entrar(page);
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "en" } });
+    await page.goto("/#/organizar/movimentos");
+    await page.reload();
+    await expect(page.getByTestId("mov-month")).toHaveAttribute("aria-label", "Month");
+    await expect(page.getByTestId("mov-parcel")).toHaveAttribute("aria-label", "Parcel");
+    await page.goto("/#/organizar/parcelas");
+    await clicar(page.getByTestId("parc-add"));
+    await expect(page.locator("#parc-new-name")).toHaveAttribute("placeholder", "For example: Holidays");
+    await page.goto("/#/divisao");
+    await clicar(page.getByTestId("dividir-tools").getByText("Goal simulator"));
+    await expect(page.getByText("Monthly contribution (€)")).toBeVisible();
+    await expect(page.getByText("Pause from month no.")).toBeVisible();
+  } finally {
+    await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
+  }
+});
