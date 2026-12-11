@@ -19,10 +19,10 @@ Refutados na verificação: 0 de 14. Quatro verificadores baixaram a gravidade d
 
 | # | Id | Gravidade | Título | Local | Esforço | Modo | Estado |
 |---|---|---|---|---|---|---|---|
-| 1 | F1 | high | `npm run dev` entrega data.db e backups/ a qualquer pessoa na rede, sem código de acesso | `server/vite.ts:12` | S | full | por fazer |
-| 2 | F3 | medium | Restaurar um backup apaga o modelo de divisão (plataformas e ativos por parcela) sem avisar | `server/routes.ts:632` | S | full | por fazer |
-| 3 | F6 | medium | A sincronização offline ignora «parcela fora deste mês» e aceita meses inválidos que depois impedem o restauro de backups | `server/offline.ts:35` | S | full | por fazer |
-| 4 | F7 | medium | Duplicar um mês volta a incluir parcelas que estavam excluídas | `server/routes.ts:231` | S | fast | por fazer |
+| 1 | F1 | high | `npm run dev` entrega data.db e backups/ a qualquer pessoa na rede, sem código de acesso | `server/vite.ts:12` | S | full | corrigido no código (lido, sem build com etiqueta) |
+| 2 | F3 | medium | Restaurar um backup apaga o modelo de divisão (plataformas e ativos por parcela) sem avisar | `server/routes.ts:632` | S | full | corrigido no código (lido, sem build com etiqueta) |
+| 3 | F6 | medium | A sincronização offline ignora «parcela fora deste mês» e aceita meses inválidos que depois impedem o restauro de backups | `server/offline.ts:35` | S | full | corrigido no código (lido, sem build com etiqueta) |
+| 4 | F7 | medium | Duplicar um mês volta a incluir parcelas que estavam excluídas | `server/routes.ts:231` | S | fast | corrigido no código (lido, sem build com etiqueta) |
 | 5 | F2 | medium | O limite de tentativas do código de acesso tem duas falhas: um IP bloqueado continua a adivinhar (Node) e 60 falhas por minuto trancam o dono e a cópia para o R2 (Worker) | `server/middleware.ts:49` | M | full | por fazer |
 | 6 | F4 | medium | Uma despesa offline com data num mês inexistente ou fechado bloqueia a sincronização e todas as escritas | `server/offline.ts:43` | M | full | por fazer |
 | 7 | F5 | medium | Divisão em percentagens: o fecho mostra um défice de 0,01 € que não existe, e há cinco arredondamentos diferentes | `server/evo08.ts:104` | M | full | por fazer |

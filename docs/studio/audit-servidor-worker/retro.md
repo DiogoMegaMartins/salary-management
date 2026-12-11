@@ -11,4 +11,4 @@ Nenhum. A maioria dos descartes dos auditores era segurança «atrás do código
 
 ## Itens corrigidos
 (preencher no seguimento com `/studio:audit audit-servidor-worker`)
-- F1, F3, F6, F7: por fazer.
+- F1, F3, F6, F7: nenhum build com etiqueta `[audit-servidor-worker …]` em docs/studio/*/state.md, mas o código já tem as correções (lido em 2026-12-11, sem correr testes): server/vite.ts:17 mantém `fs`, server/routes.ts:749 restaura rulePlatforms, server/routes.ts:281 duplica `included`, server/offline.ts:30-48 valida `included` e o mês. Marcados «corrigido no código».
