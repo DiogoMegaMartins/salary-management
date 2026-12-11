@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.88.0</H3>
+        <UL>
+          <li>O Excel e o PDF do relatório mensal saem no idioma escolhido (colunas, folha das parcelas e rodapé das páginas).</li>
+        </UL>
         <H3>1.87.0</H3>
         <UL>
           <li>Em inglês, passaram a aparecer traduzidos os avisos e erros que faltavam, o simulador de metas, a importação CSV, os filtros de Organizar › Movimentos, os nomes dos meses e dos dias da semana e as mensagens da cópia offline.</li>

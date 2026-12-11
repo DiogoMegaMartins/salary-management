@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.88.0</H3>
+        <UL>
+          <li>The Excel file and the monthly report PDF come out in the chosen language (columns, parcels sheet and page footer).</li>
+        </UL>
         <H3>1.87.0</H3>
         <UL>
           <li>In English, the remaining notices and errors, the goal simulator, CSV import, the Organise › Transactions filters, month and weekday names and the offline copy messages are now translated.</li>

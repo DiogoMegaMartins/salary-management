@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import * as XLSX from "xlsx";
 import { cabecalhosApi, clicar, entrar } from "./helpers";
 
 const json = (corpo: unknown, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(corpo) });
@@ -225,5 +226,24 @@ test("idioma: textos de Organizar, Despesas e Fecho em inglês (filtros, avisos 
     await expect(page.getByText("Pause from month no.")).toBeVisible();
   } finally {
     await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
+  }
+});
+
+test("idioma: o Excel exportado sai em inglês ou português conforme o idioma do pedido", async ({ page, request }) => {
+  const nomes = async (lang: string) => {
+    const r = await request.get("/api/export/xlsx", { headers: { ...cabecalhosApi(), "x-sm-lang": lang } });
+    expect(r.ok()).toBeTruthy();
+    const wb = XLSX.read(await r.body(), { type: "buffer" });
+    const linha = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets[wb.SheetNames[0]])[0] ?? {};
+    return { folhas: wb.SheetNames, colunas: Object.keys(linha) };
+  };
+  {
+    await entrar(page);
+    const en = await nomes("en");
+    expect(en.folhas).toContain("Parcels");
+    expect(en.colunas).toContain("Base salary");
+    const pt = await nomes("pt");
+    expect(pt.folhas).toContain("Parcelas");
+    expect(pt.colunas).toContain("Vencimento Base");
   }
 });

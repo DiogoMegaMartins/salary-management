@@ -3,6 +3,7 @@
  * Sem dependências: escreve PDF 1.4 com Helvetica e codificação WinAnsi (cobre o português e o euro).
  * Serve o relatório mensal; não pretende ser um conversor de Markdown completo.
  */
+import { tr } from "./i18n/core";
 
 const PAGE_W = 595.28;
 const PAGE_H = 841.89;
@@ -193,7 +194,7 @@ export function markdownToPdf(md: string, opts: { title?: string; footer?: strin
   /* rodapé com o número da página */
   const total = pages.length;
   pages.forEach((p, idx) => {
-    const label = `${opts.footer ?? ""}${opts.footer ? "  ·  " : ""}Página ${idx + 1} de ${total}`;
+    const label = `${opts.footer ?? ""}${opts.footer ? "  ·  " : ""}${tr("pdf.pagina_de", { n: idx + 1, total })}`;
     const w = textWidth(clean(label), 8);
     p.push(`0.45 g BT /F1 8 Tf ${num((PAGE_W - w) / 2)} ${num(26)} Td ${pdfString(clean(label))} Tj ET`);
   });
@@ -219,7 +220,7 @@ export function markdownToPdf(md: string, opts: { title?: string; footer?: strin
   objs[1] = `<< /Type /Pages /Kids [${pageIds.map((n) => `${n} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
   const d = new Date();
   const stamp = `D:${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}${String(d.getUTCHours()).padStart(2, "0")}${String(d.getUTCMinutes()).padStart(2, "0")}${String(d.getUTCSeconds()).padStart(2, "0")}Z`;
-  const info = add(`<< /Title ${pdfString(clean(opts.title ?? "Relatório"))} /Producer ${pdfString("Personal Salary Management")} /CreationDate (${stamp}) >>`);
+  const info = add(`<< /Title ${pdfString(clean(opts.title ?? tr("pdf.relatorio")))} /Producer ${pdfString("Personal Salary Management")} /CreationDate (${stamp}) >>`);
 
   let out = "%PDF-1.4\n";
   const offsets: number[] = [];
