@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.95.0 | 2026-12-11
+
+Alertas e sessão: regras mais certas
+
+- O alerta de mês com mais distribuído do que o disponível passa a disparar a partir de 1 cêntimo (antes só a partir de 50 cêntimos), igual ao resto da app.
+- A sessão com código de acesso passa a expirar após 30 minutos sem atividade tua: pedidos automáticos em segundo plano já não a mantêm aberta.
+
 ## 1.94.0 | 2026-12-11
 
 Desfazer a remoção de uma despesa repetida já não a duplica

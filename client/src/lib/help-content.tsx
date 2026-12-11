@@ -769,6 +769,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.95.0</H3>
+        <UL>
+          <li>O alerta de excesso na distribuição dispara a partir de 1 cêntimo, como no resto da app.</li>
+          <li>A sessão com código expira após 30 minutos sem atividade tua; pedidos em segundo plano já não a mantêm aberta.</li>
+        </UL>
         <H3>1.94.0</H3>
         <UL>
           <li>Desfazer a remoção de uma despesa repetida volta a ligá-la à repetição, sem aparecer duplicada como pendente.</li>

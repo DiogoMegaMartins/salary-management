@@ -64,7 +64,7 @@ export function clearAccessCode() {
   lockOffline();
 }
 function authHeaders(): Record<string, string> {
-  if (accessCode) persist(accessCode); // renova o prazo de inatividade
+  // não renova o prazo aqui: pedidos automáticos em segundo plano não contam como atividade da pessoa
   return accessCode ? { "x-sm-client": "1", "x-codigo-acesso": accessCode } : { "x-sm-client": "1" };
 }
 /** URL da API (o código de acesso vai sempre em cabeçalho, nunca no URL) */

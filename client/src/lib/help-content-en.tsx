@@ -772,6 +772,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.95.0</H3>
+        <UL>
+          <li>The over-distribution alert now fires from 1 cent, as in the rest of the app.</li>
+          <li>A code session expires after 30 minutes without your activity; background requests no longer keep it open.</li>
+        </UL>
         <H3>1.94.0</H3>
         <UL>
           <li>Undoing the removal of a repeated expense reconnects it to the repetition, without a duplicate pending entry.</li>

@@ -81,7 +81,7 @@ export function buildDashboardModel(d: Derived | null | undefined, data: AppData
     .sort((a, b) => b.total - a.total);
 
   // tolerância de arredondamento: só alerta acima de 1 cêntimo por parcela
-  const alerts = c.filter((x) => x.remaining < -0.5);
+  const alerts = c.filter((x) => x.remaining < -0.005);
   const avgExpenses = spentTotal / n;
 
   // acumulado global por parcela (para metas)
