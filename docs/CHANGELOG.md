@@ -2,6 +2,17 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.87.0 | 2026-12-11
+
+Inglês, fase 2: os textos que ainda apareciam em português nas páginas passam a aparecer em inglês.
+
+- **Avisos e erros:** «Não foi possível criar/renomear/eliminar/remover…», «Despesa removida», «Mês fechado», «Mês reaberto», «Recorrência criada», o aviso do défice no Fecho e as sugestões das reservas.
+- **Formulários e listas:** os filtros de Organizar › Movimentos (Mês, Categoria, Parcela, Tipo), os exemplos dos campos «Nova» em Organizar, o texto das listas vazias e «sem uso», e os nomes dos dias da semana e dos meses.
+- **Simulador de metas e importação CSV:** todos os campos e etiquetas.
+- **Conta, offline e Definições:** as mensagens de palavra-passe e conta criada, os erros da cópia offline, «ambiente: produção» na Ajuda e o lembrete de backup.
+- Notas que a app grava sozinha («Correção do total…», «Transferência de… para…») aparecem traduzidas no histórico da parcela; o que está guardado continua em português.
+- Falta, na fase 3: mensagens do servidor, relatórios e ficheiros exportados, e o assistente.
+
 ## 1.86.0 | 2026-12-10
 
 Ajuda: mais passos com um desenho em cada passo, em Parcelas e metas e em Definições.

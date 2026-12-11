@@ -274,7 +274,7 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
           <div className="mr-auto flex flex-wrap gap-2">
             <Button
               variant="outline" size="sm" disabled={save.settings.isPending} data-testid="button-save-template"
-              onClick={() => saveTemplate(monthTemplateJson(form), "Modelo guardado: os meses novos começam com estes valores.")}
+              onClick={() => saveTemplate(monthTemplateJson(form), tr("month_editor.modelo_guardado"))}
             >
               {tr("division_panel.guardar_como_modelo")}
             </Button>

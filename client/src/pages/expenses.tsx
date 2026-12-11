@@ -2,7 +2,7 @@ import { localToday } from "@/lib/utils";
 import { storedText } from "@shared/i18n/stored";
 import { monthLabelOf } from "@shared/calc";
 import { MonthPicker } from "@/components/month-picker";
-import { tr } from "@/i18n/core";
+import { tr, type TKey } from "@/i18n/core";
 import { useMemo, useState } from "react";
 import { usePersisted } from "@/lib/persisted";
 import { ExpenseDialog } from "@/components/expense-dialog";
@@ -31,7 +31,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const dayLabel = (iso: string, withYear = false) => {
   const [y, m, d] = iso.split("-").map(Number);
   // calendário puro: sem Date/fuso horário
-  const wd = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  const wd = tr(`recurrence.wdn_${(new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7}` as TKey);
   return `${pad(d)}/${pad(m)}${withYear ? `/${y}` : ""} · ${wd}`;
 };
 
@@ -222,17 +222,17 @@ export default function ExpensesPage() {
                         </Button>
                         <Button variant="ghost" size="icon" className="h-7 w-7 hover:text-destructive" aria-label={tr("expenses.remover")} data-testid={`button-delete-expense-${t.id}`}
                           onClick={() => ask(tr("expenses.remover_a_despesa_de_v1_v2", { v1: fmtEur(t.value), v2: t.note ? ` (${t.note})` : "" })).then((ok) => ok && save.deleteTransaction.mutate(t.id, {
-                            onError: fail("Não foi possível remover"),
+                            onError: fail(tr("valuations.nao_foi_possivel_remover")),
                             onSuccess: () => toast({
-                              title: "Despesa removida",
+                              title: tr("expenses.despesa_removida"),
                               description: `${fmtEur(t.value)}${t.note ? ` · ${storedText(t.note)}` : ""}`,
                               action: (
                                 <ToastAction
-                                  altText="Desfazer a remoção"
+                                  altText={tr("expense_dialog.desfazer_remocao")}
                                   data-testid="button-undo-delete"
                                   onClick={() => save.createTransaction.mutate(
                                     { monthId: t.monthId, date: t.date.slice(0, 10), type: t.type, value: t.value, parcelId: t.parcelId, targetParcelId: t.targetParcelId, category: t.category, note: t.note },
-                                    { onError: fail("Não foi possível desfazer") },
+                                    { onError: fail(tr("expense_dialog.nao_foi_possivel_desfazer")) },
                                   )}
                                 >
                                   {tr("expenses.desfazer")}

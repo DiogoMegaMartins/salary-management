@@ -153,7 +153,7 @@ function BottomNav() {
         <SheetContent side="bottom" className="rounded-t-2xl pb-[max(1.5rem,env(safe-area-inset-bottom))]" data-testid="sheet-mais">
           <SheetHeader className="text-left">
             <SheetTitle>{tr("nav.maisAreas")}</SheetTitle>
-            <SheetDescription>{alert ? "Há alterações guardadas só neste dispositivo. Vê o estado em cada página." : "Outras áreas da aplicação."}</SheetDescription>
+            <SheetDescription>{alert ? tr("nav.mais_alerta") : tr("nav.mais_descricao")}</SheetDescription>
           </SheetHeader>
           <div className="mt-3 grid grid-cols-1 gap-1">
             {visible(MORE_NAV, features).map((n) => (

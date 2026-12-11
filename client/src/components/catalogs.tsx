@@ -280,9 +280,9 @@ export function TypesSection({ state }: { state: AppState }) {
         addLabel={tr("catalogs.novo_tipo")}
         rows={(state.parcelTypes ?? []).map((t) => ({ id: t.id, name: t.name, archived: t.archived, sub: kindLabel(t.baseKind) }))}
         onAdd={() => setNewType("parcel")}
-        onRename={(id, name) => save.updateParcelType.mutate({ id, patch: { name } }, { onError: fail("Não foi possível renomear") })}
+        onRename={(id, name) => save.updateParcelType.mutate({ id, patch: { name } }, { onError: fail(tr("fail.renomear")) })}
         onArchive={(id, archived) => save.updateParcelType.mutate({ id, patch: { archived: archived ? 1 : 0 } })}
-        onDelete={(id) => confirmDelete("este tipo", () => save.deleteParcelType.mutate(id, { onError: fail("Não foi possível eliminar") }))}
+        onDelete={(id) => confirmDelete(tr("ui.este_tipo"), () => save.deleteParcelType.mutate(id, { onError: fail(tr("fail.eliminar")) }))}
       />
 
       <CatalogList
@@ -291,9 +291,9 @@ export function TypesSection({ state }: { state: AppState }) {
         addLabel={tr("catalogs.novo_tipo")}
         rows={(state.txTypes ?? []).map((t) => ({ id: t.id, name: t.name, archived: t.archived, sub: natureLabel(t.nature) }))}
         onAdd={() => setNewType("tx")}
-        onRename={(id, name) => save.updateTxType.mutate({ id, patch: { name } }, { onError: fail("Não foi possível renomear") })}
+        onRename={(id, name) => save.updateTxType.mutate({ id, patch: { name } }, { onError: fail(tr("fail.renomear")) })}
         onArchive={(id, archived) => save.updateTxType.mutate({ id, patch: { archived: archived ? 1 : 0 } })}
-        onDelete={(id) => confirmDelete("este tipo", () => save.deleteTxType.mutate(id, { onError: fail("Não foi possível eliminar") }))}
+        onDelete={(id) => confirmDelete(tr("ui.este_tipo"), () => save.deleteTxType.mutate(id, { onError: fail(tr("fail.eliminar")) }))}
       />
 
       {newType && <CreateTypeDialog key={newType} kind={newType} open onOpenChange={(o) => !o && setNewType(null)} />}

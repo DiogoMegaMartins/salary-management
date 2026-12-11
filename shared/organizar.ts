@@ -65,7 +65,7 @@ export function checkName(input: string, rows: ManageRow[], selfId?: number): Na
 
 /** Texto de uso ("12 movimentos", "sem uso"). */
 export function usesText(uses: number, singular: string, plural: string): string {
-  return uses === 0 ? "sem uso" : `${uses} ${uses === 1 ? singular : plural}`;
+  return uses === 0 ? tr("organize.sem_uso") : `${uses} ${uses === 1 ? singular : plural}`;
 }
 
 /* ---------------------------------------------------------------- movimentos */

@@ -75,7 +75,7 @@ export function MonthClosing({ monthId }: { monthId: number }) {
     try { await fn(); toast({ title: ok }); refresh(qc); } catch (e) { toast({ title: tr("closing.nao_foi_possivel_concluir"), description: errMsg(e), variant: "destructive" }); } finally { setBusy(false); }
   };
   const close = async () => {
-    await run(() => apiRequest("POST", `/api/months/${month.id}/close`, { destination: dest, targetParcelId: target === NONE ? null : Number(target), note }), "Mês fechado");
+    await run(() => apiRequest("POST", `/api/months/${month.id}/close`, { destination: dest, targetParcelId: target === NONE ? null : Number(target), note }), tr("division.mes_fechado"));
   };
   const rem = s?.remainder ?? 0;
   const restanteText = plan?.kind === "deficit"
@@ -93,7 +93,7 @@ export function MonthClosing({ monthId }: { monthId: number }) {
   const reopen = async () => {
     if (!note.trim()) return toast({ title: tr("closing.indica_o_motivo_da_reabertura"), variant: "destructive" });
     if (!(await ask(tr("closing.reabrir_label_year_a_decisao_de_transp", { label: month.label, year: month.year })))) return;
-    await run(() => apiRequest("POST", `/api/months/${month.id}/reopen`, { note }), "Mês reaberto");
+    await run(() => apiRequest("POST", `/api/months/${month.id}/reopen`, { note }), tr("closing.mes_reaberto"));
   };
   return (
     <div className="space-y-4" data-testid="month-closing">
@@ -170,7 +170,7 @@ export function MonthClosing({ monthId }: { monthId: number }) {
             ) : (
               <p className="text-sm text-muted-foreground" role="status" data-testid="closing-no-destination">
                 {plan?.kind === "deficit"
-                  ? `O mês está em défice de ${fmtEur(-(s?.remainder ?? 0))}: fecha-se sem transportar.`
+                  ? tr("closing.deficit", { valor: fmtEur(-(s?.remainder ?? 0)) })
                   : plan ? tr("closing.sem_restante_por_distribuir_podes_fech") : tr("closing.a_calcular_o_restante")}
               </p>
             )}
@@ -274,7 +274,7 @@ export function Recurring() {
           <Button id="btn-add-rec" size="sm" className="self-end" disabled={busy} data-testid="button-add-rec" onClick={() => {
             const value = num(r.value);
             if (!r.name.trim() || value == null || value <= 0 || !r.start) return toast({ title: tr("closing.preenche_nome_valor_e_mes_de_inicio"), variant: "destructive" });
-            act(async () => { await apiRequest("POST", "/api/recurring", { name: r.name, value, category: r.category, dayOfMonth: Number(r.day) || 1, startMonth: r.start, endMonth: r.end || null }); setR({ name: "", value: "", category: "", day: "1", start: r.start, end: "" }); }, "Recorrência criada");
+            act(async () => { await apiRequest("POST", "/api/recurring", { name: r.name, value, category: r.category, dayOfMonth: Number(r.day) || 1, startMonth: r.start, endMonth: r.end || null }); setR({ name: "", value: "", category: "", day: "1", start: r.start, end: "" }); }, tr("closing.recorrencia_criada"));
           }}>{tr("budget.adicionar")}</Button>
         </div>
         <ul className="mt-3 space-y-1 text-sm">
@@ -312,7 +312,7 @@ export function Recurring() {
                 </div>
                 {x.status === "ativa" && (
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    <span data-testid={`reserve-suggest-${x.id}`}>{sg.overdue ? `Prazo ultrapassado: faltam ${fmtEur(sg.missing)}.` : `Faltam ${fmtEur(sg.missing)} em ${sg.monthsLeft} mês(es): sugestão ${fmtEur(sg.perMonth)} por mês.`}</span>
+                    <span data-testid={`reserve-suggest-${x.id}`}>{sg.overdue ? tr("closing.prazo_ultrapassado", { valor: fmtEur(sg.missing) }) : tr("closing.faltam_em", { valor: fmtEur(sg.missing), meses: tr("unit.meses", { n: sg.monthsLeft }), sugestao: fmtEur(sg.perMonth) })}</span>
                     <Button size="sm" variant="outline" disabled={busy} onClick={() => {
                       const first = [...data.months].sort((a, b) => b.year * 12 + b.month - (a.year * 12 + a.month)).find((m) => m.status !== "fechado");
                       if (!first) return toast({ title: tr("closing.nao_ha_mes_aberto_para_registar_o_paga"), variant: "destructive" });
@@ -360,12 +360,12 @@ export function Simulator() {
         <Select value={String(p.id)} onValueChange={setPid}><SelectTrigger className="h-9 w-64 text-sm" aria-label={tr("budget.meta")}><SelectValue /></SelectTrigger><SelectContent>{goals.map((g) => <SelectItem key={g.id} value={String(g.id)}>{g.name}</SelectItem>)}</SelectContent></Select>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
-        {fld("monthly", "Contribuição mensal (€)", "100")}
-        {fld("extraAt", "Reforço no mês nº", "ex.: 3")}
-        {fld("extraAmt", "Valor do reforço (€)")}
-        {fld("pauseFrom", "Pausa a partir do mês nº")}
-        {fld("pauseLen", "Duração da pausa (meses)")}
-        {fld("deadline", "Prazo (meses a partir de agora)")}
+        {fld("monthly", tr("sim.contribuicao"), "100")}
+        {fld("extraAt", tr("sim.reforco_mes"), tr("sim.exemplo_3"))}
+        {fld("extraAmt", tr("sim.valor_reforco"))}
+        {fld("pauseFrom", tr("sim.pausa_desde"))}
+        {fld("pauseLen", tr("sim.pausa_duracao"))}
+        {fld("deadline", tr("sim.prazo"))}
       </div>
       <section className="rounded-2xl border border-card-border bg-card p-4 sm:p-5 text-sm" data-testid="sim-result">
         <p>{tr("closing.acumulado_atual", { valor: fmtEur(current), alvo: fmtEur(p.targetAmount ?? 0) })}</p>

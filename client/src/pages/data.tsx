@@ -363,7 +363,7 @@ export default function DataPage() {
                     setPreview(null);
                     setPending(null);
                   } else if (!body) {
-                    setPreviewError("O servidor respondeu com algo que não é JSON. Tenta de novo; se continuar, vê os registos do servidor.");
+                    setPreviewError(tr("data.resposta_nao_json"));
                     setPreview(null);
                     setPending(null);
                   } else {
