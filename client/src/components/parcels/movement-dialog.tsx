@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { useSave } from "@/lib/app";
 import { errMsg } from "@/components/catalogs";
-import { isValidDecimalDraft, parseDecimalDraft } from "@/components/months/number-field";
+import { isValidEuroDraft, parseEuroDraft } from "@/components/months/number-field";
 import { localToday } from "@/lib/utils";
 import { formatGoalMoney } from "@/components/dashboard-subgoals";
 
@@ -59,7 +59,7 @@ export function MovementDialog({
   // transferir só entre sítios na mesma moeda
   const destinations = targets.filter((t) => keyOf(t) !== where && t.currency === target?.currency);
   const dest = destinations.find((t) => keyOf(t) === to) ?? null;
-  const n = parseDecimalDraft(value);
+  const n = parseEuroDraft(value);
   const amount =
     n == null ? null : kind === "entrada" ? n : kind === "saida" || kind === "transferir" ? -n : Math.round((n - (target?.current ?? 0)) * 100) / 100;
   const valid = !!target && n != null && (kind === "corrigir" ? amount !== 0 : n > 0) && (kind !== "transferir" || !!dest) && /^\d{4}-\d{2}-\d{2}$/.test(date);
@@ -144,7 +144,7 @@ export function MovementDialog({
               <Label htmlFor="movement-value" className="text-xs text-muted-foreground">
                 {kind === "corrigir" ? `Total certo (${target?.currency ?? "EUR"})` : `Valor (${target?.currency ?? "EUR"})`}
               </Label>
-              <Input id="movement-value" inputMode="decimal" value={value} onChange={(e) => isValidDecimalDraft(e.target.value) && setValue(e.target.value)} className="tnum h-9 text-sm" data-testid="input-movement-value" />
+              <Input id="movement-value" inputMode="decimal" value={value} onChange={(e) => isValidEuroDraft(e.target.value) && setValue(e.target.value)} className="tnum h-9 text-sm" data-testid="input-movement-value" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="movement-date" className="text-xs text-muted-foreground">{tr("parcel_detail.data")}</Label>

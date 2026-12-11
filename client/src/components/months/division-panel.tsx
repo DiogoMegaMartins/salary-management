@@ -12,7 +12,7 @@ import type { Month } from "@shared/schema";
 import { errMsg } from "@/components/catalogs";
 import { allocationAmount, availableOf, fmtEur } from "@shared/calc";
 import { divisionStatus, shareOf } from "@shared/division";
-import { isValidDecimalDraft, parseDecimalDraft, formatNumberForInput } from "@/components/months/number-field";
+import { isValidDecimalDraft, parseDecimalDraft, isValidEuroDraft, parseEuroDraft, formatNumberForInput } from "@/components/months/number-field";
 import { PlatformDistribution } from "@/components/months/platform-distribution";
 import { DistributeLeftoverDialog, type LeftoverChange } from "@/components/months/distribute-leftover-dialog";
 
@@ -51,7 +51,7 @@ export function DivisionPanel({ month }: { month: Month }) {
   const setMode = (r: (typeof rows)[number], mode: "fixo" | "percentagem") => {
     if (mode === r.mode) return;
     // converte para o valor equivalente, para a parcela não mudar ao trocar de € para %
-    const value = available > 0 ? (mode === "fixo" ? round2(r.amount) : round2((r.amount / available) * 100)) : r.value;
+    const value = available > 0 ? (mode === "fixo" ? round2(r.amount) : Math.round((r.amount / available) * 1e6) / 1e4) : r.value;
     write(r, { mode, value });
   };
   const nudge = (r: (typeof rows)[number], dir: 1 | -1) => {
@@ -182,17 +182,19 @@ export function DivisionPanel({ month }: { month: Month }) {
                     type="text"
                     inputMode="decimal"
                     aria-label={tr("division_panel.valor_de_name", { name: r.p.name })}
-                    defaultValue={formatNumberForInput(r.value)}
+                    defaultValue={formatNumberForInput(r.value, r.mode === "percentagem" ? 4 : 2)}
                     key={`${r.p.id}-${r.mode}-${r.value}`}
                     onChange={(e) => {
-                      if (!isValidDecimalDraft(e.target.value)) e.target.value = e.target.value.slice(0, -1);
+                      if (!(r.mode === "percentagem" ? isValidDecimalDraft(e.target.value) : isValidEuroDraft(e.target.value))) e.target.value = e.target.value.slice(0, -1);
                     }}
                     onBlur={(e) => {
                       const raw = e.target.value;
-                      const parsed = raw === "" ? 0 : parseDecimalDraft(raw);
+                      const casas = r.mode === "percentagem" ? 4 : 2;
+                      const parsed = raw === "" ? 0 : r.mode === "percentagem" ? parseDecimalDraft(raw) : parseEuroDraft(raw);
                       const v = parsed === null ? r.value : Math.max(0, parsed);
-                      e.target.value = formatNumberForInput(v);
-                      if (v !== r.value) write(r, { value: v });
+                      e.target.value = formatNumberForInput(v, casas);
+                      // só se grava o que mudou no texto: sair do campo não arredonda um valor com mais casas
+                      if (formatNumberForInput(v, casas) !== formatNumberForInput(r.value, casas)) write(r, { value: v });
                     }}
                     className="tnum h-9 min-w-0 flex-1 text-center text-sm pointer-coarse:h-11"
                     data-testid={`input-alloc-${r.p.id}`}

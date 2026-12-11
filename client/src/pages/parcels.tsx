@@ -8,7 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { MonthInput } from "@/components/month-input";
-import { isValidDecimalDraft, parseDecimalDraft } from "@/components/months/number-field";
+import { isValidDecimalDraft, parseDecimalDraft, isValidEuroDraft, parseEuroDraft } from "@/components/months/number-field";
 import { emergencyIdsWith, sharePct } from "@shared/parcel-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -66,8 +66,8 @@ export function ParcelsPanel() {
   const fixedSum = active.filter((p) => p.defaultMode === "fixo").reduce((a, p) => a + p.defaultValue, 0);
 
   const latest = [...d.allComputed].reverse().find((c) => c.month.status !== "fechado") ?? d.allComputed[d.allComputed.length - 1];
-  const draftValue = draft.value.trim() === "" ? 0 : parseDecimalDraft(draft.value);
-  const goalTarget = draft.target.trim() === "" ? null : parseDecimalDraft(draft.target);
+  const draftValue = draft.value.trim() === "" ? 0 : draft.mode === "percentagem" ? parseDecimalDraft(draft.value) : parseEuroDraft(draft.value);
+  const goalTarget = draft.target.trim() === "" ? null : parseEuroDraft(draft.target);
   const previewPct = draftValue == null ? null : sharePct(draft.mode, draftValue, latest?.available ?? 0);
   const kindLabel = (draft.typeId ? (data.parcelTypes ?? []).find((t) => t.id === draft.typeId)?.name : KINDS.find((k) => k.value === draft.kind)?.label) ?? "";
   const previewText = `${kindLabel} · ${draftValue == null ? "—" : draft.mode === "percentagem" ? tr("parcel_form.do_liquido", { v: fmtPct((draftValue ?? 0) / 100, 1) }) : tr("parcel_form.por_mes", { v: fmtEur(draftValue ?? 0) })}`;
@@ -266,7 +266,7 @@ export function ParcelsPanel() {
                       className={cn("min-w-9 rounded-md px-2.5 py-1.5 text-sm font-medium pointer-coarse:min-h-10", draft.mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>{label}</button>
                   ))}
                 </div>
-                <Input inputMode="decimal" value={draft.value} onChange={(e) => isValidDecimalDraft(e.target.value) && setDraft({ ...draft, value: e.target.value })} placeholder={draft.mode === "percentagem" ? "10" : "100"} aria-label={tr("parcel_form.valor_por_omissao")} className="tnum" data-testid="input-new-parcel-value" />
+                <Input inputMode="decimal" value={draft.value} onChange={(e) => (draft.mode === "percentagem" ? isValidDecimalDraft(e.target.value) : isValidEuroDraft(e.target.value)) && setDraft({ ...draft, value: e.target.value })} placeholder={draft.mode === "percentagem" ? "10" : "100"} aria-label={tr("parcel_form.valor_por_omissao")} className="tnum" data-testid="input-new-parcel-value" />
               </div>
             </div>
             {draft.kind !== "gastos" && (
@@ -279,7 +279,7 @@ export function ParcelsPanel() {
                   <div className="grid gap-2 min-[560px]:grid-cols-2">
                     <div className="space-y-1">
                       <Label htmlFor="new-parcel-target" className="text-xs text-muted-foreground">{tr("parcel_form.objetivo")}</Label>
-                      <Input id="new-parcel-target" inputMode="decimal" value={draft.target} onChange={(e) => isValidDecimalDraft(e.target.value) && setDraft({ ...draft, target: e.target.value })} placeholder="4000" className="tnum" data-testid="input-new-parcel-target" />
+                      <Input id="new-parcel-target" inputMode="decimal" value={draft.target} onChange={(e) => isValidEuroDraft(e.target.value) && setDraft({ ...draft, target: e.target.value })} placeholder="4000" className="tnum" data-testid="input-new-parcel-target" />
                     </div>
                     <div className="space-y-1">
                       <Label className="text-xs text-muted-foreground">{tr("parcel_form.prazo")}</Label>

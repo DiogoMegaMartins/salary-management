@@ -10,7 +10,7 @@ import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { useAppState, useSave } from "@/lib/app";
 import { errMsg } from "@/components/catalogs";
-import { isValidDecimalDraft, parseDecimalDraft } from "@/components/months/number-field";
+import { isValidEuroDraft, parseEuroDraft } from "@/components/months/number-field";
 import { fmtEur } from "@shared/calc";
 import { splitDifference, splitEqually, splitRest, validSplit } from "@shared/expense-split";
 import type { Transaction } from "@shared/schema";
@@ -18,7 +18,7 @@ import type { Transaction } from "@shared/schema";
 const NONE = "__none__";
 const COLORS = ["#3b7dd8", "#d97757", "#2f9e8f", "#7a5cd0", "#c9a227", "#c2477f"];
 type Row = { category: string; value: string };
-const num = (v: string) => (v.trim() === "" ? 0 : (parseDecimalDraft(v) ?? NaN));
+const num = (v: string) => (v.trim() === "" ? 0 : (parseEuroDraft(v) ?? NaN));
 const fmt = (n: number) => String(n).replace(".", ",");
 
 /**
@@ -106,7 +106,7 @@ export function ExpenseSplitDialog({ tx, open, onOpenChange }: { tx: Transaction
                   </Select>
                 </div>
                 <div className="relative w-[4.75rem] shrink-0">
-                  <Input inputMode="decimal" value={r.value} onChange={(e) => isValidDecimalDraft(e.target.value) && set(i, { value: e.target.value })} aria-label={tr("expense_split.valor_n", { n: i + 1 })} className="h-9 pl-1.5 pr-5 text-right text-sm font-semibold tnum" data-testid={`split-value-${i}`} />
+                  <Input inputMode="decimal" value={r.value} onChange={(e) => isValidEuroDraft(e.target.value) && set(i, { value: e.target.value })} aria-label={tr("expense_split.valor_n", { n: i + 1 })} className="h-9 pl-1.5 pr-5 text-right text-sm font-semibold tnum" data-testid={`split-value-${i}`} />
                   <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground" aria-hidden="true">€</span>
                 </div>
                 {rows.length > 2 && <Button type="button" variant="ghost" size="icon" onClick={() => setRows(rows.filter((_, k) => k !== i))} aria-label={tr("expense_split.remover_parte_n", { n: i + 1 })} className="h-7 w-7 min-h-0! min-w-0! shrink-0 text-muted-foreground hover:text-destructive"><X className="h-4 w-4" aria-hidden="true" /></Button>}

@@ -769,6 +769,12 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.90.0</H3>
+        <UL>
+          <li>Valores como 1.450 passam a ser lidos como 1450 em todos os campos.</li>
+          <li>Editar uma saída no histórico de uma parcela mantém-na como saída.</li>
+          <li>Sair de um campo de percentagem já não arredonda o valor guardado.</li>
+        </UL>
         <H3>1.89.0</H3>
         <UL>
           <li>Em modo offline, valores que o servidor recusaria (percentagem acima de 100 %, dias do mês a mais) são recusados logo, e a fila já não fica presa.</li>

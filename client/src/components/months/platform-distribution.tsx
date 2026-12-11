@@ -184,7 +184,7 @@ export function PlatformDistribution({
                             {usable(l.platformId).map((x) => <SelectItem key={x.id} value={String(x.id)}>{x.name}{x.archived ? " (arquivada)" : ""}</SelectItem>)}
                           </SelectContent>
                         </Select>
-                        <NumberInput value={l.value} onCommit={(v) => patchLine(i, { value: v })} label={`${mode === "fixo" ? tr("platform_distribution.valor_em_euros") : tr("platform_distribution.percentagem")} de ${nameOf(l.platformId)}`} className="h-10 w-24 text-sm" testId={`input-dist-value-${parcelId}-${i}`} />
+                        <NumberInput value={l.value} onCommit={(v) => patchLine(i, { value: v })} decimals={mode === "fixo" ? 2 : 4} label={`${mode === "fixo" ? tr("platform_distribution.valor_em_euros") : tr("platform_distribution.percentagem")} de ${nameOf(l.platformId)}`} className="h-10 w-24 text-sm" testId={`input-dist-value-${parcelId}-${i}`} />
                         <span className="w-4 text-sm text-muted-foreground">{mode === "fixo" ? "€" : "%"}</span>
                         {allocationId != null && (
                           <AssetsEditor

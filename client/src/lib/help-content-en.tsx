@@ -772,6 +772,12 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.90.0</H3>
+        <UL>
+          <li>Amounts like 1.450 are now read as 1450 in every field.</li>
+          <li>Editing an outflow in a parcel's history keeps it an outflow.</li>
+          <li>Leaving a percentage field no longer rounds the stored value.</li>
+        </UL>
         <H3>1.89.0</H3>
         <UL>
           <li>Offline mode: values the server would refuse (a percentage above 100 %, too many days in the month) are refused straight away, so the queue no longer gets stuck.</li>

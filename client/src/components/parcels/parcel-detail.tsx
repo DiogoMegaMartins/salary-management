@@ -16,7 +16,7 @@ import { PlatformPicker, errMsg } from "@/components/catalogs";
 import { goalCtx } from "@/components/goal-panel";
 import { ValuationDialog } from "@/components/valuations";
 import { formatGoalMoney } from "@/components/dashboard-subgoals";
-import { isValidDecimalDraft, parseDecimalDraft } from "@/components/months/number-field";
+import { isValidDecimalDraft, parseDecimalDraft, isValidEuroDraft, parseEuroDraft } from "@/components/months/number-field";
 import { cn, localToday } from "@/lib/utils";
 import { KINDS, fmtPct, goalBreakdown, monthKeyOf, parcelReturn } from "@shared/calc";
 import type { Parcel, Subgoal } from "@shared/schema";
@@ -198,7 +198,7 @@ export function ParcelDetail({
                 placeholder={tr("parcel_detail.sem_meta")}
                 value={p.targetAmount != null ? String(p.targetAmount).replace(".", ",") : ""}
                 onSave={(v) => {
-                  const n = v.trim() === "" ? null : parseDecimalDraft(v);
+                  const n = v.trim() === "" ? null : parseEuroDraft(v);
                   if (v.trim() !== "" && (n == null || n < 0)) return toast({ title: tr("parcel_detail.meta_invalida"), description: tr("parcel_detail.usa_um_numero_ex_15000_ou_deixa_vazio"), variant: "destructive" });
                   save.parcel.mutate({ id: p.id, patch: { targetAmount: n } });
                 }}
@@ -424,14 +424,14 @@ function OpeningBalance({ parcelId, cur, opening, ask }: { parcelId: number; cur
   const key = opening ? `${opening.id}:${opening.amount}:${opening.date}` : "none";
   const [seen, setSeen] = useState(key);
   if (seen !== key) { setSeen(key); setV(opening ? String(opening.amount).replace(".", ",") : ""); setDate(opening?.date ?? localToday()); }
-  const n = parseDecimalDraft(v);
+  const n = parseEuroDraft(v);
   const changed = opening ? n !== opening.amount || date !== opening.date : v.trim() !== "";
   return (
     <div className="space-y-1.5 rounded-md bg-muted/30 p-3" data-testid={`opening-${parcelId}`}>
       <Label className="text-xs font-semibold">{tr("parcel_detail.saldo_inicial")}</Label>
       <p className="text-[11px] text-muted-foreground">{tr("parcel_detail.o_que_a_parcela_ja_tinha_antes_desta_d")}</p>
       <div className="flex flex-wrap gap-1.5">
-        <Input inputMode="decimal" value={v} onChange={(e) => isValidDecimalDraft(e.target.value) && setV(e.target.value)} placeholder={tr("parcel_detail.valor_cur", { cur: cur })} aria-label={tr("parcel_detail.saldo_inicial")} className="tnum h-9 min-w-0 flex-1 basis-28 text-sm" data-testid={`input-opening-${parcelId}`} />
+        <Input inputMode="decimal" value={v} onChange={(e) => isValidEuroDraft(e.target.value) && setV(e.target.value)} placeholder={tr("parcel_detail.valor_cur", { cur: cur })} aria-label={tr("parcel_detail.saldo_inicial")} className="tnum h-9 min-w-0 flex-1 basis-28 text-sm" data-testid={`input-opening-${parcelId}`} />
         <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label={tr("parcel_detail.data_do_saldo_inicial")} className="h-9 min-w-0 flex-1 basis-36 text-sm" />
         <Button
           size="sm"
@@ -527,12 +527,12 @@ function History({ state, parcelId, cur, subName, ask }: { state: AppState; parc
           </div>
           {editing === it.entryId && it.entryId != null && (
             <div className="mt-2 flex flex-wrap gap-1.5 rounded-md bg-muted/30 p-2" data-testid={`form-edit-entry-${it.entryId}`}>
-              <Input value={ee.amount} onChange={(e) => isValidDecimalDraft(e.target.value) && setEe({ ...ee, amount: e.target.value })} inputMode="decimal" aria-label={tr("parcel_detail.valor_negativo_para_saida")} className="tnum h-8 w-28 text-xs" data-testid={`input-edit-entry-amount-${it.entryId}`} />
+              <Input value={ee.amount} onChange={(e) => isValidEuroDraft(e.target.value, true) && setEe({ ...ee, amount: e.target.value })} inputMode="decimal" aria-label={tr("parcel_detail.valor_negativo_para_saida")} className="tnum h-8 w-28 text-xs" data-testid={`input-edit-entry-amount-${it.entryId}`} />
               <Input type="date" value={ee.date} onChange={(e) => setEe({ ...ee, date: e.target.value })} aria-label={tr("parcel_detail.data")} className="h-8 w-36 text-xs" />
               <Input value={ee.note} onChange={(e) => setEe({ ...ee, note: e.target.value })} placeholder={tr("parcel_detail.nota")} aria-label={tr("parcel_detail.nota")} className="h-8 min-w-0 flex-1 text-xs" />
               <Button size="sm" className="h-8 text-xs" data-testid={`button-save-entry-${it.entryId}`}
                 onClick={() => {
-                  const n = parseDecimalDraft(ee.amount);
+                  const n = parseEuroDraft(ee.amount, true);
                   if (n == null) return toast({ title: tr("transactions_panel.valor_invalido"), variant: "destructive" });
                   save.updateGoalEntry.mutate({ id: it.entryId!, patch: { amount: n, date: ee.date, note: ee.note } }, { onSuccess: () => setEditing(null), onError: (e) => toast({ title: tr("platform_distribution.nao_foi_possivel_guardar"), description: errMsg(e), variant: "destructive" }) });
                 }}>
@@ -577,10 +577,10 @@ function AssignContributions({ state, parcelId, cur, subs }: { state: AppState; 
                   <SelectTrigger className="h-8 w-40 text-xs" aria-label={tr("parcel_detail.submeta")}><SelectValue placeholder={tr("parcel_detail.submeta")} /></SelectTrigger>
                   <SelectContent>{own.map((s) => <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>)}</SelectContent>
                 </Select>
-                <Input value={f.amount} onChange={(e) => isValidDecimalDraft(e.target.value) && setLk({ ...lk, [t.id]: { ...f, amount: e.target.value } })} placeholder={tr("parcel_detail.montante")} inputMode="decimal" aria-label={tr("parcel_detail.montante_a_atribuir")} className="tnum h-8 w-24 text-xs" data-testid={`input-link-amount-${t.id}`} />
+                <Input value={f.amount} onChange={(e) => isValidEuroDraft(e.target.value) && setLk({ ...lk, [t.id]: { ...f, amount: e.target.value } })} placeholder={tr("parcel_detail.montante")} inputMode="decimal" aria-label={tr("parcel_detail.montante_a_atribuir")} className="tnum h-8 w-24 text-xs" data-testid={`input-link-amount-${t.id}`} />
                 <Button size="sm" className="h-8 text-xs" disabled={!f.sub || !f.amount} data-testid={`button-link-${t.id}`}
                   onClick={() => {
-                    const n = parseDecimalDraft(f.amount);
+                    const n = parseEuroDraft(f.amount);
                     if (n == null || n <= 0) return toast({ title: tr("parcel_detail.montante_invalido"), variant: "destructive" });
                     save.createLink.mutate({ transactionId: t.id, subgoalId: Number(f.sub), amount: n }, { onSuccess: () => setLk({ ...lk, [t.id]: { sub: f.sub, amount: "" } }), onError: (e) => toast({ title: tr("parcel_detail.nao_foi_possivel_atribuir"), description: errMsg(e), variant: "destructive" }) });
                   }}>

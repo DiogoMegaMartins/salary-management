@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.90.0 | 2026-12-11
+
+Valores e formulários: números escritos com mais cuidado
+
+- Valores em euros como `1.450` já são lidos como mil quatrocentos e cinquenta em todos os campos.
+- Editar uma saída no histórico de uma parcela mantém o sinal: deixa de passar a entrada.
+- Sair de um campo de percentagem deixa de arredondar o valor guardado.
+- Textos como `constructor` já não são confundidos com textos internos da app.
+
 ## 1.89.0 | 2026-12-11
 
 Cópia offline: a fila deixa de ficar presa e o aviso de conflito funciona em inglês.

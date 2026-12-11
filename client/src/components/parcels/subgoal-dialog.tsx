@@ -12,7 +12,7 @@ import { MonthInput } from "@/components/month-input";
 import { useToast } from "@/hooks/use-toast";
 import { useSave, type AppState } from "@/lib/app";
 import { errMsg } from "@/components/catalogs";
-import { isValidDecimalDraft, parseDecimalDraft } from "@/components/months/number-field";
+import { isValidDecimalDraft, parseDecimalDraft, isValidEuroDraft, parseEuroDraft } from "@/components/months/number-field";
 import { localToday } from "@/lib/utils";
 import { convertAmount, fmtEur } from "@shared/calc";
 import type { Subgoal } from "@shared/schema";
@@ -73,7 +73,7 @@ export function SubgoalDialog({
   }
   const other = f.currency !== refCurrency;
   const hasRate = !other || convertAmount(1, f.currency, refCurrency, state.fxRates ?? []) != null;
-  const target = f.target.trim() === "" ? null : parseDecimalDraft(f.target);
+  const target = f.target.trim() === "" ? null : parseEuroDraft(f.target);
   const rate = f.rate.trim() === "" ? null : parseDecimalDraft(f.rate);
   const valid = !!f.name.trim() && (f.target.trim() === "" || (target != null && target >= 0)) && (f.rate.trim() === "" || (rate != null && rate > 0)) && /^[A-Z]{3}$/.test(f.currency);
   const fail = (title: string) => (e: unknown) => toast({ title, description: errMsg(e), variant: "destructive" });
@@ -168,7 +168,7 @@ export function SubgoalDialog({
           <div className="grid gap-3 min-[560px]:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="subgoal-target" className="text-xs text-muted-foreground">Objetivo ({f.currency})</Label>
-              <Input id="subgoal-target" inputMode="decimal" value={f.target} onChange={(e) => isValidDecimalDraft(e.target.value) && setF({ ...f, target: e.target.value })} placeholder={tr("subgoal_dialog.opcional")} className="tnum h-9 text-sm" data-testid="input-subgoal-target" />
+              <Input id="subgoal-target" inputMode="decimal" value={f.target} onChange={(e) => isValidEuroDraft(e.target.value) && setF({ ...f, target: e.target.value })} placeholder={tr("subgoal_dialog.opcional")} className="tnum h-9 text-sm" data-testid="input-subgoal-target" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{tr("subgoal_dialog.prazo")}</Label>

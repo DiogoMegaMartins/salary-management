@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { parseAmount } from "@shared/assistant";
 
 /** Aceita dígitos, "," e "." enquanto o utilizador escreve; rejeita mais de um separador decimal. */
 export function isValidDecimalDraft(raw: string): boolean {
@@ -19,10 +20,32 @@ export function parseDecimalDraft(raw: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-export function formatNumberForInput(value: number): string {
+/**
+ * Rascunho de um valor em euros. Como nas despesas, o ponto separa milhares («1.450» são mil quatrocentos e cinquenta)
+ * e a vírgula separa os cêntimos. Com `allowNegative` aceita um «-» no início (saídas).
+ */
+export function isValidEuroDraft(raw: string, allowNegative = false): boolean {
+  return (allowNegative ? /^-?[\d.,]*$/ : /^[\d.,]*$/).test(raw);
+}
+
+/** Lê um valor em euros escrito à mão: a mesma regra das despesas (parseAmount), mas aceitando 0 e, se pedido, valores negativos. */
+export function parseEuroDraft(raw: string, allowNegative = false): number | null {
+  let t = raw.trim().replace(/\s+/g, "");
+  let sign = 1;
+  if (allowNegative && t.startsWith("-")) { sign = -1; t = t.slice(1); }
+  if (t === "") return null;
+  if (/^0+([.,]0*)?$/.test(t)) return 0;
+  // «0,925» e «0.925» são sempre decimais (não há milhares abaixo de 1)
+  if (/^0[.,]\d+$/.test(t)) return sign * Math.round(Number(t.replace(",", ".")) * 100) / 100;
+  const n = parseAmount(t);
+  return n === null ? null : sign * n;
+}
+
+/** Texto de um número para um campo: sem notação científica nem zeros a mais. `decimals` = 2 para euros, 4 para percentagens e taxas. */
+export function formatNumberForInput(value: number, decimals = 2): string {
   if (!Number.isFinite(value)) return "0";
-  // evita notação científica e zeros redundantes, mantendo precisão razoável
-  return String(Math.round(value * 100) / 100);
+  const f = 10 ** decimals;
+  return String(Math.round(value * f) / f);
 }
 
 export function NumberField({
@@ -51,28 +74,35 @@ export function NumberField({
 }) {
   // Mantém o valor como string enquanto o utilizador digita, para permitir vazio,
   // apagar o "0" inicial e usar "," ou "." como separador decimal sem conversão a cada tecla.
-  const [draft, setDraft] = useState<string>(() => formatNumberForInput(value));
+  // valores em euros leem-se como nas despesas; percentagens e taxas guardam 4 casas (22,3333 %), para não mudarem ao sair do campo
+  const euros = suffix === "€";
+  const decimals = suffix === "%" ? 4 : 2;
+  const valid = (raw: string) => (euros ? isValidEuroDraft(raw, allowNegative) : isValidDecimalDraft(raw));
+  const read = (raw: string) => (euros ? parseEuroDraft(raw, allowNegative) : parseDecimalDraft(raw));
+  const [draft, setDraft] = useState<string>(() => formatNumberForInput(value, decimals));
   const [focused, setFocused] = useState(false);
 
   // Sincroniza o rascunho com o valor externo quando o campo não está a ser editado
   // (ex.: ao abrir o editor com outro registo, ou após um guardar bem-sucedido).
   useEffect(() => {
-    if (!focused) setDraft(formatNumberForInput(value));
-  }, [value, focused]);
+    if (!focused) setDraft(formatNumberForInput(value, decimals));
+  }, [value, focused, decimals]);
 
   const commit = (raw: string) => {
     if (raw === "") {
       onChange(0);
       return;
     }
-    const parsed = parseDecimalDraft(raw);
+    // sem mudanças no texto, nada se grava (um valor com mais casas do que as mostradas não pode ser arredondado só por sair do campo)
+    if (raw === formatNumberForInput(value, decimals)) return;
+    const parsed = read(raw);
     if (parsed === null) {
-      setDraft(formatNumberForInput(value));
+      setDraft(formatNumberForInput(value, decimals));
       return;
     }
     const final = !allowNegative && parsed < 0 ? 0 : parsed;
     onChange(final);
-    setDraft(formatNumberForInput(final));
+    setDraft(formatNumberForInput(final, decimals));
   };
 
   const id = useId();
@@ -87,11 +117,11 @@ export function NumberField({
         onFocus={() => setFocused(true)}
         onChange={(e) => {
           const raw = e.target.value;
-          if (!isValidDecimalDraft(raw)) return;
+          if (!valid(raw)) return;
           setDraft(raw);
           // Keep the form current even when a mobile keyboard does not blur
           // before the footer's save action. The raw draft stays visible.
-          const parsed = parseDecimalDraft(raw);
+          const parsed = read(raw);
           if (parsed !== null) onChange(!allowNegative && parsed < 0 ? 0 : parsed);
         }}
         onBlur={(e) => {
