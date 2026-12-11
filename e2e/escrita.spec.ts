@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { clicar, entrar, sufixo } from "./helpers";
+import { clicar, entrar, guardarTransacoes, sufixo } from "./helpers";
 
 
 test.describe("Fluxos de escrita", () => {
@@ -8,25 +8,31 @@ test.describe("Fluxos de escrita", () => {
   });
 
   test("criar uma despesa, vê-la na lista e eliminá-la", async ({ page }, info) => {
-    const nota = `Despesa E2E ${sufixo(info.project.name)}`;
-    await page.goto("/#/despesas");
-    const total = page.getByTestId("expense-month-total");
-    await expect(total).toBeVisible();
-    await page.getByTestId("button-new-expense").click();
-    await expect(page.getByTestId("expense-dialog")).toBeVisible();
-    await page.getByTestId("register-value").fill("12,34");
-    await page.getByTestId("register-note").fill(nota);
-    await clicar(page.getByTestId("register-save"));
-    const linha = page.locator('[data-testid^="row-expense-"]', { hasText: nota });
-    await expect(linha).toBeVisible();
+    // se o teste falhar a meio, a despesa não pode ficar na base e mudar o resto do mês
+    const limpar = await guardarTransacoes(page);
+    try {
+      const nota = `Despesa E2E ${sufixo(info.project.name)}`;
+      await page.goto("/#/despesas");
+      const total = page.getByTestId("expense-month-total");
+      await expect(total).toBeVisible();
+      await page.getByTestId("button-new-expense").click();
+      await expect(page.getByTestId("expense-dialog")).toBeVisible();
+      await page.getByTestId("register-value").fill("12,34");
+      await page.getByTestId("register-note").fill(nota);
+      await clicar(page.getByTestId("register-save"));
+      const linha = page.locator('[data-testid^="row-expense-"]', { hasText: nota });
+      await expect(linha).toBeVisible();
 
-    // continua lá depois de recarregar
-    await page.reload();
-    await expect(linha).toBeVisible();
+      // continua lá depois de recarregar
+      await page.reload();
+      await expect(linha).toBeVisible();
 
-    await clicar(linha.getByRole("button", { name: "Remover" }));
-    await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
-    await expect(linha).toHaveCount(0);
+      await clicar(linha.getByRole("button", { name: "Remover" }));
+      await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
+      await expect(linha).toHaveCount(0);
+    } finally {
+      await limpar();
+    }
   });
 
   test("criar um mês, vê-lo na lista e eliminá-lo", async ({ page }) => {

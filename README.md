@@ -40,7 +40,7 @@ Os dados ficam em `data.db` (SQLite) na raiz do projeto, criado no primeiro arra
 | `ACCOUNT_RESET_CODE` | Segredo de emergência (16 ou mais caracteres) que permite repor a palavra-passe da conta; é obrigatório definir antes de criar a conta |
 | `PASSWORD_ITERATIONS` | (opcional) voltas do PBKDF2 para novas palavras-passe, por omissão 100 000 (o máximo do Worker) |
 | `DB_PATH` | Caminho do ficheiro da base de dados (alternativa a `DATA_DIR`) |
-| `TRUST_PROXY` | Proxies à frente do servidor (omissão 1 em produção); define o IP real para o limite de tentativas |
+| `TRUST_PROXY` | Proxies à frente do servidor; define o IP real para o limite de tentativas. Desligado por omissão no servidor Node; no Worker da Cloudflare liga-se sozinho |
 | `BACKUP_DIR` | Pasta das cópias automáticas (omissão `backups/` dentro de `DATA_DIR`) |
 | `BACKUP_KEEP` | Quantas cópias automáticas manter (omissão 7) |
 | `BACKUP_INTERVAL_HOURS` | Intervalo entre cópias automáticas (omissão 24; `0` desliga) |

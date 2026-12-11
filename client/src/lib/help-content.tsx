@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.101.0</H3>
+        <UL>
+          <li>O limite de tentativas de código passa a contar por pessoa (IP real) no Cloudflare, em vez de contar todos como um só.</li>
+        </UL>
         <H3>1.100.0</H3>
         <UL>
           <li>Nos relatórios em PDF, nomes com o símbolo </li>

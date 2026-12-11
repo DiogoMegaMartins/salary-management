@@ -41,6 +41,10 @@ export class SalaryDO extends DurableObject<Env> {
     this.ready = ctx.blockConcurrencyWhile(async () => {
       g.__DO_STORAGE = ctx.storage;
       process.env.SM_WORKER = "1"; // antes de carregar o servidor: cada objeto prepara a sua base (ver `preparar`)
+      // No Worker há sempre um proxy à frente (a Cloudflare): o `fetch` abaixo escreve em `x-forwarded-for` o IP
+      // real (`cf-connecting-ip`) e apaga qualquer valor enviado pelo cliente. Sem isto o limite de tentativas
+      // veria todos os pedidos como o mesmo endereço interno.
+      process.env.TRUST_PROXY ??= "1";
       if (env.ACCESS_CODE) {
         process.env.ACCESS_CODE = env.ACCESS_CODE;
         process.env.ACCESS_CODE_FROM_SECRET = "1";
