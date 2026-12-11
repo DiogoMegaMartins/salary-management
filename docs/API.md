@@ -5,14 +5,16 @@ Se existir código de acesso, enviar o cabeçalho `x-codigo-acesso` em todos os 
 
 | Área | Endpoints |
 |---|---|
-| Acesso | `GET /auth/status`, `POST /auth` ({code}) |
+| Acesso | `GET /auth/status`, `POST /auth` ({code}), `POST /auth/login`, `POST /auth/logout`, `POST /auth/reset` (contas com email) |
+| Contas | `POST /account` (cria a conta do dono, só se ainda não existir nenhuma), `POST /account/password`, `GET/POST /users`, `POST /users/:id/active`, `POST /users/:id/password` (o dono gere as pessoas convidadas) |
+| Assistente | `GET /assistant/ai-status`, `POST /assistant/parse` (interpreta uma frase; só funciona com a IA ligada) |
 | Saúde | `GET /health` (sem autenticação nem dados; usado pela plataforma e pelo CI) |
 | Cópia offline | `POST /offline/sync` |
 | Estado | `GET /state`, `PATCH /settings` |
-| Parcelas | `POST /parcels`, `PATCH /parcels/:id`, `DELETE /parcels/:id` |
+| Parcelas | `POST /parcels`, `PATCH /parcels/:id`, `DELETE /parcels/:id`, `DELETE /parcels/:id/model`, `DELETE /parcel-models` (modelos por parcela) |
 | Meses | `POST /months`, `PATCH /months/:id`, `DELETE /months/:id`, `POST /months/:id/duplicate`, `POST /months/:id/apply-rules`, `POST /months/:id/save-as-rules`, `PATCH /months/:id/reconciliation` |
 | Alocações | `PUT /allocations`, `PUT /months/:monthId/parcels/:parcelId/distribution`, `PUT /months/:monthId/parcels/:parcelId/distribution/:platformId/assets` |
-| Movimentos | `GET /months/:id/transactions`, `POST /transactions`, `PATCH /transactions/:id`, `DELETE /transactions/:id` |
+| Movimentos | `GET /months/:id/transactions`, `POST /transactions`, `PATCH /transactions/:id`, `DELETE /transactions/:id`, `POST /transactions/:id/split`, `POST /transactions/:id/unsplit`, `POST /transactions/bulk` |
 | Categorias | `GET/POST /categories`, `PATCH/DELETE /categories/:id` |
 | Catálogos | `POST /platforms`, `PATCH/DELETE /platforms/:id`; o mesmo para `/parcel-types` e `/tx-types` |
 | Metas | `POST /goal-entries`, `PATCH/DELETE /goal-entries/:id`, `POST /subgoals`, `PATCH/DELETE /subgoals/:id`, `POST/DELETE /contribution-links`, `POST/DELETE /fx-rates`, `POST /valuations` (parcela, data, valor, nota), `DELETE /valuations/:id` |

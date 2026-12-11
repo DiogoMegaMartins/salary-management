@@ -21,6 +21,9 @@ Definido em `shared/schema.ts`. Datas são texto `AAAA-MM-DD`. Valores novos em 
 | `valuations` | valor de mercado de uma parcela numa data, escrito à mão (`parcel_id`, `date`, `value`, `note`); usado em "Valor atual e rentabilidade" |
 | `auth_failures` | contadores de tentativas de código falhadas por IP (não entra nos backups) |
 | `schema_migrations` | migrações idempotentes |
+| `accounts`, `account_sessions` | contas com email e palavra-passe (dono e pessoas convidadas) e as suas sessões; vivem só no objeto principal |
+| `ai_usage` | contagem diária de pedidos ao assistente de IA (limite de uso) |
+| `rule_platforms`, `rule_assets` | modelo de distribuição por plataforma e ativos, usado ao aplicar o plano a um mês |
 
 ## Relações principais
 `months` 1-N `allocations` N-1 `parcels`; `allocations` 1-N `allocation_platforms` (por plataforma) e `allocations` 1-N `allocation_assets` (por ativo, com `platform_id`); `parcels` 1-N `subgoals` 1-N `goal_entries`; `transactions` N-1 `months` e N-1 `parcels` (origem e destino).
