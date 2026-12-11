@@ -91,6 +91,7 @@ export const pt = {
   "layout.tentarDeNovo": "Tentar de novo",
   "logout.terminar": "Terminar sessão",
   "logout.pergunta": "Terminar sessão?",
+  "logout.falhou": "Não foi possível terminar a sessão. Verifica a ligação e tenta outra vez.",
   "logout.contaEmail": "Os dados ficam guardados; voltas a entrar com o email e a palavra-passe quando quiseres.",
   "logout.contaAccess": "Os dados ficam guardados; voltas a entrar com a tua conta quando quiseres.",
   "logout.codigo": "Voltas ao ecrã do código de acesso. Os dados ficam guardados; precisas do código para voltar a entrar.",

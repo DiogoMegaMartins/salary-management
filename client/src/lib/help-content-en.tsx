@@ -772,6 +772,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.93.0</H3>
+        <UL>
+          <li>The surplus suggestion uses each parcel's real balance.</li>
+          <li>If signing out fails, the app warns you instead of pretending you left.</li>
+        </UL>
         <H3>1.92.0</H3>
         <UL>
           <li>When importing a CSV, purchases with the same day, amount and category but different descriptions are no longer treated as duplicates.</li>

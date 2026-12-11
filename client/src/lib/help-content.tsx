@@ -769,6 +769,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.93.0</H3>
+        <UL>
+          <li>A sugestão de distribuição do excedente usa o saldo real de cada parcela.</li>
+          <li>Se terminar a sessão falhar, a app avisa em vez de fingir que saiu.</li>
+        </UL>
         <H3>1.92.0</H3>
         <UL>
           <li>No Importar CSV, compras com o mesmo dia, valor e categoria mas descrições diferentes já não são tratadas como duplicadas.</li>

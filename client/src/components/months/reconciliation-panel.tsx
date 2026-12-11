@@ -5,10 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useAppState, useSave } from "@/lib/app";
+import { useAppState, useDerived, useSave } from "@/lib/app";
 import { dateInMonth } from "@/lib/utils";
 import type { Month } from "@shared/schema";
-import { allocationAmount, availableOf, fmtEur, reconcileMonth, suggestSurplusDistribution } from "@shared/calc";
+import { fmtEur, reconcileMonth, suggestSurplusDistribution } from "@shared/calc";
+import { goalTotalOf } from "@/components/goal-panel";
 
 const DEFICIT_REASONS = [
   { value: "reducao_saldo", get label() { return tr("reconciliation_panel.reducao_de_saldo"); } },
@@ -37,6 +38,7 @@ export function ReconciliationPanel({
     setNote(month.deficitNote || "");
   }, [month.id]);
   const { data } = useAppState();
+  const d = useDerived(data);
   const save2 = useSave();
   const [suggestion, setSuggestion] = useState<ReturnType<typeof suggestSurplusDistribution> | null>(null);
 
@@ -49,17 +51,9 @@ export function ReconciliationPanel({
       .split(",")
       .map((s) => Number(s.trim()))
       .filter((n) => Number.isFinite(n));
+    // saldo real de cada parcela (com saldo inicial, ajustes e movimentos), o mesmo que se vê nas metas
     const balanceByParcel: Record<number, number> = {};
-    for (const p of data.parcels) {
-      balanceByParcel[p.id] = data.allocations
-        .filter((a) => a.parcelId === p.id)
-        .reduce((acc, a) => {
-          const m = data.months.find((mm) => mm.id === a.monthId);
-          if (!m) return acc;
-          const avail = availableOf(m, data.settings);
-          return acc + allocationAmount(a, avail);
-        }, 0);
-    }
+    if (d) for (const p of data.parcels) balanceByParcel[p.id] = goalTotalOf(data, p, d.allComputed);
     const items = suggestSurplusDistribution(
       rec.porAlocar,
       data.parcels.filter((p) => !p.archived),

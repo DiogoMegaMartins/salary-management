@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.93.0 | 2026-12-11
+
+Sugestão de excedente e terminar sessão mais fiáveis
+
+- A sugestão de distribuição do excedente passa a usar o saldo real de cada parcela (com saldo inicial, ajustes e movimentos), o mesmo que se vê nas metas.
+- Se terminar a sessão falhar, a app avisa em vez de recarregar como se tivesse saído.
+
 ## 1.92.0 | 2026-12-11
 
 Importar CSV: compras iguais no mesmo dia deixam de ser tratadas como duplicadas

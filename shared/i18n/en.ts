@@ -93,6 +93,7 @@ export const en: Record<keyof typeof pt, string> = {
   "layout.tentarDeNovo": "Try again",
   "logout.terminar": "Sign out",
   "logout.pergunta": "Sign out?",
+  "logout.falhou": "Could not sign out. Check your connection and try again.",
   "logout.contaEmail": "Your data stays saved; you can sign in again with your email and password whenever you like.",
   "logout.contaAccess": "Your data stays saved; you can sign in again with your account whenever you like.",
   "logout.codigo": "You go back to the access code screen. Your data stays saved; you need the code to sign in again.",
