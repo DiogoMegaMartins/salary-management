@@ -54,7 +54,7 @@ function buildMonthlyReportMarkdown(
 
   const alerts = d.computed
     .map((x, i) => ({ month: d.months[i], remaining: x.remaining }))
-    .filter((a) => a.remaining < -0.5);
+    .filter((a) => a.remaining < -0.005);
 
   const monthIds = new Set(d.months.map((m) => m.id));
   const txsInPeriod = d.allTransactions.filter((t) => monthIds.has(t.monthId));

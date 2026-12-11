@@ -68,7 +68,8 @@ export function inicioLabel(state: InicioState): string {
 /** Quanto se pode gastar por dia até ao fim do mês (hoje conta). Sem valor se não há saldo ou não é o mês de hoje. */
 export function dailyAllowance(left: number, daysLeft: number | null): number | null {
   if (daysLeft == null || left <= 0.005) return null;
-  return r2(left / Math.max(daysLeft, 1));
+  // daysLeft são os dias depois de hoje; hoje também se pode gastar, por isso conta mais um
+  return r2(left / (daysLeft + 1));
 }
 
 export type LatestExpense = { id: number; date: string; value: number; category: string; note: string };

@@ -10,7 +10,7 @@ import { formatNumberForInput, isValidDecimalDraft, parseDecimalDraft } from "@/
 export function NumberInput({ value, onCommit, label, testId, className, decimals = 2 }: {
   value: number; onCommit: (v: number) => void; label: string; testId?: string; className?: string; decimals?: number;
 }) {
-  const fmt = (n: number) => (decimals === 2 ? formatNumberForInput(n) : String(Math.round(n * 10 ** decimals) / 10 ** decimals));
+  const fmt = (n: number) => formatNumberForInput(n, decimals);
   const [draft, setDraft] = useState(() => fmt(value));
   const [focused, setFocused] = useState(false);
   useEffect(() => { if (!focused) setDraft(fmt(value)); }, [value, focused]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -18,7 +18,8 @@ export function NumberInput({ value, onCommit, label, testId, className, decimal
     const parsed = raw === "" ? 0 : parseDecimalDraft(raw);
     const v = parsed === null ? value : Math.max(0, parsed);
     setDraft(fmt(v));
-    if (v !== value) onCommit(v);
+    // só se grava o que mudou no texto: sair do campo não pode arredondar um valor com mais casas do que as mostradas
+    if (fmt(v) !== fmt(value)) onCommit(v);
   };
   return (
     <Input

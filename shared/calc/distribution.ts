@@ -36,7 +36,7 @@ export function distribute(totalEuros: number, lines: DistLine[]): DistResult {
   let percentSum = 0;
   if (lines[0].mode === "percentagem") {
     percentSum = lines.reduce((a, l) => a + l.value, 0);
-    if (percentSum > 100 + 1e-9) return { ...fail(tr("srv_distribution.as_percentagens_somam_v1_maximo_100", { v1: percentSum.toFixed(2) })), percentSum };
+    if (percentSum > 100 + 1e-9) return { ...fail(tr("srv_distribution.as_percentagens_somam_v1_maximo_100", { v1: percentSum.toFixed(percentSum.toFixed(2) === "100.00" ? 4 : 2) })), percentSum };
     let cum = 0;
     let prev = 0;
     amounts = lines.map((l) => {

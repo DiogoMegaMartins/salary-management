@@ -2,6 +2,79 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.98.0 | 2026-12-11
+
+Início: o valor por dia conta o dia de hoje
+
+- O valor que podes gastar por dia até ao fim do mês passa a contar também o dia de hoje (antes dividia só pelos dias que faltam depois de hoje, e o valor saía alto demais).
+
+## 1.97.0 | 2026-12-11
+
+Verificar dados: parcelas fora do mês já não contam para os 100 %
+
+- A verificação de dados somava também as percentagens de parcelas que estão fora do mês, e podia acusar um erro de mais de 100 % que não existe.
+
+## 1.96.0 | 2026-12-11
+
+Total distribuído igual no ecrã e no fecho do mês
+
+- O total distribuído de um mês passa a ser calculado da mesma forma no ecrã e no fecho (arredondado uma só vez ao cêntimo), para não aparecer 1 cêntimo de diferença.
+
+## 1.95.0 | 2026-12-11
+
+Alertas e sessão: regras mais certas
+
+- O alerta de mês com mais distribuído do que o disponível passa a disparar a partir de 1 cêntimo (antes só a partir de 50 cêntimos), igual ao resto da app.
+- A sessão com código de acesso passa a expirar após 30 minutos sem atividade tua: pedidos automáticos em segundo plano já não a mantêm aberta.
+
+## 1.94.0 | 2026-12-11
+
+Desfazer a remoção de uma despesa repetida já não a duplica
+
+- Ao desfazer a remoção de uma despesa que vinha de uma repetição (renda, ginásio...), a despesa volta ligada à repetição. Antes ficava solta e a mesma ocorrência voltava a aparecer como pendente.
+- Desfazer também mantém o tipo de movimento personalizado.
+
+## 1.93.0 | 2026-12-11
+
+Sugestão de excedente e terminar sessão mais fiáveis
+
+- A sugestão de distribuição do excedente passa a usar o saldo real de cada parcela (com saldo inicial, ajustes e movimentos), o mesmo que se vê nas metas.
+- Se terminar a sessão falhar, a app avisa em vez de recarregar como se tivesse saído.
+
+## 1.92.0 | 2026-12-11
+
+Importar CSV: compras iguais no mesmo dia deixam de ser tratadas como duplicadas
+
+- Ao importar CSV, duas compras com o mesmo dia, valor e categoria mas descrições diferentes já não são marcadas como duplicadas (e ignoradas por defeito).
+- O cálculo dos descontos passou a ter um só sítio e um teste com taxas reais.
+
+## 1.91.0 | 2026-12-11
+
+Orçamento: projeção do ano e runway mais certos
+
+- A projeção do ano passa a contar o que já poupaste no mês corrente (antes ficava de fora).
+- O runway deixa de usar o mês a meio e os meses futuros na média das despesas essenciais.
+- A janela do runway escolhida nas definições passa a ser a que aparece ao abrir a página.
+
+## 1.90.0 | 2026-12-11
+
+Valores e formulários: números escritos com mais cuidado
+
+- Valores em euros como `1.450` já são lidos como mil quatrocentos e cinquenta em todos os campos.
+- Editar uma saída no histórico de uma parcela mantém o sinal: deixa de passar a entrada.
+- Sair de um campo de percentagem deixa de arredondar o valor guardado.
+- Textos como `constructor` já não são confundidos com textos internos da app.
+
+## 1.89.0 | 2026-12-11
+
+Cópia offline: a fila deixa de ficar presa e o aviso de conflito funciona em inglês.
+
+- **Valores que o servidor recusa:** uma percentagem acima de 100 %, um valor enorme ou dados do mês fora dos limites (por exemplo 220 dias) são recusados logo no telemóvel, em vez de ficarem na fila e bloquearem todas as sincronizações.
+- **Resposta perdida:** se a ligação cai depois de o servidor receber as alterações, o telemóvel volta a enviar exatamente o mesmo lote; as despesas feitas entretanto seguem noutro lote. Antes, a fila ficava recusada para sempre.
+- **Conflito em inglês:** o servidor passa a enviar um código para o conflito, e o botão «Rever conflito» aparece em qualquer idioma.
+- **«Entra neste mês»:** desligar uma parcela offline passa a ter efeito logo no ecrã.
+- **Código mudado noutro aparelho:** se a cópia offline não abre com o código atual, aparece um aviso a pedir o código antigo, em vez de as alterações ficarem esquecidas.
+
 ## 1.88.0 | 2026-12-11
 
 Inglês, fase 3: o Excel e o PDF exportados saem no idioma escolhido.

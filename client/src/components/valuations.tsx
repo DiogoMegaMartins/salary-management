@@ -10,7 +10,7 @@ import { SectionCard } from "@/components/kpi";
 import { useConfirm } from "@/components/confirm";
 import { useToast } from "@/hooks/use-toast";
 import { errMsg } from "@/components/catalogs";
-import { isValidDecimalDraft, parseDecimalDraft } from "@/components/months/number-field";
+import { isValidEuroDraft, parseEuroDraft } from "@/components/months/number-field";
 import { useSave, type Derived } from "@/lib/app";
 import { cn, localToday } from "@/lib/utils";
 import { fmtEur, fmtPct, parcelReturn } from "@shared/calc";
@@ -201,7 +201,7 @@ export function ValuationDialog({
     setWasOpen(open);
     if (open) { setChosen(String(parcelId ?? parcels[0]?.id ?? "")); setDate(localToday()); setValue(""); setNote(""); }
   }
-  const parsed = parseDecimalDraft(value);
+  const parsed = parseEuroDraft(value);
   const valid = !!chosen && /^\d{4}-\d{2}-\d{2}$/.test(date) && parsed !== null && parsed >= 0;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -231,7 +231,7 @@ export function ValuationDialog({
                 id="valuation-value"
                 inputMode="decimal"
                 value={value}
-                onChange={(e) => isValidDecimalDraft(e.target.value) && setValue(e.target.value)}
+                onChange={(e) => isValidEuroDraft(e.target.value) && setValue(e.target.value)}
                 className="tnum h-9 text-sm"
                 data-testid="input-valuation-value"
               />

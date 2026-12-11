@@ -5,6 +5,7 @@ import { lockOffline } from "@/lib/offline";
 import { ACCESS_LOGOUT_URL } from "@/lib/access-session";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
+import { useToast } from "@/hooks/use-toast";
 
 /** Termina a sessão: esquece o código guardado neste separador e volta ao ecrã do código (com confirmação). */
 function endSession() {
@@ -19,6 +20,7 @@ function endSession() {
 export function LogoutButton({ className, onDone }: { className?: string; onDone?: () => void }) {
   const status = useQuery<{ enabled: boolean; access?: { signedIn?: boolean }; accounts?: { signedIn?: boolean } }>({ queryKey: ["/api/auth/status"], staleTime: 5 * 60_000 });
   const { t } = useT();
+  const { toast } = useToast();
   const { ask, dialog } = useConfirm();
   const conta = status.data?.access?.signedIn;
   const contaApp = status.data?.accounts?.signedIn; // entrou com email e palavra-passe
@@ -35,7 +37,14 @@ export function LogoutButton({ className, onDone }: { className?: string; onDone
               if (!ok) return;
               onDone?.();
               lockOffline();
-              try { await fetch("/api/auth/logout", { method: "POST", headers: { "x-sm-client": "1" } }); } catch { /* sem rede: o cookie expira sozinho */ }
+              try {
+                const res = await fetch("/api/auth/logout", { method: "POST", headers: { "x-sm-client": "1" } });
+                if (!res.ok) throw new Error(String(res.status));
+              } catch {
+                // sem confirmação do servidor a sessão pode continuar aberta: avisa em vez de fingir que saiu
+                toast({ title: t("logout.falhou"), variant: "destructive" });
+                return;
+              }
               window.location.reload();
             })
           }

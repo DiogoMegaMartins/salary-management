@@ -4,7 +4,8 @@ import { supportsOffline, projectOffline, type OfflineData, type OfflineOp } fro
 import type { AppState } from "@/lib/app";
 import { comoErro } from "@/lib/erro";
 
-type Vault = { state: AppState; version: string; at: string; operations: OfflineOp[]; batchId: string; reads: Record<string, unknown> };
+/** `sentCount`: quantas operações do início da fila já foram enviadas num pedido que pode ter chegado ao servidor sem a resposta voltar. */
+type Vault = { state: AppState; version: string; at: string; operations: OfflineOp[]; batchId: string; reads: Record<string, unknown>; sentCount?: number };
 type Envelope = { salt: number[]; iv: number[]; bytes: number[] };
 const CACHE = "particao-private-v1";
 const vaultUrl = () => new URL("./__offline_vault__", document.baseURI).href;
@@ -14,12 +15,14 @@ let salt: Uint8Array;
 let error = "";
 let syncing = false;
 let conflict = false;
+/** Há uma cópia neste dispositivo, mas não abriu com o código atual (por exemplo, o código mudou noutro aparelho). */
+let lockedCopy = false;
 let serial: Promise<unknown> = Promise.resolve();
 let rawRequest: (method: string, url: string, data?: unknown) => Promise<Response>;
 let invalidate: () => void = () => {};
 const changed = () => window.dispatchEvent(new Event("sm:offline"));
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
-export function offlineInfo() { return { enabled: !!vault, count: vault?.operations.length ?? 0, at: vault?.at ?? "", error, syncing, conflict, online: navigator.onLine }; }
+export function offlineInfo() { return { enabled: !!vault, count: vault?.operations.length ?? 0, at: vault?.at ?? "", error, syncing, conflict, lockedCopy, online: navigator.onLine }; }
 export function configureOffline(request: typeof rawRequest, refresh: () => void) { rawRequest = request; invalidate = refresh; }
 async function derive(code: string, s: Uint8Array) {
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
@@ -57,10 +60,16 @@ export async function unlockOffline(code: string) {
     salt = new Uint8Array(env.salt);
     key = await derive(code, salt);
     vault = await readWithKey();
+    lockedCopy = false;
     changed(); return true;
-  } catch { key = null; vault = null; return false; }
+  } catch {
+    key = null; vault = null;
+    // a cópia existe mas não abriu: avisa-se, para as alterações pendentes não ficarem esquecidas
+    lockedCopy = await hasOffline();
+    changed(); return false;
+  }
 }
-export function lockOffline() { key = null; vault = null; error = ""; conflict = false; changed(); }
+export function lockOffline() { key = null; vault = null; error = ""; conflict = false; lockedCopy = false; changed(); }
 export async function enableOffline(code: string) {
   if (isAccessSession() && code.length < 8) throw new Error(tr("offline.conta"));
   if (code.length < 8) throw new Error(tr("offline.codigo"));
@@ -106,6 +115,7 @@ export function exportOffline() {
 export async function syncOffline() {
   if (!vault || syncing || !navigator.onLine) return;
   syncing = true; changed();
+  let pending = false;
   try {
     await exclusive(async () => {
       const local = await readWithKey();
@@ -114,14 +124,22 @@ export async function syncOffline() {
         vault = local; error = ""; conflict = false; changed();
         return;
       }
-      const res = await rawRequest("POST", "/api/offline/sync", { id: local.batchId, version: local.version, operations: local.operations });
+      // Se um envio anterior pode ter chegado ao servidor sem a resposta voltar, reenvia-se exatamente o mesmo lote (o servidor
+      // reconhece-o e não repete nada). As operações guardadas entretanto vão depois, num lote novo.
+      const sentCount = local.sentCount ?? local.operations.length;
+      if (local.sentCount === undefined) await write({ ...local, sentCount });
+      const res = await rawRequest("POST", "/api/offline/sync", { id: local.batchId, version: local.version, operations: local.operations.slice(0, sentCount) });
       const result = await res.json();
       result.state.settings.accessCode = "";
-      await write({ state: result.state, version: result.version, at: new Date().toISOString(), operations: [], batchId: crypto.randomUUID(), reads: {} });
+      const later = local.operations.slice(sentCount);
+      for (const op of later) projectOffline(result.state, op);
+      await write({ state: result.state, version: result.version, at: new Date().toISOString(), operations: later, batchId: crypto.randomUUID(), reads: {} });
+      if (later.length) pending = true;
     });
     invalidate();
-  } catch (err) { const e = comoErro(err); error = e.message || tr("offline.sem_ligacao"); conflict = e.status === 409 && e.message.startsWith("Conflito:"); }
+  } catch (err) { const e = comoErro(err); error = e.message || tr("offline.sem_ligacao"); conflict = e.status === 409 && e.code === "offline_conflict"; }
   finally { syncing = false; changed(); }
+  if (pending) await syncOffline(); // há operações guardadas depois do primeiro envio
 }
 export type ConflictReview = { state: AppState; version: string; batchId: string; operations: OfflineOp[] };
 export async function reviewConflict(): Promise<ConflictReview> {
@@ -139,7 +157,7 @@ export async function applyReviewedConflict(review: ConflictReview) {
       throw new Error(tr("offline.mudaram"));
     const state = clone(review.state);
     for (const op of local.operations) projectOffline(state, op); // Closed months still block reapplication.
-    await write({ ...local, state, version: review.version, batchId: crypto.randomUUID(), reads: {} });
+    await write({ ...local, state, version: review.version, batchId: crypto.randomUUID(), reads: {}, sentCount: undefined });
   });
   invalidate();
   await syncOffline(); // Server rechecks the reviewed version atomically, never force-writes.

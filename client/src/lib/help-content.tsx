@@ -769,6 +769,56 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.98.0</H3>
+        <UL>
+          <li>O valor por dia na página Início conta o dia de hoje.</li>
+        </UL>
+        <H3>1.97.0</H3>
+        <UL>
+          <li>A verificação de dados já não conta as percentagens de parcelas fora do mês.</li>
+        </UL>
+        <H3>1.96.0</H3>
+        <UL>
+          <li>O total distribuído do mês é o mesmo no ecrã e no fecho, sem 1 cêntimo de diferença.</li>
+        </UL>
+        <H3>1.95.0</H3>
+        <UL>
+          <li>O alerta de excesso na distribuição dispara a partir de 1 cêntimo, como no resto da app.</li>
+          <li>A sessão com código expira após 30 minutos sem atividade tua; pedidos em segundo plano já não a mantêm aberta.</li>
+        </UL>
+        <H3>1.94.0</H3>
+        <UL>
+          <li>Desfazer a remoção de uma despesa repetida volta a ligá-la à repetição, sem aparecer duplicada como pendente.</li>
+        </UL>
+        <H3>1.93.0</H3>
+        <UL>
+          <li>A sugestão de distribuição do excedente usa o saldo real de cada parcela.</li>
+          <li>Se terminar a sessão falhar, a app avisa em vez de fingir que saiu.</li>
+        </UL>
+        <H3>1.92.0</H3>
+        <UL>
+          <li>No Importar CSV, compras com o mesmo dia, valor e categoria mas descrições diferentes já não são tratadas como duplicadas.</li>
+        </UL>
+        <H3>1.91.0</H3>
+        <UL>
+          <li>A projeção do ano conta o que já poupaste este mês.</li>
+          <li>O runway só usa meses já fechados.</li>
+          <li>A janela do runway escolhida nas definições aparece ao abrir o Orçamento.</li>
+        </UL>
+        <H3>1.90.0</H3>
+        <UL>
+          <li>Valores como 1.450 passam a ser lidos como 1450 em todos os campos.</li>
+          <li>Editar uma saída no histórico de uma parcela mantém-na como saída.</li>
+          <li>Sair de um campo de percentagem já não arredonda o valor guardado.</li>
+        </UL>
+        <H3>1.89.0</H3>
+        <UL>
+          <li>Em modo offline, valores que o servidor recusaria (percentagem acima de 100 %, dias do mês a mais) são recusados logo, e a fila já não fica presa.</li>
+          <li>Se a ligação cai a meio de uma sincronização, o telemóvel reenvia o mesmo lote e as despesas novas seguem depois.</li>
+          <li>O botão «Rever conflito» aparece também com a app em inglês.</li>
+          <li>Desligar uma parcela do mês offline passa a ter efeito no ecrã.</li>
+          <li>Se a cópia offline não abre com o código atual, a app avisa que foi guardada com outro código.</li>
+        </UL>
         <H3>1.88.0</H3>
         <UL>
           <li>O Excel e o PDF do relatório mensal saem no idioma escolhido (colunas, folha das parcelas e rodapé das páginas).</li>

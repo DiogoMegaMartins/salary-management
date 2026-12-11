@@ -83,7 +83,7 @@ export function checkConsistency(d: CheckInput): Issue[] {
     const avail = d.availableByMonth[m.id] ?? 0;
     const al = d.allocations.filter((a) => a.monthId === m.id);
     const total = allocatedTotal(al, avail);
-    const pct = al.filter((a) => a.mode === "percentagem").reduce((s, a) => s + a.value, 0);
+    const pct = al.filter((a) => a.mode === "percentagem" && a.included !== 0).reduce((s, a) => s + a.value, 0);
     if (cents(total) > cents(avail)) out.push({ severity: "erro", code: "dist_excede", where: monthLabel(m.id), message: tr("srv_evo08.a_distribuicao_v1_excede_o_valor_dispo", { v1: total.toFixed(2), v2: avail.toFixed(2) }), fix: tr("srv_evo08.reduz_alocacoes_em_meses_ou_ajusta_o_r") });
     else if (avail > 0 && cents(avail) - cents(total) >= 1) out.push({ severity: "aviso", code: "por_distribuir", where: monthLabel(m.id), message: tr("srv_evo08.por_distribuir_v1", { v1: round2(avail - total).toFixed(2) }), fix: tr("srv_evo08.atribui_o_restante_a_uma_parcela_ou_de") });
     if (pct > 100.0001) out.push({ severity: "erro", code: "pct_excede", where: monthLabel(m.id), message: tr("srv_evo08.as_percentagens_somam_v1", { v1: pct.toFixed(2) }), fix: tr("srv_evo08.reduz_as_percentagens_para_um_maximo_d") });
@@ -388,9 +388,10 @@ export type CsvMapping = { date: number; amount: number; category?: number; note
 export type CsvRowResult = { line: number; ok: boolean; errors: string[]; date?: string; value?: number; category?: string; note?: string; parcelName?: string; duplicate?: "existente" | "ficheiro" };
 
 /** Valida linhas segundo o mapeamento. Importa despesas: valores negativos viram positivos; positivos são rejeitados salvo `allowPositive`. */
-export function validateCsvRows(rows: string[][], map: CsvMapping, existing: { date: string; value: number; category: string }[], opts: { hasHeader: boolean; allowPositive?: boolean }): CsvRowResult[] {
+export function validateCsvRows(rows: string[][], map: CsvMapping, existing: { date: string; value: number; category: string; note?: string }[], opts: { hasHeader: boolean; allowPositive?: boolean }): CsvRowResult[] {
   const start = opts.hasHeader ? 1 : 0;
-  const exist = new Set(existing.map((e) => `${e.date.slice(0, 10)}|${cents(e.value)}|${(e.category ?? "").trim().toLowerCase()}`));
+  // a nota entra na chave: duas compras iguais no mesmo dia com descrições diferentes não são duplicados
+  const exist = new Set(existing.map((e) => `${e.date.slice(0, 10)}|${cents(e.value)}|${(e.category ?? "").trim().toLowerCase()}|${(e.note ?? "").trim().toLowerCase()}`));
   const inFile = new Set<string>();
   const out: CsvRowResult[] = [];
   for (let i = start; i < rows.length; i++) {
@@ -408,7 +409,7 @@ export function validateCsvRows(rows: string[][], map: CsvMapping, existing: { d
     const category = (map.category != null ? r[map.category] ?? "" : "").trim();
     const res: CsvRowResult = { line: i + 1, ok: errors.length === 0, errors, date: date ?? undefined, value: amt ?? undefined, category, note: map.note != null ? (r[map.note] ?? "").trim() : "", parcelName: map.parcel != null ? (r[map.parcel] ?? "").trim() : "" };
     if (res.ok) {
-      const k = `${date}|${cents(amt!)}|${category.toLowerCase()}`;
+      const k = `${date}|${cents(amt!)}|${category.toLowerCase()}|${(res.note ?? "").trim().toLowerCase()}`;
       if (inFile.has(k)) res.duplicate = "ficheiro"; else if (exist.has(k)) res.duplicate = "existente";
       inFile.add(k);
     }

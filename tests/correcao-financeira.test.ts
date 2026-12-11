@@ -66,7 +66,7 @@ test("projeção anual conta meses do calendário, não linhas de mês", () => {
   const saved = Object.fromEntries(ms.map((m) => [m.id, 100]));
   const p = projectYearEnd(ms, saved, 11, 2026, 1200);
   assert.equal(p.mesesRestantes, 1); // só falta Dezembro
-  assert.equal(p.projecaoAnual, 800 + 100 * 1);
+  assert.equal(p.projecaoAnual, 900 + 100 * 1); // 8 meses fechados + mês corrente + Dezembro
   // sem mês corrente: depois do último mês registado
   assert.equal(projectYearEnd(ms, saved, null, 2026, 1200).mesesRestantes, 1);
 });
@@ -163,4 +163,31 @@ test("meses repetidos: a data escolhe o mês aberto e as recorrências vão para
   const t = await call("POST", "/api/transactions", { monthId: outro.id, date: "2035-12-10", type: "expense", value: 5, parcelId: p.id });
   assert.ok(t.status === 200 || t.status === 201, JSON.stringify(t.json));
   assert.equal(t.json.monthId, aberto.id);
+});
+
+test("projeção anual: a poupança do mês corrente conta uma vez, e a média só usa meses fechados", () => {
+  const ms = [1, 2, 3].map((month) => ({ id: month, year: 2026, month, sortOrder: month }) as any);
+  const p = projectYearEnd(ms, { 1: 100, 2: 100, 3: 40 }, 3, 2026, 0);
+  assert.equal(p.poupancaAcumulada, 240);
+  assert.equal(p.mediaMensalSelecionada, 100);
+  assert.equal(p.projecaoAnual, 240 + 100 * 9);
+});
+
+test("descontos automáticos: SS e IRS com taxas reais dão o valor esperado", async () => {
+  const { descontosOf, grossOf } = await import("../shared/calc");
+  const m = { base: 2000, extraordinaria: 0, outrosIrsSs: 100, outrosIrs: 50, isentos: 0, taxaSs: 0.11, taxaIrsBase: 0.2, taxaIrsExtra: 0.25, descontosMode: "auto", descontosManual: 0 } as any;
+  // SS: (2000+100)*0.11 = 231 ; IRS: (2000+50)*0.2 + 100*0.25 = 435
+  assert.equal(Math.round(descontosOf(m) * 100), 66600);
+  assert.equal(descontosOf({ ...m, descontosMode: "manual", descontosManual: 123 }), 123);
+  assert.ok(Number.isFinite(grossOf(m)));
+});
+
+test("total alocado do mês é igual no ecrã e no fecho (arredonda uma só vez)", async () => {
+  const { computeMonth, allocatedTotal, availableOf } = await import("../shared/calc");
+  const m = { id: 1, base: 1000.01, extraordinaria: 0, outrosIrsSs: 0, outrosIrs: 0, isentos: 0, taxaSs: 0, taxaIrsBase: 0, taxaIrsExtra: 0, descontosMode: "auto", descontosManual: 0, mealDaily: 0, mealDays: 0 } as any;
+  const s = { excludeOutrosIrsFromNet: 0, includeMealInAvailable: 0 } as any;
+  const al = [1, 2].map((parcelId) => ({ monthId: 1, parcelId, mode: "percentagem", value: 50 })) as any;
+  const c = computeMonth(m, al, [], s);
+  assert.equal(c.allocated, allocatedTotal(al, availableOf(m, s)));
+  assert.equal(c.allocated, 1000.01);
 });

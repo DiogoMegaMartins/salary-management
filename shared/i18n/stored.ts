@@ -14,8 +14,8 @@ const FIXED: Record<string, TKey> = {
 
 export function storedText(text: string): string {
   if (!text) return text;
-  const k = FIXED[text];
-  if (k) return tr(k);
+  // Object.hasOwn: um texto como "constructor" ou "__proto__" não pode ser tomado por uma chave da lista
+  if (Object.hasOwn(FIXED, text)) return tr(FIXED[text]);
   const pay = /^Pagamento de reserva: (.+)$/.exec(text);
   if (pay) return tr("stored.pagamento_reserva", { nome: pay[1] });
   const fix = /^Correção do total para (.+)$/.exec(text);

@@ -264,7 +264,7 @@ export function csvPreview(d: { text: string; mapping: CsvMapping; hasHeader?: b
   const { delimiter, rows } = parseCsv(String(d.text ?? ""));
   if (rows.length === 0) throw httpError(400, tr("srv_evo08.o_ficheiro_esta_vazio"));
   if (rows.length > 20000) throw httpError(400, tr("srv_evo08.ficheiro_demasiado_grande_maximo_20_00"));
-  const existing = db.select().from(transactions).all().map((t) => ({ date: t.date, value: t.value, category: t.category }));
+  const existing = db.select().from(transactions).all().map((t) => ({ date: t.date, value: t.value, category: t.category, note: t.note }));
   const hasHeader = d.hasHeader !== false;
   const fp = fingerprint(d.text);
   const already = db.select().from(importBatches).where(eq(importBatches.fingerprint, fp)).get();

@@ -772,6 +772,56 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.98.0</H3>
+        <UL>
+          <li>The per-day amount on the Home page now counts today.</li>
+        </UL>
+        <H3>1.97.0</H3>
+        <UL>
+          <li>Data check no longer counts percentages of parcels that are outside the month.</li>
+        </UL>
+        <H3>1.96.0</H3>
+        <UL>
+          <li>The month's distributed total is the same on screen and at closing, with no 1-cent difference.</li>
+        </UL>
+        <H3>1.95.0</H3>
+        <UL>
+          <li>The over-distribution alert now fires from 1 cent, as in the rest of the app.</li>
+          <li>A code session expires after 30 minutes without your activity; background requests no longer keep it open.</li>
+        </UL>
+        <H3>1.94.0</H3>
+        <UL>
+          <li>Undoing the removal of a repeated expense reconnects it to the repetition, without a duplicate pending entry.</li>
+        </UL>
+        <H3>1.93.0</H3>
+        <UL>
+          <li>The surplus suggestion uses each parcel's real balance.</li>
+          <li>If signing out fails, the app warns you instead of pretending you left.</li>
+        </UL>
+        <H3>1.92.0</H3>
+        <UL>
+          <li>When importing a CSV, purchases with the same day, amount and category but different descriptions are no longer treated as duplicates.</li>
+        </UL>
+        <H3>1.91.0</H3>
+        <UL>
+          <li>The year projection now counts what you have already saved this month.</li>
+          <li>Runway only uses closed months.</li>
+          <li>The runway window chosen in settings now shows when you open Budget.</li>
+        </UL>
+        <H3>1.90.0</H3>
+        <UL>
+          <li>Amounts like 1.450 are now read as 1450 in every field.</li>
+          <li>Editing an outflow in a parcel's history keeps it an outflow.</li>
+          <li>Leaving a percentage field no longer rounds the stored value.</li>
+        </UL>
+        <H3>1.89.0</H3>
+        <UL>
+          <li>Offline mode: values the server would refuse (a percentage above 100 %, too many days in the month) are refused straight away, so the queue no longer gets stuck.</li>
+          <li>If the connection drops during a sync, the phone resends the same batch and new expenses follow afterwards.</li>
+          <li>The “Review conflict” button now also shows when the app is in English.</li>
+          <li>Turning a parcel off for the month while offline now takes effect on screen.</li>
+          <li>If the offline copy does not open with the current code, the app warns that it was saved with another code.</li>
+        </UL>
         <H3>1.88.0</H3>
         <UL>
           <li>The Excel file and the monthly report PDF come out in the chosen language (columns, parcels sheet and page footer).</li>

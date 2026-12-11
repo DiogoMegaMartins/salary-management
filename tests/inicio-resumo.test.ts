@@ -60,7 +60,7 @@ test("início: o título é Valor disponível e muda quando se passa do planeado
 
 test("inicio: quanto se pode gastar por dia", async () => {
   const { dailyAllowance } = await import("../shared/inicio");
-  assert.equal(dailyAllowance(1219.99, 4), 305);
+  assert.equal(dailyAllowance(1220, 4), 244, "4 dias depois de hoje + hoje = 5 dias");
   assert.equal(dailyAllowance(100, 0), 100, "no último dia conta o dia de hoje");
   assert.equal(dailyAllowance(0, 5), null);
   assert.equal(dailyAllowance(-20, 5), null);

@@ -231,7 +231,7 @@ export default function ExpensesPage() {
                                   altText={tr("expense_dialog.desfazer_remocao")}
                                   data-testid="button-undo-delete"
                                   onClick={() => save.createTransaction.mutate(
-                                    { monthId: t.monthId, date: t.date.slice(0, 10), type: t.type, value: t.value, parcelId: t.parcelId, targetParcelId: t.targetParcelId, category: t.category, note: t.note },
+                                    { monthId: t.monthId, date: t.date.slice(0, 10), type: t.type, value: t.value, parcelId: t.parcelId, targetParcelId: t.targetParcelId, category: t.category, note: t.note, typeId: t.typeId, recurrenceId: t.recurrenceId, occurrenceKey: t.occurrenceKey },
                                     { onError: fail(tr("expense_dialog.nao_foi_possivel_desfazer")) },
                                   )}
                                 >

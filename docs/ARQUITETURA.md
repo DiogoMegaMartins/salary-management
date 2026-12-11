@@ -1,7 +1,7 @@
 # Arquitetura
 
 ## Visão geral
-Aplicação full-stack numa só porta: o servidor Express serve a API REST (`/api`) e o cliente React já compilado. Não usa serviços externos: os dados ficam numa base SQLite no próprio servidor.
+Aplicação full-stack numa só porta: o servidor Express serve a API REST (`/api`) e o cliente React já compilado. Os dados ficam numa base SQLite no próprio servidor; o único serviço externo é o assistente de IA, que é opcional e vem desligado.
 
 ```mermaid
 flowchart LR
@@ -154,7 +154,7 @@ O CI não publica: a publicação é manual (ver [PUBLICACAO.md](PUBLICACAO.md))
 ## Decisões
 - Hash routing: funciona em hospedagem estática e em iframes.
 - Confirmações dentro da aplicação (`useConfirm`): `window.confirm` é bloqueado em iframes.
-- Sem serviços externos: tudo corre localmente com SQLite.
+- Serviços externos: nenhum obrigatório. Tudo corre com SQLite; só o assistente de IA, se for ligado, faz pedidos para fora.
 - Cálculos puros em `shared/` para serem testáveis sem base de dados.
 - Validação em duas camadas: forma do pedido nas rotas (zod), regras de domínio no armazenamento.
 

@@ -1,4 +1,5 @@
 import { tr } from "./i18n/core";
+import { monthPatchProblem } from "./month-patch";
 /** Only operations with explicit local projection and server validation may be queued. */
 /** Os dados de uma operação offline. Chegam de fora (da fila local ou do servidor), por isso só se lê o que for verificado. */
 export type OfflineData = Record<string, unknown>;
@@ -28,14 +29,19 @@ export function projectOffline(state: OfflineState, op: OfflineOp) {
   if (month.status === "fechado") throw new Error(tr("srv_offline.mes_fechado_reabre_o_online_antes_de_e"));
   if (op.method === "PATCH") {
     if ("status" in d || "carryIn" in d || "id" in d) throw new Error(tr("srv_offline.estado_e_transporte_exigem_ligacao"));
+    // as mesmas regras do servidor: um valor que ele recusaria não pode ficar na fila, porque bloquearia todas as sincronizações
+    if (monthPatchProblem(d)) throw new Error(tr("srv_offline.dados_do_mes_invalidos"));
     Object.assign(month, d);
     return month;
   }
   if (op.url === "/api/allocations") {
-    if ((d.mode !== "fixo" && d.mode !== "percentagem") || !num(d.value) || d.value < 0) throw new Error(tr("srv_offline.valor_de_divisao_invalido"));
+    if ((d.mode !== "fixo" && d.mode !== "percentagem") || !num(d.value) || d.value < 0 || d.value > 1e12) throw new Error(tr("srv_offline.valor_de_divisao_invalido"));
+    if (d.mode === "percentagem" && d.value > 100) throw new Error(tr("srv_routes.a_percentagem_nao_pode_passar_de_100"));
     if (!state.parcels.some((p) => p.id === d.parcelId)) throw new Error(tr("srv_offline.parcela_invalida"));
     let a = state.allocations.find((a) => a.monthId === monthId && a.parcelId === d.parcelId);
-    if (!a) { a = { id: op.localId, monthId, parcelId: Number(d.parcelId), ...d }; state.allocations.push(a); } else Object.assign(a, d);
+    // como o servidor: «entra neste mês» guarda-se como 1 ou 0 (o cálculo só reconhece 0)
+    const campos = "included" in d ? { ...d, included: d.included ? 1 : 0 } : d;
+    if (!a) { a = { id: op.localId, monthId, parcelId: Number(d.parcelId), ...campos }; state.allocations.push(a); } else Object.assign(a, campos);
     return a;
   }
   if (op.url === "/api/transactions") {

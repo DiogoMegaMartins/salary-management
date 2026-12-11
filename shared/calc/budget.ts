@@ -120,9 +120,9 @@ export function projectYearEnd(
     (m) => m.id !== currentMonthId && !excludeMonthIds.includes(m.id),
   );
   const consideredIds = completed.map((m) => m.id);
-  const poupancaAcumulada = yearMonths
-    .filter((m) => m.id !== currentMonthId)
-    .reduce((a, m) => a + (savedByMonthId[m.id] ?? 0), 0);
+  // o que já se poupou no ano inclui o mês corrente (os meses que faltam começam depois dele);
+  // a média usa só meses fechados, para não tratar um mês a meio como se estivesse completo
+  const poupancaAcumulada = yearMonths.reduce((a, m) => a + (savedByMonthId[m.id] ?? 0), 0);
 
   let mediaMensalSelecionada = 0;
   if (method === "orcamento") {

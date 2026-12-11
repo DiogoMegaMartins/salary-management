@@ -212,3 +212,23 @@ test("composição: as linhas somam o acumulado (check = 0) e o fluxo do períod
   assert.ok(c.lines.some((l) => l.kind === "submetas" && l.amount === 40));
   assert.ok(c.lines.find((l) => l.kind === "ajustes")!.sources.length === 1);
 });
+
+test("CSV: duas compras iguais no mesmo dia com descrições diferentes não são duplicadas", async () => {
+  const { validateCsvRows } = await import("../shared/evo08");
+  const rows = [["data", "valor", "nota"], ["2026-03-01", "-5,00", "Café"], ["2026-03-01", "-5,00", "Pastel"], ["2026-03-01", "-5,00", "café"]];
+  const r = validateCsvRows(rows, { date: 0, amount: 1, note: 2 }, [], { hasHeader: true });
+  assert.equal(r[0].duplicate, undefined);
+  assert.equal(r[1].duplicate, undefined);
+  assert.equal(r[2].duplicate, "ficheiro");
+  const ex = validateCsvRows(rows.slice(0, 2), { date: 0, amount: 1, note: 2 }, [{ date: "2026-03-01", value: 5, category: "", note: "Café" }], { hasHeader: true });
+  assert.equal(ex[0].duplicate, "existente");
+});
+
+test("verificação de dados: percentagens de parcelas fora do mês não contam para os 100 %", () => {
+  const d = { ...base, parcels: [{ id: 1, name: "A" }, { id: 2, name: "B" }, { id: 3, name: "C" }], allocations: [
+    { id: 1, monthId: 1, parcelId: 1, mode: "percentagem", value: 60 },
+    { id: 2, monthId: 1, parcelId: 2, mode: "percentagem", value: 40 },
+    { id: 3, monthId: 1, parcelId: 3, mode: "percentagem", value: 50, included: 0 },
+  ], availableByMonth: { 1: 1000 } };
+  assert.ok(!codes(d).includes("erro:pct_excede"));
+});

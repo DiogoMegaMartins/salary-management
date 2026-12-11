@@ -64,7 +64,7 @@ export function clearAccessCode() {
   lockOffline();
 }
 function authHeaders(): Record<string, string> {
-  if (accessCode) persist(accessCode); // renova o prazo de inatividade
+  // não renova o prazo aqui: pedidos automáticos em segundo plano não contam como atividade da pessoa
   return accessCode ? { "x-sm-client": "1", "x-codigo-acesso": accessCode } : { "x-sm-client": "1" };
 }
 /** URL da API (o código de acesso vai sempre em cabeçalho, nunca no URL) */
@@ -85,8 +85,9 @@ async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const text = (await res.text()) || res.statusText;
     let message = text;
-    try { message = JSON.parse(text).message ?? text; } catch { /* non-JSON server error */ }
-    throw Object.assign(new Error(message), { status: res.status });
+    let code: string | undefined;
+    try { const j = JSON.parse(text); message = j.message ?? text; if (typeof j.code === "string") code = j.code; } catch { /* non-JSON server error */ }
+    throw Object.assign(new Error(message), { status: res.status, code });
   }
 }
 
