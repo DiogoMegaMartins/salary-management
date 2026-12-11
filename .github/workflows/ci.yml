@@ -27,11 +27,12 @@ jobs:
         run: |
           docs_only=false
           base=""
-          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            base="$BEFORE"
-          elif git rev-parse --verify -q origin/main >/dev/null; then
-            # primeiro push de uma branch nova: não há commit anterior, compara com o ponto onde saiu da main
+          if [ "${GITHUB_REF}" != "refs/heads/main" ] && git rev-parse --verify -q origin/main >/dev/null; then
+            # num ramo compara sempre com o ponto onde saiu da main: um último push só de docs
+            # não pode saltar as verificações de um push anterior com código
             base=$(git merge-base origin/main "$AFTER" || true)
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base="$BEFORE"
           fi
           if [ -n "$base" ] && [ "$base" != "$AFTER" ]; then
             other=$(git diff --name-only "$base" "$AFTER" | grep -Ev '\.md$|^docs/' || true)
