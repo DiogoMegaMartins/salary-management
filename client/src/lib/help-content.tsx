@@ -693,6 +693,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.83.0</H3>
+        <UL>
+          <li>Nas Despesas, o mês escolhe-se num calendário igual ao do Plano do mês, com setas ‹ › para ir ao mês anterior ou seguinte. O mês, o estado, o total e «Nova despesa» ficam todos num só cartão.</li>
+        </UL>
         <H3>1.82.0</H3>
         <UL>
           <li>Depois de dividir uma despesa aparece «Desfazer», que volta a juntar as partes na despesa original.</li>

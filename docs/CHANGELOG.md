@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.83.0 | 2026-12-10
+
+Despesas: escolher o mês num calendário, igual ao do Plano do mês.
+
+- **Despesas:** o mês passa a escolher-se num calendário de 12 meses (com bolinha de estado: distribuído, falta distribuir ou fechado), e há setas ‹ › para ir ao mês anterior ou seguinte.
+- **Despesas:** o mês, o estado («Falta distribuir 210,00 €»), o total e «Nova despesa» ficam num só cartão, alinhados e com espaço entre si, no computador e no telemóvel.
+
 ## 1.82.0 | 2026-12-10
 
 Dividir despesa com «Desfazer», e menos deslocação no telemóvel.

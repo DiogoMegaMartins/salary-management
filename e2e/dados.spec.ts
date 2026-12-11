@@ -58,7 +58,9 @@ test.describe("Fecho, importação e restauro", () => {
 
     await page.goto("/#/despesas");
     await page.getByTestId("select-expense-month").click();
-    await page.getByRole("option", { name: /Agosto/ }).click();
+    const agosto = page.getByRole("button", { name: /Agosto \d{4}/ });
+    for (let i = 0; i < 3 && !(await agosto.isEnabled().catch(() => false)); i++) await page.getByTestId("month-picker-prev").click();
+    await agosto.click();
     const linha = page.locator('[data-testid^="row-expense-"]', { hasText: nota });
     await expect(linha).toBeVisible();
     await clicar(linha.getByRole("button", { name: "Remover" }));

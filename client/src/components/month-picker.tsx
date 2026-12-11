@@ -4,7 +4,7 @@ import { tr } from "@/i18n/core";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { monthLabelOf, monthName } from "@shared/calc";
+import { fmtEur, monthLabelOf, monthName } from "@shared/calc";
 
 export type PickerMonth = { id: number; year: number; month: number; label: string; status: string; remaining: number };
 type State = "fechado" | "falta" | "ok";
@@ -16,7 +16,7 @@ const stateText = (s: State) => (s === "fechado" ? tr("months.fechado") : s === 
  * Escolha do mês no topo: o nome do mês abre um calendário de 12 meses com setas de ano. Cada mês traz uma bolinha
  * (verde: distribuído, amarelo: falta distribuir, cinzento: fechado); os meses que não existem ficam desligados.
  */
-export function MonthPicker({ months, value, onChange }: { months: PickerMonth[]; value: number; onChange: (id: number) => void }) {
+export function MonthPicker({ months, value, onChange, variant = "plano", triggerTestId = "select-division-month" }: { months: PickerMonth[]; value: number; onChange: (id: number) => void; variant?: "plano" | "setas"; triggerTestId?: string }) {
   const current = months.find((m) => m.id === value) ?? months[0];
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(current.year);
@@ -25,16 +25,27 @@ export function MonthPicker({ months, value, onChange }: { months: PickerMonth[]
   const minY = Math.min(...years);
   const maxY = Math.max(...years);
   const cur = stateOf(current);
+  const stepper = variant === "setas";
+  // mês anterior e seguinte entre os meses que existem
+  const ordered = [...months].sort((a, b) => a.year * 12 + a.month - (b.year * 12 + b.month));
+  const at = ordered.findIndex((m) => m.id === current.id);
+  const prev = at > 0 ? ordered[at - 1] : undefined;
+  const next = at >= 0 && at < ordered.length - 1 ? ordered[at + 1] : undefined;
+  const arrow = "h-9 w-9 shrink-0 rounded-none pointer-coarse:h-11 pointer-coarse:w-11";
   return (
-    <div className="flex items-center gap-2" data-testid="month-picker">
+    <div className={cn("flex items-center gap-2", stepper && "flex-wrap gap-x-3")} data-testid="month-picker">
+      <div className={cn(stepper && "inline-flex items-stretch overflow-hidden rounded-lg border border-input bg-card shadow-xs max-sm:w-full")} data-testid={stepper ? "month-stepper" : undefined}>
+      {stepper && (
+        <Button variant="ghost" className={arrow} disabled={!prev} onClick={() => prev && onChange(prev.id)} aria-label={tr("month_picker.mes_anterior")} data-testid="month-prev"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></Button>
+      )}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button variant="outline" className="h-9 gap-1.5 bg-card px-3 font-semibold" aria-label={`${tr("inicio_summary.mes")}: ${monthLabelOf(current)} ${current.year}`} data-testid="select-division-month">
+          <Button variant={stepper ? "ghost" : "outline"} className={cn("h-9 gap-1.5 px-3 font-semibold", stepper ? "min-w-40 justify-center rounded-none border-x pointer-coarse:min-h-11 max-sm:flex-1" : "bg-card")} aria-label={`${tr("inicio_summary.mes")}: ${monthLabelOf(current)} ${current.year}`} data-testid={triggerTestId}>
             {monthLabelOf(current)} {current.year}
             <ChevronDown className="h-4 w-4 opacity-60" aria-hidden="true" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end" collisionPadding={12} className="w-[min(18rem,calc(100vw-2rem))] p-3" data-testid="month-picker-panel">
+        <PopoverContent align={stepper ? "center" : "end"} collisionPadding={12} className="w-[min(18rem,calc(100vw-2rem))] p-3" data-testid="month-picker-panel">
           <div className="mb-2 flex items-center justify-between">
             <Button variant="ghost" size="icon" className="h-8 w-8" disabled={year <= minY} onClick={() => setYear(year - 1)} aria-label={tr("month_picker.ano_anterior")} data-testid="month-picker-prev"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></Button>
             <span className="tnum text-sm font-semibold" data-testid="month-picker-year">{year}</span>
@@ -62,6 +73,19 @@ export function MonthPicker({ months, value, onChange }: { months: PickerMonth[]
           </p>
         </PopoverContent>
       </Popover>
+      {stepper && (
+        <Button variant="ghost" className={arrow} disabled={!next} onClick={() => next && onChange(next.id)} aria-label={tr("month_picker.mes_seguinte")} data-testid="month-next"><ChevronRight className="h-4 w-4" aria-hidden="true" /></Button>
+      )}
+      </div>
+      {stepper ? (
+        <span
+          className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium", cur === "fechado" ? "bg-muted text-muted-foreground" : cur === "falta" ? "bg-warning/15 text-warning" : "bg-success/15 text-success")}
+          data-testid="month-picker-status"
+        >
+          <span className={cn("h-1.5 w-1.5 rounded-full", DOT[cur])} aria-hidden="true" />
+          {cur === "fechado" ? tr("months.fechado") : cur === "falta" ? tr("month_picker.falta_distribuir_valor", { valor: fmtEur(current.remaining) }) : tr("month_picker.distribuido")}
+        </span>
+      ) : (
       <span
         className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium", cur === "fechado" ? "bg-muted text-muted-foreground" : "bg-success/15 text-success")}
         data-testid="month-picker-status"
@@ -69,6 +93,7 @@ export function MonthPicker({ months, value, onChange }: { months: PickerMonth[]
         {cur === "fechado" ? <Lock className="h-3 w-3" aria-hidden="true" /> : <CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
         {cur === "fechado" ? tr("months.fechado") : tr("months.aberto")}
       </span>
+      )}
     </div>
   );
 }
