@@ -6,6 +6,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { markdownToPdf } from "../shared/pdf";
+import { setCurrentLanguage } from "../shared/i18n/core";
 
 const text = (b: Uint8Array) => Buffer.from(b).toString("latin1");
 
@@ -62,4 +63,18 @@ test("PDF: o texto extraído mantém acentos, euro e valores", { skip: spawnSync
     assert.ok(out.includes(needle), `falta "${needle}" em:\n${out}`);
   }
   assert.ok(!out.includes("**"), "marcação Markdown por limpar");
+});
+
+test("o rodapé e o título do PDF seguem o idioma", () => {
+  try {
+    setCurrentLanguage("en");
+    const en = text(markdownToPdf("# Report\n\nHello"));
+    assert.ok(en.includes("Page 1 of 1"), "rodapé em inglês");
+    assert.ok(!en.includes("gina 1 de 1"));
+    setCurrentLanguage("pt");
+    const pt = text(markdownToPdf("# Relatório\n\nOlá"));
+    assert.ok(pt.includes("P\\341gina 1 de 1"), "rodapé em português");
+  } finally {
+    setCurrentLanguage("pt");
+  }
 });

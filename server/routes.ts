@@ -548,17 +548,17 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       for (const m of sortMonths(state.months.filter((x) => x.year === year))) {
         const c = computeMonth(m, state.allocations, state.parcels, state.settings);
         const row: Record<string, string | number> = {
-          Mês: m.label,
-          "Vencimento Base": m.base,
-          "Retribuição Extraordinária": m.extraordinaria,
-          "Outros Rend. Suj. a IRS e SS": m.outrosIrsSs,
-          "Outros Rend. Suj. a IRS": m.outrosIrs,
-          "Rendimentos Isentos": m.isentos,
-          Bruto: round2(grossOf(m)),
-          Descontos: round2(descontosOf(m)),
-          "Vencimento Líquido": round2(c.net),
-          "Subsídio Alimentação": round2(mealOf(m)),
-          "Valor Disponível": round2(c.available),
+          [tr("xlsx.mes")]: m.label,
+          [tr("xlsx.vencimento_base")]: m.base,
+          [tr("xlsx.retribuicao_extraordinaria")]: m.extraordinaria,
+          [tr("xlsx.outros_irs_ss")]: m.outrosIrsSs,
+          [tr("xlsx.outros_irs")]: m.outrosIrs,
+          [tr("xlsx.isentos")]: m.isentos,
+          [tr("xlsx.bruto")]: round2(grossOf(m)),
+          [tr("xlsx.descontos")]: round2(descontosOf(m)),
+          [tr("xlsx.liquido")]: round2(c.net),
+          [tr("xlsx.subsidio")]: round2(mealOf(m)),
+          [tr("xlsx.disponivel")]: round2(c.available),
         };
         for (const p of parcels) row[p.name] = round2(c.byParcel[p.id] ?? 0);
         row[tr("srv_routes.valor_restante")] = round2(c.remaining);
@@ -570,20 +570,20 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
 
     const parcelRows = parcels.map((p) => ({
-      Parcela: p.name,
-      Tipo: p.kind,
-      Plataformas: p.platforms,
-      "Regra": p.defaultMode === "percentagem" ? `${p.defaultValue}%` : `${p.defaultValue} €`,
-      Meta: p.targetAmount ?? "",
-      "Data alvo": p.targetDate ?? "",
-      Acumulado: round2(
+      [tr("xlsx.parcela")]: p.name,
+      [tr("xlsx.tipo")]: p.kind,
+      [tr("xlsx.plataformas")]: p.platforms,
+      [tr("xlsx.regra")]: p.defaultMode === "percentagem" ? `${p.defaultValue}%` : `${p.defaultValue} €`,
+      [tr("xlsx.meta")]: p.targetAmount ?? "",
+      [tr("xlsx.data_alvo")]: p.targetDate ?? "",
+      [tr("xlsx.acumulado")]: round2(
         state.months.reduce((acc, m) => {
           const c = computeMonth(m, state.allocations, state.parcels, state.settings);
           return acc + (c.byParcel[p.id] ?? 0);
         }, 0),
       ),
     }));
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(parcelRows), "Parcelas");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(parcelRows), tr("xlsx.folha_parcelas"));
 
     const buf = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
     const stamp = new Date().toISOString().slice(0, 10);

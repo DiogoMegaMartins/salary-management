@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.88.0 | 2026-12-11
+
+Inglês, fase 3: o Excel e o PDF exportados saem no idioma escolhido.
+
+- **Excel:** os nomes das colunas (Mês, Vencimento Base, Líquido, Disponível…) e da folha das parcelas passam para inglês quando a app está em inglês (por exemplo «Base salary», «Net salary», «Parcels»).
+- **PDF do relatório mensal:** o rodapé («Page 1 of 3») e o título por omissão seguem o idioma.
+- Já estavam em inglês: o assistente, as mensagens do servidor, o relatório no ecrã, o histórico de alterações e o CSV; verifiquei-os de novo página a página.
+- Fica em português de propósito: o ficheiro de backup JSON (são dados) e os nomes que a pessoa escreveu.
+
 ## 1.87.0 | 2026-12-11
 
 Inglês, fase 2: os textos que ainda apareciam em português nas páginas passam a aparecer em inglês.
