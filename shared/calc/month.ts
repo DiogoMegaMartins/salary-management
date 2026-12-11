@@ -161,14 +161,15 @@ export function computeMonth(
   const available = availableOf(m, s);
   const byParcel: Record<number, number> = {};
   const byKind: Record<string, number> = { gastos: 0, poupanca: 0, investimento: 0 };
-  let allocated = 0;
-  for (const a of allocations.filter((x) => x.monthId === m.id)) {
+  const monthAllocs = allocations.filter((x) => x.monthId === m.id);
+  for (const a of monthAllocs) {
     const amount = allocationAmount(a, available);
     byParcel[a.parcelId] = (byParcel[a.parcelId] ?? 0) + amount;
     const p = parcels.find((x) => x.id === a.parcelId);
     if (p) byKind[p.kind] = (byKind[p.kind] ?? 0) + amount;
-    allocated += amount;
   }
+  // o mesmo total que o servidor usa no fecho do mês (arredondado uma só vez ao cêntimo)
+  const allocated = allocatedTotal(monthAllocs, available);
   const saved = (byKind.poupanca ?? 0) + (byKind.investimento ?? 0);
   return {
     month: m,

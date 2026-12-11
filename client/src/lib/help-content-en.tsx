@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.96.0</H3>
+        <UL>
+          <li>The month's distributed total is the same on screen and at closing, with no 1-cent difference.</li>
+        </UL>
         <H3>1.95.0</H3>
         <UL>
           <li>The over-distribution alert now fires from 1 cent, as in the rest of the app.</li>

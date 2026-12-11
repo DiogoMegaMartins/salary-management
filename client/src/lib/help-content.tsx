@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.96.0</H3>
+        <UL>
+          <li>O total distribuído do mês é o mesmo no ecrã e no fecho, sem 1 cêntimo de diferença.</li>
+        </UL>
         <H3>1.95.0</H3>
         <UL>
           <li>O alerta de excesso na distribuição dispara a partir de 1 cêntimo, como no resto da app.</li>

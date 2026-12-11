@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.96.0 | 2026-12-11
+
+Total distribuído igual no ecrã e no fecho do mês
+
+- O total distribuído de um mês passa a ser calculado da mesma forma no ecrã e no fecho (arredondado uma só vez ao cêntimo), para não aparecer 1 cêntimo de diferença.
+
 ## 1.95.0 | 2026-12-11
 
 Alertas e sessão: regras mais certas

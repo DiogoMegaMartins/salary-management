@@ -181,3 +181,13 @@ test("descontos automáticos: SS e IRS com taxas reais dão o valor esperado", a
   assert.equal(descontosOf({ ...m, descontosMode: "manual", descontosManual: 123 }), 123);
   assert.ok(Number.isFinite(grossOf(m)));
 });
+
+test("total alocado do mês é igual no ecrã e no fecho (arredonda uma só vez)", async () => {
+  const { computeMonth, allocatedTotal, availableOf } = await import("../shared/calc");
+  const m = { id: 1, base: 1000.01, extraordinaria: 0, outrosIrsSs: 0, outrosIrs: 0, isentos: 0, taxaSs: 0, taxaIrsBase: 0, taxaIrsExtra: 0, descontosMode: "auto", descontosManual: 0, mealDaily: 0, mealDays: 0 } as any;
+  const s = { excludeOutrosIrsFromNet: 0, includeMealInAvailable: 0 } as any;
+  const al = [1, 2].map((parcelId) => ({ monthId: 1, parcelId, mode: "percentagem", value: 50 })) as any;
+  const c = computeMonth(m, al, [], s);
+  assert.equal(c.allocated, allocatedTotal(al, availableOf(m, s)));
+  assert.equal(c.allocated, 1000.01);
+});
