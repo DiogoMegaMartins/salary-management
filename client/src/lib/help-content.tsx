@@ -769,6 +769,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.100.0</H3>
+        <UL>
+          <li>Nos relatórios em PDF, nomes com o símbolo </li>
+          <li> ou com quebra de linha já não partem as tabelas.</li>
+        </UL>
         <H3>1.99.0</H3>
         <UL>
           <li>Nova opção «Descartar alterações por enviar» nas definições da cópia offline, com confirmação. A cópia dos dados mantém-se.</li>

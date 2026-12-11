@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.100.0 | 2026-12-11
+
+Relatórios em PDF: nomes com barra vertical já não partem as tabelas
+
+- Nos relatórios em PDF, um nome de parcela, categoria ou mês com o símbolo `|` ou com quebra de linha já não desloca as colunas da tabela.
+
 ## 1.99.0 | 2026-12-11
 
 Cópia offline: descartar as alterações por enviar
