@@ -16,8 +16,9 @@ test("botão Editar layout do cabeçalho: pedidos, disponibilidade e fim da edi�
   layoutEditor.setAvailable(false);
   assert.equal(layoutEditor.getState().available, false);
   assert.equal(layoutEditor.getState().editing, false);
-  assert.ok(calls >= 4);
+  const antes = calls;
+  assert.ok(antes >= 4);
   off();
   layoutEditor.requestEdit();
-  assert.equal(calls >= 4, true);
+  assert.equal(calls, antes, "depois de cancelar a subscrição já ninguém é avisado");
 });
