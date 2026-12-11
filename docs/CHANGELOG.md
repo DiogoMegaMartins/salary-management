@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.101.0 | 2026-12-11
+
+Limite de tentativas no Worker: conta por pessoa, não para todos
+
+- No Cloudflare, o limite de tentativas de código passa a usar o IP real de quem tenta. Antes todos os pedidos pareciam vir do mesmo endereço interno, e uma pessoa a errar o código podia bloquear as outras (limite global).
+- A documentação de segurança foi atualizada.
+
 ## 1.100.0 | 2026-12-11
 
 Relatórios em PDF: nomes com barra vertical já não partem as tabelas

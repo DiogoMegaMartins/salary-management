@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.101.0</H3>
+        <UL>
+          <li>The code-attempt limit now counts per person (real IP) on Cloudflare, instead of treating everyone as one.</li>
+        </UL>
         <H3>1.100.0</H3>
         <UL>
           <li>In PDF reports, names containing the </li>
