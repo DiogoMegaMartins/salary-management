@@ -172,3 +172,12 @@ test("projeção anual: a poupança do mês corrente conta uma vez, e a média s
   assert.equal(p.mediaMensalSelecionada, 100);
   assert.equal(p.projecaoAnual, 240 + 100 * 9);
 });
+
+test("descontos automáticos: SS e IRS com taxas reais dão o valor esperado", async () => {
+  const { descontosOf, grossOf } = await import("../shared/calc");
+  const m = { base: 2000, extraordinaria: 0, outrosIrsSs: 100, outrosIrs: 50, isentos: 0, taxaSs: 0.11, taxaIrsBase: 0.2, taxaIrsExtra: 0.25, descontosMode: "auto", descontosManual: 0 } as any;
+  // SS: (2000+100)*0.11 = 231 ; IRS: (2000+50)*0.2 + 100*0.25 = 435
+  assert.equal(Math.round(descontosOf(m) * 100), 66600);
+  assert.equal(descontosOf({ ...m, descontosMode: "manual", descontosManual: 123 }), 123);
+  assert.ok(Number.isFinite(grossOf(m)));
+});

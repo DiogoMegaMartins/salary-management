@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.92.0</H3>
+        <UL>
+          <li>No Importar CSV, compras com o mesmo dia, valor e categoria mas descrições diferentes já não são tratadas como duplicadas.</li>
+        </UL>
         <H3>1.91.0</H3>
         <UL>
           <li>A projeção do ano conta o que já poupaste este mês.</li>

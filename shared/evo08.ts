@@ -388,9 +388,10 @@ export type CsvMapping = { date: number; amount: number; category?: number; note
 export type CsvRowResult = { line: number; ok: boolean; errors: string[]; date?: string; value?: number; category?: string; note?: string; parcelName?: string; duplicate?: "existente" | "ficheiro" };
 
 /** Valida linhas segundo o mapeamento. Importa despesas: valores negativos viram positivos; positivos são rejeitados salvo `allowPositive`. */
-export function validateCsvRows(rows: string[][], map: CsvMapping, existing: { date: string; value: number; category: string }[], opts: { hasHeader: boolean; allowPositive?: boolean }): CsvRowResult[] {
+export function validateCsvRows(rows: string[][], map: CsvMapping, existing: { date: string; value: number; category: string; note?: string }[], opts: { hasHeader: boolean; allowPositive?: boolean }): CsvRowResult[] {
   const start = opts.hasHeader ? 1 : 0;
-  const exist = new Set(existing.map((e) => `${e.date.slice(0, 10)}|${cents(e.value)}|${(e.category ?? "").trim().toLowerCase()}`));
+  // a nota entra na chave: duas compras iguais no mesmo dia com descrições diferentes não são duplicados
+  const exist = new Set(existing.map((e) => `${e.date.slice(0, 10)}|${cents(e.value)}|${(e.category ?? "").trim().toLowerCase()}|${(e.note ?? "").trim().toLowerCase()}`));
   const inFile = new Set<string>();
   const out: CsvRowResult[] = [];
   for (let i = start; i < rows.length; i++) {
@@ -408,7 +409,7 @@ export function validateCsvRows(rows: string[][], map: CsvMapping, existing: { d
     const category = (map.category != null ? r[map.category] ?? "" : "").trim();
     const res: CsvRowResult = { line: i + 1, ok: errors.length === 0, errors, date: date ?? undefined, value: amt ?? undefined, category, note: map.note != null ? (r[map.note] ?? "").trim() : "", parcelName: map.parcel != null ? (r[map.parcel] ?? "").trim() : "" };
     if (res.ok) {
-      const k = `${date}|${cents(amt!)}|${category.toLowerCase()}`;
+      const k = `${date}|${cents(amt!)}|${category.toLowerCase()}|${(res.note ?? "").trim().toLowerCase()}`;
       if (inFile.has(k)) res.duplicate = "ficheiro"; else if (exist.has(k)) res.duplicate = "existente";
       inFile.add(k);
     }

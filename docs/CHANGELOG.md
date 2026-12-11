@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.92.0 | 2026-12-11
+
+Importar CSV: compras iguais no mesmo dia deixam de ser tratadas como duplicadas
+
+- Ao importar CSV, duas compras com o mesmo dia, valor e categoria mas descrições diferentes já não são marcadas como duplicadas (e ignoradas por defeito).
+- O cálculo dos descontos passou a ter um só sítio e um teste com taxas reais.
+
 ## 1.91.0 | 2026-12-11
 
 Orçamento: projeção do ano e runway mais certos

@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.92.0</H3>
+        <UL>
+          <li>When importing a CSV, purchases with the same day, amount and category but different descriptions are no longer treated as duplicates.</li>
+        </UL>
         <H3>1.91.0</H3>
         <UL>
           <li>The year projection now counts what you have already saved this month.</li>

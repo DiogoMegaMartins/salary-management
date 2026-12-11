@@ -53,9 +53,7 @@ export function grossOf(m: Month): number {
  */
 export function descontosOf(m: Month): number {
   if (m.descontosMode === "manual") return m.descontosManual;
-  const ss = (m.base + m.outrosIrsSs) * m.taxaSs;
-  const irs = (m.base + m.outrosIrs) * m.taxaIrsBase + m.outrosIrsSs * m.taxaIrsExtra;
-  return ss + irs;
+  return ssOf(m) + irsOf(m);
 }
 
 function ssOf(m: Month): number {
