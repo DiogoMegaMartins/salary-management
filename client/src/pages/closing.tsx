@@ -3,6 +3,7 @@ import { tr } from "@/i18n/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { MonthInput } from "@/components/month-input";
+import { recurrenceSummary } from "@/components/recurrence-field";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -239,7 +240,15 @@ export function Recurring() {
     <div className="space-y-4" data-testid="recurring">
       {dialog}
       <section className="rounded-2xl border border-card-border bg-card p-4 sm:p-5">
-        <h2 className="mb-2 text-sm font-semibold">{tr("closing.ocorrencias_pendentes_de_confirmacao")}</h2>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold">{tr("closing.ocorrencias_pendentes_de_confirmacao")}</h2>
+          {(pend.data ?? []).length > 1 && (
+            <Button size="sm" variant="outline" disabled={busy} data-testid="button-confirm-all"
+              onClick={() => { const todas = pend.data ?? []; void act(async () => { for (const p of todas) await apiRequest("POST", "/api/recurring/confirm", { key: p.key }); }, tr("recurrence.todas_confirmadas", { n: todas.length })); }}>
+              {tr("recurrence.confirmar_todas", { n: (pend.data ?? []).length })}
+            </Button>
+          )}
+        </div>
         {(pend.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground" data-testid="pending-empty">{tr("closing.sem_ocorrencias_pendentes")}</p> : (
           <ul className="space-y-1.5" data-testid="pending-list">
             {(pend.data ?? []).map((p) => (
@@ -271,7 +280,7 @@ export function Recurring() {
         <ul className="mt-3 space-y-1 text-sm">
           {(recs.data ?? []).map((x) => (
             <li key={x.id} className="flex items-center gap-2 border-b border-border/50 py-1">
-              <span className="min-w-0 flex-1 truncate">{tr("closing.recorrencia_linha", { nome: x.name, dia: x.dayOfMonth, inicio: x.startMonth, fim: x.endMonth ? tr("closing.a_mes", { mes: x.endMonth }) : tr("closing.em_diante") })}</span>
+              <span className="min-w-0 flex-1 truncate">{x.name} · {recurrenceSummary(x)}</span>
               <span className="tnum">{fmtEur(x.value)}</span>
               <Button size="sm" variant="ghost" className="hover:text-destructive" onClick={async () => (await ask(tr("closing.eliminar_a_recorrencia_name_os_movimen", { name: x.name }))) && act(() => apiRequest("DELETE", `/api/recurring/${x.id}`), "Recorrência eliminada")}>{tr("organize_movements.eliminar")}</Button>
             </li>

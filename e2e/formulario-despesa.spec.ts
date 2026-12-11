@@ -53,7 +53,7 @@ test("formulário de despesa: sugestões recentes preenchem a descrição e a ca
   await expect(sugestoes).toContainText(`Recente ${sf}`);
   await sugestoes.getByRole("button", { name: `Recente ${sf}` }).click();
   await expect(page.getByTestId("register-note")).toHaveValue(`Recente ${sf}`);
-  await expect(page.getByTestId("register-category")).toContainText(`Cat ${sf}`);
+  await expect(page.getByTestId("register-top-categories").getByRole("button", { name: `Cat ${sf}`, pressed: true })).toBeVisible();
 });
 
 test("formulário de despesa: mostra o efeito no orçamento da categoria", async ({ page, request }, info) => {
@@ -113,4 +113,39 @@ test("editar uma despesa: mostra o que muda e elimina ali mesmo, com confirmaç�
   await page.getByTestId("register-delete-confirm").click();
   await expect.poll(async () => (await transacoes(page, nota)).length).toBe(0);
   await expect(page.getByTestId("button-undo-delete")).toBeVisible();
+});
+
+test("formulário de despesa: «Repetir» cria a recorrência e liga a despesa guardada", async ({ page, request }, info) => {
+  const sf = sufixo(info.project.name);
+  const nota = `Repetir ${sf} ${Date.now()}`;
+  await entrar(page);
+  const { mes } = await doMes(page);
+  await page.goto("/#/despesas");
+  await clicar(page.getByTestId("button-new-expense"));
+  await page.getByTestId("register-date").fill(dataDoMes(mes, "12"));
+  await page.getByTestId("register-value").fill("30");
+  await page.getByTestId("register-note").fill(nota);
+  // desligado por defeito
+  await expect(page.getByTestId("repeat-summary")).toHaveCount(0);
+  await page.getByTestId("register-repeat-switch").click();
+  await page.getByTestId("repeat-preset-custom").click();
+  await page.getByTestId("repeat-unit-semana").click();
+  await page.getByTestId("repeat-wd-0").click();
+  await expect(page.getByTestId("repeat-summary")).toContainText("Todas as semanas, ");
+  await page.getByTestId("repeat-n").locator("..").getByRole("button", { name: /\+/ }).click();
+  await expect(page.getByTestId("repeat-summary")).toContainText("A cada 2 semanas");
+  await page.getByTestId("repeat-end-n").click();
+  await expect(page.getByTestId("repeat-summary")).toContainText("Termina após 12 vezes");
+  await page.getByTestId("register-save").click();
+  await expect(page.getByTestId("expense-dialog")).toHaveCount(0);
+  let rec: any;
+  await expect.poll(async () => { rec = ((await (await request.get("/api/recurring", { headers: cabecalhosApi() })).json()) as any[]).find((r) => r.name === nota); return !!rec; }).toBe(true);
+  try {
+    expect(rec).toMatchObject({ frequency: "semana", intervalN: 2, endAfter: 12, value: 30 });
+    const tx = (await transacoes(page, nota))[0];
+    expect(tx.occurrenceKey).toBe(`${rec.id}:${dataDoMes(mes, "12")}`);
+    expect(tx.recurrenceId).toBe(rec.id);
+  } finally {
+    await request.delete(`/api/recurring/${rec.id}`, { headers: cabecalhosApi() });
+  }
 });

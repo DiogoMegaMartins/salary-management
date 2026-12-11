@@ -347,7 +347,12 @@ CREATE TABLE IF NOT EXISTS recurring_expenses (
   day_of_month INTEGER NOT NULL DEFAULT 1,
   start_month TEXT NOT NULL,
   end_month TEXT,
-  active INTEGER NOT NULL DEFAULT 1
+  active INTEGER NOT NULL DEFAULT 1,
+  frequency TEXT NOT NULL DEFAULT 'mes',
+  interval_n INTEGER NOT NULL DEFAULT 1,
+  weekdays TEXT NOT NULL DEFAULT '',
+  start_date TEXT NOT NULL DEFAULT '',
+  end_after INTEGER
 );
 CREATE TABLE IF NOT EXISTS recurrence_skips (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -382,6 +387,17 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
   applied_at TEXT NOT NULL
 );
 `);
+
+/* recorrências por dia, semana, mês ou ano: colunas novas para bases criadas antes */
+for (const stmt of [
+  "ALTER TABLE recurring_expenses ADD COLUMN frequency TEXT NOT NULL DEFAULT 'mes'",
+  "ALTER TABLE recurring_expenses ADD COLUMN interval_n INTEGER NOT NULL DEFAULT 1",
+  "ALTER TABLE recurring_expenses ADD COLUMN weekdays TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE recurring_expenses ADD COLUMN start_date TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE recurring_expenses ADD COLUMN end_after INTEGER",
+]) {
+  addColumn(stmt);
+}
 
 }
 

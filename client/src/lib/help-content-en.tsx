@@ -696,6 +696,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.84.0</H3>
+        <UL>
+          <li>When you record an expense, the «Repeat» switch makes it come back every day, week, month or year, or your own way («every 2 weeks», only on Monday and Thursday…), with an optional end. The next ones show up as pending in Closing, and there is a «Confirm all» button.</li>
+          <li>In the form, your most used categories appear as tiles with an icon and a colour, and the date field no longer has «Today» and «Yesterday».</li>
+        </UL>
         <H3>1.83.0</H3>
         <UL>
           <li>In Expenses, you pick the month on a calendar like the one in the Month plan, with ‹ › arrows for the previous or next month. The month, its status, the total and «New expense» now sit together in one card.</li>

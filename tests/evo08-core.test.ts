@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sumEuros, round2, executionOfMonth, checkConsistency, monthRemainder, nextMonthKey, occurrenceFor, pendingOccurrences, suggestedContribution, monthsLeft, simulateGoal, parseAmount, parseDatePT, parseCsv, validateCsvRows, fingerprint, daysInMonth } from "../shared/evo08";
+import { sumEuros, round2, executionOfMonth, checkConsistency, monthRemainder, nextMonthKey, occurrenceFor, pendingOccurrences, suggestedContribution, occurrenceDates, occurrencesIn, monthsLeft, simulateGoal, parseAmount, parseDatePT, parseCsv, validateCsvRows, fingerprint, daysInMonth } from "../shared/evo08";
 import { goalBreakdown, monthKeyOf } from "../shared/calc";
 
 test("precisão: somas em cêntimos evitam deriva de vírgula flutuante", () => {
@@ -80,6 +80,32 @@ test("recorrências: ocorrência confirmada ou ignorada não volta a ficar pende
   assert.equal(pendingOccurrences([rec], months, new Set(), new Set()).length, 3);
   const p = pendingOccurrences([rec], months, new Set(["7:2026-02"]), new Set(["7:2026-04"]));
   assert.deepEqual(p.map((x) => x.key), ["7:2026-03"]);
+});
+
+test("recorrências: por dia, semana, mês (a cada N) e ano, com fim", () => {
+  const base = { id: 9, name: "X", value: 5, category: "", parcelId: null, dayOfMonth: 10, startMonth: "2026-12", endMonth: null, active: true, startDate: "2026-12-10" };
+  // diária: de 10 a 14 de dezembro, uma por dia; a chave leva o dia
+  const dia = { ...base, frequency: "dia", intervalN: 1 };
+  assert.equal(occurrenceDates(dia, "2026-12").length, 22);
+  assert.equal(occurrencesIn(dia, 2026, 12)[0].key, "9:2026-12-10");
+  assert.equal(occurrenceDates({ ...dia, intervalN: 3 }, "2026-12")[1], "2026-12-13");
+  // semanal: 10 dez 2026 é quinta (3); com quinta e domingo (6), semana sim, semana não
+  const sem = { ...base, frequency: "semana", weekdays: "3,6", intervalN: 2 };
+  assert.deepEqual(occurrenceDates(sem, "2026-12"), ["2026-12-10", "2026-12-13", "2026-12-24", "2026-12-27"]);
+  assert.deepEqual(occurrenceDates({ ...base, frequency: "semana", intervalN: 1 }, "2026-12").slice(0, 2), ["2026-12-10", "2026-12-17"]); // sem dias: o da data de início
+  // mensal a cada 2 meses, dia 31 ajustado
+  const mes = { ...base, frequency: "mes", intervalN: 2, dayOfMonth: 31, startDate: "2026-12-31" };
+  assert.deepEqual(occurrenceDates(mes, "2027-04"), ["2026-12-31", "2027-02-28", "2027-04-30"]);
+  // anual: só no mês e dia de início; chave AAAA-MM
+  const ano = { ...base, frequency: "ano", intervalN: 1 };
+  assert.deepEqual(occurrenceDates(ano, "2028-12"), ["2026-12-10", "2027-12-10", "2028-12-10"]);
+  assert.equal(occurrencesIn(ano, 2027, 12)[0].key, "9:2027-12");
+  assert.equal(occurrencesIn(ano, 2027, 11).length, 0);
+  // fim: após 3 vezes e por data
+  assert.equal(occurrenceDates({ ...dia, endAfter: 3 }, "2027-12").length, 3);
+  assert.equal(occurrenceDates({ ...mes, endMonth: "2027-02" }, "2027-12").length, 2);
+  // pendentes diárias não passam de «hoje»
+  assert.equal(pendingOccurrences([dia], [{ year: 2026, month: 12 }], new Set(), new Set(), "2026-12-12").length, 3);
 });
 
 test("reservas: sugestão considera o já reservado e o prazo restante", () => {

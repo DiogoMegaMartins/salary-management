@@ -12,6 +12,7 @@ import { NumberField } from "@/components/months/number-field";
 import { useToast } from "@/hooks/use-toast";
 import { useAppState, useSave, type AppState } from "@/lib/app";
 import { apiRequest } from "@/lib/queryClient";
+import { recurrenceSummary } from "@/components/recurrence-field";
 import { errMsg } from "@/components/catalogs";
 import { fmtEur } from "@shared/calc";
 import { monthTemplateJson, parseMonthTemplate, type MonthTemplate } from "@shared/month-template";
@@ -196,7 +197,7 @@ function ParcelModels({ state }: { state: AppState }) {
 }
 
 /* ------------------------------------------------------------------ despesas recorrentes */
-type Recurring = { id: number; name: string; value: number; category: string; parcelId: number | null; dayOfMonth: number; startMonth: string; endMonth: string | null; active: boolean };
+type Recurring = { id: number; name: string; value: number; category: string; parcelId: number | null; dayOfMonth: number; startMonth: string; endMonth: string | null; active: boolean; frequency?: string; intervalN?: number; weekdays?: string; startDate?: string; endAfter?: number | null };
 
 function RecurringModels() {
   const qc = useQueryClient();
@@ -212,7 +213,7 @@ function RecurringModels() {
     finally { setBusy(false); }
   };
   const toggle = (r: Recurring) =>
-    run(() => apiRequest("PATCH", `/api/recurring/${r.id}`, { name: r.name, value: r.value, category: r.category, parcelId: r.parcelId, dayOfMonth: r.dayOfMonth, startMonth: r.startMonth, endMonth: r.endMonth, active: !r.active }), r.active ? tr("models_manager.despesa_pausada") : tr("models_manager.despesa_ativada"));
+    run(() => apiRequest("PATCH", `/api/recurring/${r.id}`, { name: r.name, value: r.value, category: r.category, parcelId: r.parcelId, dayOfMonth: r.dayOfMonth, startMonth: r.startMonth, endMonth: r.endMonth, active: !r.active, frequency: r.frequency ?? "mes", intervalN: r.intervalN ?? 1, weekdays: r.weekdays ?? "", ...(r.startDate ? { startDate: r.startDate } : {}), endAfter: r.endAfter ?? null }), r.active ? tr("models_manager.despesa_pausada") : tr("models_manager.despesa_ativada"));
 
   return (
     <SectionCard title={tr("models_manager.despesas_que_se_repetem")} description={tr("models_manager.cada_uma_gera_uma_despesa_por_mes_para")}>
@@ -225,7 +226,7 @@ function RecurringModels() {
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3" data-testid={`model-recurring-${r.id}`}>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{r.name}</p>
-                  <p className="text-xs text-muted-foreground">{fmtEur(r.value)} · dia {r.dayOfMonth} · desde {r.startMonth}{r.endMonth ? ` até ${r.endMonth}` : ""}{r.category ? ` · ${r.category}` : ""}</p>
+                  <p className="text-xs text-muted-foreground">{fmtEur(r.value)} · {recurrenceSummary(r)}{r.category ? ` · ${r.category}` : ""}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={r.active ? "secondary" : "outline"}>{r.active ? tr("models_manager.ativa") : tr("models_manager.pausada")}</Badge>
