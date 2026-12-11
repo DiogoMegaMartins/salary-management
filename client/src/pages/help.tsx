@@ -395,7 +395,7 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
               <summary className="min-h-8 cursor-pointer text-sm font-semibold text-primary">{tr("help.todos", { n: sectionsWithText.length })}</summary>
               <div className="space-y-4 pb-2 pt-3">
                 {groups.map((g) => (
-                  <section key={g.group} aria-label={g.group}>
+                  <section key={g.group} aria-label={groupLabel(g.group)}>
                     <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{groupMeta()[g.group]?.icon}{groupLabel(g.group)}</h2>
                     <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-2">
                       {g.items.map((s) => (

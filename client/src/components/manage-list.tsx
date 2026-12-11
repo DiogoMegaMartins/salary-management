@@ -79,7 +79,7 @@ export function ManageList({
       <div className="overflow-hidden rounded-2xl border border-card-border bg-card">
         {shown.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-muted-foreground" data-testid={`${testPrefix}-empty`}>
-            {query ? tr("manage_list.nada_encontrado_para_esta_pesquisa") : rows.length === 0 ? `Ainda não há ${noun}. Carrega em "Nova" para criar a primeira.` : `Não há ${noun} para mostrar.`}
+            {query ? tr("manage_list.nada_encontrado_para_esta_pesquisa") : rows.length === 0 ? tr("manage_list.ainda_nao_ha", { noun: noun.toLowerCase() }) : tr("manage_list.nao_ha_para_mostrar", { noun: noun.toLowerCase() })}
           </p>
         ) : (
           <ul className="divide-y divide-border">

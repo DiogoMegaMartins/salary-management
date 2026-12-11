@@ -1,4 +1,5 @@
 import { isAccessSession } from "@/lib/access-session";
+import { tr } from "@/i18n/core";
 import { supportsOffline, projectOffline, type OfflineData, type OfflineOp } from "@shared/offline";
 import type { AppState } from "@/lib/app";
 import { comoErro } from "@/lib/erro";
@@ -25,7 +26,7 @@ async function derive(code: string, s: Uint8Array) {
   return crypto.subtle.deriveKey({ name: "PBKDF2", salt: s as BufferSource, iterations: 310000, hash: "SHA-256" }, material, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
 async function write(next: Vault) {
-  if (!key) throw new Error("Cópia offline bloqueada.");
+  if (!key) throw new Error(tr("offline.bloqueada"));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const bytes = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(next)));
   const cache = await caches.open(CACHE);
@@ -34,7 +35,7 @@ async function write(next: Vault) {
 }
 async function readWithKey() {
   const response = await (await caches.open(CACHE)).match(vaultUrl());
-  if (!response || !key) throw new Error("Cópia offline não disponível.");
+  if (!response || !key) throw new Error(tr("offline.indisponivel"));
   const env: Envelope = await response.json();
   const bytes = await crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(env.iv) }, key, new Uint8Array(env.bytes));
   return JSON.parse(new TextDecoder().decode(bytes)) as Vault;
@@ -61,26 +62,26 @@ export async function unlockOffline(code: string) {
 }
 export function lockOffline() { key = null; vault = null; error = ""; conflict = false; changed(); }
 export async function enableOffline(code: string) {
-  if (isAccessSession() && code.length < 8) throw new Error("Com o login por conta, a cópia offline ainda não está disponível: precisa de um código para a cifrar. Fica para uma fase seguinte.");
-  if (code.length < 8) throw new Error("Define um código de acesso com pelo menos 8 caracteres em Segurança e volta a entrar antes de ativar offline.");
-  if (!window.isSecureContext || !("serviceWorker" in navigator)) throw new Error("Instalação offline exige um endereço HTTPS próprio, fora da pré-visualização incorporada.");
-  try { await caches.open(CACHE); } catch { throw new Error("Este navegador ou pré-visualização não permite guardar offline. Abre a aplicação num endereço próprio."); }
+  if (isAccessSession() && code.length < 8) throw new Error(tr("offline.conta"));
+  if (code.length < 8) throw new Error(tr("offline.codigo"));
+  if (!window.isSecureContext || !("serviceWorker" in navigator)) throw new Error(tr("offline.https"));
+  try { await caches.open(CACHE); } catch { throw new Error(tr("offline.navegador")); }
   if (await hasOffline()) {
-    if (!await unlockOffline(code)) throw new Error("Já existe uma cópia cifrada neste dispositivo com outro código. Não foi substituída.");
+    if (!await unlockOffline(code)) throw new Error(tr("offline.outro_codigo"));
     return;
   }
   const registration = await navigator.serviceWorker.register(new URL("./sw.js", document.baseURI));
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     await Promise.race([navigator.serviceWorker.ready, new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error("A instalação offline não ficou pronta. Verifica a ligação e tenta novamente.")), 20000);
+      timer = setTimeout(() => reject(new Error(tr("offline.nao_pronta"))), 20000);
     })]);
   } finally { if (timer) clearTimeout(timer); }
-  if (!registration.active) throw new Error("A instalação offline ainda não está pronta. Tenta novamente.");
+  if (!registration.active) throw new Error(tr("offline.ainda_nao"));
   const res = await rawRequest("GET", "/api/state");
   const state = await res.json();
   const version = res.headers.get("X-State-Version");
-  if (!version) throw new Error("Servidor sem suporte de sincronização.");
+  if (!version) throw new Error(tr("offline.sem_sync"));
   state.settings.accessCode = "";
   salt = crypto.getRandomValues(new Uint8Array(16));
   key = await derive(code, salt);
@@ -90,14 +91,14 @@ export async function enableOffline(code: string) {
 export async function forgetOffline() {
   await exclusive(async () => {
     if (key) vault = await readWithKey();
-    if (vault?.operations.length) throw new Error("Existem alterações pendentes. Sincroniza ou exporta-as para revisão; não foram apagadas.");
+    if (vault?.operations.length) throw new Error(tr("offline.pendentes"));
     await caches.delete(CACHE);
     lockOffline();
   });
 }
 export function exportOffline() {
   if (!vault) return;
-  const blob = new Blob([JSON.stringify({ ...vault, notice: "Cópia local e alterações pendentes. Contém informação financeira privada; não é um backup de servidor." }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ ...vault, notice: tr("offline.aviso_export") }, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a"); a.href = url; a.download = `particao-offline-${new Date().toISOString().slice(0, 10)}.json`; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -119,23 +120,23 @@ export async function syncOffline() {
       await write({ state: result.state, version: result.version, at: new Date().toISOString(), operations: [], batchId: crypto.randomUUID(), reads: {} });
     });
     invalidate();
-  } catch (err) { const e = comoErro(err); error = e.message || "Sem ligação. Alterações preservadas."; conflict = e.status === 409 && e.message.startsWith("Conflito:"); }
+  } catch (err) { const e = comoErro(err); error = e.message || tr("offline.sem_ligacao"); conflict = e.status === 409 && e.message.startsWith("Conflito:"); }
   finally { syncing = false; changed(); }
 }
 export type ConflictReview = { state: AppState; version: string; batchId: string; operations: OfflineOp[] };
 export async function reviewConflict(): Promise<ConflictReview> {
-  if (!vault || !conflict) throw new Error("Não há um conflito confirmado para rever.");
+  if (!vault || !conflict) throw new Error(tr("offline.sem_conflito"));
   const res = await rawRequest("GET", "/api/state");
   const state = await res.json(); state.settings.accessCode = "";
   const version = res.headers.get("X-State-Version");
-  if (!version) throw new Error("Versão do servidor indisponível.");
+  if (!version) throw new Error(tr("offline.versao"));
   return { state, version, batchId: vault.batchId, operations: clone(vault.operations) };
 }
 export async function applyReviewedConflict(review: ConflictReview) {
   await exclusive(async () => {
     const local = await readWithKey();
     if (local.batchId !== review.batchId || JSON.stringify(local.operations) !== JSON.stringify(review.operations))
-      throw new Error("As alterações locais mudaram. Abre uma nova revisão.");
+      throw new Error(tr("offline.mudaram"));
     const state = clone(review.state);
     for (const op of local.operations) projectOffline(state, op); // Closed months still block reapplication.
     await write({ ...local, state, version: review.version, batchId: crypto.randomUUID(), reads: {} });
@@ -148,7 +149,7 @@ export async function offlineRequest(method: string, url: string, data?: Offline
     let result: unknown;
     await exclusive(async () => {
       const local = await readWithKey();
-      if (local.operations.length >= 500) throw new Error("Limite de 500 alterações offline. Sincroniza antes de continuar.");
+      if (local.operations.length >= 500) throw new Error(tr("offline.limite"));
       const op: OfflineOp = { method, url, data: clone(data ?? {}), localId: -Date.now() };
       result = projectOffline(local.state, op);
       local.operations.push(op);
@@ -157,9 +158,9 @@ export async function offlineRequest(method: string, url: string, data?: Offline
     if (navigator.onLine) void syncOffline();
     return Response.json(result);
   }
-  if (vault?.operations.length && method !== "GET") throw new Error("Sincroniza primeiro as alterações pendentes. Esta operação exige ligação.");
+  if (vault?.operations.length && method !== "GET") throw new Error(tr("offline.sync_primeiro"));
   if (vault && method === "PATCH" && url === "/api/settings" && data && "accessCode" in data)
-    throw new Error("Remove a cópia offline deste dispositivo antes de alterar o código de acesso.");
+    throw new Error(tr("offline.remover_antes"));
   if (vault && method === "GET" && vault.operations.length && url === "/api/state") return Response.json(vault.state);
   try {
     const res = await rawRequest(method, url, data);
@@ -177,7 +178,7 @@ export async function offlineRequest(method: string, url: string, data?: Offline
     // HTTP validation/auth/conflict errors are never presented as a successful offline read.
     if (comoErro(e).status || !vault) throw e;
     if (method === "GET" && url === "/api/state") return Response.json(vault.state);
-    throw new Error("Sem ligação. Esta operação não está disponível offline; os dados existentes foram preservados.");
+    throw new Error(tr("offline.operacao"));
   }
 }
 window.addEventListener("online", () => { changed(); void syncOffline(); });

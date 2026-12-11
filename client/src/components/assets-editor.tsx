@@ -126,7 +126,7 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
   return (
     <>
       <button
-        type="button" disabled={!!disabledReason} title={disabledReason ?? `Ativos de ${platformName}`}
+        type="button" disabled={!!disabledReason} title={disabledReason ?? tr("assets_editor.ativos_de", { plataforma: platformName })}
         onClick={() => (beforeOpen ? beforeOpen(begin) : begin())}
         className={`inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-background px-3 text-xs font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 ${incompleteSaved ? "text-warning" : "text-primary"}`}
         data-testid={`button-assets-${key}`} aria-label={tr("assets_editor.ativos_de_platformname_label", { platformName: platformName, label: label })}

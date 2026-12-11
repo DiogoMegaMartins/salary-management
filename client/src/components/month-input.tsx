@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { tr } from "@/i18n/core";
+import { monthNames } from "@shared/calc";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
-const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
 type Props = {
   /** `AAAA-MM` ou "" (sem valor). */
@@ -41,7 +41,7 @@ export function MonthInput({ value, onChange, clearable, className, ...rest }: P
           <SelectValue placeholder={tr("inicio_summary.mes")} />
         </SelectTrigger>
         <SelectContent>
-          {MONTHS.map((name, i) => (
+          {monthNames().map((name, i) => (
             <SelectItem key={name} value={String(i + 1).padStart(2, "0")}>{name}</SelectItem>
           ))}
         </SelectContent>

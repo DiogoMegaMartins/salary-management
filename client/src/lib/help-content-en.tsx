@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.87.0</H3>
+        <UL>
+          <li>In English, the remaining notices and errors, the goal simulator, CSV import, the Organise › Transactions filters, month and weekday names and the offline copy messages are now translated.</li>
+        </UL>
         <H3>1.86.0</H3>
         <UL>
           <li>In Help, «Platforms, distribution and advanced goals» (where sub-goals are) and «Settings (data and backups)» now have steps with a drawing for each step: create a sub-goal, record money in or out, transfer, archive, export and restore backups, appearance and features.</li>

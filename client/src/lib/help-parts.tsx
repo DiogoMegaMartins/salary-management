@@ -165,4 +165,4 @@ export function ArchitectureDiagram() {
 
 
 export const HELP_VERSION = APP_VERSION;
-export const HELP_UPDATED_AT = "2026-12-10";
+export const HELP_UPDATED_AT = "2026-12-11";

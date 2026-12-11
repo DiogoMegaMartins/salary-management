@@ -17,5 +17,9 @@ export function storedText(text: string): string {
   const k = FIXED[text];
   if (k) return tr(k);
   const pay = /^Pagamento de reserva: (.+)$/.exec(text);
-  return pay ? tr("stored.pagamento_reserva", { nome: pay[1] }) : text;
+  if (pay) return tr("stored.pagamento_reserva", { nome: pay[1] });
+  const fix = /^Correção do total para (.+)$/.exec(text);
+  if (fix) return tr("stored.correcao_total", { valor: fix[1] });
+  const mv = /^Transferência de (.+) para (.+)$/.exec(text);
+  return mv ? tr("stored.transferencia", { de: mv[1], para: mv[2] }) : text;
 }

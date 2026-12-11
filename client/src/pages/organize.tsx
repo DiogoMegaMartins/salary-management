@@ -75,11 +75,11 @@ export default function OrganizePage() {
         {dialog}
         {back}
         <ManageList
-          testPrefix="cat" noun={tr("organize.categorias")} rows={cats} placeholderNew="Por exemplo: Alimentação"
-          usesLabel={(n) => usesText(n, "movimento", "movimentos")}
-          onCreate={(name) => save.createCategory.mutate({ name }, { onError: fail("Não foi possível criar a categoria") })}
-          onRename={(id, name) => save.updateCategory.mutate({ id, patch: { name } }, { onError: fail("Não foi possível renomear") })}
-          onArchive={(id, archived) => save.updateCategory.mutate({ id, patch: { active: archived ? 0 : 1 } }, { onError: fail("Não foi possível alterar") })}
+          testPrefix="cat" noun={tr("organize.categorias")} rows={cats} placeholderNew={tr("organize.exemplo_categoria")}
+          usesLabel={(n) => usesText(n, tr("organize.mov_um"), tr("organize.mov_varios"))}
+          onCreate={(name) => save.createCategory.mutate({ name }, { onError: fail(tr("fail.criar_categoria")) })}
+          onRename={(id, name) => save.updateCategory.mutate({ id, patch: { name } }, { onError: fail(tr("fail.renomear")) })}
+          onArchive={(id, archived) => save.updateCategory.mutate({ id, patch: { active: archived ? 0 : 1 } }, { onError: fail(tr("fail.alterar")) })}
           onDelete={async (id) => {
             const c = cats.find((x) => x.id === id);
             if (await ask(tr("organize.eliminar_a_categoria_v1", { v1: c?.name ?? "" }), tr("organize.nao_tem_movimentos_esta_acao_nao_se_de"))) save.deleteCategory.mutate(id, { onError: fail("Não foi possível eliminar") });
@@ -125,11 +125,11 @@ export default function OrganizePage() {
         {dialog}
         {back}
         <ManageList
-          testPrefix="parc" noun={tr("organize.parcelas")} rows={parcs} placeholderNew="Por exemplo: Férias"
-          usesLabel={(n) => usesText(n, "movimento ou reserva", "movimentos ou reservas")}
-          onCreate={(name) => save.createParcel.mutate({ name }, { onError: fail("Não foi possível criar a parcela") })}
-          onRename={(id, name) => save.parcel.mutate({ id, patch: { name } }, { onError: fail("Não foi possível renomear") })}
-          onArchive={(id, archived) => save.parcel.mutate({ id, patch: { archived: archived ? 1 : 0 } }, { onError: fail("Não foi possível alterar") })}
+          testPrefix="parc" noun={tr("organize.parcelas")} rows={parcs} placeholderNew={tr("organize.exemplo_parcela")}
+          usesLabel={(n) => usesText(n, tr("organize.mov_res_um"), tr("organize.mov_res_varios"))}
+          onCreate={(name) => save.createParcel.mutate({ name }, { onError: fail(tr("fail.criar_parcela")) })}
+          onRename={(id, name) => save.parcel.mutate({ id, patch: { name } }, { onError: fail(tr("fail.renomear")) })}
+          onArchive={(id, archived) => save.parcel.mutate({ id, patch: { archived: archived ? 1 : 0 } }, { onError: fail(tr("fail.alterar")) })}
           onDelete={async (id) => {
             const p = parcs.find((x) => x.id === id);
             if (await ask(tr("organize.eliminar_a_parcela_v1", { v1: p?.name ?? "" }), tr("organize.nao_tem_movimentos_nem_reservas_esta_a"))) save.deleteParcel.mutate(id, { onError: fail("Não foi possível eliminar") });
@@ -149,11 +149,11 @@ export default function OrganizePage() {
         {dialog}
         {back}
         <ManageList
-          testPrefix="plat" noun={tr("organize.plataformas")} rows={plats} placeholderNew="Por exemplo: Banco ou corretora"
-          usesLabel={(n) => usesText(n, "parcela", "parcelas")}
-          onCreate={(name) => save.createPlatform.mutate({ name }, { onError: fail("Não foi possível criar a plataforma") })}
-          onRename={(id, name) => save.updatePlatform.mutate({ id, patch: { name } }, { onError: fail("Não foi possível renomear") })}
-          onArchive={(id, archived) => save.updatePlatform.mutate({ id, patch: { archived: archived ? 1 : 0 } }, { onError: fail("Não foi possível alterar") })}
+          testPrefix="plat" noun={tr("organize.plataformas")} rows={plats} placeholderNew={tr("organize.exemplo_plataforma")}
+          usesLabel={(n) => usesText(n, tr("organize.parc_um"), tr("organize.parc_varios"))}
+          onCreate={(name) => save.createPlatform.mutate({ name }, { onError: fail(tr("fail.criar_plataforma")) })}
+          onRename={(id, name) => save.updatePlatform.mutate({ id, patch: { name } }, { onError: fail(tr("fail.renomear")) })}
+          onArchive={(id, archived) => save.updatePlatform.mutate({ id, patch: { archived: archived ? 1 : 0 } }, { onError: fail(tr("fail.alterar")) })}
           onDelete={async (id) => {
             const p = plats.find((x) => x.id === id);
             if (await ask(tr("organize.eliminar_a_plataforma_v1", { v1: p?.name ?? "" }), tr("organize.nao_esta_ligada_a_nenhuma_parcela_esta"))) save.deletePlatform.mutate(id, { onError: fail("Não foi possível eliminar") });

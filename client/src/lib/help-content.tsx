@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.87.0</H3>
+        <UL>
+          <li>Em inglês, passaram a aparecer traduzidos os avisos e erros que faltavam, o simulador de metas, a importação CSV, os filtros de Organizar › Movimentos, os nomes dos meses e dos dias da semana e as mensagens da cópia offline.</li>
+        </UL>
         <H3>1.86.0</H3>
         <UL>
           <li>Na Ajuda, «Plataformas, distribuição e metas avançadas» (onde estão as submetas) e «Definições (dados e backups)» ganharam passos com um desenho em cada passo: criar submeta, registar entrada ou saída, transferir, arquivar, exportar e restaurar backups, aparência e funcionalidades.</li>

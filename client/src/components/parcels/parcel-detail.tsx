@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { tr } from "@/i18n/core";
+import { storedText } from "@shared/i18n/stored";
 import { Archive, Pencil, Plus, Trash2, TrendingUp, ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -497,7 +498,7 @@ function History({ state, parcelId, cur, subName, ask }: { state: AppState; parc
                 <span className={cn("tnum font-medium", it.tone)}>{it.amount}</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                <span className="tnum">{fmtDate(it.date)}</span> · {it.where}{it.note ? ` · ${it.note}` : ""}
+                <span className="tnum">{fmtDate(it.date)}</span> · {it.where}{it.note ? ` · ${storedText(it.note)}` : ""}
               </p>
             </div>
             <div className="-my-1 flex shrink-0 items-center">
