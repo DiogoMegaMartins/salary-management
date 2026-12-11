@@ -26,6 +26,11 @@ export type AnnualReportInput = {
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 const round2 = (n: number) => Math.round(n * 100 + 1e-9) / 100;
 
+/** Texto escrito pela pessoa dentro de uma célula de tabela: `|` e quebras de linha partiam a tabela. */
+export function mdCell(s: string): string {
+  return String(s ?? "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+}
+
 export function buildAnnualReportMarkdown(i: AnnualReportInput): string {
   const eur = (n: number) => (i.hideAmounts ? "•••••" : fmtEur(n));
   const year = i.computed.filter((c) => c.month.year === i.year);
@@ -73,7 +78,7 @@ export function buildAnnualReportMarkdown(i: AnnualReportInput): string {
   md.push(tr("report.h.mes_a_mes"), "");
   md.push(tr("annual_report.mes_bruto_liquido_disponivel_poupado_g"), "|---|---|---|---|---|---|");
   for (const c of year) {
-    md.push(`| ${c.month.label ? monthLabelOf(c.month) : `${c.month.month}/${c.month.year}`} | ${eur(c.gross)} | ${eur(c.net)} | ${eur(c.available)} | ${eur(c.byKind.poupanca + c.byKind.investimento)} | ${eur(c.byKind.gastos)} |`);
+    md.push(`| ${c.month.label ? mdCell(monthLabelOf(c.month)) : `${c.month.month}/${c.month.year}`} | ${eur(c.gross)} | ${eur(c.net)} | ${eur(c.available)} | ${eur(c.byKind.poupanca + c.byKind.investimento)} | ${eur(c.byKind.gastos)} |`);
   }
   md.push("");
 
@@ -82,7 +87,7 @@ export function buildAnnualReportMarkdown(i: AnnualReportInput): string {
   for (const parcel of i.parcels) {
     const total = round2(sum(year.map((c) => c.byParcel[parcel.id] ?? 0)));
     if (total === 0 && parcel.archived) continue;
-    md.push(`| ${parcel.name} | ${eur(total)} | ${fmtPct(t.available > 0 ? total / t.available : 0)} |`);
+    md.push(`| ${mdCell(parcel.name)} | ${eur(total)} | ${fmtPct(t.available > 0 ? total / t.available : 0)} |`);
   }
   md.push("");
 
@@ -100,7 +105,7 @@ export function buildAnnualReportMarkdown(i: AnnualReportInput): string {
     const rows = Array.from(byCategory.entries()).sort((a, b) => b[1] - a[1]).slice(0, 12);
     const total = sum(Array.from(byCategory.values()));
     md.push(tr("annual_report.categoria_total_peso"), "|---|---|---|");
-    for (const [name, value] of rows) md.push(`| ${name} | ${eur(round2(value))} | ${fmtPct(total > 0 ? value / total : 0)} |`);
+    for (const [name, value] of rows) md.push(`| ${mdCell(name)} | ${eur(round2(value))} | ${fmtPct(total > 0 ? value / total : 0)} |`);
     md.push("");
   }
 
@@ -117,7 +122,7 @@ export function buildAnnualReportMarkdown(i: AnnualReportInput): string {
     for (const { parcel, ret } of returns) {
       const g = ret.gain ?? 0;
       const gain = Math.abs(g) < 0.005 ? eur(0) : `${g > 0 ? "+" : "-"}${eur(Math.abs(g))}`;
-      md.push(`| ${parcel.name} | ${eur(ret.contributed)} | ${eur(ret.latest!.value)} (${ret.latest!.date}) | ${gain}${ret.gainPct != null && !i.hideAmounts ? ` (${(ret.gainPct * 100).toFixed(1).replace(".", ",")}%)` : ""} |`);
+      md.push(`| ${mdCell(parcel.name)} | ${eur(ret.contributed)} | ${eur(ret.latest!.value)} (${ret.latest!.date}) | ${gain}${ret.gainPct != null && !i.hideAmounts ? ` (${(ret.gainPct * 100).toFixed(1).replace(".", ",")}%)` : ""} |`);
     }
     md.push("");
   }

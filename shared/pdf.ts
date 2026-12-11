@@ -143,7 +143,7 @@ export function markdownToPdf(md: string, opts: { title?: string; footer?: strin
       while (i < lines.length && lines[i].trimStart().startsWith("|")) block.push(lines[i++]);
       i--;
       const cells = block
-        .map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => inline(c.trim())))
+        .map((l) => l.trim().replace(/^\||(?<!\\)\|$/g, "").split(/(?<!\\)\|/).map((c) => inline(c.trim().replace(/\\([|\\])/g, "$1"))))
         .filter((r) => !r.every((c) => /^:?-{2,}:?$/.test(c)));
       if (cells.length === 0) continue;
       const cols = Math.max(...cells.map((r) => r.length));

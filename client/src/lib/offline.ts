@@ -105,6 +105,14 @@ export async function forgetOffline() {
     lockOffline();
   });
 }
+/** Apaga só as alterações por enviar; a cópia dos dados continua neste dispositivo para consulta. */
+export async function discardPendingOffline() {
+  await exclusive(async () => {
+    if (key) vault = await readWithKey();
+    if (!vault) return;
+    await write({ ...vault, operations: [], batchId: crypto.randomUUID(), reads: {}, sentCount: undefined });
+  });
+}
 export function exportOffline() {
   if (!vault) return;
   const blob = new Blob([JSON.stringify({ ...vault, notice: tr("offline.aviso_export") }, null, 2)], { type: "application/json" });

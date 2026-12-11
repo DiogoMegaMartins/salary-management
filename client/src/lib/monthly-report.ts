@@ -1,7 +1,7 @@
 import type { Category, Month } from "@shared/schema";
 import { tr, currentLocale } from "@/i18n/core";
 import { markdownToPdf } from "@shared/pdf";
-import { buildAnnualReportMarkdown } from "@shared/annual-report";
+import { buildAnnualReportMarkdown, mdCell } from "@shared/annual-report";
 import { goalTotalOf } from "@/components/goal-panel";
 import type { Derived } from "@/lib/app";
 import {
@@ -102,7 +102,7 @@ function buildMonthlyReportMarkdown(
     for (const r of budgetRows) {
       const desvioLabel = `${r.desvioEUR >= 0 ? "+" : ""}${eur(r.desvioEUR)}${r.overBudget ? " ⚠️" : ""}`;
       md.push(
-        `| ${r.categoryName} | ${r.budget > 0 ? eur(r.budget) : "—"} | ${eur(r.real)} | ${desvioLabel} | ${r.essential ? "Sim" : tr("monthly_report.nao")} |`,
+        `| ${mdCell(r.categoryName)} | ${r.budget > 0 ? eur(r.budget) : "—"} | ${eur(r.real)} | ${desvioLabel} | ${r.essential ? "Sim" : tr("monthly_report.nao")} |`,
       );
     }
   }
@@ -118,7 +118,7 @@ function buildMonthlyReportMarkdown(
     const goalLabel = p.targetAmount
       ? `${eur(p.targetAmount)}${p.targetDate ? tr("monthly_report.ate_data", { data: p.targetDate }) : ""}`
       : "—";
-    md.push(`| ${p.name} | ${eur(total)} | ${fmtPct(weight)} | ${goalLabel} |`);
+    md.push(`| ${mdCell(p.name)} | ${eur(total)} | ${fmtPct(weight)} | ${goalLabel} |`);
   }
   md.push("");
 

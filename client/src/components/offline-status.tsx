@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { tr, currentLocale } from "@/i18n/core";
-import { enableOffline, offlineInfo, syncOffline, forgetOffline, exportOffline, reviewConflict, applyReviewedConflict, type ConflictReview } from "@/lib/offline";
+import { enableOffline, offlineInfo, syncOffline, forgetOffline, discardPendingOffline, exportOffline, reviewConflict, applyReviewedConflict, type ConflictReview } from "@/lib/offline";
 import { getAccessCode } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { comoErro } from "@/lib/erro";
+import { useConfirm } from "@/components/confirm";
 
 export function OfflineStatus() {
   const [info, setInfo] = useState(offlineInfo);
@@ -70,9 +71,11 @@ export function OfflineSettings() {
   const [info, setInfo] = useState(offlineInfo);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const { ask, dialog: confirmDialog } = useConfirm();
   useEffect(() => { const update = () => setInfo(offlineInfo()); window.addEventListener("sm:offline", update); return () => window.removeEventListener("sm:offline", update); }, []);
   const run = async (fn: () => Promise<void>) => { setBusy(true); setMessage(""); try { await fn(); } catch (e) { setMessage(comoErro(e).message); } finally { setBusy(false); } };
   return <section className="space-y-3 rounded-2xl border border-card-border bg-card p-4 sm:p-5" data-testid="offline-settings">
+    {confirmDialog}
     <h2 className="text-base font-semibold">{tr("offline_status.aplicacao_no_telemovel_e_offline")}</h2>
     <p className="text-sm text-muted-foreground">{tr("offline_status.ativa_neste_dispositivo_para_consultar")}</p>
     <p className="text-xs text-muted-foreground">{tr("offline_status.usa_um_codigo_forte_de_pelo_menos_8_ca")}</p>
@@ -81,6 +84,8 @@ export function OfflineSettings() {
         <Button disabled={busy || !info.online || info.syncing} onClick={() => void run(syncOffline)} data-testid="button-settings-sync">{tr("offline_status.sincronizar_agora")}</Button>
         <Button variant="outline" onClick={exportOffline} data-testid="button-export-offline">{tr("offline_status.exportar_copia_e_alteracoes")}</Button>
         <Button variant="ghost" disabled={busy || info.count > 0} onClick={() => void run(forgetOffline)} data-testid="button-remove-offline">{tr("offline_status.remover_copia_deste_dispositivo")}</Button>
+        {info.count > 0 && <Button variant="outline" className="text-destructive" disabled={busy} data-testid="button-discard-offline"
+          onClick={() => void ask(tr("offline_status.descartar_pergunta", { n: info.count }), tr("offline_status.descartar_aviso")).then((ok) => { if (ok) void run(discardPendingOffline); })}>{tr("offline_status.descartar_alteracoes")}</Button>}
       </>}
     </div>
     {info.enabled && <p className="text-xs text-muted-foreground">Dispositivo preparado. {info.count} alterações pendentes. A sincronização recusa conflitos e preserva a cópia local para revisão.</p>}
