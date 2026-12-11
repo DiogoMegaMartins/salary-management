@@ -693,6 +693,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.85.0</H3>
+        <UL>
+          <li>Ao criar uma submeta, o cartão da meta tem o botão «Mudar» para a pôr noutra meta, vendo o progresso de cada uma.</li>
+        </UL>
         <H3>1.84.0</H3>
         <UL>
           <li>Ao registar uma despesa, o interruptor «Repetir» faz com que ela volte todos os dias, todas as semanas, todos os meses ou todos os anos, ou à tua medida («a cada 2 semanas», só à segunda e quinta…), com fim opcional. As seguintes aparecem como pendentes no Fecho, e há «Confirmar todas».</li>

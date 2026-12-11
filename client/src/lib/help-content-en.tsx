@@ -696,6 +696,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.85.0</H3>
+        <UL>
+          <li>When you create a sub-goal, the goal card has a «Change» button to put it in another goal, showing the progress of each one.</li>
+        </UL>
         <H3>1.84.0</H3>
         <UL>
           <li>When you record an expense, the «Repeat» switch makes it come back every day, week, month or year, or your own way («every 2 weeks», only on Monday and Thursday…), with an optional end. The next ones show up as pending in Closing, and there is a «Confirm all» button.</li>

@@ -64,3 +64,34 @@ test("nova submeta: mostra o contexto da meta e quanto guardar por mês para che
     await request.delete(`/api/parcels/${id}`, { headers: cabecalhosApi() });
   }
 });
+
+test("nova submeta: «Mudar» troca a meta onde a submeta entra", async ({ page, request }, info) => {
+  const sf = sufixo(info.project.name);
+  const H = cabecalhosApi();
+  const criar = async (name: string, targetAmount: number) => (await (await request.post("/api/parcels", { headers: H, data: { name, kind: "investimento", color: "#2f9e8f", sortOrder: 98, defaultMode: "fixo", defaultValue: 0, targetAmount } })).json()).id as number;
+  const a = await criar(`Meta A E2E ${sf}`, 4000);
+  const b = await criar(`Meta B E2E ${sf}`, 2000);
+  try {
+    await entrar(page);
+    await page.goto("/#/parcelas");
+    await clicar(page.getByTestId(`card-parcel-${a}`));
+    const painel = page.getByTestId(`parcel-detail-${a}`);
+    await clicar(painel.getByTestId("tab-parcel-submetas"));
+    await clicar(painel.getByTestId(`button-new-subgoal-${a}`));
+    await expect(page.getByTestId("subgoal-context")).toContainText(`Meta A E2E ${sf}`);
+    await clicar(page.getByTestId("button-subgoal-change"));
+    await expect(page.getByTestId("subgoal-meta-list")).toBeVisible();
+    await clicar(page.getByTestId(`subgoal-meta-option-${b}`));
+    const ctx = page.getByTestId("subgoal-context");
+    await expect(ctx).toContainText(`Meta B E2E ${sf}`);
+    await expect(ctx).toContainText("2 000,00");
+    await page.getByTestId("input-subgoal-name").fill("Troca");
+    await clicar(page.getByTestId("button-save-subgoal"));
+    await expect.poll(async () => {
+      const e = await (await request.get("/api/state", { headers: H })).json();
+      return (e.subgoals ?? []).find((s: any) => s.name === "Troca")?.parcelId ?? null;
+    }).toBe(b);
+  } finally {
+    for (const id of [a, b]) await request.delete(`/api/parcels/${id}`, { headers: H });
+  }
+});
