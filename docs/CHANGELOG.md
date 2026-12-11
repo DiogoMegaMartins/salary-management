@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.86.0 | 2026-12-10
+
+Ajuda: mais passos com um desenho em cada passo, em Parcelas e metas e em Definições.
+
+- **Metas e submetas** (artigo «Plataformas, distribuição e metas avançadas»): quatro tarefas explicadas passo a passo, cada passo com o desenho do ecrã: criar uma submeta (incluindo «Mudar» de meta), registar uma entrada ou saída, transferir para uma submeta e arquivar uma parcela.
+- **Definições:** quatro tarefas explicadas da mesma forma: exportar um backup, restaurar a partir de um backup, escolher cor, modo e idioma, e ligar ou desligar funcionalidades.
+- Os desenhos estão ao lado do texto no computador e por baixo no telemóvel, ligados por uma linha. Existem também na Ajuda em inglês.
+- Por dentro: novo componente da Ajuda para passos com um desenho por passo, e desenhos novos de separadores, campos, interruptor e barra de progresso.
+
 ## 1.85.0 | 2026-12-10
 
 Nova submeta: dá para mudar a meta onde ela entra.

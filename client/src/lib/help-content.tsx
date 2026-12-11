@@ -1,4 +1,4 @@
-import { ArchitectureDiagram, CODE, H3, KBD, OL, P, ScreenBtn, ScreenChip, ScreenFrame, ScreenPin, ScreenRow, StepsWithScreen, UL, type HelpSection } from "@/lib/help-parts";
+import { ArchitectureDiagram, CODE, H3, KBD, OL, P, ScreenBtn, ScreenChip, ScreenFrame, ScreenPin, ScreenField, ScreenBar, ScreenRow, ScreenSwitch, ScreenTabs, StepsEach, StepsWithScreen, UL, type HelpSection } from "@/lib/help-parts";
 
 export const HELP_SECTIONS: HelpSection[] = [
   {
@@ -367,6 +367,45 @@ export const HELP_SECTIONS: HelpSection[] = [
           <li><strong>Definições:</strong> nome, cor, tipo, regra de distribuição, plataformas e saldo inicial (o que já lá tinhas antes de uma data: o mês dessa data e os seguintes contam como novos). Arquivar e Eliminar ficam aqui.</li>
         </UL>
         <P>Estas distribuições e saldos são planeamento: não criam movimentos nem posições na Carteira.</P>
+        <H3>Criar uma submeta, passo a passo</H3>
+        <StepsEach
+          caption="Parcelas e metas › parcela › Submetas."
+          steps={[
+            { text: <>Escolhe a parcela e abre o separador <KBD>Submetas</KBD>. Carrega em <KBD>Nova submeta</KBD>.</>, screen: <><ScreenTabs tabs={["Meta", "Submetas", "Histórico", "Definições"]} on={1} /><ScreenRow><span>Casa</span><ScreenBtn hot>Nova submeta</ScreenBtn></ScreenRow></> },
+            { text: <>Escreve o nome e o objetivo. Se a submeta for para outra meta, carrega em <KBD>Mudar</KBD> no cartão «Meta».</>, screen: <><ScreenRow><span>Meta</span><span className="flex items-center gap-1.5">Poupança<ScreenBtn>Mudar</ScreenBtn></span></ScreenRow><ScreenField label="Nome" value="Casa" /><ScreenField label="Objetivo" value="20 000 €" /></> },
+            { text: <>Carrega em <KBD>Guardar</KBD>. A submeta aparece na lista, com a barra de progresso.</>, screen: <><ScreenRow><span>Casa</span><ScreenChip>0 de 20 000 €</ScreenChip></ScreenRow><ScreenBar pct={6} /><div className="flex justify-end"><ScreenBtn hot>Guardar</ScreenBtn></div></> },
+          ]}
+        />
+        <H3>Registar uma entrada ou uma saída, passo a passo</H3>
+        <P>Serve para dinheiro que entrou ou saiu fora da distribuição dos meses.</P>
+        <StepsEach
+          caption="Separador Meta da parcela."
+          steps={[
+            { text: <>No separador <KBD>Meta</KBD>, carrega em <KBD>Registar entrada/saída</KBD>.</>, screen: <><ScreenTabs tabs={["Meta", "Submetas", "Histórico", "Definições"]} on={0} /><ScreenRow><span>Acumulado</span><b>1 250 €</b></ScreenRow><div className="flex gap-1.5"><ScreenBtn hot>Registar entrada/saída</ScreenBtn></div></> },
+            { text: <>Escolhe <KBD>Entrada</KBD> ou <KBD>Saída</KBD>, o valor e a data.</>, screen: <><ScreenTabs tabs={["Entrada", "Saída"]} on={0} /><ScreenField label="Valor" value="200 €" /><ScreenField label="Data" value="10/12" /></> },
+            { text: <>Guarda. O acumulado muda e o registo fica no <KBD>Histórico</KBD>.</>, screen: <><ScreenRow><span>Acumulado</span><b>1 450 €</b></ScreenRow><ScreenRow><span>Entrada · 10/12</span><span>+200 €</span></ScreenRow><div className="flex justify-end"><ScreenBtn hot>Guardar</ScreenBtn></div></> },
+          ]}
+        />
+        <H3>Transferir para uma submeta, passo a passo</H3>
+        <P>Passa dinheiro de um sítio para outro dentro da parcela. O total não muda.</P>
+        <StepsEach
+          caption="Separador Submetas, na mesma moeda."
+          steps={[
+            { text: <>No separador <KBD>Submetas</KBD>, vê quanto está «não distribuído».</>, screen: <><ScreenRow><span>Não distribuído</span><b>400 €</b></ScreenRow><ScreenRow><span>Casa</span><b>0 €</b></ScreenRow></> },
+            { text: <>Carrega em <KBD>Transferir</KBD> e escolhe a origem, o destino e o valor.</>, screen: <><ScreenField label="De" value="Não distribuído" /><ScreenField label="Para" value="Casa" /><ScreenField label="Valor" value="400 €" /></> },
+            { text: <>Confirma. O total da parcela fica igual; só mudou a divisão.</>, screen: <><ScreenRow><span>Não distribuído</span><b>0 €</b></ScreenRow><ScreenRow><span>Casa</span><b>400 €</b></ScreenRow></> },
+          ]}
+        />
+        <H3>Arquivar uma parcela, passo a passo</H3>
+        <P>Arquivar mantém o histórico e tira a parcela dos meses novos.</P>
+        <StepsEach
+          caption="Separador Definições da parcela."
+          steps={[
+            { text: <>Abre o separador <KBD>Definições</KBD> da parcela.</>, screen: <><ScreenTabs tabs={["Meta", "Submetas", "Histórico", "Definições"]} on={3} /><ScreenField label="Nome" value="Viagens" /></> },
+            { text: <>Carrega em <KBD>Arquivar</KBD>. <KBD>Eliminar</KBD> apaga também as alocações, por isso usa-o só se tiveres a certeza.</>, screen: <div className="flex gap-1.5"><ScreenBtn hot>Arquivar</ScreenBtn><ScreenBtn>Eliminar</ScreenBtn></div> },
+            { text: <>A parcela deixa de aparecer nos meses novos; o histórico fica guardado.</>, screen: <ScreenRow soft><span>Viagens</span><ScreenChip>Arquivada</ScreenChip></ScreenRow> },
+          ]}
+        />
         <H3>Despesas por mês e dia</H3>
         <P>
           O menu Despesas mostra os movimentos do mês agrupados por dia, com totais diários e do mês. É a mesma lista dos
@@ -602,6 +641,43 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
           <li><strong>Importar/Restaurar</strong> — carrega um ficheiro JSON exportado anteriormente e substitui os dados atuais após confirmação.</li>
           <li><strong>Validar</strong> — verifica a estrutura de um ficheiro antes de restaurar, sem alterar dados.</li>
         </UL>
+        <H3>Exportar um backup, passo a passo</H3>
+        <StepsEach
+          caption="Definições › Backups e importação."
+          steps={[
+            { text: <>Abre <KBD>Definições</KBD> e o separador <KBD>Backups e importação</KBD>.</>, screen: <ScreenTabs tabs={["Funcionalidades", "Aparência", "Backups e importação", "Segurança"]} on={2} /> },
+            { text: <>Carrega em <KBD>Backup JSON</KBD>. <KBD>Exportar Excel</KBD> faz o mesmo numa folha de cálculo.</>, screen: <><ScreenRow><span>Cópia completa</span><ScreenBtn hot>Backup JSON</ScreenBtn></ScreenRow><ScreenRow><span>Folha de cálculo</span><ScreenBtn>Exportar Excel</ScreenBtn></ScreenRow></> },
+            { text: <>Guarda o ficheiro num local privado. Contém todos os teus dados em texto simples.</>, screen: <ScreenRow><span>backup-2026-12-10.json</span><ScreenChip ok>✓ Guardado</ScreenChip></ScreenRow> },
+          ]}
+        />
+        <H3>Restaurar a partir de um backup, passo a passo</H3>
+        <StepsEach
+          caption="Definições › Backups e importação."
+          steps={[
+            { text: <>Em <KBD>Backups e importação</KBD>, carrega em <KBD>Restaurar backup</KBD> e escolhe o ficheiro JSON.</>, screen: <ScreenRow><span>Ficheiro JSON</span><ScreenBtn hot>Restaurar backup</ScreenBtn></ScreenRow> },
+            { text: <>A app pergunta «Substituir tudo por este backup?». Antes de substituir, faz uma cópia de segurança automática do estado atual.</>, screen: <><ScreenRow><span>Substituir tudo por este backup?</span></ScreenRow><div className="flex justify-end gap-1.5"><ScreenBtn>Cancelar</ScreenBtn><ScreenBtn hot>Substituir tudo</ScreenBtn></div></> },
+            { text: <>Carrega em <KBD>Substituir tudo</KBD>. Os dados atuais passam a ser os do ficheiro.</>, screen: <ScreenRow><span>Backup restaurado</span><ScreenChip ok>✓ Feito</ScreenChip></ScreenRow> },
+          ]}
+        />
+        <H3>Escolher cor, modo e idioma, passo a passo</H3>
+        <StepsEach
+          caption="Definições › Aparência. A escolha fica guardada na tua conta."
+          steps={[
+            { text: <>Abre o separador <KBD>Aparência</KBD>.</>, screen: <ScreenTabs tabs={["Funcionalidades", "Aparência", "Backups e importação", "Segurança"]} on={1} /> },
+            { text: <>Escolhe a cor da app e o modo <KBD>Claro</KBD>, <KBD>Escuro</KBD> ou <KBD>Automático</KBD>.</>, screen: <><div className="flex gap-2"><i className="h-5 w-5 rounded-full bg-cyan-600" /><i className="h-5 w-5 rounded-full bg-emerald-600 ring-2 ring-primary" /><i className="h-5 w-5 rounded-full bg-orange-300" /><i className="h-5 w-5 rounded-full bg-violet-400" /></div><ScreenTabs tabs={["Claro", "Escuro", "Automático"]} on={1} /></> },
+            { text: <>Escolhe o idioma: <KBD>Português (Portugal)</KBD> ou <KBD>English</KBD>.</>, screen: <ScreenTabs tabs={["Português", "English"]} on={0} /> },
+          ]}
+        />
+        <H3>Ligar ou desligar funcionalidades, passo a passo</H3>
+        <P>O que desligas some do menu; os dados ficam guardados.</P>
+        <StepsEach
+          caption="Definições › Funcionalidades."
+          steps={[
+            { text: <>Abre o separador <KBD>Funcionalidades</KBD>.</>, screen: <ScreenTabs tabs={["Funcionalidades", "Aparência", "Backups e importação", "Segurança"]} on={0} /> },
+            { text: <>Liga ou desliga cada área com o interruptor.</>, screen: <><ScreenRow><span>Parcelas e metas</span><ScreenSwitch on /></ScreenRow><ScreenRow><span>Carteira</span><ScreenSwitch /></ScreenRow></> },
+            { text: <>A mudança vale logo. Para voltar, liga outra vez: nada se perde.</>, screen: <ScreenRow><span>Carteira</span><ScreenChip ok>✓ Ligada</ScreenChip></ScreenRow> },
+          ]}
+        />
         <H3>Boas práticas</H3>
         <P>
           Recomenda-se exportar um backup JSON após alterações relevantes e sempre antes de importar
@@ -693,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.86.0</H3>
+        <UL>
+          <li>Na Ajuda, «Plataformas, distribuição e metas avançadas» (onde estão as submetas) e «Definições (dados e backups)» ganharam passos com um desenho em cada passo: criar submeta, registar entrada ou saída, transferir, arquivar, exportar e restaurar backups, aparência e funcionalidades.</li>
+        </UL>
         <H3>1.85.0</H3>
         <UL>
           <li>Ao criar uma submeta, o cartão da meta tem o botão «Mudar» para a pôr noutra meta, vendo o progresso de cada uma.</li>

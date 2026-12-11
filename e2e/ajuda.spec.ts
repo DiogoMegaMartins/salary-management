@@ -88,3 +88,15 @@ test("os artigos têm passos com um excerto do ecrã", async ({ page }) => {
   await expect(passos).toContainText("Distribuir");
   await expect(passos.getByRole("listitem")).toHaveCount(3);
 });
+
+test("As metas avançadas e as Definições têm passos com um desenho por passo", async ({ page }) => {
+  await entrar(page);
+  for (const slug of ["plataformas-e-metas-avancadas", "dados-e-backups"]) {
+    await page.goto(`/#/ajuda/${slug}`);
+    await page.getByTestId("help-open-all").click();
+    const blocos = page.getByTestId("help-steps-each");
+    await expect(blocos).toHaveCount(4);
+    await expect(blocos.first().getByRole("listitem")).toHaveCount(3);
+  }
+  await expect(page.getByTestId("help-steps-each").first()).toContainText("Backup JSON");
+});
