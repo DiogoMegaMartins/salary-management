@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.97.0</H3>
+        <UL>
+          <li>Data check no longer counts percentages of parcels that are outside the month.</li>
+        </UL>
         <H3>1.96.0</H3>
         <UL>
           <li>The month's distributed total is the same on screen and at closing, with no 1-cent difference.</li>

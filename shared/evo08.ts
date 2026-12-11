@@ -83,7 +83,7 @@ export function checkConsistency(d: CheckInput): Issue[] {
     const avail = d.availableByMonth[m.id] ?? 0;
     const al = d.allocations.filter((a) => a.monthId === m.id);
     const total = allocatedTotal(al, avail);
-    const pct = al.filter((a) => a.mode === "percentagem").reduce((s, a) => s + a.value, 0);
+    const pct = al.filter((a) => a.mode === "percentagem" && a.included !== 0).reduce((s, a) => s + a.value, 0);
     if (cents(total) > cents(avail)) out.push({ severity: "erro", code: "dist_excede", where: monthLabel(m.id), message: tr("srv_evo08.a_distribuicao_v1_excede_o_valor_dispo", { v1: total.toFixed(2), v2: avail.toFixed(2) }), fix: tr("srv_evo08.reduz_alocacoes_em_meses_ou_ajusta_o_r") });
     else if (avail > 0 && cents(avail) - cents(total) >= 1) out.push({ severity: "aviso", code: "por_distribuir", where: monthLabel(m.id), message: tr("srv_evo08.por_distribuir_v1", { v1: round2(avail - total).toFixed(2) }), fix: tr("srv_evo08.atribui_o_restante_a_uma_parcela_ou_de") });
     if (pct > 100.0001) out.push({ severity: "erro", code: "pct_excede", where: monthLabel(m.id), message: tr("srv_evo08.as_percentagens_somam_v1", { v1: pct.toFixed(2) }), fix: tr("srv_evo08.reduz_as_percentagens_para_um_maximo_d") });

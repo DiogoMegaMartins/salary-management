@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.97.0 | 2026-12-11
+
+Verificar dados: parcelas fora do mês já não contam para os 100 %
+
+- A verificação de dados somava também as percentagens de parcelas que estão fora do mês, e podia acusar um erro de mais de 100 % que não existe.
+
 ## 1.96.0 | 2026-12-11
 
 Total distribuído igual no ecrã e no fecho do mês

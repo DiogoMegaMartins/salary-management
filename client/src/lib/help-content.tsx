@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.97.0</H3>
+        <UL>
+          <li>A verificação de dados já não conta as percentagens de parcelas fora do mês.</li>
+        </UL>
         <H3>1.96.0</H3>
         <UL>
           <li>O total distribuído do mês é o mesmo no ecrã e no fecho, sem 1 cêntimo de diferença.</li>
