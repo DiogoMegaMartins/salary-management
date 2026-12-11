@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.98.0 | 2026-12-11
+
+Início: o valor por dia conta o dia de hoje
+
+- O valor que podes gastar por dia até ao fim do mês passa a contar também o dia de hoje (antes dividia só pelos dias que faltam depois de hoje, e o valor saía alto demais).
+
 ## 1.97.0 | 2026-12-11
 
 Verificar dados: parcelas fora do mês já não contam para os 100 %

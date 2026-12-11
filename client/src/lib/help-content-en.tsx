@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.98.0</H3>
+        <UL>
+          <li>The per-day amount on the Home page now counts today.</li>
+        </UL>
         <H3>1.97.0</H3>
         <UL>
           <li>Data check no longer counts percentages of parcels that are outside the month.</li>

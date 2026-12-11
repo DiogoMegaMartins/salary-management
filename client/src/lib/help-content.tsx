@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.98.0</H3>
+        <UL>
+          <li>O valor por dia na página Início conta o dia de hoje.</li>
+        </UL>
         <H3>1.97.0</H3>
         <UL>
           <li>A verificação de dados já não conta as percentagens de parcelas fora do mês.</li>
