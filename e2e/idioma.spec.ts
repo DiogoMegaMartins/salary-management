@@ -104,9 +104,13 @@ test("idioma: em inglês os meses e os valores seguem o formato inglês, e a Aju
     await page.goto("/#/ajuda");
     await expect(page.getByText("How can we help?")).toBeVisible();
     await expect(page.getByTestId("help-task-steps")).toContainText("Monthly plan");
-    await page.getByTestId("help-all").locator("summary").click();
-    await page.getByTestId("link-help-comecar-rapidamente").click();
-    await expect(page.getByText("Introduction").first()).toBeVisible();
+    if (test.info().project.name === "telemovel") {
+      await page.getByTestId("help-all").locator("summary").click();
+      await page.getByTestId("link-help-comecar-rapidamente").click();
+    } else {
+      await page.getByTestId("side-help-comecar-rapidamente").click();
+    }
+    await expect(page.getByText("Introduction").locator("visible=true").first()).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Getting started" })).toBeVisible();
     await expect(page.getByText("Open Months", { exact: false }).first()).toBeVisible();
   } finally {

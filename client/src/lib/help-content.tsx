@@ -769,6 +769,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.105.0</H3>
+        <UL>
+          <li>A Ajuda tem um índice fixo à esquerda (em ecrãs largos): as tarefas, os artigos por grupo e, no artigo aberto, os seus tópicos. Vê-se sempre onde estás e passa-se de um artigo para outro sem voltar atrás.</li>
+          <li>No telemóvel a Ajuda fica como estava: a lista de tarefas e artigos na entrada e o botão «Ajuda» para voltar.</li>
+        </UL>
         <H3>1.104.0</H3>
         <UL>
           <li>Com acesso só por código, a app pede o código outra vez ao fim de 30 minutos sem atividade, mesmo com o separador aberto.</li>

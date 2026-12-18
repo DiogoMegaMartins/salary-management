@@ -772,6 +772,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.105.0</H3>
+        <UL>
+          <li>Help has a fixed index on the left (on wide screens): the tasks, the articles by group and, in the open article, its topics. You always see where you are and can move between articles without going back.</li>
+          <li>On phones Help stays as it was: the list of tasks and articles on the home page and the «Help» button to go back.</li>
+        </UL>
         <H3>1.104.0</H3>
         <UL>
           <li>With code-only access, the app asks for the code again after 30 minutes of inactivity, even with the tab open.</li>
