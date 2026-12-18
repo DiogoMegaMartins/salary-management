@@ -10,7 +10,7 @@ import { useAppState, useSave } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import type { Month } from "@shared/schema";
 import { errMsg } from "@/components/catalogs";
-import { allocationAmount, availableOf, fmtEur } from "@shared/calc";
+import { allocationAmount, allocatedTotal, availableOf, fmtEur } from "@shared/calc";
 import { divisionStatus, shareOf } from "@shared/division";
 import { isValidDecimalDraft, parseDecimalDraft, isValidEuroDraft, parseEuroDraft, formatNumberForInput } from "@/components/months/number-field";
 import { PlatformDistribution } from "@/components/months/platform-distribution";
@@ -42,7 +42,8 @@ export function DivisionPanel({ month }: { month: Month }) {
     const amount = included ? allocationAmount({ mode, value }, available) : 0;
     return { p, a, included, mode, value, amount };
   });
-  const allocated = rows.reduce((acc, r) => acc + r.amount, 0);
+  // o mesmo total do servidor, do Fecho e do assistente: conta todas as alocações do mês, mesmo as de parcelas arquivadas
+  const allocated = allocatedTotal(allocations, available);
   const { status, remaining } = divisionStatus(total, allocated);
   const isClosedMonth = month.status === "fechado";
 

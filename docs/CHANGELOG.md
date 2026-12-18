@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.102.0 | 2026-12-18
+
+Correções da auditoria: sessão por código, Desfazer ao repetir, totais e valores
+
+- Com o acesso só por código, a app volta a pedir o código ao fim de 30 minutos sem atividade, mesmo com o separador aberto. Antes, voltar ao separador depois de horas renovava a sessão.
+- «Desfazer» depois de «Guardar e repetir» apaga também a repetição criada, em vez de a deixar ativa.
+- O «por distribuir» do Plano do mês e do assistente conta as alocações como o servidor e o Fecho (incluindo as de parcelas arquivadas), por isso os valores deixam de diferir entre ecrãs.
+- Na ficha da parcela, o valor por omissão em euros lê «1.450» como mil quatrocentos e cinquenta, como nas despesas.
+
 ## 1.101.0 | 2026-12-11
 
 Limite de tentativas no Worker: conta por pessoa, não para todos
