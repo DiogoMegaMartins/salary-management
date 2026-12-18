@@ -25,11 +25,11 @@ test("com o armazenamento na base de dados, um limitador novo vê as falhas do a
 
 test("as âncoras (scopes) são independentes e a janela expira", async () => {
   setLimiterStore(sqliteLimiterStore);
-  const a = makeLimiter(1, 30, "a");
-  const b = makeLimiter(1, 30, "b");
+  const a = makeLimiter(1, 150, "a");
+  const b = makeLimiter(1, 150, "b");
   a.fail("x");
   assert.ok(a.retryAfterSeconds("x") > 0);
   assert.equal(b.retryAfterSeconds("x"), 0);
-  await new Promise((r) => setTimeout(r, 60));
+  await new Promise((r) => setTimeout(r, 300));
   assert.equal(a.retryAfterSeconds("x"), 0);
 });

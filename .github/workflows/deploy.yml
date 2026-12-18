@@ -1,4 +1,6 @@
 name: Deploy (Cloudflare)
+# Mostra o commit na lista de execuções e na página de aprovação.
+run-name: Deploy ${{ inputs.sha || github.sha }}
 # À mão: Actions > Deploy (Cloudflare) > Run workflow.
 # Automático (opcional): o CI (ci.yml) dispara este workflow no fim, depois do merge para a main, mas SÓ se existir a
 # variável do repositório AUTO_DEPLOY = true (Settings > Secrets and variables > Actions > Variables). Sem a variável
@@ -29,6 +31,15 @@ jobs:
         with:
           # no deploy automático publica exatamente o commit que o CI validou; à mão, o último da branch escolhida
           ref: ${{ inputs.sha || github.sha }}
+          fetch-depth: 0
+      # Só publica commits que já estão na main (e por isso passaram pelo CI do merge).
+      - name: Confirmar que o commit está na main
+        env:
+          SHA: ${{ inputs.sha || github.sha }}
+        run: |
+          git fetch --quiet origin main
+          git merge-base --is-ancestor "$SHA" origin/main || { echo "O commit $SHA não está na main. Faz o merge primeiro."; exit 1; }
+          echo "Commit a publicar: $(git log -1 --format='%h %s' "$SHA")"
       - uses: actions/setup-node@v7
         with:
           node-version: 24
