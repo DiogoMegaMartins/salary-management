@@ -1,12 +1,12 @@
 import  { type PeriodPreset, useFilters, PERIOD_PRESETS, type Derived } from "@/lib/app";
 import { tr } from "@/i18n/core";
-import { monthName, monthNames, KINDS } from "@shared/calc";
+import { monthNames, KINDS } from "@shared/calc";
 import { focusSelection } from "@shared/legend-filter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ChevronDown, RotateCcw } from "lucide-react";
+import { ChevronDown, RotateCcw, X } from "lucide-react";
 import { useState } from "react";
 
 export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?: boolean }) {
@@ -21,10 +21,19 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
     f.parcelIds !== null ||
     f.kinds !== null;
 
+  const periodDirty = f.preset !== "custom" || f.year !== new Date().getFullYear() || f.fromMonth !== 1 || f.toMonth !== 12;
+  const kindsLabel = f.kinds === null ? "" : f.kinds.length === 1 ? (KINDS.find((k) => k.value === f.kinds![0])?.label ?? "") : tr("filter_bar.tipos_n", { n: f.kinds.length });
+  const parcelsLabel = f.parcelIds === null ? "" : f.parcelIds.length === 1 ? (d.allParcels.find((p) => p.id === f.parcelIds![0])?.name ?? "") : tr("filter_bar.parcelas_n", { n: f.parcelIds.length, total: d.allParcels.filter((p) => !p.archived).length });
+  const chips: { key: string; label: string; remove: () => void; aria: string }[] = [];
+  if (periodDirty) chips.push({ key: "periodo", label: d.periodLabel, remove: () => { f.setPreset("custom"); f.setYear(new Date().getFullYear()); f.setRange(1, 12); }, aria: tr("filter_bar.remover_periodo") });
+  if (f.kinds !== null) chips.push({ key: "tipo", label: `${tr("filter_bar.tipo")}: ${kindsLabel}`, remove: () => f.setKinds(null), aria: tr("filter_bar.remover_tipo") });
+  if (showParcels && f.parcelIds !== null) chips.push({ key: "parcelas", label: `${tr("filter_bar.parcelas")}: ${parcelsLabel}`, remove: () => f.setParcelIds(null), aria: tr("filter_bar.remover_parcelas") });
+  const nAtivos = chips.length;
+
   return (
     <div>
     <Button variant="outline" size="sm" className="mb-2 w-full justify-between md:hidden" aria-expanded={mobileOpen} onClick={() => setMobileOpen(v => !v)} data-testid="button-mobile-filters">
-      <span>{tr("filter_bar.filtros")} {f.year === "todos" ? tr("filter_bar.todos_os_anos") : f.year}{f.preset === "custom" ? ` · ${monthName(f.fromMonth)} ${tr("filter_bar.a")} ${monthName(f.toMonth)}` : ""}</span><ChevronDown className="ml-2 h-4 w-4 shrink-0" />
+      <span className="truncate">{d.periodLabel} · {tr("unit.meses", { n: d.months.length })}{nAtivos > 0 && <span className="text-primary"> · {tr("filter_bar.filtros_ativos", { n: nAtivos })}</span>}</span><ChevronDown className={`ml-2 h-4 w-4 shrink-0 transition-transform ${mobileOpen ? "rotate-180" : ""}`} />
     </Button>
     <div className={`${mobileOpen ? "flex" : "hidden"} flex-wrap items-center gap-2 md:flex`}>
       <Select value={f.preset} onValueChange={(v) => f.setPreset(v as PeriodPreset)}>
@@ -174,6 +183,19 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
         </span>
       </span>
     </div>
+    {nAtivos > 0 && (
+      <div className="mt-2 flex flex-wrap items-center gap-1.5" data-testid="filter-chips">
+        {chips.map((c) => (
+          <span key={c.key} className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 py-0.5 pl-2.5 pr-1 text-xs font-medium text-primary">
+            {c.label}
+            <button type="button" aria-label={c.aria} onClick={c.remove} className="flex min-h-0! h-5 w-5 items-center justify-center rounded-full hover:bg-primary/20">
+              <X className="h-3 w-3" />
+            </button>
+          </span>
+        ))}
+        <button type="button" onClick={f.reset} className="min-h-0! px-1 text-xs font-semibold text-primary hover:underline" data-testid="button-clear-chips">{tr("filter_bar.limpar_tudo")}</button>
+      </div>
+    )}
     </div>
   );
 }

@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.105.0 | 2026-12-18
+
+Filtros do Início: resumo numa linha e etiquetas dos filtros ativos
+
+- No telemóvel, o botão dos filtros passa a dizer o período, quantos meses mostra e quantos filtros estão ativos (por exemplo «Mar–Jun 2026 · 4 meses · 1 filtro»).
+- Os filtros ativos (período, Tipo e Parcelas) aparecem como etiquetas por baixo; um toque no × remove só esse filtro e «Limpar tudo» remove todos.
+- Vale também para Orçamento, Carteira e Movimentos do período, que usam a mesma barra de filtros.
+
 ## 1.104.0 | 2026-12-18
 
 Correções da auditoria: sessão por código, Desfazer ao repetir, totais e valores

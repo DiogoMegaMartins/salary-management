@@ -772,6 +772,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.105.0</H3>
+        <UL>
+          <li>On mobile, the filters button shows the period, the months and how many filters are active.</li>
+          <li>Active filters appear as tags; the × removes just that one and "Clear all" removes them all.</li>
+        </UL>
         <H3>1.104.0</H3>
         <UL>
           <li>With code-only access, the app asks for the code again after 30 minutes of inactivity, even with the tab open.</li>

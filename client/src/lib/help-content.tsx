@@ -769,6 +769,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.105.0</H3>
+        <UL>
+          <li>No telemóvel, o botão dos filtros mostra o período, os meses e quantos filtros estão ativos.</li>
+          <li>Os filtros ativos aparecem como etiquetas; o × remove só esse filtro e «Limpar tudo» remove todos.</li>
+        </UL>
         <H3>1.104.0</H3>
         <UL>
           <li>Com acesso só por código, a app pede o código outra vez ao fim de 30 minutos sem atividade, mesmo com o separador aberto.</li>
