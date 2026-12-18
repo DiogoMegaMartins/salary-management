@@ -5,14 +5,16 @@ import { toast } from "@/hooks/use-toast";
 import { configureOffline, offlineRequest, lockOffline } from "./offline";
 import { comoErro } from "@/lib/erro";
 import type { OfflineData } from "@shared/offline";
+import { SESSION_IDLE_MS, sessionIdleExpired } from "@/lib/session-idle";
 
 const API_BASE = "__PORT_5000__".startsWith("__") ? "" : "__PORT_5000__";
 
 /* Sessão de acesso: o código fica em memória e em sessionStorage (apagado ao fechar o separador),
    com expiração por inatividade. Cada pedido à API renova o prazo. */
 const SESSION_KEY = "sm.session";
-const SESSION_IDLE_MS = 30 * 60 * 1000;
 let accessCode = "";
+/** Última atividade real da pessoa (só em memória: um pedido automático em segundo plano não conta). */
+let lastActivity = Date.now();
 function persist(code: string) {
   try {
     if (code) sessionStorage.setItem(SESSION_KEY, JSON.stringify({ c: code, t: Date.now() }));
@@ -23,7 +25,14 @@ function persist(code: string) {
 }
 export function setAccessCode(code: string) {
   accessCode = code;
+  lastActivity = Date.now();
   persist(code);
+}
+/** Se o prazo de inatividade passou com o separador aberto, pede o bloqueio (o ecrã de entrada apaga o código). */
+function lockIfIdle(): boolean {
+  if (!accessCode || !sessionIdleExpired(lastActivity, Date.now())) return false;
+  window.dispatchEvent(new Event("sm:locked"));
+  return true;
 }
 /** Recupera a sessão guardada se ainda estiver dentro do prazo de inatividade */
 export function restoreAccessCode(): string {
@@ -41,19 +50,26 @@ export function restoreAccessCode(): string {
   persist("");
   return "";
 }
-/** Renova o prazo com atividade real do utilizador (no máximo uma escrita por 30 s) */
+/** Renova o prazo com atividade real do utilizador (no máximo uma escrita por 30 s). Se o prazo já tinha passado, bloqueia em vez de renovar. */
 let lastTouch = 0;
 if (typeof window !== "undefined") {
   const touch = () => {
+    if (!accessCode) return;
+    if (lockIfIdle()) return;
     const now = Date.now();
-    if (accessCode && now - lastTouch > 30_000) {
+    lastActivity = now;
+    if (now - lastTouch > 30_000) {
       lastTouch = now;
       persist(accessCode);
     }
   };
-  ["pointerdown", "keydown", "touchstart", "scroll", "hashchange", "visibilitychange"].forEach((ev) =>
+  // «visibilitychange» não é atividade: voltar ao separador depois de muito tempo tem de bloquear, não renovar
+  ["pointerdown", "keydown", "touchstart", "scroll", "hashchange"].forEach((ev) =>
     window.addEventListener(ev, touch, { passive: true, capture: true }),
   );
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lockIfIdle(); });
+  // e, com o separador aberto e parado, bloqueia quando o prazo chega ao fim
+  window.setInterval(lockIfIdle, 30_000);
 }
 export function getAccessCode() {
   return accessCode;
@@ -64,6 +80,7 @@ export function clearAccessCode() {
   lockOffline();
 }
 function authHeaders(): Record<string, string> {
+  if (lockIfIdle()) return { "x-sm-client": "1" };
   // não renova o prazo aqui: pedidos automáticos em segundo plano não contam como atividade da pessoa
   return accessCode ? { "x-sm-client": "1", "x-codigo-acesso": accessCode } : { "x-sm-client": "1" };
 }
