@@ -1,6 +1,6 @@
 /** Leituras sobre o histórico: ritmo das metas, comparação com o ano anterior e despesas fora do padrão. */
 import type { Month, Transaction } from "../schema";
-import { monthName, type MonthComputed } from "./month";
+import { categoryKey, isBudgetExpense, monthName, type MonthComputed } from "./month";
 import { tr } from "../i18n/core";
 
 /* ------------------------------------------------------------------ ritmo das metas */
@@ -231,9 +231,9 @@ const idsOf = (ms: Month[]) => ms.map((m) => m.id);
 export function expenseByCategory(txs: Transaction[], monthIds: Set<number>): Map<string, { name: string; total: number }> {
   const out = new Map<string, { name: string; total: number }>();
   for (const t of txs) {
-    if (t.type !== "expense" || !monthIds.has(t.monthId)) continue;
+    if (!isBudgetExpense(t) || !monthIds.has(t.monthId)) continue;
     const name = (t.category ?? "").trim() || tr("register_expense.sem_categoria");
-    const key = name.toLowerCase();
+    const key = categoryKey(name);
     const row = out.get(key) ?? { name, total: 0 };
     row.total = Math.round((row.total + t.value) * 100) / 100;
     out.set(key, row);
@@ -373,7 +373,7 @@ export function categoryComparison(txs: Transaction[], allMonths: Month[], targe
     return { rows, habitualTotal: 0, hasHistory: false };
   }
   const perMonth = history.map((m) => expenseByCategory(txs, new Set([m.id])));
-  const flagged = new Set(spendAnomalies(txs, allMonths, targetMonthId, o).map((a) => a.category.toLowerCase()));
+  const flagged = new Set(spendAnomalies(txs, allMonths, targetMonthId, o).map((a) => categoryKey(a.category)));
   const keys = new Set<string>(Array.from(current.keys()));
   for (const pm of perMonth) for (const k of Array.from(pm.keys())) keys.add(k);
   const rows: CategoryCompareRow[] = [];

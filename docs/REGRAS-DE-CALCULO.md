@@ -12,7 +12,9 @@ Implementadas em `shared/calc.ts` e cobertas por testes.
 - Distribuição por plataforma e por ativos usa cêntimos inteiros e arredondamento por soma acumulada, de modo que distribuído + restante = total.
 
 ## Movimentos
-- Gastos = tipos `expense` e `withdrawal`. Transferências e aportes não contam como gasto.
+- Gastos do mês (reconciliação, lista de Despesas) = tipos `expense` e `withdrawal` (`isSpendingTx`). Transferências e aportes não contam como gasto.
+- Despesa de categoria (orçamento, Indicadores, relatório anual por categoria) = só `expense` (`isBudgetExpense`); as retiradas ficam fora.
+- «Mesma categoria» = `categoryKey`: sem espaços nas pontas nem repetidos e sem maiúsculas; o nome mostrado é o da 1ª ocorrência.
 - Transferências exigem origem e destino distintos.
 
 ## Acumulado de uma meta

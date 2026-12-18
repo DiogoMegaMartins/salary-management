@@ -81,3 +81,10 @@ test("inicio: rótulo do dia", async () => {
   assert.equal(dayLabel("2026-11-25", "2026-11-26"), "Ontem");
   assert.match(dayLabel("2026-11-20", "2026-11-26"), /20/);
 });
+
+test("Início: «Supermercado» e «supermercado» somam numa só categoria", () => {
+  const e = (value: number, category: string) => ({ value, category, parcelKind: null }) as any;
+  const s = inicioSummary({ month: { year: 2026, month: 5 }, today: "2026-05-10", planned: 1000, expenses: [e(40, "Supermercado"), e(60, " supermercado ")] } as any);
+  assert.equal(s.categories.length, 1);
+  assert.equal(s.categories[0].value, 100);
+});

@@ -106,9 +106,18 @@ export function allocatedTotal(allocs: AllocLike[], available: number): number {
  *   alocacoesTotais = allocations (fixo/percentagem) + aportes (contribution)
  *   transferencias entre parcelas nao contam para nenhum dos dois totais
  */
+/** Chave única de "mesma categoria": sem espaços nas pontas nem repetidos, sem maiúsculas ("Super  mercado " = "super mercado"). */
+export const categoryKey = (s: string | null | undefined): string => (s ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+
+/** Gasto do mês (reconciliação, lista de Despesas): `expense` e `withdrawal`. Transferências e aportes ficam de fora. */
+export const isSpendingTx = (t: { type: string }): boolean => t.type === "expense" || t.type === "withdrawal";
+
+/** Despesa de categoria (orçamento, Indicadores, relatório anual por categoria): só `expense`; as retiradas não têm categoria de despesa. */
+export const isBudgetExpense = (t: { type: string }): boolean => t.type === "expense";
+
 export function despesasExtraOf(txs: Transaction[]): number {
   return txs
-    .filter((t) => t.type === "expense" || t.type === "withdrawal")
+    .filter(isSpendingTx)
     .reduce((a, t) => a + t.value, 0);
 }
 

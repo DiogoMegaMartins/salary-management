@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Derived } from "@/lib/app";
-import { categoryComparison, fmtEur, type CategoryCompareRow } from "@shared/calc";
+import { categoryComparison, categoryKey, fmtEur, type CategoryCompareRow } from "@shared/calc";
 
 export type OutMode = "graf" | "tab" | "amb";
 const slug = (s: string) => s.toLowerCase().replace(/\s+/g, "-");
@@ -121,7 +121,7 @@ export function OutOfPatternAlert({ d, monthId, active, onToggle }: { d: Derived
   const c = useCategoryComparison(d, monthId);
   const top = c.hasHistory ? topDeviation(c.rows) : null;
   if (!top) return null;
-  const on = active === top.category;
+  const on = active != null && categoryKey(active) === categoryKey(top.category);
   return (
     <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-sm" data-testid="expense-alert">
       <span className="flex items-start gap-2">

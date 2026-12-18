@@ -33,5 +33,14 @@ test("categoryTotals: soma por categoria, junta as sem categoria e ordena do mai
   const t = (id: number, value: number, category: string) => ({ id, monthId: 1, date: "2026-01-05", type: "expense", value, parcelId: null, category, note: "" });
   const v = expenseView([t(1, 10.1, "Casa"), t(2, 20.2, "Casa"), t(3, 5, ""), t(4, 40, "Café"), t(5, 1, "  ")], 1);
   const r = categoryTotals(v.days);
-  assert.deepEqual(r.map((x) => [x.key, x.total, x.count]), [["Café", 40, 1], ["Casa", 30.3, 2], [UNCLASSIFIED, 6, 2]]);
+  assert.deepEqual(r.map((x) => [x.key, x.total, x.count]), [["café", 40, 1], ["casa", 30.3, 2], [UNCLASSIFIED, 6, 2]]);
+});
+
+test("categoryTotals e filtro: a mesma categoria com maiúsculas/espaços diferentes é uma só linha", () => {
+  const mk = (id: number, value: number, category: string) => ({ id, monthId: 1, date: "2026-01-05", type: "expense", value, parcelId: null, category, note: "" });
+  const txs = [mk(1, 40, "Supermercado"), mk(2, 60, " supermercado ")];
+  const rows = categoryTotals(expenseView(txs, 1).days);
+  assert.equal(rows.length, 1);
+  assert.deepEqual([rows[0].name.trim().toLowerCase(), rows[0].total, rows[0].count], ["supermercado", 100, 2]);
+  assert.equal(expenseView(txs, 1, { categoryKey: rows[0].key }).filteredTotal, 100);
 });
