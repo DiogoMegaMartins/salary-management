@@ -22,7 +22,7 @@ import { useUiMode } from "@/lib/ui-mode";
 import { SectionCard } from "@/components/kpi";
 import { HabitualChip, OutOfPattern, OutOfPatternAlert, OutOfPatternSwitch, type OutMode } from "@/components/out-of-pattern";
 import { errMsg } from "@/components/catalogs";
-import { UNCLASSIFIED, categoryComparison, categoryTotals, expenseView, fmtEur } from "@shared/calc";
+import { UNCLASSIFIED, categoryComparison, categoryKey, categoryTotals, expenseView, fmtEur } from "@shared/calc";
 import { ExpenseCategories } from "@/components/expense-categories";
 import type { Transaction } from "@shared/schema";
 
@@ -79,7 +79,7 @@ export default function ExpensesPage() {
   }, [data, month, parcel, platform, search, allMonths]);
   const flaggedCats = useMemo(() => {
     if (!derived || !month || !detailed || allMonths) return new Set<string>();
-    return new Set(categoryComparison(derived.allTransactions, derived.allMonths, month.id).rows.filter((r) => r.flagged).map((r) => r.category.toLowerCase()));
+    return new Set(categoryComparison(derived.allTransactions, derived.allMonths, month.id).rows.filter((r) => r.flagged).map((r) => categoryKey(r.category)));
   }, [derived, month, detailed, allMonths]);
 
   if (data && !isLoading && sorted.length === 0) {
@@ -167,7 +167,7 @@ export default function ExpensesPage() {
           >
             {tr("expenses.todos_os_meses")}
           </Button>
-          <Select value={cat} onValueChange={setCat}>
+          <Select value={catOptions.find((c) => categoryKey(c) === categoryKey(cat)) ?? cat} onValueChange={setCat}>
             <SelectTrigger className="h-9 w-full text-xs sm:w-44" aria-label={tr("expenses.categoria")} data-testid="select-expense-category"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>{tr("expenses.todas_as_categorias")}</SelectItem>

@@ -2,6 +2,17 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.103.0 | 2026-12-18
+
+Cálculos: totais por categoria iguais em todo o lado, ganho das parcelas estável e conversão € para % certa
+
+- **Categorias:** «Supermercado» e «supermercado» (ou com espaços a mais) passam a ser a mesma categoria nas Despesas, no Início, no Orçamento, nos Indicadores e no relatório anual. Antes somavam num ecrã e dividiam-se noutro.
+- **Retiradas:** as categorias do relatório anual passam a contar só despesas, como os Indicadores e o Orçamento. Uma retirada com categoria «Seguro» já não aparece como despesa «Seguro» no relatório.
+- **Ganho ou perda das parcelas:** o valor posto numa parcela é calculado até à data da avaliação. Aportes e retiradas feitos depois já não alteram o ganho de uma avaliação antiga (nem o relatório anual de um ano passado).
+- **Composição do acumulado (Fecho):** a lista de origens soma agora exatamente a linha que a introduz.
+- **Plataformas:** trocar a distribuição de € para % já não dá percentagens a somar 100,0001 (que impedia guardar).
+- Limpeza interna: removido código antigo do Início que só os testes usavam.
+
 ## 1.102.0 | 2026-12-18
 
 Histórico da parcela: editar uma saída já não a troca por uma entrada

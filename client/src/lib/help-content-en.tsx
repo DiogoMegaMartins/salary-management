@@ -772,6 +772,14 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.103.0</H3>
+        <UL>
+          <li>Categories: «Supermercado» and «supermercado» count as the same category on every screen and in the annual report.</li>
+          <li>The annual report counts only expenses in its categories (withdrawals no longer appear), like Budget and Insights.</li>
+          <li>The gain or loss of a parcel uses what was put in up to the valuation date: later movements no longer change it.</li>
+          <li>The composition of the accumulated total in Closing adds up exactly to the line it explains.</li>
+          <li>Switching a platform split from € to % no longer blocks saving because of rounding.</li>
+        </UL>
         <H3>1.102.0</H3>
         <UL>
           <li>Parcel history: editing an entry now has an Inflow/Outflow selector and the amount is typed without a sign. Before, retyping the amount of an outflow turned it into an inflow.</li>

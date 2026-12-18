@@ -1,7 +1,7 @@
 /** Orçamento versus real, projeção anual, runway e sugestão de excedente. */
 import type { Category, Month, Parcel, Transaction } from "../schema";
 import { tr } from "../i18n/core";
-import { sortMonths } from "./month";
+import { categoryKey, sortMonths } from "./month";
 
 /* =========================================================== P1 =========== */
 
@@ -24,8 +24,7 @@ export type CategoryBudgetRow = {
   transactions: Transaction[];
 };
 
-/** Chave de comparação de categorias. */
-const catKey = (s: string) => s.trim().toLowerCase();
+const catKey = categoryKey;
 
 export function budgetVsRealByCategory(
   txs: Transaction[],

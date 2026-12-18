@@ -35,10 +35,6 @@ export function parseFeatures(json: string | null | undefined): Record<FeatureKe
   return out;
 }
 
-export function isFeatureOn(json: string | null | undefined, key: FeatureKey): boolean {
-  return parseFeatures(json)[key];
-}
-
 /** JSON novo com a funcionalidade ligada ou desligada; só guarda as desligadas. */
 export function featuresPatch(json: string | null | undefined, key: FeatureKey, on: boolean): string {
   const raw = rawOff(json);

@@ -1,5 +1,6 @@
 /** Despesas por mês e dia (EVO-05). */
 import { toCents } from "./distribution";
+import { categoryKey, isSpendingTx } from "./month";
 
 /* ------------------------------------------------ despesas por mês e dia (EVO-05) */
 
@@ -7,7 +8,7 @@ export type ExpenseFilter = { categoryKey?: string; parcelId?: number; parcelIds
 export const UNCLASSIFIED = "__sem_categoria__";
 
 /** Despesas = tipos expense e withdrawal (a mesma regra de despesasExtraOf usada nos Meses). Transferências e aportes ficam de fora. */
-const isExpenseLike = (t: { type: string }) => t.type === "expense" || t.type === "withdrawal";
+const isExpenseLike = isSpendingTx;
 
 export function expenseView<T extends { monthId: number; date: string; type: string; value: number; parcelId: number | null; category: string; note: string; id: number }>(
   txs: T[],
@@ -20,7 +21,7 @@ export function expenseView<T extends { monthId: number; date: string; type: str
   const q = (f.search ?? "").trim().toLowerCase();
   const filtered = expenses.filter((t) => {
     if (f.categoryKey === UNCLASSIFIED && t.category.trim() !== "") return false;
-    if (f.categoryKey && f.categoryKey !== UNCLASSIFIED && t.category.trim() !== f.categoryKey) return false;
+    if (f.categoryKey && f.categoryKey !== UNCLASSIFIED && categoryKey(t.category) !== categoryKey(f.categoryKey)) return false;
     if (f.parcelId != null && t.parcelId !== f.parcelId) return false;
     if (f.parcelIds && (t.parcelId == null || !f.parcelIds.includes(t.parcelId))) return false;
     if (q && !`${t.note} ${t.category}`.toLowerCase().includes(q)) return false;
@@ -58,7 +59,7 @@ export function categoryTotals(days: { items: { value: number; category: string 
   for (const d of days) {
     for (const t of d.items) {
       const name = t.category.trim();
-      const key = name === "" ? UNCLASSIFIED : name;
+      const key = name === "" ? UNCLASSIFIED : categoryKey(name); // o nome mostrado é o da 1ª ocorrência
       const row = out.get(key) ?? { name, cents: 0, count: 0 };
       row.cents += toCents(t.value);
       row.count += 1;

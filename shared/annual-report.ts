@@ -2,9 +2,9 @@
  * Relatório anual em Markdown (depois convertido em PDF por `markdownToPdf`). Função pura: recebe os dados
  * já carregados, não lê nem escreve nada. O relatório do período filtrado fica em `client/src/lib/monthly-report.ts`.
  */
-import { fmtEur, fmtPct, monthLabelOf } from "./calc/month";
+import { categoryKey, fmtEur, fmtPct, isBudgetExpense, monthLabelOf } from "./calc/month";
 import { tr } from "./i18n/core";
-import { parcelReturn, type ValuationLike } from "./calc/portfolio";
+import { parcelReturn, type ParcelBase, type ValuationLike } from "./calc/portfolio";
 import type { MonthComputed } from "./calc/month";
 
 type ParcelLike = { id: number; name: string; kind: string; archived?: number };
@@ -18,7 +18,7 @@ export type AnnualReportInput = {
   transactions: TxLike[];
   valuations: ValuationLike[];
   /** Saldo de partida de cada parcela (saldo inicial, ajustes e submetas), como na Carteira. */
-  base: Record<number, number>;
+  base: Record<number, ParcelBase>;
   hideAmounts: boolean;
   generatedAt: string;
 };
@@ -92,20 +92,23 @@ export function buildAnnualReportMarkdown(i: AnnualReportInput): string {
   md.push("");
 
   const monthIds = new Set(year.map((c) => c.month.id));
-  const byCategory = new Map<string, number>();
+  const byCategory = new Map<string, { name: string; value: number }>();
   for (const tx of i.transactions) {
-    if (!monthIds.has(tx.monthId) || (tx.type !== "expense" && tx.type !== "withdrawal")) continue;
-    const key = tx.category.trim() || "(sem categoria)";
-    byCategory.set(key, (byCategory.get(key) ?? 0) + tx.value);
+    if (!monthIds.has(tx.monthId) || !isBudgetExpense(tx)) continue;
+    const name = tx.category.trim() || "(sem categoria)";
+    const key = categoryKey(name);
+    const row = byCategory.get(key) ?? { name, value: 0 }; // o nome mostrado é o da 1ª ocorrência
+    row.value += tx.value;
+    byCategory.set(key, row);
   }
   md.push(tr("report.h.despesas_por_categoria"), "");
   if (byCategory.size === 0) {
     md.push(tr("annual_report.sem_despesas_registadas_neste_ano"), "");
   } else {
-    const rows = Array.from(byCategory.entries()).sort((a, b) => b[1] - a[1]).slice(0, 12);
-    const total = sum(Array.from(byCategory.values()));
+    const rows = Array.from(byCategory.values()).sort((a, b) => b.value - a.value).slice(0, 12);
+    const total = sum(Array.from(byCategory.values(), (r) => r.value));
     md.push(tr("annual_report.categoria_total_peso"), "|---|---|---|");
-    for (const [name, value] of rows) md.push(`| ${mdCell(name)} | ${eur(round2(value))} | ${fmtPct(total > 0 ? value / total : 0)} |`);
+    for (const { name, value } of rows) md.push(`| ${mdCell(name)} | ${eur(round2(value))} | ${fmtPct(total > 0 ? value / total : 0)} |`);
     md.push("");
   }
 

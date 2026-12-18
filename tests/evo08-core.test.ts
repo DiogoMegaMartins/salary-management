@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sumEuros, round2, executionOfMonth, checkConsistency, monthRemainder, nextMonthKey, occurrenceFor, pendingOccurrences, suggestedContribution, occurrenceDates, occurrencesIn, monthsLeft, simulateGoal, parseAmount, parseDatePT, parseCsv, validateCsvRows, fingerprint, daysInMonth } from "../shared/evo08";
+import { sumEuros, round2, executionOfMonth, checkConsistency, monthRemainder, nextMonthKey, pendingOccurrences, suggestedContribution, occurrenceDates, occurrencesIn, monthsLeft, simulateGoal, parseAmount, parseDatePT, parseCsv, validateCsvRows, fingerprint, daysInMonth } from "../shared/evo08";
 import { goalBreakdown, monthKeyOf } from "../shared/calc";
 
 test("precisão: somas em cêntimos evitam deriva de vírgula flutuante", () => {
@@ -67,11 +67,11 @@ test("transporte entre meses passa de dezembro para janeiro do ano seguinte", ()
 const rec = { id: 7, name: "Renda", value: 400, category: "Casa", parcelId: 1, dayOfMonth: 31, startMonth: "2026-01", endMonth: "2026-12", active: true };
 
 test("recorrências: dia 31 ajusta-se a meses curtos e a anos bissextos", () => {
-  assert.equal(occurrenceFor(rec, 2026, 2)!.date, "2026-02-28");
-  assert.equal(occurrenceFor({ ...rec, startMonth: "2024-01", endMonth: null }, 2024, 2)!.date, "2024-02-29");
-  assert.equal(occurrenceFor(rec, 2026, 4)!.date, "2026-04-30");
-  assert.equal(occurrenceFor(rec, 2027, 1), null); // depois do fim
-  assert.equal(occurrenceFor(rec, 2025, 12), null); // antes do início
+  assert.equal(occurrencesIn(rec, 2026, 2)[0].date, "2026-02-28");
+  assert.equal(occurrencesIn({ ...rec, startMonth: "2024-01", endMonth: null }, 2024, 2)[0].date, "2024-02-29");
+  assert.equal(occurrencesIn(rec, 2026, 4)[0].date, "2026-04-30");
+  assert.equal(occurrencesIn(rec, 2027, 1).length, 0); // depois do fim
+  assert.equal(occurrencesIn(rec, 2025, 12).length, 0); // antes do início
   assert.equal(daysInMonth(2026, 2), 28);
 });
 
@@ -205,12 +205,36 @@ import { composeTotal } from "../shared/evo08";
 test("composição: as linhas somam o acumulado (check = 0) e o fluxo do período é separado", () => {
   const ctx: any = { monthly: [{ key: monthKeyOf(2026, 1), amount: 100.1 }, { key: monthKeyOf(2026, 2), amount: 100.2 }], entries: [{ id: 1, parcelId: 1, subgoalId: null, kind: "inicial", amount: 500.05, date: "2026-01-01" }, { id: 2, parcelId: 1, subgoalId: null, kind: "ajuste", amount: -20.15, date: "2026-02-10" }, { id: 3, parcelId: 1, subgoalId: 1, kind: "ajuste", amount: 40, date: "2026-02-10" }], subgoals: [{ id: 1, parcelId: 1, name: "Viagem", currency: "EUR", target: null }], links: [], rates: [], transactions: [], refCurrency: "EUR" };
   const b = goalBreakdown(ctx, 1);
-  const c = composeTotal(b, [{ label: "01/2026", amount: 100.1 }, { label: "02/2026", amount: 100.2 }], new Set(["02/2026"]), ctx.entries, []);
+  const c = composeTotal(b, [{ label: "01/2026", amount: 100.1 }, { label: "02/2026", amount: 100.2 }], new Set(["02/2026"]), ctx.entries);
   assert.equal(c.check, 0);
   assert.equal(c.accumulated, 720.2); // 500,05 + 100,10 + 100,20 - 20,15 + 40
   assert.equal(c.periodFlow, 100.2); // movimentos do período != acumulado
   assert.ok(c.lines.some((l) => l.kind === "submetas" && l.amount === 40));
   assert.ok(c.lines.find((l) => l.kind === "ajustes")!.sources.length === 1);
+});
+
+test("composição: a linha «movimentos» só lista os movimentos que soma (sem os anteriores ao saldo inicial nem a parte das submetas)", () => {
+  const ctx: any = {
+    monthly: [{ key: monthKeyOf(2026, 3), amount: 100 }],
+    entries: [{ id: 1, parcelId: 1, subgoalId: null, kind: "inicial", amount: 1000, date: "2026-03-01" }],
+    subgoals: [{ id: 1, parcelId: 1, name: "Viagem", currency: "EUR", target: null }],
+    links: [{ transactionId: 3, subgoalId: 1, amount: 60 }],
+    rates: [],
+    transactions: [
+      { id: 1, parcelId: 1, type: "contribution", date: "2026-02-10", value: 500, note: "antigo" }, // já no saldo inicial
+      { id: 2, parcelId: 1, type: "contribution", date: "2026-03-05", value: 200, note: "novo" },
+      { id: 3, parcelId: 1, type: "contribution", date: "2026-03-20", value: 100, note: "viagem" }, // 60 vão para a submeta
+    ],
+    refCurrency: "EUR",
+  };
+  const b = goalBreakdown(ctx, 1);
+  const c = composeTotal(b, [{ label: "03/2026", amount: 100 }], new Set(["03/2026"]), ctx.entries);
+  assert.equal(c.check, 0);
+  assert.equal(c.accumulated, 1400); // 1000 + 100 + 200 + 100 (40 por distribuir + 60 na submeta)
+  const mov = c.lines.find((l) => l.kind === "movimentos")!;
+  assert.equal(mov.amount, 240);
+  assert.deepEqual(mov.sources.map((s) => s.amount), [200, 40]);
+  assert.equal(mov.sources.reduce((a, s) => a + s.amount, 0), mov.amount);
 });
 
 test("CSV: duas compras iguais no mesmo dia com descrições diferentes não são duplicadas", async () => {

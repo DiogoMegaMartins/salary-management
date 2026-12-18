@@ -233,11 +233,6 @@ export function occurrencesIn(r: Rec, year: number, month: number): { key: strin
   return occurrenceDates(r, ym).filter((d) => d.startsWith(ym)).map((date) => ({ key: occurrenceKeyOf(r, date), date }));
 }
 
-/** Compatibilidade: a primeira ocorrência do mês, se houver. */
-export function occurrenceFor(r: Rec, year: number, month: number): { key: string; date: string } | null {
-  return occurrencesIn(r, year, month)[0] ?? null;
-}
-
 /**
  * Ocorrências pendentes: esperadas, ainda sem movimento com a mesma chave e não ignoradas.
  * As diárias e semanais só contam até `today` (AAAA-MM-DD), para não encher a lista com dias que ainda não chegaram.
@@ -436,17 +431,16 @@ export type Composition = { parcelId: number; periodFlow: number; accumulated: n
  * Reutiliza goalBreakdown (fonte única) e lista os registos de origem. `check` deve ser 0.
  */
 export function composeTotal(
-  b: { hasOpening: boolean; opening: number; flows: number; txNet: number; adjustments: number; unallocated: number; subs: { sub: { name: string }; balance: number; converted: number | null }[]; total: number },
+  b: { hasOpening: boolean; opening: number; flows: number; txNet: number; adjustments: number; unallocated: number; subs: { sub: { name: string }; balance: number; converted: number | null }[]; total: number; movements: { tx: { type: string; date: string; note?: string }; amount: number }[] },
   monthly: { label: string; amount: number }[],
   periodKeys: Set<string>,
   entries: { kind: string; amount: number; date: string; subgoalId: number | null; note?: string }[],
-  txs: { type: string; value: number; date: string; note?: string }[],
 ): Composition {
   const lines: CompositionLine[] = [];
   const flowSources = monthly.filter((m) => toCents(m.amount) !== 0).map((m) => ({ label: tr("srv_evo08.alocacao_label", { label: m.label }), amount: round2(m.amount) }));
   lines.push({ label: b.hasOpening ? tr("srv_evo08.alocacoes_desde_a_data_do_saldo_inicia") : tr("srv_evo08.historico_de_alocacoes"), amount: round2(b.flows), kind: "historico", sources: flowSources });
   if (b.hasOpening) lines.unshift({ label: tr("srv_evo08.saldo_inicial"), amount: round2(b.opening), kind: "inicial", sources: entries.filter((e) => e.kind === "inicial" && e.subgoalId == null).map((e) => ({ label: e.note || tr("srv_evo08.saldo_inicial"), amount: round2(e.amount), date: e.date })) });
-  if (toCents(b.txNet) !== 0) lines.push({ label: tr("srv_evo08.aportes_e_retiradas"), amount: round2(b.txNet), kind: "movimentos", sources: txs.filter((t) => t.type === "contribution" || t.type === "withdrawal").map((t) => ({ label: `${t.type === "withdrawal" ? "Retirada" : "Aporte"}${t.note ? ` ${t.note}` : ""}`, amount: round2(t.type === "withdrawal" ? -t.value : t.value), date: t.date })) });
+  if (toCents(b.txNet) !== 0) lines.push({ label: tr("srv_evo08.aportes_e_retiradas"), amount: round2(b.txNet), kind: "movimentos", sources: b.movements.map(({ tx: t, amount }) => ({ label: `${t.type === "withdrawal" ? "Retirada" : "Aporte"}${t.note ? ` ${t.note}` : ""}`, amount: round2(amount), date: t.date })) }); // só os movimentos que goalBreakdown somou
   if (toCents(b.adjustments) !== 0) lines.push({ label: tr("srv_evo08.ajustes_da_meta"), amount: round2(b.adjustments), kind: "ajustes", sources: entries.filter((e) => e.kind === "ajuste" && e.subgoalId == null).map((e) => ({ label: e.note || "Ajuste", amount: round2(e.amount), date: e.date })) });
   for (const s of b.subs) if (s.converted != null && toCents(s.converted) !== 0) lines.push({ label: `Submeta: ${s.sub.name}`, amount: round2(s.converted), kind: "submetas", sources: [] });
   const sum = sumEuros(lines.map((l) => l.amount));
