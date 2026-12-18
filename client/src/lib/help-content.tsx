@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.102.0</H3>
+        <UL>
+          <li>Histórico da parcela: ao editar um registo há um seletor Entrada/Saída e o valor escreve-se sem sinal. Antes, ao apagar e escrever de novo o valor de uma saída, ela passava a entrada.</li>
+        </UL>
         <H3>1.101.0</H3>
         <UL>
           <li>O limite de tentativas de código passa a contar por pessoa (IP real) no Cloudflare, em vez de contar todos como um só.</li>
