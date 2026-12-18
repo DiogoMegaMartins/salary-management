@@ -3,16 +3,11 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createServer } from "node:http";
+import { startTestApp } from "./helpers/app";
 process.chdir(mkdtempSync(join(tmpdir(), "sm-offline-")));
-const express = (await import("express")).default;
 const { storage } = await import("../server/storage");
-const { registerRoutes } = await import("../server/routes");
-const app = express(); (await import("../server/middleware")).installBase(app);
-const server = createServer(app); await registerRoutes(server, app);
-await new Promise<void>(r => server.listen(0, r));
+const { server, base } = await startTestApp();
 test.after(() => server.close());
-const base = `http://127.0.0.1:${(server.address() as any).port}`;
 const request = async (method: string, path: string, body?: any) => {
   const r = await fetch(base + path, { method, headers: { "Content-Type": "application/json", "x-sm-client": "1" }, body: body ? JSON.stringify(body) : undefined });
   return { status: r.status, json: await r.json(), version: r.headers.get("X-State-Version") };

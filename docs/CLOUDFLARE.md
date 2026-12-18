@@ -24,8 +24,8 @@ A Cloudflare mantém o histórico do SQLite dos Durable Objects, com recuperaç�
 ## Primeiro deploy
 
 1. Na Cloudflare, cria um token de API com a permissão "Edit Cloudflare Workers" e anota o ID da conta.
-2. No GitHub, em Settings > Secrets and variables > Actions, cria `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
-3. Em Actions, corre "Deploy (Cloudflare)" e aprova-o (ver "Deploy automático com aprovação"). Corre os testes e depois `npm run deploy`.
+2. No GitHub, em Settings > Environments > `production` > Environment secrets, cria `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` (no ambiente, e não no repositório: assim só o deploy aprovado os consegue usar). Se já os tens como segredos do repositório, move-os e apaga os antigos.
+3. Em Actions, corre "Deploy (Cloudflare)" e aprova-o (ver "Deploy automático com aprovação"). Confirma que o commit está na `main` e depois corre `npm run deploy` (os testes correm no CI antes do merge).
 4. Define o código de acesso (uma vez, escreve-o quando pedido):
 
 ```bash

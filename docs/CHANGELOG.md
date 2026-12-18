@@ -2,7 +2,7 @@
 
 Ordem do mais recente para o mais antigo.
 
-## 1.102.0 | 2026-12-18
+## 1.103.0 | 2026-12-18
 
 Cálculos: totais por categoria iguais em todo o lado, ganho das parcelas estável e conversão € para % certa
 
@@ -12,6 +12,12 @@ Cálculos: totais por categoria iguais em todo o lado, ganho das parcelas estáv
 - **Composição do acumulado (Fecho):** a lista de origens soma agora exatamente a linha que a introduz.
 - **Plataformas:** trocar a distribuição de € para % já não dá percentagens a somar 100,0001 (que impedia guardar).
 - Limpeza interna: removido código antigo do Início que só os testes usavam.
+
+## 1.102.0 | 2026-12-18
+
+Histórico da parcela: editar uma saída já não a troca por uma entrada
+
+- Ao editar um registo no Histórico da parcela, o valor aparece sem sinal e há um seletor Entrada/Saída. Antes, ao apagar o valor de uma saída e escrever outro, o registo passava a entrada e o acumulado da meta ficava errado.
 
 ## 1.101.0 | 2026-12-11
 

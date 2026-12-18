@@ -2246,7 +2246,7 @@ export const en: Record<keyof typeof pt, string> = {
   "parcel_detail.ainda_sem_saldos_entradas_saidas_ou_va": "No balances, inflows, outflows or market values yet. Each month's allocations are in Months.",
   "parcel_detail.editar_registo": "Edit entry",
   "parcel_detail.remover_registo": "Remove entry",
-  "parcel_detail.valor_negativo_para_saida": "Amount (negative for an outflow)",
+  "parcel_detail.valor_negativo_para_saida": "Amount",
   "parcel_detail.data": "Date",
   "parcel_detail.nota": "Note",
   "parcel_detail.remover_atribuicao": "Remove assignment",
