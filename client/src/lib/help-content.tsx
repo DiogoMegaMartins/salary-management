@@ -769,6 +769,14 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.102.0</H3>
+        <UL>
+          <li>Categorias: «Supermercado» e «supermercado» contam como a mesma categoria em todos os ecrãs e no relatório anual.</li>
+          <li>O relatório anual conta nas categorias só as despesas (as retiradas já não entram), como o Orçamento e os Indicadores.</li>
+          <li>O ganho ou perda de uma parcela usa o que lá foi posto até à data da avaliação: movimentos feitos depois já não o alteram.</li>
+          <li>A «Composição do acumulado» no Fecho soma exatamente a linha que a introduz.</li>
+          <li>Trocar a distribuição por plataformas de € para % já não impede de guardar por causa de arredondamentos.</li>
+        </UL>
         <H3>1.101.0</H3>
         <UL>
           <li>O limite de tentativas de código passa a contar por pessoa (IP real) no Cloudflare, em vez de contar todos como um só.</li>
