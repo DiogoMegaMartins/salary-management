@@ -5,20 +5,13 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createServer } from "node:http";
+import { startTestApp } from "./helpers/app";
 import Database from "better-sqlite3";
 
 const raiz = resolve(import.meta.dirname, "..");
 const dir = mkdtempSync(join(tmpdir(), "sm-test-aparencia-"));
 process.chdir(dir);
-const express = (await import("express")).default;
-const { registerRoutes } = await import("../server/routes");
-const app = express();
-(await import("../server/middleware")).installBase(app);
-const server = createServer(app);
-await registerRoutes(server, app);
-await new Promise<void>((r) => server.listen(0, r));
-const base = `http://127.0.0.1:${(server.address() as any).port}`;
+const { server, base } = await startTestApp();
 test.after(() => server.close());
 const call = async (method: string, path: string, body?: unknown) => {
   const r = await fetch(base + path, { method, headers: { "Content-Type": "application/json", "x-sm-client": "1" }, body: body === undefined ? undefined : JSON.stringify(body) });
