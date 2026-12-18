@@ -135,14 +135,28 @@ export function ExpenseDialog({ open, onOpenChange, edit = null, defaultDate, on
     save.createTransaction.mutate({ ...body(v), monthId: m.id, type: "expense" }, {
       onSuccess: (t: Transaction) => {
         busy.current = false;
+        // «Guardar e repetir»: o pedido da recorrência acaba depois do aviso aparecer, por isso o «Desfazer» espera por ele
+        let recorrencia: Promise<number | null> = Promise.resolve(null);
         const undo = (
-          <ToastAction altText={tr("expenses.desfazer")} data-testid="button-undo-create" onClick={() => save.deleteTransaction.mutate(t.id, { onError: (e) => toast({ title: tr("expense_dialog.nao_foi_possivel_desfazer"), description: errMsg(e), variant: "destructive" }) })}>{tr("expenses.desfazer")}</ToastAction>
+          <ToastAction altText={tr("expenses.desfazer")} data-testid="button-undo-create" onClick={async () => {
+            // sem callbacks do mutate: não correm se o diálogo já fechou (o aviso continua visível)
+            try {
+              await save.deleteTransaction.mutateAsync(t.id);
+              // desfazer também apaga a repetição criada, senão a despesa voltava a aparecer como pendente
+              const rid = await recorrencia;
+              if (rid != null) {
+                await apiRequest("DELETE", `/api/recurring/${rid}`);
+                void sharedQueryClient.invalidateQueries({ queryKey: ["/api/recurring"] }); void sharedQueryClient.invalidateQueries({ queryKey: ["/api/recurring/pending"] }); void sharedQueryClient.invalidateQueries({ queryKey: ["/api/state"] });
+              }
+            } catch (e) { toast({ title: tr("expense_dialog.nao_foi_possivel_desfazer"), description: errMsg(e), variant: "destructive" }); }
+          }}>{tr("expenses.desfazer")}</ToastAction>
         );
         if (repeat.on) {
           const payload = repeatPayload(repeat, { date, name: note.trim() || (category === NONE ? tr("register_expense.registar_despesa") : category), value: v, category: category === NONE ? "" : category, parcelId: parcel === NONE ? null : Number(parcel), transactionId: t.id });
-          apiRequest("POST", "/api/recurring", payload)
-            .then(() => { void sharedQueryClient.invalidateQueries({ queryKey: ["/api/recurring"] }); void sharedQueryClient.invalidateQueries({ queryKey: ["/api/recurring/pending"] }); void sharedQueryClient.invalidateQueries({ queryKey: ["/api/state"] }); })
-            .catch((e) => toast({ title: tr("recurrence.guardada_sem_repeticao", { erro: errMsg(e) }), variant: "destructive" }));
+          recorrencia = apiRequest("POST", "/api/recurring", payload)
+            .then(async (res) => { const r = await res.json().catch(() => null); return typeof r?.id === "number" ? r.id as number : null; })
+            .then((rid) => { void sharedQueryClient.invalidateQueries({ queryKey: ["/api/recurring"] }); void sharedQueryClient.invalidateQueries({ queryKey: ["/api/recurring/pending"] }); void sharedQueryClient.invalidateQueries({ queryKey: ["/api/state"] }); return rid; })
+            .catch((e) => { toast({ title: tr("recurrence.guardada_sem_repeticao", { erro: errMsg(e) }), variant: "destructive" }); return null; });
         }
         toast({ title: repeat.on ? tr("recurrence.guardada_e_repetida", { valor: fmtEur(v) }) : `${fmtEur(v)} guardado`, description: tr("register_expense.a_despesa_ja_esta_em_despesas"), action: undo });
         if (outra) { setValue(""); setNote(""); setRepeat(NO_REPEAT); setError(null); setSaved(`${fmtEur(v)} guardado`); }

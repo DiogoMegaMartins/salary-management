@@ -327,7 +327,8 @@ export function ParcelDetail({
                   inputMode="decimal"
                   value={String(p.defaultValue).replace(".", ",")}
                   onSave={(v) => {
-                    const n = parseDecimalDraft(v);
+                    // em euros, o ponto separa milhares (como nas despesas); em percentagem, é decimal
+                    const n = p.defaultMode === "percentagem" ? parseDecimalDraft(v) : parseEuroDraft(v);
                     if (n == null || n < 0) return toast({ title: tr("transactions_panel.valor_invalido"), variant: "destructive" });
                     save.parcel.mutate({ id: p.id, patch: { defaultValue: n } });
                   }}

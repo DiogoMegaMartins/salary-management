@@ -1,4 +1,4 @@
-import { computeMonth, monthName as monthNameOf, allocationAmount, availableOf, fmtEur } from "@shared/calc";
+import { computeMonth, monthName as monthNameOf, allocationAmount, allocatedTotal, availableOf, fmtEur } from "@shared/calc";
 import { editableMonthPatch } from "@shared/month-patch";
 import { divisionStatus, planLeftover, type LeftoverPart } from "@shared/division";
 import { closingPlan, type ClosingDest } from "@shared/closing";
@@ -312,7 +312,7 @@ function fecharFlow(ctx: Ctx): Step {
   const forMonth = (month: Month): Step => {
     const available = availableOf(month, state.settings);
     const allocs = state.allocations.filter((a) => a.monthId === month.id);
-    const allocated = allocs.reduce((s, a) => s + allocationAmount(a, available), 0);
+    const allocated = allocatedTotal(allocs, available);
     const carry = month.carryIn ?? 0;
     const remainder = monthRemainder(available, carry, allocated, state.transactions.filter((t) => t.monthId === month.id));
     const nk = nextMonthKey(month.year, month.month);

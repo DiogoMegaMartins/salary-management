@@ -772,6 +772,13 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.104.0</H3>
+        <UL>
+          <li>With code-only access, the app asks for the code again after 30 minutes of inactivity, even with the tab open.</li>
+          <li>«Undo» after «Save and repeat» also deletes the repetition.</li>
+          <li>«Left to distribute» is the same in the Month plan, the assistant and Closing, even with archived parcels.</li>
+          <li>A parcel's default value in euros reads «1.450» as 1450.</li>
+        </UL>
         <H3>1.103.0</H3>
         <UL>
           <li>Categories: «Supermercado» and «supermercado» count as the same category on every screen and in the annual report.</li>
