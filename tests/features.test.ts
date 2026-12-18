@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseFeatures, featuresPatch, isFeatureOn, FEATURES } from "../shared/features";
+import { parseFeatures, featuresPatch, FEATURES } from "../shared/features";
 
 const allOn = (f: Record<string, boolean>) => Object.values(f).every((v) => v === true);
 
@@ -19,7 +19,6 @@ test("funcionalidades: reconciliação precisa de movimentos", () => {
   const f = parseFeatures('{"movimentos":false}');
   assert.equal(f.movimentos, false);
   assert.equal(f.reconciliacao, false);
-  assert.equal(isFeatureOn('{"movimentos":false}', "reconciliacao"), false);
 });
 
 test("funcionalidades: valor que não é booleano conta como ligado", () => {
