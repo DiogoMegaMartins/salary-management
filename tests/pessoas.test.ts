@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createServer } from "node:http";
+import { startTestApp } from "./helpers/app";
 const pasta = mkdtempSync(join(tmpdir(), "sm-pessoas-"));
 process.chdir(pasta);
 process.env.PASSWORD_ITERATIONS = "1000";
@@ -12,20 +12,12 @@ delete process.env.ACCESS_CODE;
 delete process.env.CF_ACCESS_TEAM_DOMAIN;
 delete process.env.SM_WORKER;
 const A = await import("../server/accounts");
-const express = (await import("express")).default;
-const { registerRoutes } = await import("../server/routes");
-const { installBase } = await import("../server/middleware");
 const { setLimiterStore } = await import("../server/access");
 
+const { base, close } = await startTestApp();
+// trocar o limiter depois de buildApp, que instala o da base de dados
 const mapa = new Map<string, any>();
 setLimiterStore({ get: (sc, k) => mapa.get(`${sc}\0${k}`), set: (sc, k, v) => void mapa.set(`${sc}\0${k}`, v), delete: (sc, k) => void mapa.delete(`${sc}\0${k}`) } as any);
-
-const app = express();
-installBase(app);
-const server = createServer(app);
-await registerRoutes(server, app);
-await new Promise<void>((r) => server.listen(0, r));
-const base = `http://127.0.0.1:${(server.address() as any).port}`;
 
 const chamar = (path: string, body?: unknown, cookie = "", method = body === undefined ? "GET" : "POST") =>
   fetch(base + path, { method, headers: { "content-type": "application/json", "x-sm-client": "1", ...(cookie ? { cookie } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -149,4 +141,4 @@ test("a IA usa a chave do servidor: só o dono a liga e a usa", async () => {
   await chamar("/api/settings", { aiEnabled: 0 }, dono, "PATCH");
 });
 
-test("fim", () => { server.close(); });
+test("fim", () => close());

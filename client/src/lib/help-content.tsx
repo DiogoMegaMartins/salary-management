@@ -769,12 +769,16 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
-        <H3>1.102.0</H3>
+        <H3>1.103.0</H3>
         <UL>
           <li>Com acesso só por código, a app pede o código outra vez ao fim de 30 minutos sem atividade, mesmo com o separador aberto.</li>
           <li>«Desfazer» depois de «Guardar e repetir» apaga também a repetição.</li>
           <li>O «por distribuir» é igual no Plano do mês, no assistente e no Fecho, mesmo com parcelas arquivadas.</li>
           <li>O valor por omissão de uma parcela em euros lê «1.450» como 1450.</li>
+        </UL>
+        <H3>1.102.0</H3>
+        <UL>
+          <li>Histórico da parcela: ao editar um registo há um seletor Entrada/Saída e o valor escreve-se sem sinal. Antes, ao apagar e escrever de novo o valor de uma saída, ela passava a entrada.</li>
         </UL>
         <H3>1.101.0</H3>
         <UL>

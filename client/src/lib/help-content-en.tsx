@@ -772,12 +772,16 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
-        <H3>1.102.0</H3>
+        <H3>1.103.0</H3>
         <UL>
           <li>With code-only access, the app asks for the code again after 30 minutes of inactivity, even with the tab open.</li>
           <li>«Undo» after «Save and repeat» also deletes the repetition.</li>
           <li>«Left to distribute» is the same in the Month plan, the assistant and Closing, even with archived parcels.</li>
           <li>A parcel's default value in euros reads «1.450» as 1450.</li>
+        </UL>
+        <H3>1.102.0</H3>
+        <UL>
+          <li>Parcel history: editing an entry now has an Inflow/Outflow selector and the amount is typed without a sign. Before, retyping the amount of an outflow turned it into an inflow.</li>
         </UL>
         <H3>1.101.0</H3>
         <UL>

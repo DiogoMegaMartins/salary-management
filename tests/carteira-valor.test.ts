@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createServer } from "node:http";
+import { startTestApp } from "./helpers/app";
 import { contributedUntil, parcelReturn } from "../shared/calc/portfolio";
 
 const computed = [
@@ -50,16 +50,9 @@ test("na mesma data conta o último registo", () => {
 
 // ---- API sobre base temporária
 process.chdir(mkdtempSync(join(tmpdir(), "sm-val-")));
-const express = (await import("express")).default;
-const { registerRoutes } = await import("../server/routes");
 const { storage } = await import("../server/storage");
-const app = express();
-(await import("../server/middleware")).installBase(app);
-const server = createServer(app);
-await registerRoutes(server, app);
-await new Promise<void>((r) => server.listen(0, r));
+const { server, base } = await startTestApp();
 test.after(() => server.close());
-const base = `http://127.0.0.1:${(server.address() as any).port}`;
 const call = async (method: string, path: string, body?: unknown) => {
   const r = await fetch(base + path, { method, headers: { "Content-Type": "application/json", "x-sm-client": "1" }, body: body === undefined ? undefined : JSON.stringify(body) });
   const text = await r.text(); let json: any; try { json = JSON.parse(text); } catch { json = text; }

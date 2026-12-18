@@ -2244,7 +2244,7 @@ export const pt = {
   "parcel_detail.ainda_sem_saldos_entradas_saidas_ou_va": "Ainda sem saldos, entradas, saídas ou valores de mercado. As alocações de cada mês estão em Meses.",
   "parcel_detail.editar_registo": "Editar registo",
   "parcel_detail.remover_registo": "Remover registo",
-  "parcel_detail.valor_negativo_para_saida": "Valor (negativo para saída)",
+  "parcel_detail.valor_negativo_para_saida": "Valor",
   "parcel_detail.data": "Data",
   "parcel_detail.nota": "Nota",
   "parcel_detail.remover_atribuicao": "Remover atribuição",

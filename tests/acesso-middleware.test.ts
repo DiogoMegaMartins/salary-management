@@ -4,22 +4,14 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createServer } from "node:http";
+import { startTestApp } from "./helpers/app";
 process.chdir(mkdtempSync(join(tmpdir(), "sm-acc-")));
-const express = (await import("express")).default;
-const { registerRoutes } = await import("../server/routes");
-const { installBase } = await import("../server/middleware");
 
 async function arranque(env: Record<string, string | undefined>) {
   const antes: Record<string, string | undefined> = {};
   for (const [k, v] of Object.entries(env)) { antes[k] = process.env[k]; v === undefined ? delete process.env[k] : (process.env[k] = v); }
-  const app = express();
-  installBase(app);
-  const server = createServer(app);
-  await registerRoutes(server, app);
-  await new Promise<void>((r) => server.listen(0, r));
-  const base = `http://127.0.0.1:${(server.address() as any).port}`;
-  const fim = () => { server.close(); for (const [k, v] of Object.entries(antes)) v === undefined ? delete process.env[k] : (process.env[k] = v); };
+  const { app, base, close } = await startTestApp();
+  const fim = () => { close(); for (const [k, v] of Object.entries(antes)) v === undefined ? delete process.env[k] : (process.env[k] = v); };
   return { app, base, fim };
 }
 

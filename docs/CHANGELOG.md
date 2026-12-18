@@ -2,7 +2,7 @@
 
 Ordem do mais recente para o mais antigo.
 
-## 1.102.0 | 2026-12-18
+## 1.103.0 | 2026-12-18
 
 Correções da auditoria: sessão por código, Desfazer ao repetir, totais e valores
 
@@ -10,6 +10,12 @@ Correções da auditoria: sessão por código, Desfazer ao repetir, totais e val
 - «Desfazer» depois de «Guardar e repetir» apaga também a repetição criada, em vez de a deixar ativa.
 - O «por distribuir» do Plano do mês e do assistente conta as alocações como o servidor e o Fecho (incluindo as de parcelas arquivadas), por isso os valores deixam de diferir entre ecrãs.
 - Na ficha da parcela, o valor por omissão em euros lê «1.450» como mil quatrocentos e cinquenta, como nas despesas.
+
+## 1.102.0 | 2026-12-18
+
+Histórico da parcela: editar uma saída já não a troca por uma entrada
+
+- Ao editar um registo no Histórico da parcela, o valor aparece sem sinal e há um seletor Entrada/Saída. Antes, ao apagar o valor de uma saída e escrever outro, o registo passava a entrada e o acumulado da meta ficava errado.
 
 ## 1.101.0 | 2026-12-11
 

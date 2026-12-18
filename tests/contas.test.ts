@@ -4,14 +4,11 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createServer } from "node:http";
+import { startTestApp } from "./helpers/app";
 process.chdir(mkdtempSync(join(tmpdir(), "sm-contas-")));
 process.env.PASSWORD_ITERATIONS = "1000"; // rápido nos testes; o valor real vai dentro de cada impressão digital
 const A = await import("../server/accounts");
-const express = (await import("express")).default;
 const { storage } = await import("../server/storage");
-const { registerRoutes } = await import("../server/routes");
-const { installBase } = await import("../server/middleware");
 
 test("palavra-passe: a impressão digital não contém a palavra-passe, leva sal e as voltas, e confere", async () => {
   const h = await A.hashPassword("uma-palavra-passe-longa");
@@ -64,19 +61,14 @@ test("cookies: HttpOnly, SameSite=Strict e Secure; o token lê-se do cabeçalho"
 
 /* ------------------------------------------------------------- rotas */
 async function arranque(env: Record<string, string | undefined> = {}) {
+  const antes: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(env)) { antes[k] = process.env[k]; v === undefined ? delete process.env[k] : (process.env[k] = v); }
+  const { base, close } = await startTestApp();
   // contadores de tentativas limpos para cada teste (o estado vive em memória e era partilhado)
   const { setLimiterStore } = await import("../server/access");
   const m = new Map<string, any>();
   setLimiterStore({ get: (sc, k) => m.get(`${sc}\0${k}`), set: (sc, k, v) => void m.set(`${sc}\0${k}`, v), delete: (sc, k) => void m.delete(`${sc}\0${k}`) } as any);
-  const antes: Record<string, string | undefined> = {};
-  for (const [k, v] of Object.entries(env)) { antes[k] = process.env[k]; v === undefined ? delete process.env[k] : (process.env[k] = v); }
-  const app = express();
-  installBase(app);
-  const server = createServer(app);
-  await registerRoutes(server, app);
-  await new Promise<void>((r) => server.listen(0, r));
-  const base = `http://127.0.0.1:${(server.address() as any).port}`;
-  const fim = () => { server.close(); for (const [k, v] of Object.entries(antes)) v === undefined ? delete process.env[k] : (process.env[k] = v); };
+  const fim = () => { close(); for (const [k, v] of Object.entries(antes)) v === undefined ? delete process.env[k] : (process.env[k] = v); };
   const { sqlite } = await import("../server/db");
   const limpar = () => { sqlite.prepare("DELETE FROM accounts").run(); sqlite.prepare("DELETE FROM account_sessions").run(); storage.updateSettings({ accessCode: "" } as any); };
   return { base, fim, limpar };
