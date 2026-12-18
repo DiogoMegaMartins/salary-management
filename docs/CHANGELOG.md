@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.102.0 | 2026-12-18
+
+Histórico da parcela: editar uma saída já não a troca por uma entrada
+
+- Ao editar um registo no Histórico da parcela, o valor aparece sem sinal e há um seletor Entrada/Saída. Antes, ao apagar o valor de uma saída e escrever outro, o registo passava a entrada e o acumulado da meta ficava errado.
+
 ## 1.101.0 | 2026-12-11
 
 Limite de tentativas no Worker: conta por pessoa, não para todos

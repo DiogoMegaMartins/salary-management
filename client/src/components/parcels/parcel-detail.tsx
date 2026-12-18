@@ -462,7 +462,7 @@ function History({ state, parcelId, cur, subName, ask }: { state: AppState; parc
   const save = useSave();
   const { toast } = useToast();
   const [editing, setEditing] = useState<number | null>(null);
-  const [ee, setEe] = useState({ amount: "", date: "", note: "" });
+  const [ee, setEe] = useState({ amount: "", out: false, date: "", note: "" });
   type Item = { key: string; date: string; title: string; where: string; amount: string; tone?: string; note?: string | null; entryId?: number; valuationId?: number };
   const items: Item[] = [
     ...(state.goalEntries ?? []).filter((e) => e.parcelId === parcelId).map((e) => ({
@@ -507,7 +507,7 @@ function History({ state, parcelId, cur, subName, ask }: { state: AppState; parc
                   onClick={() => {
                     const e = state.goalEntries.find((x) => x.id === it.entryId)!;
                     if (editing === e.id) return setEditing(null);
-                    setEe({ amount: String(e.amount).replace(".", ","), date: e.date, note: e.note ?? "" });
+                    setEe({ amount: String(Math.abs(e.amount)).replace(".", ","), out: e.amount < 0, date: e.date, note: e.note ?? "" });
                     setEditing(e.id);
                   }}>
                   <Pencil className="h-3.5 w-3.5" />
@@ -527,14 +527,21 @@ function History({ state, parcelId, cur, subName, ask }: { state: AppState; parc
           </div>
           {editing === it.entryId && it.entryId != null && (
             <div className="mt-2 flex flex-wrap gap-1.5 rounded-md bg-muted/30 p-2" data-testid={`form-edit-entry-${it.entryId}`}>
-              <Input value={ee.amount} onChange={(e) => isValidEuroDraft(e.target.value, true) && setEe({ ...ee, amount: e.target.value })} inputMode="decimal" aria-label={tr("parcel_detail.valor_negativo_para_saida")} className="tnum h-8 w-28 text-xs" data-testid={`input-edit-entry-amount-${it.entryId}`} />
+              <Select value={ee.out ? "out" : "in"} onValueChange={(v) => setEe({ ...ee, out: v === "out" })}>
+                <SelectTrigger className="h-8 w-28 text-xs" aria-label={tr("parcel_detail.tipo")} data-testid={`select-edit-entry-direction-${it.entryId}`}><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="in">{tr("parcel_detail.entrada")}</SelectItem>
+                  <SelectItem value="out">{tr("parcel_detail.saida")}</SelectItem>
+                </SelectContent>
+              </Select>
+              <Input value={ee.amount} onChange={(e) => isValidEuroDraft(e.target.value) && setEe({ ...ee, amount: e.target.value })} inputMode="decimal" aria-label={tr("parcel_detail.valor_negativo_para_saida")} className="tnum h-8 w-28 text-xs" data-testid={`input-edit-entry-amount-${it.entryId}`} />
               <Input type="date" value={ee.date} onChange={(e) => setEe({ ...ee, date: e.target.value })} aria-label={tr("parcel_detail.data")} className="h-8 w-36 text-xs" />
               <Input value={ee.note} onChange={(e) => setEe({ ...ee, note: e.target.value })} placeholder={tr("parcel_detail.nota")} aria-label={tr("parcel_detail.nota")} className="h-8 min-w-0 flex-1 text-xs" />
               <Button size="sm" className="h-8 text-xs" data-testid={`button-save-entry-${it.entryId}`}
                 onClick={() => {
-                  const n = parseEuroDraft(ee.amount, true);
+                  const n = parseEuroDraft(ee.amount);
                   if (n == null) return toast({ title: tr("transactions_panel.valor_invalido"), variant: "destructive" });
-                  save.updateGoalEntry.mutate({ id: it.entryId!, patch: { amount: n, date: ee.date, note: ee.note } }, { onSuccess: () => setEditing(null), onError: (e) => toast({ title: tr("platform_distribution.nao_foi_possivel_guardar"), description: errMsg(e), variant: "destructive" }) });
+                  save.updateGoalEntry.mutate({ id: it.entryId!, patch: { amount: ee.out ? -n : n, date: ee.date, note: ee.note } }, { onSuccess: () => setEditing(null), onError: (e) => toast({ title: tr("platform_distribution.nao_foi_possivel_guardar"), description: errMsg(e), variant: "destructive" }) });
                 }}>
                 {tr("parcel_detail.guardar")}
               </Button>
