@@ -32,8 +32,11 @@ export type ParcelReturn = {
   gainPct: number | null;
 };
 
+/** Saldo de partida: um número fixo, ou o valor à data pedida (sem data = hoje), para que movimentos posteriores à avaliação não mudem o ganho. */
+export type ParcelBase = number | ((asOf?: string) => number);
+
 export function parcelReturn(
-  base: number,
+  base: ParcelBase,
   computed: { month: MonthLike; byParcel: Record<number, number> }[],
   parcelId: number,
   valuations: ValuationLike[],
@@ -41,8 +44,9 @@ export function parcelReturn(
   const own = valuations.filter((v) => v.parcelId === parcelId);
   // a mais recente por data; em empate, a última registada
   const latest = own.reduce<ValuationLike | null>((best, v) => (!best || v.date > best.date || (v.date === best.date && v.id > best.id) ? v : best), null);
-  if (!latest) return { latest: null, contributed: round2(computed.reduce((a, c) => a + (c.byParcel[parcelId] ?? 0), base)), gain: null, gainPct: null };
-  const contributed = contributedUntil(base, computed, parcelId, latest.date);
+  const baseAt = (asOf?: string) => (typeof base === "function" ? base(asOf) : base);
+  if (!latest) return { latest: null, contributed: round2(computed.reduce((a, c) => a + (c.byParcel[parcelId] ?? 0), baseAt())), gain: null, gainPct: null };
+  const contributed = contributedUntil(baseAt(latest.date), computed, parcelId, latest.date);
   const gain = round2(latest.value - contributed);
   return { latest, contributed, gain, gainPct: contributed > 0 ? gain / contributed : null };
 }

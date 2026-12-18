@@ -7,7 +7,7 @@ type GEntry = { id: number; parcelId: number; subgoalId: number | null; kind: st
 type GSub = { id: number; parcelId: number; name: string; currency: string; target: number | null; platformId?: number | null; deadline?: string | null };
 type GLink = { transactionId: number; subgoalId: number; amount: number };
 type GRate = { fromCurrency: string; toCurrency: string; rate: number; date: string };
-type GTx = { id: number; parcelId: number | null; type: string; date: string; value: number };
+type GTx = { id: number; parcelId: number | null; type: string; date: string; value: number; note?: string };
 
 export type GoalCtx = {
   /** fluxo mensal já existente (alocações) desta meta: chave = ano*12 + (mês-1) */
@@ -59,6 +59,8 @@ export type GoalBreakdown = {
   total: number;
   incomplete: boolean;
   missing: string[];
+  /** movimentos que entram em txNet, cada um com a parte que lá conta (soma = txNet) */
+  movements: { tx: GTx; amount: number }[];
 };
 
 /**
@@ -66,26 +68,36 @@ export type GoalBreakdown = {
  * Sem saldo inicial, o resultado é exatamente o histórico atual (alocações): saldos existentes não mudam.
  * Corte inclusivo: o mês da data de referência e seguintes contam como novos; meses anteriores já estão no saldo inicial.
  * Movimentos (aporte/retirada) só entram quando existe saldo inicial, e só com data ≥ data de referência.
+ * `asOf` (AAAA-MM-DD): acumulado nessa data, só com meses, movimentos, ligações e registos até lá.
  */
-export function goalBreakdown(ctx: GoalCtx, parcelId: number): GoalBreakdown {
+export function goalBreakdown(ctx: GoalCtx, parcelId: number, asOf?: string): GoalBreakdown {
   const c = (n: number) => toCents(n);
-  const entries = ctx.entries.filter((e) => e.parcelId === parcelId);
+  const until = (d: string) => !asOf || d.slice(0, 10) <= asOf;
+  const entries = ctx.entries.filter((e) => e.parcelId === parcelId && until(e.date));
+  const allTx = ctx.transactions.filter((t) => until(t.date));
   const openingEntry = entries.find((e) => e.kind === "inicial" && e.subgoalId == null);
   const cut = openingEntry ? dateKey(openingEntry.date) : -Infinity;
   const cutDate = openingEntry?.date ?? "";
 
-  const flows = ctx.monthly.filter((m) => m.key >= cut).reduce((a, m) => a + c(m.amount), 0);
-  const txs = ctx.transactions.filter(
+  const lastKey = asOf ? dateKey(asOf) : Infinity;
+  const flows = ctx.monthly.filter((m) => m.key >= cut && m.key <= lastKey).reduce((a, m) => a + c(m.amount), 0);
+  const txs = allTx.filter(
     (t) => t.parcelId === parcelId && (t.type === "contribution" || t.type === "withdrawal") && t.date.slice(0, 10) >= cutDate,
   );
   const sign = (t: GTx) => (t.type === "withdrawal" ? -1 : 1);
   const txAll = openingEntry ? txs.reduce((a, t) => a + sign(t) * c(t.value), 0) : 0;
 
   const mySubs = ctx.subgoals.filter((s) => s.parcelId === parcelId);
-  const txOf = new Map(ctx.transactions.map((t) => [t.id, t] as const));
-  const linkedTotalCents = ctx.links
-    .filter((l) => mySubs.some((s) => s.id === l.subgoalId) && txOf.has(l.transactionId))
-    .reduce((a, l) => a + sign(txOf.get(l.transactionId)!) * c(l.amount), 0);
+  const txOf = new Map(allTx.map((t) => [t.id, t] as const));
+  const myLinks = ctx.links.filter((l) => mySubs.some((s) => s.id === l.subgoalId) && txOf.has(l.transactionId));
+  const linkedTotalCents = myLinks.reduce((a, l) => a + sign(txOf.get(l.transactionId)!) * c(l.amount), 0);
+  // parte de cada movimento que fica no saldo não distribuído (a ligada a submetas sai), para listar a origem de txNet
+  const net = new Map<GTx, number>();
+  if (openingEntry) for (const t of txs) net.set(t, (net.get(t) ?? 0) + sign(t) * c(t.value));
+  for (const l of myLinks) {
+    const t = txOf.get(l.transactionId)!;
+    net.set(t, (net.get(t) ?? 0) - sign(t) * c(l.amount));
+  }
   // a parte atribuída a submetas sai do saldo não distribuído (sem dupla contagem)
   // sem saldo inicial os aportes não contam, mas a parte atribuída a submetas sai na mesma do saldo por distribuir:
   // assim atribuir um aporte a uma submeta não aumenta o total da meta
@@ -129,5 +141,6 @@ export function goalBreakdown(ctx: GoalCtx, parcelId: number): GoalBreakdown {
     total: (unallocatedCents + convertedCents) / 100,
     incomplete: missing.size > 0,
     missing: Array.from(missing),
+    movements: Array.from(net, ([tx, cents]) => ({ tx, amount: cents / 100 })).filter((m) => m.amount !== 0),
   };
 }

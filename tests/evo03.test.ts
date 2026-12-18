@@ -133,3 +133,21 @@ test("conversão € → % → € não perde cêntimos (200/300, 1/3, 0.07)", (
     assert.deepEqual(back.map((l) => l.value), [...vals], `total ${total}`);
   }
 });
+
+test("trocar de € para % não dá percentagens a somar mais de 100 (ex.: 20 + 50 + 50 de 120)", () => {
+  const pct = convertLines(120, [L(1, 20), L(2, 50), L(3, 50)], "percentagem");
+  const soma = pct.reduce((a, l) => a + l.value, 0);
+  assert.ok(Math.abs(soma - 100) < 1e-9, `soma ${soma}`);
+  assert.equal(distribute(120, pct).ok, true);
+  assert.deepEqual(convertLines(120, pct, "fixo").map((l) => l.value), [20, 50, 50]);
+});
+
+test("conversão € para %: nunca passa de 100 em combinações de 3 linhas", () => {
+  for (let a = 1; a <= 30; a++) for (let b = 1; b <= 30; b++) {
+    const total = a + b + 7;
+    const lines = [L(1, a), L(2, b), L(3, 7)];
+    const pct = convertLines(total, lines, "percentagem");
+    assert.equal(distribute(total, pct).ok, true, `${a},${b}`);
+    assert.deepEqual(convertLines(total, pct, "fixo").map((l) => l.value), [a, b, 7], `${a},${b}`);
+  }
+});

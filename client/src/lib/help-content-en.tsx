@@ -772,12 +772,20 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
-        <H3>1.103.0</H3>
+        <H3>1.104.0</H3>
         <UL>
           <li>With code-only access, the app asks for the code again after 30 minutes of inactivity, even with the tab open.</li>
           <li>«Undo» after «Save and repeat» also deletes the repetition.</li>
           <li>«Left to distribute» is the same in the Month plan, the assistant and Closing, even with archived parcels.</li>
           <li>A parcel's default value in euros reads «1.450» as 1450.</li>
+        </UL>
+        <H3>1.103.0</H3>
+        <UL>
+          <li>Categories: «Supermercado» and «supermercado» count as the same category on every screen and in the annual report.</li>
+          <li>The annual report counts only expenses in its categories (withdrawals no longer appear), like Budget and Insights.</li>
+          <li>The gain or loss of a parcel uses what was put in up to the valuation date: later movements no longer change it.</li>
+          <li>The composition of the accumulated total in Closing adds up exactly to the line it explains.</li>
+          <li>Switching a platform split from € to % no longer blocks saving because of rounding.</li>
         </UL>
         <H3>1.102.0</H3>
         <UL>

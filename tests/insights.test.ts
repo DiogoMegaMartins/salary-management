@@ -198,3 +198,10 @@ test("categoryComparison: cada categoria contra a média dos meses anteriores, c
   assert.equal(poucos.hasHistory, false);
   assert.ok(poucos.rows.every((x) => !x.flagged && x.mean === 0));
 });
+
+test("expenseByCategory: retirada com categoria não conta e categorias iguais juntam-se", () => {
+  const tx = (id: number, type: string, category: string, value: number) => ({ id, monthId: 1, type, category, value }) as any;
+  const r = expenseByCategory([tx(1, "expense", "Super", 10), tx(2, "expense", " super ", 5), tx(3, "withdrawal", "Seguro", 200)], new Set([1]));
+  assert.equal(r.size, 1);
+  assert.equal([...r.values()][0].total, 15);
+});

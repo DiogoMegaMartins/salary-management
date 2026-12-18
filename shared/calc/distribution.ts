@@ -65,12 +65,10 @@ export function distribute(totalEuros: number, lines: DistLine[]): DistResult {
 export function convertLines(totalEuros: number, lines: DistLine[], to: "fixo" | "percentagem"): DistLine[] {
   if (lines.length === 0 || lines[0].mode === to) return lines.map((l) => ({ ...l, mode: to }));
   const r = distribute(totalEuros, lines);
-  const total = r.totalCents;
-  return lines.map((l, i) => ({
-    ...l,
-    mode: to,
-    value: to === "fixo" ? r.amountsCents[i] / 100 : total > 0 ? Math.round((r.amountsCents[i] / total) * 1000000) / 10000 : 0,
-  }));
+  if (to === "fixo") return lines.map((l, i) => ({ ...l, mode: to, value: r.amountsCents[i] / 100 }));
+  // soma acumulada arredondada (e não linha a linha): se os montantes somam o total, as percentagens somam exatamente 100
+  const pcts = assetPercentsFromValues(totalEuros, r.amountsCents.map((c) => c / 100));
+  return lines.map((l, i) => ({ ...l, mode: to, value: pcts[i] }));
 }
 
 

@@ -1,4 +1,5 @@
 import { tr, currentLocale } from "./i18n/core";
+import { categoryKey } from "./calc/month";
 /**
  * Regras puras do Início: "Valor disponível" = gastos mensais planeados (parcelas do tipo "gastos" do mês)
  * menos as despesas registadas. Contam as despesas sem parcela e as ligadas a parcelas de gastos; as ligadas a
@@ -42,12 +43,16 @@ export function inicioSummary(input: {
   const state: InicioState =
     planned <= 0 ? "sem-plano" : left < 0 ? "excedido" : ratio >= 0.85 && (daysLeft === null || daysLeft > 5) ? "atencao" : "ok";
 
-  const by = new Map<string, number>();
+  // «Supermercado» e «supermercado» são a mesma categoria; mostra-se o nome da primeira ocorrência
+  const by = new Map<string, { name: string; value: number }>();
   for (const e of counted) {
     const name = e.category.trim() || NO_CATEGORY;
-    by.set(name, r2((by.get(name) ?? 0) + e.value));
+    const key = categoryKey(name);
+    const row = by.get(key) ?? { name, value: 0 };
+    row.value = r2(row.value + e.value);
+    by.set(key, row);
   }
-  const categories = [...by.entries()]
+  const categories = [...by.values()].map((r) => [r.name, r.value] as [string, number])
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt"))
     .map(([name, value]) => ({ name, value, pct: spent > 0 ? (value / spent) * 100 : 0 }));
 
