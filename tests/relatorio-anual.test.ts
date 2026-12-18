@@ -64,3 +64,15 @@ test("ano sem meses explica e o PDF gera-se", () => {
   const pdf = markdownToPdf(buildAnnualReportMarkdown(input()), { title: "Relatório anual 2026", footer: "x" });
   assert.equal(Buffer.from(pdf.subarray(0, 8)).toString("latin1"), "%PDF-1.4");
 });
+
+test("categorias do relatório: «Supermercado» e «supermercado» somam numa só linha e as retiradas ficam fora", () => {
+  const md = gerar({
+    transactions: [
+      { monthId: 2, type: "expense", value: 40, category: "Supermercado" },
+      { monthId: 3, type: "expense", value: 60, category: "supermercado " },
+      { monthId: 3, type: "withdrawal", value: 200, category: "Seguro" },
+    ],
+  });
+  assert.match(md, /\| Supermercado \| 100,00 € \| 100,0% \|/);
+  assert.doesNotMatch(md, /Seguro/);
+});

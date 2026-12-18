@@ -2,7 +2,7 @@ import type { Category, Month } from "@shared/schema";
 import { tr, currentLocale } from "@/i18n/core";
 import { markdownToPdf } from "@shared/pdf";
 import { buildAnnualReportMarkdown, mdCell } from "@shared/annual-report";
-import { goalTotalOf } from "@/components/goal-panel";
+import { goalBaseAt } from "@/components/goal-panel";
 import type { Derived } from "@/lib/app";
 import {
   budgetVsRealByCategory,
@@ -10,6 +10,7 @@ import {
   fmtPct,
   monthLabelOf,
   type MonthComputed,
+  type ParcelBase,
 } from "@shared/calc";
 
 /**
@@ -162,12 +163,9 @@ export function buildMonthlyReportPdf(
 
 /** PDF do relatório de um ano completo (independente do período filtrado). */
 export function buildAnnualReportPdf(d: Derived, year: number, opts: ReportOptions): Uint8Array {
-  // saldo de partida de cada parcela, como na Carteira: acumulado completo menos o histórico de alocações
-  const base: Record<number, number> = {};
-  for (const p of d.parcels) {
-    const hist = d.allComputed.reduce((a, c) => a + (c.byParcel[p.id] ?? 0), 0);
-    base[p.id] = goalTotalOf(d.state, p, d.allComputed) - hist;
-  }
+  // saldo de partida de cada parcela, como na Carteira: acumulado à data da avaliação menos as alocações até lá
+  const base: Record<number, ParcelBase> = {};
+  for (const p of d.parcels) base[p.id] = (asOf) => goalBaseAt(d.state, p, d.allComputed, asOf);
   const md = buildAnnualReportMarkdown({
     year,
     computed: d.allComputed,

@@ -236,7 +236,7 @@ export default function Portfolio() {
               id: "valor-carteira",
               title: tr("valuations.valor_atual_e_rentabilidade"),
               defaultLayout: { x: 0, y: 30, w: 12, h: 15 },
-              node: <ValuationsCard d={d} base={model.base} />,
+              node: <ValuationsCard d={d} />,
             },
             {
               id: "exposicao-plataforma",

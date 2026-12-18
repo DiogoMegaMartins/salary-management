@@ -48,6 +48,25 @@ test("na mesma data conta o último registo", () => {
   assert.equal(r.latest?.value, 400);
 });
 
+test("movimentos depois da avaliação não mudam o ganho dessa avaliação", async () => {
+  const { goalBaseAt } = await import("../client/src/components/goal-panel");
+  const parcel: any = { id: 1, currency: "EUR" };
+  // saldo inicial de 5000 em janeiro de 2025 e 200 por mês desde então
+  const months: any[] = [];
+  for (let y = 2025; y <= 2026; y++) for (let m = 1; m <= 12; m++) months.push({ month: { year: y, month: m }, byParcel: { 1: 200 } });
+  const state: any = {
+    goalEntries: [{ id: 1, parcelId: 1, subgoalId: null, kind: "inicial", amount: 5000, currency: "EUR", date: "2025-01-01" }],
+    subgoals: [], contributionLinks: [], fxRates: [],
+    transactions: [{ id: 1, parcelId: 1, type: "withdrawal", date: "2026-02-10", value: 1000 }],
+  };
+  const val = [{ id: 1, parcelId: 1, date: "2025-12-31", value: 7800 }];
+  const r = parcelReturn((asOf) => goalBaseAt(state, parcel, months, asOf), months, 1, val);
+  assert.equal(r.contributed, 7400); // 5000 + 12 × 200
+  assert.equal(r.gain, 400);
+  // sem avaliação, o posto é o acumulado de hoje (com a retirada)
+  assert.equal(parcelReturn((asOf) => goalBaseAt(state, parcel, months, asOf), months, 1, []).contributed, 5000 + 24 * 200 - 1000);
+});
+
 // ---- API sobre base temporária
 process.chdir(mkdtempSync(join(tmpdir(), "sm-val-")));
 const express = (await import("express")).default;

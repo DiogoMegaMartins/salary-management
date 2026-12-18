@@ -13,7 +13,7 @@ import { useConfirm } from "@/components/confirm";
 import { useToast } from "@/hooks/use-toast";
 import { useSave, type AppState, type Derived } from "@/lib/app";
 import { PlatformPicker, errMsg } from "@/components/catalogs";
-import { goalCtx } from "@/components/goal-panel";
+import { goalBaseAt, goalCtx } from "@/components/goal-panel";
 import { ValuationDialog } from "@/components/valuations";
 import { formatGoalMoney } from "@/components/dashboard-subgoals";
 import { isValidDecimalDraft, parseDecimalDraft, isValidEuroDraft, parseEuroDraft } from "@/components/months/number-field";
@@ -33,9 +33,8 @@ export function parcelFigures(state: AppState, d: Derived, p: Parcel) {
   const br = goalBreakdown(goalCtx(state, p, monthly), p.id);
   const recent = d.allComputed.slice(-3);
   const pace = recent.length ? recent.reduce((a, x) => a + (x.byParcel[p.id] ?? 0), 0) / recent.length : 0;
-  const hist = d.allComputed.reduce((a, x) => a + (x.byParcel[p.id] ?? 0), 0);
-  // como na Carteira: o que está para além do histórico (saldo inicial, ajustes, submetas) é a base
-  const ret = parcelReturn(br.total - hist, d.allComputed, p.id, state.valuations ?? []);
+  // como na Carteira: a base é o que está para além do histórico, à data da avaliação
+  const ret = parcelReturn((asOf) => goalBaseAt(state, p, d.allComputed, asOf), d.allComputed, p.id, state.valuations ?? []);
   const target = p.targetAmount ?? 0;
   const missing = Math.max(0, target - br.total);
   return {

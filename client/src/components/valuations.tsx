@@ -14,6 +14,7 @@ import { isValidEuroDraft, parseEuroDraft } from "@/components/months/number-fie
 import { useSave, type Derived } from "@/lib/app";
 import { cn, localToday } from "@/lib/utils";
 import { fmtEur, fmtPct, parcelReturn } from "@shared/calc";
+import { goalBaseAt } from "@/components/goal-panel";
 
 const GOOD = "text-success";
 const BAD = "text-destructive";
@@ -30,7 +31,7 @@ const pctText = (p: number) => {
  * Valor real das parcelas de poupança e investimento: escreves quanto vale cada uma numa data e a app compara
  * com o que lá puseste (saldo de partida mais alocações até esse mês). Não vai buscar cotações a lado nenhum.
  */
-export function ValuationsCard({ d, base }: { d: Derived; base: Record<number, number> }) {
+export function ValuationsCard({ d }: { d: Derived }) {
   const save = useSave();
   const { toast } = useToast();
   const { ask, dialog: confirmDialog } = useConfirm();
@@ -41,8 +42,9 @@ export function ValuationsCard({ d, base }: { d: Derived; base: Record<number, n
     () =>
       d.parcels
         .filter((p) => p.kind !== "gastos" && !p.archived)
-        .map((p) => ({ parcel: p, ret: parcelReturn(base[p.id] ?? 0, d.allComputed, p.id, valuations) })),
-    [d.parcels, d.allComputed, base, valuations],
+        // saldo de partida à data de cada avaliação: movimentos posteriores não mudam ganhos passados
+        .map((p) => ({ parcel: p, ret: parcelReturn((asOf) => goalBaseAt(d.state, p, d.allComputed, asOf), d.allComputed, p.id, valuations) })),
+    [d.parcels, d.allComputed, d.state, valuations],
   );
   const history = useMemo(
     () => [...valuations].sort((a, b) => (a.date === b.date ? b.id - a.id : a.date < b.date ? 1 : -1)).slice(0, 30),
