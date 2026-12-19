@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.111.0</H3>
+        <UL>
+          <li>Ao tocar no ícone da web app instalada no telemóvel, ela abre no Início (antes abria nos Meses). Se já a tinhas instalada, pode ser preciso reinstalá-la para ver a mudança.</li>
+        </UL>
         <H3>1.110.0</H3>
         <UL>
           <li>Ao tocar numa meta no Início, abre uma janela com os separadores «Resumo» (valor, o que falta e ritmo) e «Submetas».</li>
