@@ -772,6 +772,12 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.108.0</H3>
+        <UL>
+          <li>The Home filters are now three equal rows: Period, Type and Parcels. Each shows what is selected and opens a list when you tap it.</li>
+          <li>Period has shortcuts for 3, 6 and 12 months and "This year"; below them you pick the year and the months.</li>
+          <li>"Clear" appears when you change a filter.</li>
+        </UL>
         <H3>1.107.0</H3>
         <UL>
           <li>Tapping a goal on Home now opens a page just for that goal: its pace, what is missing and its sub-goals.</li>

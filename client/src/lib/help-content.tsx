@@ -769,6 +769,12 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.108.0</H3>
+        <UL>
+          <li>Os filtros do Início são agora três linhas iguais: Período, Tipo e Parcelas. Cada uma mostra o que está escolhido e abre uma lista ao tocar.</li>
+          <li>No Período há atalhos de 3, 6 e 12 meses e «Este ano»; por baixo escolhes o ano e os meses.</li>
+          <li>«Limpar» aparece quando mudas algum filtro.</li>
+        </UL>
         <H3>1.107.0</H3>
         <UL>
           <li>Ao tocar numa meta no Início, abre uma página só com essa meta: o ritmo, o que falta e as submetas.</li>

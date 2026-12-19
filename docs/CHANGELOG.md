@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.108.0 | 2026-12-19
+
+Filtros do Início mais simples: três linhas iguais
+
+- Os filtros passam a ser três linhas do mesmo tamanho: Período, Tipo e Parcelas. Cada uma mostra o que está escolhido (por exemplo «Tipo: Todos») e abre uma lista simples ao tocar.
+- No Período há atalhos (3 meses, 6 meses, 12 meses e Este ano) e, por baixo, o ano e os meses lado a lado.
+- Deixa de haver o botão que abria e fechava os filtros no telemóvel e as etiquetas repetidas: o que está escolhido vê-se logo nas linhas. «Limpar» aparece só quando há algum filtro mudado.
+- Vale também para Orçamento, Carteira e Movimentos do período, que usam a mesma barra de filtros.
+
 ## 1.107.0 | 2026-12-19
 
 Metas no Início: os detalhes abrem numa página própria

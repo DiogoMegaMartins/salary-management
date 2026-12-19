@@ -1167,18 +1167,6 @@
   .month-editor > div:last-of-type > button:last-child {
     flex: 1;
   }
-  [data-testid='select-from-month'],
-  [data-testid='select-to-month'] {
-    width: 128px;
-  }
-  [data-testid='button-mobile-filters'] {
-    height: auto;
-  }
-  [data-testid='button-mobile-filters'] > span {
-    min-width: 0;
-    white-space: normal;
-    text-align: left;
-  }
   .tnum {
     white-space: nowrap;
   }
