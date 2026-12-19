@@ -19,12 +19,17 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await expect(page.getByTestId("help-home")).toBeVisible();
   });
 
-  test("as perguntas frequentes abrem e a lista completa de artigos está escondida até a abrir", async ({ page }) => {
+  test("as perguntas frequentes abrem e a lista completa de artigos está sempre à esquerda (ou escondida no telemóvel)", async ({ page }, info) => {
     await entrar(page);
     await page.goto("/#/ajuda");
-    await expect(page.getByTestId("link-help-comecar-rapidamente")).toBeHidden();
-    await page.getByTestId("help-all").locator("summary").click();
-    await expect(page.getByTestId("link-help-comecar-rapidamente")).toBeVisible();
+    if (info.project.name === "telemovel") {
+      await expect(page.getByTestId("link-help-comecar-rapidamente")).toBeHidden();
+      await page.getByTestId("help-all").locator("summary").click();
+      await expect(page.getByTestId("link-help-comecar-rapidamente")).toBeVisible();
+    } else {
+      await expect(page.getByTestId("help-side")).toBeVisible();
+      await expect(page.getByTestId("side-help-comecar-rapidamente")).toBeVisible();
+    }
     // perguntas rápidas: uma de cada vez, com o caminho na app e o botão para o artigo
     await page.getByTestId("faq-q-0").click();
     await expect(page.getByTestId("faq-a-0")).toContainText("Foi gasto ou alocado mais");
@@ -32,6 +37,23 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await page.getByTestId("faq-q-3").click();
     await expect(page.getByTestId("faq-a-3")).toContainText("Fechar mês");
     await expect(page.getByTestId("faq-a-0")).toHaveCount(0);
+  });
+
+  test("o índice à esquerda leva às tarefas e aos artigos e mostra onde estás", async ({ page }, info) => {
+    test.skip(info.project.name === "telemovel", "o índice fixo só existe em ecrãs largos");
+    await entrar(page);
+    await page.goto("/#/ajuda");
+    await clicar(page.getByTestId("side-task-backup"));
+    await expect(page.getByTestId("help-task-steps")).toContainText("Exportar JSON");
+    await clicar(page.getByTestId("side-help-meses"));
+    await expect(page).toHaveURL(/#\/ajuda\/meses$/);
+    await expect(page.getByTestId("side-help-meses")).toHaveAttribute("aria-current", "page");
+    await expect(page.getByTestId("help-toc")).toBeVisible();
+    await expect(page.getByTestId("side-task-despesa")).toBeHidden(); // as tarefas fecham-se dentro de um artigo
+    await page.getByTestId("side-tasks").locator("summary").click();
+    await clicar(page.getByTestId("side-task-despesa"));
+    await expect(page).toHaveURL(/#\/ajuda$/);
+    await expect(page.getByTestId("help-task-steps")).toBeVisible();
   });
 
   test("um artigo é feito de tópicos que se abrem e fecham", async ({ page }) => {

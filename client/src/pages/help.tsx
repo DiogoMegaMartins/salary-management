@@ -164,6 +164,60 @@ export default function HelpPage() {
   return <HelpView sections={sections} />;
 }
 
+type SideSection = { slug: string; title: string; group: string };
+type SideProps = {
+  groups: { group: string; items: SideSection[] }[];
+  tasks: Task[];
+  activeSlug: string | null;
+  activeTask: string | null;
+  toc: { id: string; text: string }[];
+  navigate: (to: string) => void;
+  onTask: (key: string) => void;
+};
+/** Índice fixo à esquerda (só em ecrãs largos): tarefas em cima, artigos por baixo; o artigo aberto mostra os seus tópicos. */
+function HelpSide({ groups, tasks: taskList, activeSlug, activeTask, toc, navigate, onTask }: SideProps) {
+  const [filter, setFilter] = useState("");
+  const f = filter.trim().toLowerCase();
+  const item = "flex min-h-9 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-muted";
+  const on = "bg-primary/10 font-semibold text-primary";
+  return (
+    <nav aria-label={tr("help.indice")} tabIndex={0} className="hidden max-h-[calc(100vh-1rem)] self-start overflow-y-auto rounded-xl border border-card-border bg-card p-3 lg:sticky lg:top-2 lg:block print:hidden" data-testid="help-side">
+      <button type="button" onClick={() => navigate("/ajuda")} className={`${item} font-semibold ${!activeSlug && !activeTask ? on : ""}`} data-testid="side-help-home"><BookOpen className="h-4 w-4 shrink-0" aria-hidden />{tr("help.inicio_da_ajuda")}</button>
+      <details key={activeSlug ?? "inicio"} open={!activeSlug} className="group mt-3" data-testid="side-tasks">
+        <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-2 px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground [&::-webkit-details-marker]:hidden">{tr("help.o_que_queres_fazer")}<ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden /></summary>
+      {taskList.map((t) => (
+        <button key={t.key} type="button" onClick={() => onTask(t.key)} className={`${item} ${!activeSlug && activeTask === t.key ? on : ""}`} aria-current={!activeSlug && activeTask === t.key ? "true" : undefined} data-testid={`side-task-${t.key}`}>
+          <span className="shrink-0 text-primary">{t.icon}</span><span className="min-w-0">{t.title}</span>
+        </button>
+      ))}
+      </details>
+      <p className="mb-1 mt-4 px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("help.artigos")}</p>
+      <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={tr("help.filtrar_artigos")} aria-label={tr("help.filtrar_artigos")} className="mb-1 h-9 text-sm" data-testid="input-help-side-filter" />
+      {groups.map((g) => {
+        const items = g.items.filter((s) => !f || s.title.toLowerCase().includes(f));
+        if (!items.length) return null;
+        return (
+          <div key={g.group} className="mt-2">
+            <p className="flex items-center gap-2 px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{groupMeta()[g.group]?.icon}{groupLabel(g.group)}</p>
+            {items.map((s) => (
+              <div key={s.slug}>
+                <button type="button" onClick={() => navigate(`/ajuda/${s.slug}`)} aria-current={activeSlug === s.slug ? "page" : undefined} className={`${item} ${activeSlug === s.slug ? on : ""}`} data-testid={`side-help-${s.slug}`}>{s.title}</button>
+                {activeSlug === s.slug && toc.length > 1 && (
+                  <ul className="mb-1 ml-4 space-y-0.5 border-l border-border pl-2 text-sm" data-testid="help-toc">
+                    {toc.map((t) => (
+                      <li key={t.id}><button type="button" className="min-h-8 w-full rounded px-2 py-1 text-left text-muted-foreground hover:text-primary" onClick={() => { const el = document.getElementById(t.id); el?.closest("details")?.setAttribute("open", ""); el?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>{t.text}</button></li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
+
 function HelpView({ sections }: { sections: HelpSection[] }) {
   const params = useParams<{ slug?: string }>();
   const [, navigate] = useLocation();
@@ -239,18 +293,28 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
     </div>
   );
 
+  const goTask = (key: string) => {
+    const t = tasks().find((x) => x.key === key);
+    if (t) { setCat(t.cat); setTaskKey(t.key); }
+    navigate("/ajuda");
+  };
+  const side = <HelpSide groups={groups} tasks={tasks()} activeSlug={active?.slug ?? null} activeTask={taskKey} toc={toc} navigate={navigate} onTask={goTask} />;
+  const layout = "mx-auto w-full max-w-6xl lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-6";
+
   // ---------- artigo ----------
   if (active) {
     const prev = index > 0 ? sectionsWithText[index - 1] : null;
     const next = index < sectionsWithText.length - 1 ? sectionsWithText[index + 1] : null;
     return (
       <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={<AppInfo updatedAt={HELP_UPDATED_AT} />} actions={actions}>
-        <div className="mx-auto w-full max-w-6xl" data-testid="help-content">
+        <div className={layout}>
+        {side}
+        <div className="min-w-0" data-testid="help-content">
           <nav aria-label={tr("help.caminho")} className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground print:hidden">
             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate("/ajuda")} data-testid="button-help-back"><ArrowLeft className="h-3.5 w-3.5" />{tr("help.ajuda")}</Button>
             <span aria-hidden>›</span><span>{groupLabel(active.group)}</span><span aria-hidden>›</span><span className="text-foreground">{active.title}</span>
           </nav>
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_200px]">
+          <div>
             <div className="min-w-0">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h2 id={active.slug} className="min-w-0 wrap-break-word text-xl font-semibold tracking-tight">{active.title}</h2>
@@ -264,17 +328,8 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
                 {next ? <button type="button" onClick={() => navigate(`/ajuda/${next.slug}`)} className="rounded-lg border border-card-border bg-card p-3 text-left hover:border-primary sm:text-right" data-testid="button-help-next"><span className="block text-xs text-muted-foreground">{tr("help.seguinte")}</span><span className="text-sm font-medium">{next.title}</span></button> : <span />}
               </div>
             </div>
-            {toc.length > 1 && (
-              <nav aria-label={tr("help.nesta_pagina")} className="hidden self-start lg:sticky lg:top-2 lg:block print:hidden" data-testid="help-toc">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("help.nesta_pagina")}</p>
-                <ul className="space-y-1.5 border-l border-border pl-3 text-sm">
-                  {toc.map((t) => (
-                    <li key={t.id}><button type="button" className="text-left text-muted-foreground hover:text-primary" onClick={() => { const el = document.getElementById(t.id); el?.closest("details")?.setAttribute("open", ""); el?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>{t.text}</button></li>
-                  ))}
-                </ul>
-              </nav>
-            )}
           </div>
+        </div>
         </div>
       </AppShell>
     );
@@ -287,7 +342,9 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
   const relatedSections = task.related.map((sl) => sectionsWithText.find((x) => x.slug === sl)).filter((x): x is NonNullable<typeof x> => !!x);
   return (
     <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={<AppInfo updatedAt={HELP_UPDATED_AT} />} actions={actions}>
-      <div className="mx-auto w-full max-w-5xl space-y-6" data-testid="help-home">
+      <div className={layout}>
+        {side}
+        <div className="min-w-0 space-y-6" data-testid="help-home">
         <div className="rounded-2xl border border-card-border bg-card p-4 sm:p-6">
           <h2 className="text-lg font-semibold tracking-tight">{tr("help.como_podemos_ajudar")}</h2>
           <p className="mb-3 text-sm text-muted-foreground">{tr("help.pesquisa_ou_escolhe_o_que_queres_fazer")}</p>
@@ -391,7 +448,7 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
               </div>
             </section>
 
-            <details className="rounded-xl border border-card-border bg-card px-4 py-2" data-testid="help-all">
+            <details className="rounded-xl border border-card-border bg-card px-4 py-2 lg:hidden" data-testid="help-all">
               <summary className="min-h-8 cursor-pointer text-sm font-semibold text-primary">{tr("help.todos", { n: sectionsWithText.length })}</summary>
               <div className="space-y-4 pb-2 pt-3">
                 {groups.map((g) => (
@@ -408,6 +465,7 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
             </details>
           </>
         )}
+        </div>
       </div>
     </AppShell>
   );
