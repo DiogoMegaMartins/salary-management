@@ -5,7 +5,7 @@
 import { deflateSync } from "node:zlib";
 import { writeFileSync } from "node:fs";
 
-const BG = [0x0f, 0x1a, 0x19], FG = [0x35, 0xb3, 0x9d];
+const BG_TOP = [0x10, 0x1c, 0x1b], BG_BOTTOM = [0x08, 0x11, 0x0f], FG = [0x53, 0xd9, 0xbd];
 const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 const crc32 = (b: Buffer) => { let c = 0xffffffff; for (const x of b) c = crcTable[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
 const chunk = (type: string, data: Buffer) => {
@@ -25,11 +25,11 @@ const segDist = (px: number, py: number, ax: number, ay: number, bx: number, by:
   const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 };
-/** true se (x,y), em coordenadas 0..32 do SVG, cai dentro do traço do desenho */
+/** true se (x,y), em coordenadas 0..32 do SVG, cai dentro do traço do desenho (anel com três barras a subir) */
 const glyph = (x: number, y: number) => {
-  const half = 1.1;
-  return Math.abs(Math.hypot(x - 16, y - 16) - 9) <= half ||
-    segDist(x, y, 8.5, 12.5, 23.5, 12.5) <= half || segDist(x, y, 8.5, 19.5, 23.5, 19.5) <= half || segDist(x, y, 16, 19.5, 16, 25) <= half;
+  const half = 0.75;
+  return Math.abs(Math.hypot(x - 16, y - 16) - 9.5) <= half ||
+    segDist(x, y, 12, 20, 12, 17) <= half || segDist(x, y, 16, 20, 16, 14) <= half || segDist(x, y, 20, 20, 20, 11.5) <= half;
 };
 const roundedRect = (x: number, y: number, r: number) => {
   const cx = Math.min(Math.max(x, r), 32 - r), cy = Math.min(Math.max(y, r), 32 - r);
@@ -49,7 +49,8 @@ function render(size: number, maskable: boolean) {
       }
     }
     const n = N * N, i = (py * size + px) * 4, a = bg / n, f = bg ? fg / bg : 0;
-    for (let c = 0; c < 3; c++) out[i + c] = Math.round(BG[c] * (1 - f) + FG[c] * f);
+    const t = (py + 0.5) / size;
+    for (let c = 0; c < 3; c++) out[i + c] = Math.round((BG_TOP[c] + (BG_BOTTOM[c] - BG_TOP[c]) * t) * (1 - f) + FG[c] * f);
     out[i + 3] = Math.round(a * 255);
   }
   return png(size, out);

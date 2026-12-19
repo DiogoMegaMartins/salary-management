@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.112.0</H3>
+        <UL>
+          <li>The app has a new icon: a thin-line ring with three rising bars on a dark background. It shows in the browser tab and, if you installed the app, on your phone's home screen. If you already installed it, the new icon may take a while to appear, or only show after you reinstall.</li>
+        </UL>
         <H3>1.111.0</H3>
         <UL>
           <li>Tapping the installed web app icon on your phone now opens Home (it used to open Months). If you already installed it, you may need to reinstall it to see the change.</li>
