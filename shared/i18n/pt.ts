@@ -243,6 +243,7 @@ export const pt = {
   "filter_bar.carrega_num_tipo_para_ver_so_esse": "Carrega num tipo para ver só esse.",
   "filter_bar.parcelas": "Parcelas",
   "filter_bar.carrega_numa_parcela_para_ver_so_essa": "Carrega numa parcela para ver só essa.",
+  "filter_bar.filtros": "Filtros",
   "filter_bar.todos": "Todos",
   "filter_bar.todas": "Todas",
   "filter_bar.este_ano": "Este ano",

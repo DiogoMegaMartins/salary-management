@@ -245,6 +245,7 @@ export const en: Record<keyof typeof pt, string> = {
   "filter_bar.carrega_num_tipo_para_ver_so_esse": "Click a type to see only that one.",
   "filter_bar.parcelas": "Parcels",
   "filter_bar.carrega_numa_parcela_para_ver_so_essa": "Click a parcel to see only that one.",
+  "filter_bar.filtros": "Filters",
   "filter_bar.todos": "All",
   "filter_bar.todas": "All",
   "filter_bar.este_ano": "This year",

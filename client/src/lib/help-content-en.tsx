@@ -774,9 +774,9 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
       <>
         <H3>1.108.0</H3>
         <UL>
-          <li>The Home filters are now three equal rows: Period, Type and Parcels. Each shows what is selected and opens a list when you tap it.</li>
-          <li>Period has shortcuts for 3, 6 and 12 months and "This year"; below them you pick the year and the months.</li>
-          <li>"Clear" appears when you change a filter.</li>
+          <li>The Home filters are now a single button with a line that sums up what is selected (for example "This year" or "Last 6 months · Leisure").</li>
+          <li>Tap it to open a panel with Period, Type and Parcels; each row opens its list. Period has shortcuts for 3, 6 and 12 months and "This year", and below them you pick the year and the months.</li>
+          <li>"Clear" appears in the panel when you change a filter.</li>
         </UL>
         <H3>1.107.0</H3>
         <UL>

@@ -81,11 +81,12 @@ test("legendas: na Carteira também", async ({ page }) => {
 test("filtro de Parcelas: carregar numa parcela mostra só essa; carregar nela outra vez volta a mostrar todas", async ({ page }) => {
   await entrar(page);
   await page.goto("/#/");
+  await page.getByTestId("button-filters").click();
   const botao = page.getByTestId("button-filter-parcels");
   const n = async () => Number((await botao.getAttribute("data-count")) ?? 0);
   const total = await n();
   expect(total).toBeGreaterThan(1);
-  await botao.click();
+  await botao.click(); // abre a lista de parcelas dentro do painel
   const item = page.getByRole("menuitemcheckbox").first();
   await item.click();
   await expect.poll(n).toBe(1);

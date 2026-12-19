@@ -771,9 +771,9 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
       <>
         <H3>1.108.0</H3>
         <UL>
-          <li>Os filtros do Início são agora três linhas iguais: Período, Tipo e Parcelas. Cada uma mostra o que está escolhido e abre uma lista ao tocar.</li>
-          <li>No Período há atalhos de 3, 6 e 12 meses e «Este ano»; por baixo escolhes o ano e os meses.</li>
-          <li>«Limpar» aparece quando mudas algum filtro.</li>
+          <li>Os filtros do Início são agora um só botão, com uma linha que resume o que está escolhido (por exemplo «Este ano» ou «Últimos 6 meses · Lazer»).</li>
+          <li>Ao tocar, abre um painel com Período, Tipo e Parcelas; cada linha abre a sua lista. No Período há atalhos de 3, 6 e 12 meses e «Este ano», e por baixo escolhes o ano e os meses.</li>
+          <li>«Limpar» aparece no painel quando mudas algum filtro.</li>
         </UL>
         <H3>1.107.0</H3>
         <UL>

@@ -4,11 +4,11 @@ Ordem do mais recente para o mais antigo.
 
 ## 1.108.0 | 2026-12-19
 
-Filtros do Início mais simples: três linhas iguais
+Filtros do Início num só botão com o resumo
 
-- Os filtros passam a ser três linhas do mesmo tamanho: Período, Tipo e Parcelas. Cada uma mostra o que está escolhido (por exemplo «Tipo: Todos») e abre uma lista simples ao tocar.
-- No Período há atalhos (3 meses, 6 meses, 12 meses e Este ano) e, por baixo, o ano e os meses lado a lado.
-- Deixa de haver o botão que abria e fechava os filtros no telemóvel e as etiquetas repetidas: o que está escolhido vê-se logo nas linhas. «Limpar» aparece só quando há algum filtro mudado.
+- Os filtros passam a ser um só botão, com uma linha curta que diz o que está escolhido: normalmente «Este ano», e só acrescenta o Tipo ou as Parcelas se os mudares (por exemplo «Últimos 6 meses · Lazer»).
+- Ao tocar abre um painel com três linhas iguais (Período, Tipo e Parcelas); cada uma abre a sua lista. No Período há atalhos (3, 6 e 12 meses e Este ano) e o ano e os meses lado a lado.
+- «Limpar» aparece no painel só quando há algum filtro mudado.
 - Vale também para Orçamento, Carteira e Movimentos do período, que usam a mesma barra de filtros.
 
 ## 1.107.0 | 2026-12-19
