@@ -164,7 +164,7 @@ test("modo Básico: Orçamento e Carteira também deixam editar o layout", async
   }
 });
 
-test("início: metas em cartões; escolher uma abre o ritmo e as submetas por baixo", async ({ page, request }) => {
+test("início: metas em cartões; escolher uma abre a página da meta com o ritmo e as submetas", async ({ page, request }) => {
   const estado = async () => (await (await request.get("/api/state", { headers: cabecalhosApi() })).json());
   const e0 = await estado();
   const [a, b] = e0.parcels.filter((p: any) => !p.archived);
@@ -181,17 +181,14 @@ test("início: metas em cartões; escolher uma abre o ritmo e as submetas por ba
     await expect(cartaoB.getByTestId(`dashboard-goal-subs-${b.id}`)).toContainText("1 submeta"); // a referência às submetas no cartão
     await expect(page.getByTestId("goals-pick-hint")).toBeVisible(); // nenhuma meta vem escolhida
     await expect(page.locator('[data-testid^="dashboard-goal-detail-"]')).toHaveCount(0);
-    await clicar(cartaoB);
-    await expect(cartaoB).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId(`dashboard-goal-${a.id}`)).toHaveAttribute("aria-pressed", "false");
+    await clicar(cartaoB); // abre a página própria da meta
+    await expect(page).toHaveURL(new RegExp(`#/meta/${b.id}$`));
     const detalhe = page.getByTestId(`dashboard-goal-detail-${b.id}`);
     await expect(detalhe).toBeVisible();
     await expect(detalhe.getByTestId(`dashboard-subgoal-${sub.id}`)).toContainText("Submeta de teste");
-    await clicar(page.getByTestId(`dashboard-goal-${a.id}`));
-    await expect(page.getByTestId(`dashboard-goal-detail-${a.id}`)).toBeVisible();
-    await expect(page.getByTestId(`dashboard-goal-detail-${b.id}`)).toHaveCount(0);
-    await clicar(page.getByTestId(`dashboard-goal-${a.id}`)); // carregar outra vez fecha o detalhe
-    await expect(page.getByTestId(`dashboard-goal-detail-${a.id}`)).toHaveCount(0);
+    await clicar(page.getByTestId("button-goal-back"));
+    await expect(page).toHaveURL(/#\/$/);
+    await expect(page.getByTestId(`dashboard-goal-${a.id}`)).toBeVisible();
   } finally {
     if (sub?.id) await request.delete(`/api/subgoals/${sub.id}`, { headers: cabecalhosApi() });
     for (const o of orig) await request.patch(`/api/parcels/${o.id}`, { headers: cabecalhosApi(), data: { targetAmount: o.targetAmount, targetDate: o.targetDate } });

@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.107.0 | 2026-12-19
+
+Metas no Início: os detalhes abrem numa página própria
+
+- Ao tocar numa meta no Início, abre uma página só com essa meta: o ritmo, o que falta e as submetas. Em cima há o botão «Voltar ao Início».
+- Antes os detalhes abriam por baixo da lista de metas, e no telemóvel era preciso deslizar para os ver.
+
 ## 1.106.0 | 2026-12-19
 
 Ajuda: índice fixo à esquerda para te orientares
