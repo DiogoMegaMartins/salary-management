@@ -2,13 +2,21 @@
 
 Ordem do mais recente para o mais antigo.
 
-## 1.105.0 | 2026-12-18
+## 1.106.0 | 2026-12-19
 
 Ajuda: índice fixo à esquerda para te orientares
 
 - Em ecrãs largos, a Ajuda mostra à esquerda as tarefas, os artigos por grupo (com um filtro) e, no artigo aberto, os seus tópicos. Ao escolher uma tarefa ou um artigo, o conteúdo abre à direita e vês sempre onde estás.
 - «Nesta página» passou da direita para o índice da esquerda, por baixo do artigo aberto.
 - No telemóvel não muda: a lista de tarefas e artigos fica na entrada da Ajuda, com o botão «Ajuda» para voltar.
+
+## 1.105.0 | 2026-12-18
+
+Filtros do Início: resumo numa linha e etiquetas dos filtros ativos
+
+- No telemóvel, o botão dos filtros passa a dizer o período, quantos meses mostra e quantos filtros estão ativos (por exemplo «Mar–Jun 2026 · 4 meses · 1 filtro»).
+- Os filtros ativos (período, Tipo e Parcelas) aparecem como etiquetas por baixo; um toque no × remove só esse filtro e «Limpar tudo» remove todos.
+- Vale também para Orçamento, Carteira e Movimentos do período, que usam a mesma barra de filtros.
 
 ## 1.104.0 | 2026-12-18
 

@@ -772,10 +772,15 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
-        <H3>1.105.0</H3>
+        <H3>1.106.0</H3>
         <UL>
           <li>Help has a fixed index on the left (on wide screens): the tasks, the articles by group and, in the open article, its topics. You always see where you are and can move between articles without going back.</li>
           <li>On phones Help stays as it was: the list of tasks and articles on the home page and the «Help» button to go back.</li>
+        </UL>
+        <H3>1.105.0</H3>
+        <UL>
+          <li>On mobile, the filters button shows the period, the months and how many filters are active.</li>
+          <li>Active filters appear as tags; the × removes just that one and "Clear all" removes them all.</li>
         </UL>
         <H3>1.104.0</H3>
         <UL>
