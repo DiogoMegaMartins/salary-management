@@ -117,5 +117,12 @@
 .lg-theme { width: 34px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #d5e2f5; cursor: pointer; padding: 0; }
 .lg-theme:hover { color: #fff; background: rgba(255,255,255,.14); }
 .lg-theme svg { width: 16px; height: 16px; }
+/* Telemóvel e ecrãs de toque: PT/EN e o botão do modo com a mesma altura (44 px) e alinhados. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .lg-ctl { align-items: stretch; }
+  .lg-ctl [data-testid="language-picker"] { padding: 0; align-items: stretch; overflow: hidden; border-radius: 10px; }
+  .lg-ctl [data-testid="language-picker"] button { min-height: 44px; height: 44px; padding: 0 12px; border-radius: 0; }
+  .lg-theme { width: 46px; height: 46px; min-height: 46px; border-radius: 10px; }
+}
 .lg-theme:focus-visible, .lg-ctl button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .lg-name { min-width: 0; overflow-wrap: anywhere; }

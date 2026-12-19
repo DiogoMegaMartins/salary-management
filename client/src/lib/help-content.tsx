@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.109.0</H3>
+        <UL>
+          <li>No telemóvel, os botões PT/EN e de mudar o modo da página de entrada ficam com a mesma altura e alinhados.</li>
+        </UL>
         <H3>1.108.0</H3>
         <UL>
           <li>Os filtros do Início são agora um só botão, com uma linha que resume o que está escolhido (por exemplo «Este ano» ou «Últimos 6 meses · Lazer»).</li>

@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.109.0 | 2026-12-19
+
+Página de entrada: botões PT/EN e do modo alinhados no telemóvel
+
+- No telemóvel, o seletor PT/EN e o botão de mudar o modo (claro/escuro) ficam com a mesma altura e bem alinhados no topo da página de entrada. Antes tinham tamanhos diferentes.
+
 ## 1.108.0 | 2026-12-19
 
 Filtros do Início num só botão com o resumo

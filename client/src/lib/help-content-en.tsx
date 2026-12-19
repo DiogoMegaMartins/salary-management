@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.109.0</H3>
+        <UL>
+          <li>On mobile, the PT/EN and light/dark mode buttons on the sign-in page now have the same height and line up.</li>
+        </UL>
         <H3>1.108.0</H3>
         <UL>
           <li>The Home filters are now a single button with a line that sums up what is selected (for example "This year" or "Last 6 months · Leisure").</li>
