@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.111.0</H3>
+        <UL>
+          <li>Tapping the installed web app icon on your phone now opens Home (it used to open Months). If you already installed it, you may need to reinstall it to see the change.</li>
+        </UL>
         <H3>1.110.0</H3>
         <UL>
           <li>Tapping a goal on Home now opens a window with "Summary" (amount, what is missing and pace) and "Sub-goals" tabs.</li>
