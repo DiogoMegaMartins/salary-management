@@ -772,6 +772,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.107.0</H3>
+        <UL>
+          <li>Tapping a goal on Home now opens a page just for that goal: its pace, what is missing and its sub-goals.</li>
+          <li>The "Back to Home" button takes you back to the goals.</li>
+        </UL>
         <H3>1.106.0</H3>
         <UL>
           <li>Help has a fixed index on the left (on wide screens): the tasks, the articles by group and, in the open article, its topics. You always see where you are and can move between articles without going back.</li>

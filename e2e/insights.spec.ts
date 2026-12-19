@@ -29,13 +29,12 @@ test.describe("Leituras sobre o histórico", () => {
       await page.reload(); // os dados foram alterados pela API: recarrega o estado
       await expect(page.getByTestId("goals-off-pace")).toBeVisible();
       await expect(page.getByTestId("goals-pick-hint")).toBeVisible(); // nenhuma meta vem escolhida
+      await expect(page.getByTestId(`dashboard-goal-${meta.id}`).getByTestId("goal-chip")).toHaveText("Prazo passado"); // a meta que mais precisa de atenção fica em destaque, com a etiqueta do estado
       await clicar(page.getByTestId(`dashboard-goal-${meta.id}`));
       const linha = page.getByTestId(`dashboard-goal-pace-${meta.id}`);
       await expect(linha).toBeVisible();
       await expect(linha).toHaveAttribute("data-pace", "prazo_passado");
       await expect(linha).toContainText("O prazo já passou");
-      // a meta que mais precisa de atenção fica em destaque, com a etiqueta do estado
-      await expect(page.getByTestId(`dashboard-goal-${meta.id}`).getByTestId("goal-chip")).toHaveText("Prazo passado");
     } finally {
       await request.patch(`/api/parcels/${meta.id}`, { headers: cabecalhosApi(), data: original });
     }

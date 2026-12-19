@@ -769,6 +769,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.107.0</H3>
+        <UL>
+          <li>Ao tocar numa meta no Início, abre uma página só com essa meta: o ritmo, o que falta e as submetas.</li>
+          <li>O botão «Voltar ao Início» leva-te de volta às metas.</li>
+        </UL>
         <H3>1.106.0</H3>
         <UL>
           <li>A Ajuda tem um índice fixo à esquerda (em ecrãs largos): as tarefas, os artigos por grupo e, no artigo aberto, os seus tópicos. Vê-se sempre onde estás e passa-se de um artigo para outro sem voltar atrás.</li>
