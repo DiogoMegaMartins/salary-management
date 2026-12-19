@@ -769,6 +769,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.110.0</H3>
+        <UL>
+          <li>Ao tocar numa meta no Início, abre uma janela com os separadores «Resumo» (valor, o que falta e ritmo) e «Submetas».</li>
+          <li>Fechas a janela com o ✕, tocando fora ou com Esc, e ficas no mesmo sítio do Início. Já não abre uma página nova.</li>
+        </UL>
         <H3>1.109.0</H3>
         <UL>
           <li>No telemóvel, os botões PT/EN e de mudar o modo da página de entrada ficam com a mesma altura e alinhados.</li>

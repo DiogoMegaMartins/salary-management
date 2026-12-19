@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.110.0 | 2026-12-19
+
+Metas no Início: os detalhes abrem numa janela com separadores
+
+- Ao tocar numa meta no Início, abre uma janela (no telemóvel ocupa quase o ecrã) com dois separadores: «Resumo» (valor, o que falta e ritmo) e «Submetas». Fechas com o ✕, tocando fora ou com Esc.
+- Deixa de abrir uma página nova (que veio na 1.107.0): voltas logo ao Início, sem perder o sítio onde estavas.
+
 ## 1.109.0 | 2026-12-19
 
 Página de entrada: botões PT/EN e do modo alinhados no telemóvel

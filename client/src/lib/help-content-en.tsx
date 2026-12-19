@@ -772,6 +772,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.110.0</H3>
+        <UL>
+          <li>Tapping a goal on Home now opens a window with "Summary" (amount, what is missing and pace) and "Sub-goals" tabs.</li>
+          <li>Close it with the ✕, by tapping outside or with Esc, and you stay where you were on Home. It no longer opens a new page.</li>
+        </UL>
         <H3>1.109.0</H3>
         <UL>
           <li>On mobile, the PT/EN and light/dark mode buttons on the sign-in page now have the same height and line up.</li>

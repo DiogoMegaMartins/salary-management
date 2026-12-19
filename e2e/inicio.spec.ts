@@ -164,7 +164,7 @@ test("modo Básico: Orçamento e Carteira também deixam editar o layout", async
   }
 });
 
-test("início: metas em cartões; escolher uma abre a página da meta com o ritmo e as submetas", async ({ page, request }) => {
+test("início: metas em cartões; escolher uma abre uma janela com o ritmo e as submetas", async ({ page, request }) => {
   const estado = async () => (await (await request.get("/api/state", { headers: cabecalhosApi() })).json());
   const e0 = await estado();
   const [a, b] = e0.parcels.filter((p: any) => !p.archived);
@@ -181,13 +181,14 @@ test("início: metas em cartões; escolher uma abre a página da meta com o ritm
     await expect(cartaoB.getByTestId(`dashboard-goal-subs-${b.id}`)).toContainText("1 submeta"); // a referência às submetas no cartão
     await expect(page.getByTestId("goals-pick-hint")).toBeVisible(); // nenhuma meta vem escolhida
     await expect(page.locator('[data-testid^="dashboard-goal-detail-"]')).toHaveCount(0);
-    await clicar(cartaoB); // abre a página própria da meta
-    await expect(page).toHaveURL(new RegExp(`#/meta/${b.id}$`));
+    await clicar(cartaoB); // abre a janela da meta
     const detalhe = page.getByTestId(`dashboard-goal-detail-${b.id}`);
     await expect(detalhe).toBeVisible();
+    await expect(detalhe.getByTestId(`dashboard-goal-pace-${b.id}`)).toBeVisible(); // «Resumo» vem primeiro
+    await clicar(detalhe.getByTestId("goal-tab-submetas"));
     await expect(detalhe.getByTestId(`dashboard-subgoal-${sub.id}`)).toContainText("Submeta de teste");
-    await clicar(page.getByTestId("button-goal-back"));
-    await expect(page).toHaveURL(/#\/$/);
+    await page.keyboard.press("Escape");
+    await expect(detalhe).toHaveCount(0);
     await expect(page.getByTestId(`dashboard-goal-${a.id}`)).toBeVisible();
   } finally {
     if (sub?.id) await request.delete(`/api/subgoals/${sub.id}`, { headers: cabecalhosApi() });

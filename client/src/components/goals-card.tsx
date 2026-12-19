@@ -1,4 +1,6 @@
-import { useLocation } from "wouter";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { tr } from "@/i18n/core";
 import { DashboardSubgoals, formatGoalMoney } from "@/components/dashboard-subgoals";
 import { GoalPaceLine } from "@/components/insights";
@@ -48,14 +50,16 @@ function missingLine(g: Goal) {
 
 /**
  * Cartão de Metas do Início: cada meta é um cartão pequeno com o anel de progresso; nenhuma vem escolhida. Ao escolher
- * uma, abre a página própria da meta (`/meta/:id`) com o ritmo e as submetas.
+ * uma, abre uma janela (no telemóvel, quase o ecrã inteiro) com separadores «Resumo» (ritmo) e «Submetas».
  */
 export function GoalsCard({ goals }: { goals: Goal[] }) {
-  const [, navigate] = useLocation();
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [tab, setTab] = useState("resumo");
   if (goals.length === 0) {
     return <p className="py-6 text-center text-xs text-muted-foreground">{tr("goals_card.define_uma_meta_em_parcelas_e_metas_pa")}</p>;
   }
   const pct = (g: Goal) => Math.round(g.pct * 100);
+  const opened = goals.find((g) => g.parcel.id === openId) ?? null;
   const eta = (g: Goal) => (hasTarget(g) && !g.incomplete && g.missing > 0 && g.monthsLeft ? tr("goals_card.para_chegar", { prazo: span(g.monthsLeft) }) : null);
 
   return (
@@ -64,7 +68,7 @@ export function GoalsCard({ goals }: { goals: Goal[] }) {
         {goals.map((g) => {
           return (
             <button
-              key={g.parcel.id} type="button" onClick={() => navigate(`/meta/${g.parcel.id}`)}
+              key={g.parcel.id} type="button" onClick={() => { setTab("resumo"); setOpenId(g.parcel.id); }} aria-haspopup="dialog"
               className={cn(
                 "flex h-full min-w-0 flex-col gap-2 rounded-2xl border p-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11",
                 "border-card-border bg-background/60",
@@ -89,38 +93,49 @@ export function GoalsCard({ goals }: { goals: Goal[] }) {
       </div>
 
       <p className="text-center text-xs text-muted-foreground" data-testid="goals-pick-hint">{tr("goals_card.escolhe_uma_meta_para_ver_o_ritmo_e_as")}</p>
+      <Dialog open={opened !== null} onOpenChange={(o) => { if (!o) setOpenId(null); }}>
+        {opened && <GoalDialogContent g={opened} tab={tab} setTab={setTab} />}
+      </Dialog>
     </div>
   );
 }
 
-/** Detalhe de uma meta (ritmo e submetas): mostrado na página própria da meta. */
-export function GoalDetail({ g }: { g: Goal }) {
+/** Janela com o detalhe de uma meta: «Resumo» (valor, o que falta, ritmo) e «Submetas». */
+function GoalDialogContent({ g, tab, setTab }: { g: Goal; tab: string; setTab: (t: string) => void }) {
   const pct = Math.round(g.pct * 100);
   return (
-    <section aria-label={tr("goals_card.detalhe_de_name", { name: g.parcel.name })} className="space-y-3 rounded-2xl border border-card-border bg-muted/20 p-4" data-testid={`dashboard-goal-detail-${g.parcel.id}`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: g.parcel.color }} aria-hidden />
-            <span className="min-w-0 wrap-break-word">{g.parcel.name}</span>
-          </h2>
-          <span className="tnum text-sm text-muted-foreground">{amounts(g)}</span>
-        </div>
-        {hasTarget(g) && (
-          <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-            <div className="h-full rounded-full" style={{ width: `${Math.min(100, pct)}%`, background: g.parcel.color }} />
-          </div>
-        )}
-        {incompleteNote(g)}
-        <p className="text-sm text-muted-foreground">{missingLine(g)}</p>
-        {!g.incomplete && <GoalPaceLine pace={g.paceInfo} money={money(g)} testId={`dashboard-goal-pace-${g.parcel.id}`} />}
-        {g.subs.length > 0 ? (
-          <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("goals_card.submetas")}</p>
-            <DashboardSubgoals subs={g.subs} />
-          </div>
-        ) : (
-          <p className="text-xs text-muted-foreground">{tr("goals_card.esta_meta_ainda_nao_tem_submetas")}</p>
-        )}
-    </section>
+    <DialogContent
+      className="max-h-[92dvh] content-start gap-3 overflow-y-auto p-4 max-sm:bottom-0 max-sm:top-auto max-sm:translate-y-0 max-sm:rounded-t-2xl max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:slide-in-from-bottom sm:max-w-md sm:p-6"
+      data-testid={`dashboard-goal-detail-${g.parcel.id}`}
+    >
+      <DialogHeader className="pr-10 text-left">
+        <DialogTitle className="flex min-w-0 items-center gap-2 text-lg">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: g.parcel.color }} aria-hidden />
+          <span className="min-w-0 wrap-break-word">{g.parcel.name}</span>
+        </DialogTitle>
+        <DialogDescription className="sr-only">{tr("goals_card.detalhe_de_name", { name: g.parcel.name })}</DialogDescription>
+        <div><Chip status={g.paceInfo.status} /></div>
+      </DialogHeader>
+      <Tabs value={tab} onValueChange={setTab} className="space-y-3">
+        <TabsList aria-label={tr("goals_card.detalhe_de_name", { name: g.parcel.name })}>
+          <TabsTrigger value="resumo" className="min-h-11 flex-1" data-testid="goal-tab-resumo">{tr("goals_card.resumo")}</TabsTrigger>
+          <TabsTrigger value="submetas" className="min-h-11 flex-1" data-testid="goal-tab-submetas">{tr("goals_card.submetas_n", { n: g.subs.length })}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="resumo" className="space-y-3">
+          <p className="tnum text-2xl font-bold">{amounts(g)}</p>
+          {hasTarget(g) && (
+            <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
+              <div className="h-full rounded-full" style={{ width: `${Math.min(100, pct)}%`, background: g.parcel.color }} />
+            </div>
+          )}
+          {incompleteNote(g)}
+          <p className="text-sm text-muted-foreground">{missingLine(g)}</p>
+          {!g.incomplete && <GoalPaceLine pace={g.paceInfo} money={money(g)} testId={`dashboard-goal-pace-${g.parcel.id}`} />}
+        </TabsContent>
+        <TabsContent value="submetas" className="space-y-2">
+          {g.subs.length > 0 ? <DashboardSubgoals subs={g.subs} /> : <p className="text-sm text-muted-foreground">{tr("goals_card.esta_meta_ainda_nao_tem_submetas")}</p>}
+        </TabsContent>
+      </Tabs>
+    </DialogContent>
   );
 }
