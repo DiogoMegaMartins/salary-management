@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.111.0 | 2026-12-19
+
+A web app instalada abre no Início
+
+- Ao tocar no ícone da web app instalada no telemóvel, passa a abrir o Início. Antes abria a página Meses.
+- Quem já tem a app instalada pode ter de a reinstalar (ou esperar que o telemóvel atualize a app) para ver a mudança.
+
 ## 1.110.0 | 2026-12-19
 
 Metas no Início: os detalhes abrem numa janela com separadores
