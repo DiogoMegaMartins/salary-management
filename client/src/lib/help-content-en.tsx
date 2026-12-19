@@ -772,6 +772,16 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.109.0</H3>
+        <UL>
+          <li>On mobile, the PT/EN and light/dark mode buttons on the sign-in page now have the same height and line up.</li>
+        </UL>
+        <H3>1.108.0</H3>
+        <UL>
+          <li>The Home filters are now a single button with a line that sums up what is selected (for example "This year" or "Last 6 months · Leisure").</li>
+          <li>Tap it to open a panel with Period, Type and Parcels; each row opens its list. Period has shortcuts for 3, 6 and 12 months and "This year", and below them you pick the year and the months.</li>
+          <li>"Clear" appears in the panel when you change a filter.</li>
+        </UL>
         <H3>1.107.0</H3>
         <UL>
           <li>Tapping a goal on Home now opens a page just for that goal: its pace, what is missing and its sub-goals.</li>

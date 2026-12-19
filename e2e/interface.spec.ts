@@ -32,13 +32,16 @@ test.describe("Interface: erros visíveis, confirmações e teclado", () => {
   test("os filtros do Painel funcionam só com o teclado", async ({ page }, info) => {
     test.skip(info.project.name === "telemovel", "no telemóvel os filtros ficam numa folha própria");
     await entrar(page);
+    await page.getByTestId("button-filters").focus();
+    await page.keyboard.press("Enter"); // abre o painel dos filtros
     await page.getByTestId("button-filter-parcels").focus();
-    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter"); // abre a lista das parcelas
     await expect(page.getByRole("menuitemcheckbox").first()).toBeVisible();
+    await page.keyboard.press("Tab"); // o foco passa ao primeiro item
     const atual = page.locator('[role="menuitemcheckbox"]:focus');
-    await expect(atual).toHaveCount(1); // ao abrir, o foco vai para o primeiro item
+    await expect(atual).toHaveCount(1);
     const primeiro = await atual.textContent();
-    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Tab");
     await expect(atual).not.toHaveText(primeiro ?? ""); // só carrega em Espaço depois de o foco ter mudado
     const semMarca = page.locator('[role="menuitemcheckbox"][aria-checked="false"]');
     await expect(semMarca).toHaveCount(0); // ao início, tudo à vista

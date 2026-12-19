@@ -769,6 +769,16 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.109.0</H3>
+        <UL>
+          <li>No telemóvel, os botões PT/EN e de mudar o modo da página de entrada ficam com a mesma altura e alinhados.</li>
+        </UL>
+        <H3>1.108.0</H3>
+        <UL>
+          <li>Os filtros do Início são agora um só botão, com uma linha que resume o que está escolhido (por exemplo «Este ano» ou «Últimos 6 meses · Lazer»).</li>
+          <li>Ao tocar, abre um painel com Período, Tipo e Parcelas; cada linha abre a sua lista. No Período há atalhos de 3, 6 e 12 meses e «Este ano», e por baixo escolhes o ano e os meses.</li>
+          <li>«Limpar» aparece no painel quando mudas algum filtro.</li>
+        </UL>
         <H3>1.107.0</H3>
         <UL>
           <li>Ao tocar numa meta no Início, abre uma página só com essa meta: o ritmo, o que falta e as submetas.</li>

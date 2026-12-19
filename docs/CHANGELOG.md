@@ -2,6 +2,21 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.109.0 | 2026-12-19
+
+Página de entrada: botões PT/EN e do modo alinhados no telemóvel
+
+- No telemóvel, o seletor PT/EN e o botão de mudar o modo (claro/escuro) ficam com a mesma altura e bem alinhados no topo da página de entrada. Antes tinham tamanhos diferentes.
+
+## 1.108.0 | 2026-12-19
+
+Filtros do Início num só botão com o resumo
+
+- Os filtros passam a ser um só botão, com uma linha curta que diz o que está escolhido: normalmente «Este ano», e só acrescenta o Tipo ou as Parcelas se os mudares (por exemplo «Últimos 6 meses · Lazer»).
+- Ao tocar abre um painel com três linhas iguais (Período, Tipo e Parcelas); cada uma abre a sua lista. No Período há atalhos (3, 6 e 12 meses e Este ano) e o ano e os meses lado a lado.
+- «Limpar» aparece no painel só quando há algum filtro mudado.
+- Vale também para Orçamento, Carteira e Movimentos do período, que usam a mesma barra de filtros.
+
 ## 1.107.0 | 2026-12-19
 
 Metas no Início: os detalhes abrem numa página própria
