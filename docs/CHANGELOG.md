@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.112.0 | 2026-12-19
+
+Ícone novo da app
+
+- A app tem um ícone novo: um anel com três barras a subir, a traço fino, sobre fundo escuro. Aparece no separador do browser e no ecrã inicial do telemóvel (versão instalada).
+- Quem já tem a app instalada pode ter de a reinstalar (ou esperar que o telemóvel atualize o ícone) para ver a mudança.
+- O gerador dos ícones (`script/make-icons.ts`) passou a desenhar o novo desenho, com fundo em degradê suave e versão «maskable» para o Android.
+
 ## 1.111.0 | 2026-12-19
 
 A web app instalada abre no Início

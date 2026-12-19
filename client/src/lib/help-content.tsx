@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.112.0</H3>
+        <UL>
+          <li>A app tem um ícone novo: um anel com três barras a subir, a traço fino, sobre fundo escuro. Aparece no separador do browser e, se tiveres a app instalada, no ecrã inicial do telemóvel. Se já a tinhas instalada, o ícone novo pode demorar a aparecer, ou só aparecer depois de a reinstalares.</li>
+        </UL>
         <H3>1.111.0</H3>
         <UL>
           <li>Ao tocar no ícone da web app instalada no telemóvel, ela abre no Início (antes abria nos Meses). Se já a tinhas instalada, pode ser preciso reinstalá-la para ver a mudança.</li>
