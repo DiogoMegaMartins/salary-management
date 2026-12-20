@@ -78,7 +78,7 @@ test("início: mudar de mês muda o título do resumo", async ({ page }) => {
   await abrirInicio(page);
   const antes = await page.getByTestId("inicio-title").textContent();
   await page.getByTestId("inicio-month").click();
-  await page.getByRole("option").last().click();
+  await page.locator('[data-testid^="month-pick-"]:not([aria-pressed="true"])').last().click();
   await expect(page.getByTestId("inicio-title")).not.toHaveText(antes ?? "");
 });
 
