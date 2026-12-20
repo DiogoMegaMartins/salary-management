@@ -772,6 +772,7 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
         <H3>1.116.0</H3>
         <UL>
           <li>A janela de uma meta, no Início, abre sempre no meio do ecrã e com o mesmo tamanho (pequena e compacta). Já não muda de tamanho ao passar de «Resumo» para «Submetas»: se houver muita coisa, a lista desliza lá dentro.</li>
+        </UL>
         <H3>1.115.0</H3>
         <UL>
           <li>No Início, o cartão do mês deixou de ter o título grande: fica só uma etiqueta «Dezembro 2026 ▾» que abre o calendário de meses, com os dias que faltam ao lado. O valor que ainda podes gastar passa a ser a primeira coisa que se vê.</li>
