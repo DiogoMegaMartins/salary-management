@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.115.0 | 2026-12-20
+
+Início: uma só etiqueta para o mês
+
+- O cartão do mês deixou de ter o título grande «Dezembro ▾». Fica uma etiqueta «Dezembro 2026 ▾» que abre o calendário de meses, com os dias que faltam ao lado.
+- O valor que ainda podes gastar passa a ser a primeira coisa que se vê no cartão. Para leitores de ecrã, o título do mês continua lá (escondido).
+
 ## 1.114.0 | 2026-12-20
 
 Início: o nome do mês é o botão para escolher o mês

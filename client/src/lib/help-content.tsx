@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.115.0</H3>
+        <UL>
+          <li>No Início, o cartão do mês deixou de ter o título grande: fica só uma etiqueta «Dezembro 2026 ▾» que abre o calendário de meses, com os dias que faltam ao lado. O valor que ainda podes gastar passa a ser a primeira coisa que se vê.</li>
+        </UL>
         <H3>1.114.0</H3>
         <UL>
           <li>No Início, o nome do mês passou a ser o próprio botão para escolher o mês (com uma setinha), em vez de aparecer escrito duas vezes. Por baixo ficam o ano e os dias que faltam.</li>

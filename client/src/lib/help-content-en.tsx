@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.115.0</H3>
+        <UL>
+          <li>On Home, the month card no longer has the big title: it now has a single "December 2026 ▾" label that opens the month calendar, with the days left next to it. The amount you can still spend is the first thing you see.</li>
+        </UL>
         <H3>1.114.0</H3>
         <UL>
           <li>On Home, the month name is now the button that picks the month (with a small arrow), instead of appearing written twice. The year and the days left are shown below it.</li>
