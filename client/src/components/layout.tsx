@@ -28,10 +28,8 @@ export function Logo({ className }: { className?: string }) {
       role="img"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.75" />
-      <path d="M2.6 8.5h18.8" stroke="currentColor" strokeWidth="1.75" />
-      <path d="M4.1 15.5h15.8" stroke="currentColor" strokeWidth="1.75" />
-      <path d="M12 15.5V22" stroke="currentColor" strokeWidth="1.75" />
+      <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M8 15.5v-2.5M12 15.5v-5M16 15.5v-7" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   );
 }

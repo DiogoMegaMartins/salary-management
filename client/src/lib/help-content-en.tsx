@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.113.0</H3>
+        <UL>
+          <li>The logo inside the app (side menu, sign-in screen and lock screen) now matches the new icon: a ring with three rising bars. It still showed the old drawing before.</li>
+        </UL>
         <H3>1.112.0</H3>
         <UL>
           <li>The app has a new icon: a thin-line ring with three rising bars on a dark background. It shows in the browser tab and, if you installed the app, on your phone's home screen. If you already installed it, the new icon may take a while to appear, or only show after you reinstall.</li>
