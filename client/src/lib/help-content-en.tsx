@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.114.0</H3>
+        <UL>
+          <li>On Home, the month name is now the button that picks the month (with a small arrow), instead of appearing written twice. The year and the days left are shown below it.</li>
+        </UL>
         <H3>1.113.0</H3>
         <UL>
           <li>The logo inside the app (side menu, sign-in screen and lock screen) now matches the new icon: a ring with three rising bars. It still showed the old drawing before.</li>

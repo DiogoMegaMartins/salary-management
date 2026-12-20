@@ -16,7 +16,7 @@ const stateText = (s: State) => (s === "fechado" ? tr("months.fechado") : s === 
  * Escolha do mês no topo: o nome do mês abre um calendário de 12 meses com setas de ano. Cada mês traz uma bolinha
  * (verde: distribuído, amarelo: falta distribuir, cinzento: fechado); os meses que não existem ficam desligados.
  */
-export function MonthPicker({ months, value, onChange, variant = "plano", triggerTestId = "select-division-month" }: { months: PickerMonth[]; value: number; onChange: (id: number) => void; variant?: "plano" | "setas"; triggerTestId?: string }) {
+export function MonthPicker({ months, value, onChange, variant = "plano", triggerTestId = "select-division-month" }: { months: PickerMonth[]; value: number; onChange: (id: number) => void; variant?: "plano" | "setas" | "titulo"; triggerTestId?: string }) {
   const current = months.find((m) => m.id === value) ?? months[0];
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(current.year);
@@ -26,6 +26,8 @@ export function MonthPicker({ months, value, onChange, variant = "plano", trigge
   const maxY = Math.max(...years);
   const cur = stateOf(current);
   const stepper = variant === "setas";
+  /** "titulo": só o nome do mês, como título que abre o calendário (sem setas, sem estado, sem bolinhas). */
+  const titulo = variant === "titulo";
   // mês anterior e seguinte entre os meses que existem
   const ordered = [...months].sort((a, b) => a.year * 12 + a.month - (b.year * 12 + b.month));
   const at = ordered.findIndex((m) => m.id === current.id);
@@ -40,12 +42,12 @@ export function MonthPicker({ months, value, onChange, variant = "plano", trigge
       )}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button variant={stepper ? "ghost" : "outline"} className={cn("h-9 gap-1.5 px-3 font-semibold", stepper ? "min-w-40 justify-center rounded-none border-x pointer-coarse:min-h-11 max-sm:flex-1" : "bg-card")} aria-label={`${tr("inicio_summary.mes")}: ${monthLabelOf(current)} ${current.year}`} data-testid={triggerTestId}>
-            {monthLabelOf(current)} {current.year}
+          <Button variant={stepper || titulo ? "ghost" : "outline"} className={cn("h-9 gap-1.5 px-3 font-semibold", stepper ? "min-w-40 justify-center rounded-none border-x pointer-coarse:min-h-11 max-sm:flex-1" : titulo ? "-ml-2 h-auto px-2 py-0.5 text-2xl tracking-tight pointer-coarse:min-h-11" : "bg-card")} aria-label={`${tr("inicio_summary.mes")}: ${monthLabelOf(current)} ${current.year}`} data-testid={triggerTestId}>
+            {titulo ? monthLabelOf(current) : <>{monthLabelOf(current)} {current.year}</>}
             <ChevronDown className="h-4 w-4 opacity-60" aria-hidden="true" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent align={stepper ? "center" : "end"} collisionPadding={12} className="w-[min(18rem,calc(100vw-2rem))] p-3" data-testid="month-picker-panel">
+        <PopoverContent align={stepper ? "center" : titulo ? "start" : "end"} collisionPadding={12} className="w-[min(18rem,calc(100vw-2rem))] p-3" data-testid="month-picker-panel">
           <div className="mb-2 flex items-center justify-between">
             <Button variant="ghost" size="icon" className="h-8 w-8" disabled={year <= minY} onClick={() => setYear(year - 1)} aria-label={tr("month_picker.ano_anterior")} data-testid="month-picker-prev"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></Button>
             <span className="tnum text-sm font-semibold" data-testid="month-picker-year">{year}</span>
@@ -58,26 +60,26 @@ export function MonthPicker({ months, value, onChange, variant = "plano", trigge
               const s = stateOf(m);
               return (
                 <button
-                  key={n} type="button" aria-pressed={m.id === value} aria-label={`${monthLabelOf(m)} ${m.year}: ${stateText(s)}`} data-testid={`month-pick-${m.id}`}
+                  key={n} type="button" aria-pressed={m.id === value} aria-label={titulo ? `${monthLabelOf(m)} ${m.year}` : `${monthLabelOf(m)} ${m.year}: ${stateText(s)}`} data-testid={`month-pick-${m.id}`}
                   onClick={() => { onChange(m.id); setOpen(false); }}
                   className={cn("flex flex-col items-center gap-1 rounded-md border px-1 py-2 text-xs font-medium transition-colors hover:bg-muted pointer-coarse:min-h-11", m.id === value ? "border-primary bg-primary/10 text-primary" : "border-border")}
                 >
                   {monthName(n).slice(0, 3)}
-                  <span className={cn("h-1.5 w-1.5 rounded-full", DOT[s])} aria-hidden="true" />
+                  {!titulo && <span className={cn("h-1.5 w-1.5 rounded-full", DOT[s])} aria-hidden="true" />}
                 </button>
               );
             })}
           </div>
-          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+          {!titulo && <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
             {(["ok", "falta", "fechado"] as State[]).map((s) => <span key={s} className="inline-flex items-center gap-1"><span className={cn("h-1.5 w-1.5 rounded-full", DOT[s])} aria-hidden="true" />{stateText(s)}</span>)}
-          </p>
+          </p>}
         </PopoverContent>
       </Popover>
       {stepper && (
         <Button variant="ghost" className={arrow} disabled={!next} onClick={() => next && onChange(next.id)} aria-label={tr("month_picker.mes_seguinte")} data-testid="month-next"><ChevronRight className="h-4 w-4" aria-hidden="true" /></Button>
       )}
       </div>
-      {stepper ? (
+      {titulo ? null : stepper ? (
         <span
           className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium", cur === "fechado" ? "bg-muted text-muted-foreground" : cur === "falta" ? "bg-warning/15 text-warning" : "bg-success/15 text-success")}
           data-testid="month-picker-status"

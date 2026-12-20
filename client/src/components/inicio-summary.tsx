@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { tr } from "@/i18n/core";
 import { Link } from "wouter";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MonthPicker } from "@/components/month-picker";
 import { cn } from "@/lib/utils";
 import type { AppState } from "@/lib/app";
 import { computeMonth, fmtEur, monthName, sortMonths } from "@shared/calc";
@@ -56,20 +56,24 @@ export function InicioSummary({ state, detailed, hideCategories = false, pick: p
     <section className="h-full overflow-hidden rounded-2xl border border-card-border bg-card" data-testid="inicio-summary">
       <div className="flex items-start justify-between gap-3 bg-accent px-5 py-4">
         <div className="min-w-0">
-          <h2 className="text-2xl font-semibold tracking-tight" data-testid="inicio-title">{nomeMes(month.year, month.month)}</h2>
+          {months.length > 1 ? (
+            <h2 className="text-2xl font-semibold tracking-tight" data-testid="inicio-title">
+              <MonthPicker
+                variant="titulo"
+                triggerTestId="inicio-month"
+                months={months.map((m) => ({ id: m.id, year: m.year, month: m.month, label: m.label, status: m.status, remaining: 0 }))}
+                value={month.id}
+                onChange={setPick}
+              />
+            </h2>
+          ) : (
+            <h2 className="text-2xl font-semibold tracking-tight" data-testid="inicio-title">{nomeMes(month.year, month.month)}</h2>
+          )}
           <p className="text-sm text-muted-foreground">
             {month.year}
             {s.daysLeft != null && ` · ${s.daysLeft === 0 ? tr("inicio_summary.ultimo_dia_do_mes") : tr("inicio_summary.dias_restantes", { n: s.daysLeft })}`}
           </p>
         </div>
-        {months.length > 1 && (
-          <Select value={String(month.id)} onValueChange={(v) => setPick(Number(v))}>
-            <SelectTrigger className="h-9 w-40 bg-card text-sm" aria-label={tr("inicio_summary.mes")} data-testid="inicio-month"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {[...months].reverse().map((m) => <SelectItem key={m.id} value={String(m.id)}>{nomeMes(m.year, m.month)} {m.year}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        )}
       </div>
 
       <div className="space-y-5 px-5 py-5">

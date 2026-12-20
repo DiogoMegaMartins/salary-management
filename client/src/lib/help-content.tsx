@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.114.0</H3>
+        <UL>
+          <li>No Início, o nome do mês passou a ser o próprio botão para escolher o mês (com uma setinha), em vez de aparecer escrito duas vezes. Por baixo ficam o ano e os dias que faltam.</li>
+        </UL>
         <H3>1.113.0</H3>
         <UL>
           <li>O logótipo dentro da app (menu lateral, ecrã de entrada e ecrã de bloqueio) passou a ser o mesmo do ícone novo: um anel com três barras a subir. Antes ainda mostrava o desenho antigo.</li>

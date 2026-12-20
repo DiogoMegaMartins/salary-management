@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.114.0 | 2026-12-20
+
+Início: o nome do mês é o botão para escolher o mês
+
+- O cartão do mês no Início repetia o mês (título «Dezembro» e, ao lado, um seletor «Dezembro 2026»). Agora o título «Dezembro ▾» é o botão: um toque abre o calendário de meses, igual ao das Despesas.
+- O ano e os dias que faltam ficam por baixo do título. Se só houver um mês, o título aparece sem botão.
+
 ## 1.113.0 | 2026-12-20
 
 Logótipo da app igual ao ícone novo
