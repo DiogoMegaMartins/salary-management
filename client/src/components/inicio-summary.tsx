@@ -54,26 +54,22 @@ export function InicioSummary({ state, detailed, hideCategories = false, pick: p
 
   return (
     <section className="h-full overflow-hidden rounded-2xl border border-card-border bg-card" data-testid="inicio-summary">
-      <div className="flex items-start justify-between gap-3 bg-accent px-5 py-4">
-        <div className="min-w-0">
-          {months.length > 1 ? (
-            <h2 className="text-2xl font-semibold tracking-tight" data-testid="inicio-title">
-              <MonthPicker
-                variant="titulo"
-                triggerTestId="inicio-month"
-                months={months.map((m) => ({ id: m.id, year: m.year, month: m.month, label: m.label, status: m.status, remaining: 0 }))}
-                value={month.id}
-                onChange={setPick}
-              />
-            </h2>
-          ) : (
-            <h2 className="text-2xl font-semibold tracking-tight" data-testid="inicio-title">{nomeMes(month.year, month.month)}</h2>
-          )}
-          <p className="text-sm text-muted-foreground">
-            {month.year}
-            {s.daysLeft != null && ` · ${s.daysLeft === 0 ? tr("inicio_summary.ultimo_dia_do_mes") : tr("inicio_summary.dias_restantes", { n: s.daysLeft })}`}
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-accent px-5 py-3">
+        <h2 className="sr-only" data-testid="inicio-title">{nomeMes(month.year, month.month)} {month.year}</h2>
+        {months.length > 1 ? (
+          <MonthPicker
+            variant="etiqueta"
+            triggerTestId="inicio-month"
+            months={months.map((m) => ({ id: m.id, year: m.year, month: m.month, label: m.label, status: m.status, remaining: 0 }))}
+            value={month.id}
+            onChange={setPick}
+          />
+        ) : (
+          <span className="inline-flex h-9 items-center rounded-full border border-input bg-card px-4 text-[15px] font-semibold" aria-hidden="true">{nomeMes(month.year, month.month)} {month.year}</span>
+        )}
+        {s.daysLeft != null && (
+          <span className="text-sm text-muted-foreground">{s.daysLeft === 0 ? tr("inicio_summary.ultimo_dia_do_mes") : tr("inicio_summary.dias_restantes", { n: s.daysLeft })}</span>
+        )}
       </div>
 
       <div className="space-y-5 px-5 py-5">
