@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.116.0</H3>
+        <UL>
+          <li>The goal window on Home now always opens in the middle of the screen at the same size (small and compact). It no longer changes size when you switch from "Summary" to "Sub-goals": if there is a lot, the list scrolls inside it.</li>
+        </UL>
         <H3>1.114.0</H3>
         <UL>
           <li>On Home, the month name is now the button that picks the month (with a small arrow), instead of appearing written twice. The year and the days left are shown below it.</li>
