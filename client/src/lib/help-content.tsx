@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.113.0</H3>
+        <UL>
+          <li>O logótipo dentro da app (menu lateral, ecrã de entrada e ecrã de bloqueio) passou a ser o mesmo do ícone novo: um anel com três barras a subir. Antes ainda mostrava o desenho antigo.</li>
+        </UL>
         <H3>1.112.0</H3>
         <UL>
           <li>A app tem um ícone novo: um anel com três barras a subir, a traço fino, sobre fundo escuro. Aparece no separador do browser e, se tiveres a app instalada, no ecrã inicial do telemóvel. Se já a tinhas instalada, o ícone novo pode demorar a aparecer, ou só aparecer depois de a reinstalares.</li>

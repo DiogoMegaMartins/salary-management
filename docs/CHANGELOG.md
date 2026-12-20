@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.113.0 | 2026-12-20
+
+Logótipo da app igual ao ícone novo
+
+- O logótipo dentro da app (menu lateral, ecrã de entrada e ecrã de bloqueio) mostra agora o anel com três barras a subir, igual ao ícone novo. Ainda tinha o desenho antigo.
+- Verificado que não há mais sítios com o ícone antigo: o favicon, o ícone da app instalada e o ícone para iPhone já foram trocados na 1.112.0. A app não tem imagem de pré-visualização (og:image), `favicon.ico`, ícones de notificações nem PDF com logótipo.
+
 ## 1.112.0 | 2026-12-19
 
 Ícone novo da app
