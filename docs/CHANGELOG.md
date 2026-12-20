@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.116.0 | 2026-12-20
+
+Metas no Início: janela compacta, ao centro e de tamanho fixo
+
+- A janela com os detalhes de uma meta passa a abrir sempre ao centro do ecrã (antes, no telemóvel, ficava colada ao fundo) e com um tamanho fixo e pequeno: 400×380 no computador e 310×380 no telemóvel.
+- Já não muda de tamanho ao trocar entre «Resumo» e «Submetas», nem de uma meta para outra. O que não couber desliza dentro da janela.
+
 ## 1.115.0 | 2026-12-20
 
 Início: uma só etiqueta para o mês

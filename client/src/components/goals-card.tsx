@@ -105,7 +105,7 @@ function GoalDialogContent({ g, tab, setTab }: { g: Goal; tab: string; setTab: (
   const pct = Math.round(g.pct * 100);
   return (
     <DialogContent
-      className="max-h-[92dvh] content-start gap-3 overflow-y-auto p-4 max-sm:bottom-0 max-sm:top-auto max-sm:translate-y-0 max-sm:rounded-t-2xl max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:slide-in-from-bottom sm:max-w-md sm:p-6"
+      className="flex h-[380px] max-h-[calc(100dvh-2rem)] w-[min(310px,calc(100vw-3rem))] max-w-none flex-col gap-3 overflow-hidden p-4 sm:w-[400px] sm:max-w-none"
       data-testid={`dashboard-goal-detail-${g.parcel.id}`}
     >
       <DialogHeader className="pr-10 text-left">
@@ -116,12 +116,12 @@ function GoalDialogContent({ g, tab, setTab }: { g: Goal; tab: string; setTab: (
         <DialogDescription className="sr-only">{tr("goals_card.detalhe_de_name", { name: g.parcel.name })}</DialogDescription>
         <div><Chip status={g.paceInfo.status} /></div>
       </DialogHeader>
-      <Tabs value={tab} onValueChange={setTab} className="space-y-3">
+      <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-3">
         <TabsList aria-label={tr("goals_card.detalhe_de_name", { name: g.parcel.name })}>
           <TabsTrigger value="resumo" className="min-h-11 flex-1" data-testid="goal-tab-resumo">{tr("goals_card.resumo")}</TabsTrigger>
           <TabsTrigger value="submetas" className="min-h-11 flex-1" data-testid="goal-tab-submetas">{tr("goals_card.submetas_n", { n: g.subs.length })}</TabsTrigger>
         </TabsList>
-        <TabsContent value="resumo" className="space-y-3">
+        <TabsContent value="resumo" className="m-0 min-h-0 flex-1 space-y-3 overflow-y-auto">
           <p className="tnum text-2xl font-bold">{amounts(g)}</p>
           {hasTarget(g) && (
             <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
@@ -132,7 +132,7 @@ function GoalDialogContent({ g, tab, setTab }: { g: Goal; tab: string; setTab: (
           <p className="text-sm text-muted-foreground">{missingLine(g)}</p>
           {!g.incomplete && <GoalPaceLine pace={g.paceInfo} money={money(g)} testId={`dashboard-goal-pace-${g.parcel.id}`} />}
         </TabsContent>
-        <TabsContent value="submetas" className="space-y-2">
+        <TabsContent value="submetas" className="m-0 min-h-0 flex-1 space-y-2 overflow-y-auto">
           {g.subs.length > 0 ? <DashboardSubgoals subs={g.subs} /> : <p className="text-sm text-muted-foreground">{tr("goals_card.esta_meta_ainda_nao_tem_submetas")}</p>}
         </TabsContent>
       </Tabs>
