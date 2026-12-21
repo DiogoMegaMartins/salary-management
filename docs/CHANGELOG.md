@@ -10,6 +10,22 @@ Organizar: lista de áreas com a área ao lado
 - No computador a lista fica à esquerda e a área escolhida abre ao lado, sem mudar de página; sem escolha, abre a primeira área. No telemóvel a lista abre cada área num ecrã, com «‹ Organizar» para voltar.
 - Os endereços (`#/organizar/categorias`, etc.) mantêm-se iguais.
 
+## 1.118.0 | 2026-12-21
+
+Despesas: filtros numa janela ao centro
+
+- A pesquisa fica à vista e os filtros passam para um botão «Filtros» (com o número de filtros ativos). Abre uma janela ao centro do ecrã com «Todos os meses», Categoria, Parcela e Plataforma (esta só no Detalhado).
+- Os filtros ativos aparecem por baixo como etiquetas que se removem com ✕, mais «Limpar filtros».
+- A lista de categorias ao lado continua a servir para filtrar por categoria com um toque.
+
+## 1.117.0 | 2026-12-21
+
+Plano do mês: botão «Ferramentas» com painel lateral
+
+- As «Mais ferramentas» deixaram de ser uma lista junto aos passos. Há um botão «Ferramentas» no topo da página que abre um painel lateral com cartões (ícone, nome e uma frase). No telemóvel o painel ocupa o ecrã todo.
+- Ao escolher uma ferramenta, o painel fecha-se, o botão mostra o nome dela e por cima do conteúdo aparece «Ferramentas › nome».
+- No Básico continuam só as ferramentas do dia a dia; o Detalhado junta as outras.
+
 ## 1.116.0 | 2026-12-20
 
 Metas no Início: janela compacta, ao centro e de tamanho fixo
