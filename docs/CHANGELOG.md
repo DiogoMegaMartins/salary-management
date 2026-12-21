@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.118.0 | 2026-12-21
+
+Despesas: filtros numa janela ao centro
+
+- A pesquisa fica à vista e os filtros passam para um botão «Filtros» (com o número de filtros ativos). Abre uma janela ao centro do ecrã com «Todos os meses», Categoria, Parcela e Plataforma (esta só no Detalhado).
+- Os filtros ativos aparecem por baixo como etiquetas que se removem com ✕, mais «Limpar filtros».
+- A lista de categorias ao lado continua a servir para filtrar por categoria com um toque.
+
 ## 1.117.0 | 2026-12-21
 
 Plano do mês: botão «Ferramentas» com painel lateral

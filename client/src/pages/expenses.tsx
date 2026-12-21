@@ -7,11 +7,12 @@ import { useMemo, useState } from "react";
 import { usePersisted } from "@/lib/persisted";
 import { ExpenseDialog } from "@/components/expense-dialog";
 import { ExpenseSplitDialog } from "@/components/expense-split-dialog";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Pencil, Plus, Trash2, X } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useConfirm } from "@/components/confirm";
@@ -52,6 +53,7 @@ export default function ExpensesPage() {
   const [allMonths, setAllMonths] = usePersisted("sm.exp.all", false); // pesquisar em todo o histórico
   const [outMode, setOutMode] = usePersisted<OutMode>("sm.exp.out", "graf"); // gráfico, tabela ou ambos em «Despesas fora do padrão»
   const [splitting, setSplitting] = useState<Transaction | null>(null); // despesa a dividir por categorias
+  const [filtersOpen, setFiltersOpen] = useState(false); // janela «Filtros» (ao centro do ecrã)
   const [dialog, setDialog] = useState<{ edit: Transaction | null } | null>(null); // formulário de despesa (nova ou a editar)
 
   const month = sorted.find((m) => String(m.id) === monthSel) ?? sorted[0];
@@ -107,6 +109,13 @@ export default function ExpensesPage() {
   const catOptions = Array.from(new Set([...categories, ...usedCats]));
   const parcelName = (id: number | null) => data.parcels.find((p) => p.id === id)?.name;
   const fail = (title: string) => (e: unknown) => toast({ title, description: errMsg(e), variant: "destructive" });
+  const clearFilters = () => { setCat(ALL); setParcel(ALL); setPlatform(ALL); setSearch(""); setAllMonths(false); };
+  const activeFilters: { key: string; label: string; clear: () => void }[] = [
+    ...(allMonths ? [{ key: "todos", label: tr("expenses.todos_os_meses"), clear: () => setAllMonths(false) }] : []),
+    ...(cat !== ALL ? [{ key: "cat", label: cat === UNCLASSIFIED ? tr("expenses.sem_categoria") : (catOptions.find((c) => categoryKey(c) === categoryKey(cat)) ?? cat), clear: () => setCat(ALL) }] : []),
+    ...(parcel !== ALL ? [{ key: "parcel", label: parcels.find((p) => String(p.id) === parcel)?.name ?? parcel, clear: () => setParcel(ALL) }] : []),
+    ...(platform !== ALL ? [{ key: "platform", label: data.platforms.find((p) => String(p.id) === platform)?.name ?? platform, clear: () => setPlatform(ALL) }] : []),
+  ];
 
   return (
     <AppShell title={tr("expenses.despesas")} subtitle={tr("expenses.os_mesmos_movimentos_dos_meses_agrupad")}>
@@ -154,45 +163,81 @@ export default function ExpensesPage() {
           </button>
         )}
 
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" data-testid="expense-filters">
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("expenses.pesquisar_descricao")} aria-label={tr("expenses.pesquisar_descricao")} className="col-span-2 h-9 w-full text-sm sm:w-56" data-testid="input-expense-search" />
-          <Button
-            variant={allMonths ? "default" : "outline"}
-            size="sm"
-            className="h-9 w-full sm:w-auto"
-            aria-pressed={allMonths}
-            title={tr("expenses.procura_em_todos_os_meses_nao_so_no_es")}
-            onClick={() => setAllMonths(!allMonths)}
-            data-testid="button-all-months"
-          >
-            {tr("expenses.todos_os_meses")}
+        <div className="flex gap-2" data-testid="expense-filters">
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("expenses.pesquisar_descricao")} aria-label={tr("expenses.pesquisar_descricao")} className="h-9 min-w-0 flex-1 text-sm sm:w-56 sm:flex-none" data-testid="input-expense-search" />
+          <Button variant="outline" className="h-9 shrink-0 gap-1.5 bg-card px-3 font-semibold pointer-coarse:min-h-11" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog" data-testid="button-expense-filters">
+            {tr("expenses.filtros")}
+            {activeFilters.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs text-primary-foreground" data-testid="expense-filters-count">{activeFilters.length}</span>}
+            <ChevronDown className="h-4 w-4 opacity-60" aria-hidden="true" />
           </Button>
-          <Select value={catOptions.find((c) => categoryKey(c) === categoryKey(cat)) ?? cat} onValueChange={setCat}>
-            <SelectTrigger className="h-9 w-full text-xs sm:w-44" aria-label={tr("expenses.categoria")} data-testid="select-expense-category"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>{tr("expenses.todas_as_categorias")}</SelectItem>
-              <SelectItem value={UNCLASSIFIED}>{tr("expenses.sem_categoria")}</SelectItem>
-              {catOptions.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={parcel} onValueChange={setParcel}>
-            <SelectTrigger className="h-9 w-full text-xs sm:w-44" aria-label={tr("expenses.parcela")}><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>{tr("expenses.todas_as_parcelas")}</SelectItem>
-              {parcels.map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          {detailed && <Select value={platform} onValueChange={setPlatform}>
-            <SelectTrigger className="h-9 w-full text-xs sm:w-44" aria-label={tr("expenses.plataforma")}><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>{tr("expenses.todas_as_plataformas")}</SelectItem>
-              {data.platforms.filter((p) => !p.archived).map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
-            </SelectContent>
-          </Select>}
-          {(cat !== ALL || parcel !== ALL || platform !== ALL || search) && (
-            <Button variant="ghost" size="sm" onClick={() => { setCat(ALL); setParcel(ALL); setPlatform(ALL); setSearch(""); }}>{tr("expenses.limpar_filtros")}</Button>
-          )}
         </div>
+        {activeFilters.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2" data-testid="expense-active-filters">
+            {activeFilters.map((f) => (
+              <button key={f.key} type="button" onClick={f.clear} aria-label={tr("expenses.remover_filtro", { nome: f.label })} className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-primary bg-primary/10 px-3 text-xs font-semibold text-primary pointer-coarse:min-h-10">
+                {f.label}<X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ))}
+            <Button variant="ghost" size="sm" onClick={clearFilters} data-testid="button-clear-filters">{tr("expenses.limpar_filtros")}</Button>
+          </div>
+        )}
+        <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
+          <DialogContent className="w-[calc(100vw-2rem)] max-w-md content-start gap-4" data-testid="expense-filters-dialog">
+            <DialogHeader>
+              <DialogTitle>{tr("expenses.filtros")}</DialogTitle>
+              <DialogDescription className="sr-only">{tr("expenses.filtros_descricao")}</DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-3">
+              <Button
+                variant={allMonths ? "default" : "outline"}
+                className="h-10 justify-between pointer-coarse:min-h-11"
+                aria-pressed={allMonths}
+                title={tr("expenses.procura_em_todos_os_meses_nao_so_no_es")}
+                onClick={() => setAllMonths(!allMonths)}
+                data-testid="button-all-months"
+              >
+                {tr("expenses.todos_os_meses")}
+              </Button>
+              <div className="grid gap-1.5">
+                <Label className="text-xs text-muted-foreground">{tr("expenses.categoria")}</Label>
+                <Select value={catOptions.find((c) => categoryKey(c) === categoryKey(cat)) ?? cat} onValueChange={setCat}>
+                  <SelectTrigger className="h-10 w-full text-sm pointer-coarse:min-h-11" aria-label={tr("expenses.categoria")} data-testid="select-expense-category"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>{tr("expenses.todas_as_categorias")}</SelectItem>
+                    <SelectItem value={UNCLASSIFIED}>{tr("expenses.sem_categoria")}</SelectItem>
+                    {catOptions.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-1.5">
+                <Label className="text-xs text-muted-foreground">{tr("expenses.parcela")}</Label>
+                <Select value={parcel} onValueChange={setParcel}>
+                  <SelectTrigger className="h-10 w-full text-sm pointer-coarse:min-h-11" aria-label={tr("expenses.parcela")}><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>{tr("expenses.todas_as_parcelas")}</SelectItem>
+                    {parcels.map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              {detailed && (
+                <div className="grid gap-1.5">
+                  <Label className="text-xs text-muted-foreground">{tr("expenses.plataforma")}</Label>
+                  <Select value={platform} onValueChange={setPlatform}>
+                    <SelectTrigger className="h-10 w-full text-sm pointer-coarse:min-h-11" aria-label={tr("expenses.plataforma")}><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>{tr("expenses.todas_as_plataformas")}</SelectItem>
+                      {data.platforms.filter((p) => !p.archived).map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+            </div>
+            <DialogFooter className="gap-2 sm:justify-between">
+              {activeFilters.length > 0 ? <Button variant="ghost" onClick={clearFilters}>{tr("expenses.limpar_filtros")}</Button> : <span />}
+              <Button onClick={() => setFiltersOpen(false)} data-testid="button-filters-done">{tr("expenses.ver_despesas")}</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         <div className={cats.length > 0 ? "grid gap-4 md:grid-cols-[15rem_minmax(0,1fr)] md:items-start" : ""}>
           <ExpenseCategories rows={cats} active={cat === ALL ? null : cat} flagged={flaggedCats} onSelect={(k) => setCat(k ?? ALL)} />

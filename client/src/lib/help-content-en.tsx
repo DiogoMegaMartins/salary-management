@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.118.0</H3>
+        <UL>
+          <li>On Expenses, the filters moved to a "Filters" button next to the search. It opens a window in the middle of the screen with "All months", Category, Parcel and Platform. Active filters show below as tags you can remove with ✕.</li>
+        </UL>
         <H3>1.117.0</H3>
         <UL>
           <li>In the Month plan, "More tools" moved out of the list next to the steps. There is now a "Tools" button at the top that opens a side panel (full screen on a phone) with cards: an icon, a name and a short line for each tool. When you open one, the button shows its name.</li>

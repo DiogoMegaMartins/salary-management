@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cabecalhosApi, entrar } from "./helpers";
+import { abrirFiltros, cabecalhosApi, entrar } from "./helpers";
 
 const modo = (page: Page, uiMode: "basico" | "detalhado") => page.request.patch("/api/settings", { data: { uiMode }, headers: cabecalhosApi() });
 test.afterEach(async ({ page }) => { await modo(page, "detalhado"); });
@@ -32,6 +32,7 @@ test("Básico: Despesas esconde o que é fora do padrão e o filtro por platafor
   await page.goto("/#/despesas");
   await expect(page.getByTestId("page-expenses")).toBeVisible();
   await expect(page.getByText("Despesas fora do padrão")).toHaveCount(0);
+  await abrirFiltros(page);
   await expect(page.getByRole("combobox", { name: "Plataforma" })).toHaveCount(0);
 });
 
@@ -40,6 +41,7 @@ test("Detalhado: Despesas mostra tudo", async ({ page }) => {
   await entrar(page);
   await page.goto("/#/despesas");
   await expect(page.getByText("Despesas fora do padrão")).toBeVisible();
+  await abrirFiltros(page);
   await expect(page.getByRole("combobox", { name: "Plataforma" })).toBeVisible();
 });
 
