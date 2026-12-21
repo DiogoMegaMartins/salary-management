@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { cabecalhosApi, entrar } from "./helpers";
+import { abrirFerramentas, cabecalhosApi, entrar } from "./helpers";
 
 type Estado = { months: { id: number; year: number; month: number; status?: string; label: string }[]; transactions: { monthId: number; id: number }[]; parcels: { id: number; archived?: number; sortOrder: number }[]; allocations: { monthId: number; parcelId: number; mode: string; value: number }[] };
 
@@ -60,6 +60,7 @@ test.describe("Página Divisão: estados", () => {
 
   test("os movimentos estão numa ferramenta própria, com o painel de movimentos", async ({ page }) => {
     await page.goto("/#/divisao");
+    await abrirFerramentas(page);
     await page.getByTestId("tool-gastos").click();
     await expect(page.getByTestId("movements-panel")).toBeVisible();
   });
@@ -69,6 +70,7 @@ test.describe("Página Divisão: estados", () => {
     await page.goto("/#/divisao");
     await page.reload();
     await expect(page.getByTestId("movements-panel")).toBeVisible();
+    if (await page.getByTestId("button-tools").count()) await abrirFerramentas(page);
     await expect(page.getByTestId("tool-gastos")).toHaveCount(0);
   });
 

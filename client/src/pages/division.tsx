@@ -3,6 +3,9 @@ import { tr } from "@/i18n/core";
 import { Link, useLocation, useRoute } from "wouter";
 import { AppShell } from "@/components/layout";
 import { SectionCard } from "@/components/kpi";
+import { ChevronDown, PieChart, PiggyBank, Repeat, Target, Wallet } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MonthPicker } from "@/components/month-picker";
 import { useAppState, useDerived } from "@/lib/app";
@@ -41,6 +44,7 @@ export default function DivisionPage() {
   const [, navigate] = useLocation();
   const [pending] = useState<DividirTab | null>(() => takePendingDividirTab());
   const [viewChoice, setView] = useState<View | null>(pending ? FROM_TAB[pending] : null);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const openedAt = useRef<Record<number, View>>({}); // o passo em curso quando se abriu cada mês: a vista não salta sozinha ao mudar o estado
 
   // fixa o mês na rota: assim, fechar o mês não faz a página saltar para outro mês
@@ -79,16 +83,17 @@ export default function DivisionPage() {
   const detailed = parseUiMode(data.settings.uiMode) === "detalhado";
   const previous = months.find((m) => (month.month === 1 ? m.year === month.year - 1 && m.month === 12 : m.year === month.year && m.month === month.month - 1)) ?? null;
 
-  const tools: { key: View; label: string; testId: string; show: boolean }[] = [
-    { key: "gastos", label: tr("division.gastos_do_mes"), testId: "tool-gastos", show: features.movimentos && features.divisao },
-    { key: "parcelas", label: tr("login.win.parcelas_e_metas"), testId: "tool-parcelas", show: features.parcelas },
-    { key: "recorrencias", label: tr("division.recorrencias_e_reservas"), testId: "tool-recorrencias", show: detailed },
-    { key: "simulador", label: tr("division.simulador_de_metas"), testId: "tool-simulador", show: detailed },
-    { key: "composicao", label: tr("division.composicao_dos_totais"), testId: "tool-composicao", show: detailed },
+  const tools: { key: View; label: string; desc: string; icon: typeof Wallet; testId: string; show: boolean }[] = [
+    { key: "gastos", label: tr("division.gastos_do_mes"), desc: tr("division.desc_gastos"), icon: Wallet, testId: "tool-gastos", show: features.movimentos && features.divisao },
+    { key: "parcelas", label: tr("login.win.parcelas_e_metas"), desc: tr("division.desc_parcelas"), icon: PiggyBank, testId: "tool-parcelas", show: features.parcelas },
+    { key: "recorrencias", label: tr("division.recorrencias_e_reservas"), desc: tr("division.desc_recorrencias"), icon: Repeat, testId: "tool-recorrencias", show: detailed },
+    { key: "simulador", label: tr("division.simulador_de_metas"), desc: tr("division.desc_simulador"), icon: Target, testId: "tool-simulador", show: detailed },
+    { key: "composicao", label: tr("division.composicao_dos_totais"), desc: tr("division.desc_composicao"), icon: PieChart, testId: "tool-composicao", show: detailed },
   ];
   const shownTools = tools.filter((t) => t.show);
   openedAt.current[month.id] ??= current;
   const view: View = viewChoice && (["salario", "repartir", "fechar"].includes(viewChoice) || shownTools.some((t) => t.key === viewChoice)) ? viewChoice : openedAt.current[month.id];
+  const activeTool = shownTools.find((t) => t.key === view);
   const splitPanel = features.divisao ? <DivisionPanel key={month.id} month={month} /> : features.movimentos ? <MovementsPanel key={month.id} month={month} /> : null;
 
   const lastDay = new Date(month.year, month.month, 0).toLocaleDateString("sv-SE");
@@ -110,11 +115,19 @@ export default function DivisionPage() {
       title={tr("division.plano_do_mes")}
       subtitle={subtitle}
       actions={
+        <div className="flex flex-wrap items-center gap-2">
         <MonthPicker
           months={months.map((m) => ({ id: m.id, year: m.year, month: m.month, label: m.label, status: m.status, remaining: d.allComputed.find((c) => c.month.id === m.id)?.remaining ?? 0 }))}
           value={month.id}
           onChange={(id) => navigate(`/divisao/${id}`, { replace: true })}
         />
+        {shownTools.length > 0 && (
+          <Button variant="outline" className="h-9 gap-1.5 bg-card px-3 font-semibold pointer-coarse:min-h-11" onClick={() => setToolsOpen(true)} aria-haspopup="dialog" data-testid="button-tools">
+            {activeTool ? activeTool.label : tr("division.ferramentas")}
+            <ChevronDown className="h-4 w-4 opacity-60" aria-hidden="true" />
+          </Button>
+        )}
+        </div>
       }
     >
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]" data-testid="page-dividir">
@@ -122,26 +135,10 @@ export default function DivisionPage() {
           <div className="rounded-2xl border border-card-border bg-card p-1.5">
             <DividirSteps steps={steps} shown={["salario", "repartir", "fechar"].includes(view) ? view : null} onShow={setView} />
           </div>
-          {shownTools.length > 0 && (
-            <nav className="rounded-2xl border border-card-border bg-card p-3" aria-label={tr("division.mais_ferramentas")} data-testid="dividir-tools">
-              <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{tr("division.mais_ferramentas")}</p>
-              <ul className="flex flex-wrap gap-1 lg:flex-col">
-                {shownTools.map((t) => (
-                  <li key={t.key}>
-                    <button
-                      type="button" onClick={() => setView(t.key)} data-testid={t.testId} aria-current={view === t.key ? "page" : undefined}
-                      className={cn("w-full rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-muted/60", view === t.key ? "bg-accent font-medium text-primary" : "text-foreground")}
-                    >
-                      {t.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
         </aside>
 
         <div className="min-w-0 space-y-4" data-testid="dividir-view" data-view={view}>
+          {activeTool && <p className="text-xs text-muted-foreground">{tr("division.ferramentas")} › {activeTool.label}</p>}
           {view === "salario" && (
             <SalaryInfo
               month={month} income={computed.available} carryIn={carry} previous={previous} gross={computed.gross} descontos={computed.descontos}
@@ -163,6 +160,28 @@ export default function DivisionPage() {
           {view === "composicao" && <Composition />}
         </div>
       </div>
+      <Sheet open={toolsOpen} onOpenChange={setToolsOpen}>
+        <SheetContent side="right" className="w-full max-w-none content-start gap-3 overflow-y-auto sm:max-w-sm" data-testid="dividir-tools">
+          <SheetHeader className="text-left">
+            <SheetTitle>{tr("division.ferramentas")}</SheetTitle>
+            <SheetDescription>{tr("division.ferramentas_escolhe")}</SheetDescription>
+          </SheetHeader>
+          <ul className="grid gap-2">
+            {shownTools.map((t) => (
+              <li key={t.key}>
+                <button
+                  type="button" onClick={() => { setView(t.key); setToolsOpen(false); }} data-testid={t.testId} aria-current={view === t.key ? "page" : undefined}
+                  className={cn("grid w-full grid-cols-[auto_1fr] items-center gap-x-3 rounded-xl border px-3 py-3 text-left transition-colors hover:bg-muted/60 pointer-coarse:min-h-14", view === t.key ? "border-primary bg-accent" : "border-border bg-card")}
+                >
+                  <span className="row-span-2 grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary"><t.icon className="h-5 w-5" aria-hidden="true" /></span>
+                  <span className="text-sm font-semibold">{t.label}</span>
+                  <span className="text-xs text-muted-foreground">{t.desc}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </SheetContent>
+      </Sheet>
     </AppShell>
   );
 }

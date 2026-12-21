@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.117.0</H3>
+        <UL>
+          <li>In the Month plan, "More tools" moved out of the list next to the steps. There is now a "Tools" button at the top that opens a side panel (full screen on a phone) with cards: an icon, a name and a short line for each tool. When you open one, the button shows its name.</li>
+        </UL>
         <H3>1.116.0</H3>
         <UL>
           <li>The goal window on Home now always opens in the middle of the screen at the same size (small and compact). It no longer changes size when you switch from "Summary" to "Sub-goals": if there is a lot, the list scrolls inside it.</li>
