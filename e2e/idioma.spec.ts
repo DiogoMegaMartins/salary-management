@@ -84,7 +84,7 @@ test("idioma: Despesas, Organizar, Orçamento, Carteira e Definições aparecem 
       await expect(page.getByTestId("text-page-title")).toHaveText(titulo);
     }
     await page.goto("/#/organizar");
-    await expect(page.getByTestId("organizar-parcelas")).toContainText("Manage parcels and goals");
+    await expect(page.getByTestId("organizar-parcelas")).toContainText("Parcels and goals");
     await page.goto("/#/dados");
     await expect(page.getByTestId("settings-tab-calculo")).toHaveText("Calculation");
     await expect(page.getByTestId("settings-tab-seguranca")).toHaveText("Security");

@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.119.0</H3>
+        <UL>
+          <li>In Organise, the cards gave way to a list of all the areas (Parcels and goals, Categories, Platforms, Types, Transactions and Templates). On a computer the list sits on the left and the chosen area opens beside it, without changing page. On a phone, tap an area and it opens with "‹ Organise" to go back.</li>
+        </UL>
         <H3>1.118.0</H3>
         <UL>
           <li>On Expenses, the filters moved to a "Filters" button next to the search. It opens a window in the middle of the screen with "All months", Category, Parcel and Platform. Active filters show below as tags you can remove with ✕.</li>

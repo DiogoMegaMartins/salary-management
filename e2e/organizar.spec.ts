@@ -3,21 +3,22 @@ import { cabecalhosApi, clicar, entrar, sufixo } from "./helpers";
 
 const estado = async (request: any) => (await request.get("/api/state", { headers: cabecalhosApi() })).json();
 
-test("organizar: o ecrã inicial resume as quatro áreas", async ({ page }) => {
+test("organizar: o ecrã inicial lista as áreas e abre cada uma", async ({ page }) => {
   await entrar(page);
   await page.goto("/#/organizar");
   await expect(page.getByRole("heading", { level: 1, name: "Organizar" })).toBeVisible();
   for (const id of ["parcelas", "categorias", "plataformas", "tipos", "modelos", "movimentos"]) await expect(page.getByTestId(`organizar-${id}`)).toBeVisible();
-  await clicar(page.getByTestId("organizar-categorias-abrir"));
+  await clicar(page.getByTestId("organizar-categorias"));
   await expect(page.getByRole("heading", { level: 1, name: "Categorias" })).toBeVisible();
-  await clicar(page.getByTestId("organizar-voltar"));
-  await expect(page.getByTestId("page-organizar")).toBeVisible();
+  // no telemóvel há «Organizar» para voltar à lista; no computador a lista está sempre ao lado
+  if (await page.getByTestId("organizar-voltar").isVisible()) await clicar(page.getByTestId("organizar-voltar"));
+  await expect(page.getByTestId("organizar-lista")).toBeVisible();
 });
 
 test("organizar: o cartão de parcelas abre a gestão e daí o ecrã completo", async ({ page }) => {
   await entrar(page);
   await page.goto("/#/organizar");
-  await clicar(page.getByTestId("organizar-parcelas-abrir"));
+  await clicar(page.getByTestId("organizar-parcelas"));
   await expect(page.getByTestId("parc-manage")).toBeVisible();
   await clicar(page.getByTestId("organizar-parcelas-editor"));
   await expect(page.getByTestId("parcels-list")).toBeVisible();
@@ -158,7 +159,7 @@ test("organizar: procurar movimentos, escolher vários, mudar a categoria e elim
   try {
     await entrar(page);
     await page.goto("/#/organizar");
-    await clicar(page.getByTestId("organizar-movimentos-abrir"));
+    await clicar(page.getByTestId("organizar-movimentos"));
     await expect(page.getByTestId("mov-manage")).toBeVisible();
     await page.getByTestId("mov-search").fill(marca);
     for (const id of ids) await expect(page.getByTestId(`mov-row-${id}`)).toBeVisible();
@@ -193,7 +194,7 @@ test("organizar: tipos de parcela e de movimento criam-se e arquivam-se aqui (j�
   const nome = `Tipo E2E ${sufixo(info.project.name)}`;
   await entrar(page);
   await page.goto("/#/organizar");
-  await clicar(page.getByTestId("organizar-tipos-abrir"));
+  await clicar(page.getByTestId("organizar-tipos"));
   await expect(page.getByTestId("section-types")).toBeVisible();
   await clicar(page.getByTestId("button-add-tx-type"));
   await page.getByTestId("input-new-type-name").fill(nome);

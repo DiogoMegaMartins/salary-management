@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.119.0</H3>
+        <UL>
+          <li>Em Organizar, os cartões deram lugar a uma lista com todas as áreas (Parcelas e metas, Categorias, Plataformas, Tipos, Movimentos e Modelos). No computador a lista fica à esquerda e a área escolhida abre ao lado, sem mudar de página. No telemóvel, tocas numa área e ela abre com «‹ Organizar» para voltar.</li>
+        </UL>
         <H3>1.118.0</H3>
         <UL>
           <li>Nas Despesas, os filtros passaram para um botão «Filtros» ao lado da pesquisa. Abre uma janela ao centro do ecrã com «Todos os meses», Categoria, Parcela e Plataforma. Os filtros ativos aparecem por baixo como etiquetas que se tiram com ✕.</li>

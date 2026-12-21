@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.119.0 | 2026-12-21
+
+Organizar: lista de áreas com a área ao lado
+
+- Os cartões do Organizar passam a uma lista de áreas (Parcelas e metas, Categorias, Plataformas, Tipos, Movimentos e Modelos), com a contagem de cada uma.
+- No computador a lista fica à esquerda e a área escolhida abre ao lado, sem mudar de página; sem escolha, abre a primeira área. No telemóvel a lista abre cada área num ecrã, com «‹ Organizar» para voltar.
+- Os endereços (`#/organizar/categorias`, etc.) mantêm-se iguais.
+
 ## 1.118.0 | 2026-12-21
 
 Despesas: filtros numa janela ao centro
