@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.120.0</H3>
+        <UL>
+          <li>Definições: em vez de seis separadores apertados, há uma lista de áreas em três grupos (Geral, Dados e Segurança), cada uma com uma frase a explicar o que tem. No computador a lista fica à esquerda e a área escolhida abre ao lado; no telemóvel escolhes a área e voltas à lista com «‹ Definições».</li>
+        </UL>
         <H3>1.116.0</H3>
         <UL>
           <li>A janela de uma meta, no Início, abre sempre no meio do ecrã e com o mesmo tamanho (pequena e compacta). Já não muda de tamanho ao passar de «Resumo» para «Submetas»: se houver muita coisa, a lista desliza lá dentro.</li>

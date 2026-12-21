@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { tr, currentLocale } from "@/i18n/core";
-import { Download, FileSpreadsheet, Lock, ShieldCheck, Upload } from "lucide-react";
+import { Calculator, ChevronRight, Download, FileSpreadsheet, HardDriveDownload, History, Lock, Palette, ShieldCheck, SlidersHorizontal, Upload } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SectionCard } from "@/components/kpi";
@@ -39,10 +39,21 @@ import { isValidDecimalDraft, parseDecimalDraft } from "@/components/months/numb
 import { comoErro } from "@/lib/erro";
 import type { ImportPreview } from "@/lib/api-types";
 
-/** Separadores todos à vista, sem deslocação: até 4 numa linha; 5 ou 6 em duas linhas de 3 no telemóvel e numa linha no resto. */
-const TAB_COLS: Record<number, string> = { 0: "grid-cols-1", 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4", 5: "grid-cols-3 sm:grid-cols-5", 6: "grid-cols-3 sm:grid-cols-6" };
-/** Cada separador usa a largura da sua coluna e o texto quebra em duas linhas, se for preciso. */
-const TAB_CELL = "min-w-0 shrink whitespace-normal px-1 text-center text-[13px] leading-tight sm:px-2 sm:text-sm";
+/** Áreas das Definições, em grupos: cada linha é um separador (mantém o teclado e a acessibilidade dos separadores). */
+const SETTINGS_GROUPS = [
+  { titulo: "data.grupo_geral", itens: [
+    { id: "calculo", nome: "data.calculo", desc: "data.desc_calculo", Icon: Calculator },
+    { id: "funcionalidades", nome: "data.funcionalidades", desc: "data.desc_funcionalidades", Icon: SlidersHorizontal },
+    { id: "aparencia", nome: "data.aparencia", desc: "data.desc_aparencia", Icon: Palette },
+  ] },
+  { titulo: "data.grupo_dados", itens: [
+    { id: "backups", nome: "data.backups_e_importacao", desc: "data.desc_backups", Icon: HardDriveDownload },
+    { id: "historico", nome: "data.historico", desc: "data.desc_historico", Icon: History },
+  ] },
+  { titulo: "data.grupo_seguranca", itens: [
+    { id: "seguranca", nome: "data.seguranca", desc: "data.desc_seguranca", Icon: ShieldCheck },
+  ] },
+] as const;
 
 export default function DataPage() {
   const { data, isLoading } = useAppState();
@@ -56,6 +67,9 @@ export default function DataPage() {
   const [previewError, setPreviewError] = useState("");
   const [tab, setTabState] = useState(() => { try { return sessionStorage.getItem("sm.settings.tab") || "calculo"; } catch { return "calculo"; } });
   const setTab = (v: string) => { setTabState(v); try { sessionStorage.setItem("sm.settings.tab", v); } catch { /* sem armazenamento */ } };
+  // no telemóvel: primeiro a lista; vindo de outra página (ex.: Modelos) abre logo a área escolhida
+  const [screen, setScreenState] = useState<"lista" | "detalhe">(() => { try { return sessionStorage.getItem("sm.settings.open") ? "detalhe" : "lista"; } catch { return "lista"; } });
+  const setScreen = (v: "lista" | "detalhe") => { setScreenState(v); try { if (v === "detalhe") sessionStorage.setItem("sm.settings.open", "1"); else sessionStorage.removeItem("sm.settings.open"); } catch { /* sem armazenamento */ } };
 
   if (isLoading || !data) {
     return (
@@ -98,15 +112,34 @@ export default function DataPage() {
 
   return (
     <AppShell title={tr("data.definicoes")} subtitle={tr("data.calculo_catalogos_backups_seguranca_e_")}>
-      <Tabs value={activeTab} onValueChange={setTab} className="space-y-4" data-testid="settings-tabs">
-        <TabsList className={cn("sticky-tabs grid touch-auto gap-x-0 overflow-x-visible", TAB_COLS[Math.min(shown.length, 6)])} data-testid="settings-tablist">
-          {shown.includes("calculo") && <TabsTrigger value="calculo" className={TAB_CELL} data-testid="settings-tab-calculo">{tr("data.calculo")}</TabsTrigger>}
-          {shown.includes("funcionalidades") && <TabsTrigger value="funcionalidades" className={TAB_CELL} data-testid="settings-tab-funcionalidades">{tr("data.funcionalidades")}</TabsTrigger>}
-          {shown.includes("aparencia") && <TabsTrigger value="aparencia" className={TAB_CELL} data-testid="settings-tab-aparencia">{tr("data.aparencia")}</TabsTrigger>}
-          {shown.includes("backups") && <TabsTrigger value="backups" className={TAB_CELL} data-testid="settings-tab-backups">{tr("data.backups_e_importacao")}</TabsTrigger>}
-          {shown.includes("seguranca") && <TabsTrigger value="seguranca" className={TAB_CELL} data-testid="settings-tab-seguranca">{tr("data.seguranca")}</TabsTrigger>}
-          {shown.includes("historico") && <TabsTrigger value="historico" className={TAB_CELL} data-testid="settings-tab-historico">{tr("data.historico")}</TabsTrigger>}
+      <Tabs value={activeTab} onValueChange={setTab} orientation="vertical" className="grid gap-4 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start" data-testid="settings-tabs">
+        <TabsList className={cn("h-auto flex-col items-stretch gap-4 overflow-visible bg-transparent p-0 shadow-none lg:sticky lg:top-4", screen === "detalhe" && "hidden lg:flex")} data-testid="settings-tablist">
+          {SETTINGS_GROUPS.map((g) => {
+            const itens = g.itens.filter((i) => shown.includes(i.id));
+            if (!itens.length) return null;
+            return (
+              <div key={g.titulo} role="presentation" className="space-y-1.5">
+                <p className="px-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{tr(g.titulo)}</p>
+                <div role="presentation" className="space-y-1.5">
+                  {itens.map(({ id, nome, desc, Icon }) => (
+                    <TabsTrigger key={id} value={id} onClick={() => setScreen("detalhe")} className="w-full min-w-0 justify-start gap-3 whitespace-normal rounded-lg border border-border bg-card px-3 py-2.5 text-left hover:bg-muted/50 data-[state=active]:border-primary data-[state=active]:bg-primary/5 lg:data-[state=active]:border-primary" data-testid={`settings-tab-${id}`}>
+                      <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium text-foreground">{tr(nome)}</span>
+                        <span className="block text-xs font-normal text-muted-foreground">{tr(desc)}</span>
+                      </span>
+                      <ChevronRight className="size-4 shrink-0 text-muted-foreground lg:hidden" aria-hidden="true" />
+                    </TabsTrigger>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </TabsList>
+        <div className={cn("min-w-0 space-y-4", screen === "lista" && "hidden lg:block")} data-testid="settings-painel">
+          <Button type="button" variant="ghost" size="sm" className="min-h-0! px-1 lg:hidden" onClick={() => setScreen("lista")} data-testid="settings-voltar">
+            <ChevronRight className="size-4 rotate-180" aria-hidden="true" />{tr("data.definicoes")}
+          </Button>
         <TabsContent value="calculo" className="mt-0"><div className="grid gap-4 xl:grid-cols-2">
         <SectionCard title={tr("data.regras_de_calculo")} description={tr("data.definem_como_o_liquido_e_o_valor_dispo")}>
           <div className="space-y-4">
@@ -428,6 +461,7 @@ export default function DataPage() {
         <ChangeHistory />
 
         </div></TabsContent>
+        </div>
       </Tabs>
 
       <AlertDialog open={!!previewError} onOpenChange={(o) => !o && setPreviewError("")}>

@@ -76,6 +76,7 @@ test("Básico: Definições mostra só Funcionalidades, Aparência, Backups e Se
   for (const t of ["calculo", "historico"]) await expect(page.getByTestId(`settings-tab-${t}`)).toHaveCount(0);
   // mesmo com o separador Cálculo guardado de antes, abre num separador visível
   await expect(page.getByTestId("settings-tab-funcionalidades")).toHaveAttribute("aria-selected", /true|false/);
+  await page.getByTestId("settings-tab-funcionalidades").click(); // no telemóvel a área só abre depois de escolhida
   await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(1);
 });
 

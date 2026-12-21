@@ -113,7 +113,7 @@ export default function OrganizePage() {
       <AppShell title={tr("organize.modelos")} subtitle={tr("organize.os_pontos_de_partida_que_a_app_usa_nos")}>
         {back}
         <div className="space-y-4" data-testid="organizar-modelos-pagina">
-          <ModelsManager onOpenCalculo={() => { try { sessionStorage.setItem("sm.settings.tab", "calculo"); } catch { /* sem armazenamento */ } navigate("/dados"); }} />
+          <ModelsManager onOpenCalculo={() => { try { sessionStorage.setItem("sm.settings.tab", "calculo"); sessionStorage.setItem("sm.settings.open", "1"); } catch { /* sem armazenamento */ } navigate("/dados"); }} />
         </div>
       </AppShell>
     );

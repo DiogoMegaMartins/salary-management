@@ -2,6 +2,17 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.120.0 | 2026-12-21
+
+Definições: lista de áreas em vez de separadores
+
+As Definições tinham seis separadores apertados numa grelha. Agora há uma lista de áreas, em três grupos, com uma frase em cada uma.
+
+- Grupos: Geral (Cálculo, Funcionalidades, Aparência), Dados (Backups e importação, Histórico) e Segurança.
+- No computador, a lista fica à esquerda e a área escolhida abre ao lado.
+- No telemóvel, escolhes a área e voltas à lista com «‹ Definições».
+- Vindo dos Modelos («Editar valores por omissão»), abre logo o Cálculo.
+
 ## 1.116.0 | 2026-12-20
 
 Metas no Início: janela compacta, ao centro e de tamanho fixo

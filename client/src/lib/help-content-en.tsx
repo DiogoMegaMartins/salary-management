@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.120.0</H3>
+        <UL>
+          <li>Settings: instead of six cramped tabs, there is now a list of areas in three groups (General, Data and Security), each with a short line saying what it holds. On a computer the list is on the left and the chosen area opens beside it; on a phone you pick an area and go back to the list with “‹ Settings”.</li>
+        </UL>
         <H3>1.116.0</H3>
         <UL>
           <li>The goal window on Home now always opens in the middle of the screen at the same size (small and compact). It no longer changes size when you switch from "Summary" to "Sub-goals": if there is a lot, the list scrolls inside it.</li>
