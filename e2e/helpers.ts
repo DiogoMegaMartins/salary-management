@@ -100,3 +100,9 @@ export async function abrirFiltros(page: Page) {
   if (!(await page.getByTestId("expense-filters-dialog").isVisible())) await clicar(page.getByTestId("button-expense-filters"));
   await page.getByTestId("expense-filters-dialog").waitFor();
 }
+
+/** Abre o painel «Ferramentas» do Plano do mês (se ainda não estiver aberto). */
+export async function abrirFerramentas(page: Page) {
+  if (!(await page.getByTestId("dividir-tools").isVisible())) await clicar(page.getByTestId("button-tools"));
+  await page.getByTestId("dividir-tools").waitFor();
+}
