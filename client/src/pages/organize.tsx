@@ -141,7 +141,7 @@ export default function OrganizePage() {
       body: (
         <>
             <div className="space-y-4" data-testid="organizar-modelos-pagina">
-              <ModelsManager onOpenCalculo={() => { try { sessionStorage.setItem("sm.settings.tab", "calculo"); } catch { /* sem armazenamento */ } navigate("/dados"); }} />
+              <ModelsManager onOpenCalculo={() => { try { sessionStorage.setItem("sm.settings.tab", "calculo"); sessionStorage.setItem("sm.settings.open", "1"); } catch { /* sem armazenamento */ } navigate("/dados"); }} />
             </div>
         </>
       ),

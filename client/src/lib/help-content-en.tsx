@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.120.0</H3>
+        <UL>
+          <li>Settings: instead of six cramped tabs, there is now a list of areas in three groups (General, Data and Security), each with a short line saying what it holds. On a computer the list is on the left and the chosen area opens beside it; on a phone you pick an area and go back to the list with “‹ Settings”.</li>
+        </UL>
         <H3>1.119.0</H3>
         <UL>
           <li>In Organise, the cards gave way to a list of all the areas (Parcels and goals, Categories, Platforms, Types, Transactions and Templates). On a computer the list sits on the left and the chosen area opens beside it, without changing page. On a phone, tap an area and it opens with "‹ Organise" to go back.</li>

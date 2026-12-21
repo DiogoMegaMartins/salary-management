@@ -86,8 +86,8 @@ test("idioma: Despesas, Organizar, Orçamento, Carteira e Definições aparecem 
     await page.goto("/#/organizar");
     await expect(page.getByTestId("organizar-parcelas")).toContainText("Parcels and goals");
     await page.goto("/#/dados");
-    await expect(page.getByTestId("settings-tab-calculo")).toHaveText("Calculation");
-    await expect(page.getByTestId("settings-tab-seguranca")).toHaveText("Security");
+    await expect(page.getByTestId("settings-tab-calculo")).toContainText("Calculation");
+    await expect(page.getByTestId("settings-tab-seguranca")).toContainText("Security");
   } finally {
     await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
   }

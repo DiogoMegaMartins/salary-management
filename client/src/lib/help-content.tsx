@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.120.0</H3>
+        <UL>
+          <li>Definições: em vez de seis separadores apertados, há uma lista de áreas em três grupos (Geral, Dados e Segurança), cada uma com uma frase a explicar o que tem. No computador a lista fica à esquerda e a área escolhida abre ao lado; no telemóvel escolhes a área e voltas à lista com «‹ Definições».</li>
+        </UL>
         <H3>1.119.0</H3>
         <UL>
           <li>Em Organizar, os cartões deram lugar a uma lista com todas as áreas (Parcelas e metas, Categorias, Plataformas, Tipos, Movimentos e Modelos). No computador a lista fica à esquerda e a área escolhida abre ao lado, sem mudar de página. No telemóvel, tocas numa área e ela abre com «‹ Organizar» para voltar.</li>
