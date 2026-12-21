@@ -8,7 +8,7 @@ const estado = async (request: APIRequestContext) => (await (await request.get("
 async function abrir(page: import("@playwright/test").Page) {
   await entrar(page);
   await page.goto("/#/organizar");
-  await page.getByTestId("organizar-modelos-abrir").click();
+  await page.getByTestId("organizar-modelos").click();
   await expect(page.getByTestId("model-recibo")).toBeVisible();
 }
 

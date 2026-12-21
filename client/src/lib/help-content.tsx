@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.119.0</H3>
+        <UL>
+          <li>Em Organizar, os cartões deram lugar a uma lista com todas as áreas (Parcelas e metas, Categorias, Plataformas, Tipos, Movimentos e Modelos). No computador a lista fica à esquerda e a área escolhida abre ao lado, sem mudar de página. No telemóvel, tocas numa área e ela abre com «‹ Organizar» para voltar.</li>
+        </UL>
         <H3>1.116.0</H3>
         <UL>
           <li>A janela de uma meta, no Início, abre sempre no meio do ecrã e com o mesmo tamanho (pequena e compacta). Já não muda de tamanho ao passar de «Resumo» para «Submetas»: se houver muita coisa, a lista desliza lá dentro.</li>
