@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cabecalhosApi, entrar } from "./helpers";
+import { abrirFerramentas, cabecalhosApi, entrar } from "./helpers";
 
 const modo = (page: Page, uiMode: "basico" | "detalhado") => page.request.patch("/api/settings", { data: { uiMode }, headers: cabecalhosApi() });
 test.afterEach(async ({ page }) => { await modo(page, "detalhado"); });
@@ -18,9 +18,11 @@ test("dividir: no Básico há os passos e só as ferramentas do dia a dia", asyn
   await entrar(page);
   await page.goto("/#/divisao");
   await expect(page.getByTestId("dividir-steps")).toBeVisible();
+  await abrirFerramentas(page);
   await expect(page.getByTestId("tool-parcelas")).toBeVisible();
   await expect(page.getByTestId("tool-recorrencias")).toHaveCount(0);
   await expect(page.getByTestId("tool-simulador")).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await page.getByTestId("step-fechar").click();
   await expect(page.getByTestId("closing-checklist")).toBeVisible();
   await expect(page.getByText("Histórico de abertura e fecho")).toBeVisible();
@@ -44,6 +46,7 @@ test("dividir: no Básico as parcelas e metas abrem a partir das ferramentas", a
   await modo(page, "basico");
   await entrar(page);
   await page.goto("/#/divisao");
+  await abrirFerramentas(page);
   await page.getByTestId("tool-parcelas").click();
   await expect(page.getByTestId("parcels-list")).toBeVisible();
 });
@@ -51,6 +54,7 @@ test("dividir: no Básico as parcelas e metas abrem a partir das ferramentas", a
 test("dividir: no Detalhado há as ferramentas todas e o fecho tem lista de verificação, sem separadores dentro de separadores", async ({ page }) => {
   await entrar(page);
   await page.goto("/#/divisao");
+  await abrirFerramentas(page);
   for (const k of ["gastos", "parcelas", "recorrencias", "simulador", "composicao"]) await expect(page.getByTestId(`tool-${k}`)).toBeVisible();
   await page.getByTestId("tool-parcelas").click();
   await expect(page.getByTestId("parcels-list")).toBeVisible();
@@ -58,6 +62,7 @@ test("dividir: no Detalhado há as ferramentas todas e o fecho tem lista de veri
   await expect(page.getByTestId("closing-checklist")).toBeVisible();
   await expect(page.getByTestId("month-closing")).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(0);
+  await abrirFerramentas(page);
   await page.getByTestId("tool-recorrencias").click();
   await expect(page.getByTestId("dividir-view")).toHaveAttribute("data-view", "recorrencias");
 });

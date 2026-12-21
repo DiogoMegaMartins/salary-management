@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import * as XLSX from "xlsx";
-import { cabecalhosApi, clicar, entrar } from "./helpers";
+import { abrirFerramentas, cabecalhosApi, clicar, entrar } from "./helpers";
 
 const json = (corpo: unknown, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(corpo) });
 
@@ -84,7 +84,7 @@ test("idioma: Despesas, Organizar, Orçamento, Carteira e Definições aparecem 
       await expect(page.getByTestId("text-page-title")).toHaveText(titulo);
     }
     await page.goto("/#/organizar");
-    await expect(page.getByTestId("organizar-parcelas")).toContainText("Manage parcels and goals");
+    await expect(page.getByTestId("organizar-parcelas")).toContainText("Parcels and goals");
     await page.goto("/#/dados");
     await expect(page.getByTestId("settings-tab-calculo")).toContainText("Calculation");
     await expect(page.getByTestId("settings-tab-seguranca")).toContainText("Security");
@@ -225,6 +225,7 @@ test("idioma: textos de Organizar, Despesas e Fecho em inglês (filtros, avisos 
     await clicar(page.getByTestId("parc-add"));
     await expect(page.locator("#parc-new-name")).toHaveAttribute("placeholder", "For example: Holidays");
     await page.goto("/#/divisao");
+    await abrirFerramentas(page);
     await clicar(page.getByTestId("dividir-tools").getByText("Goal simulator"));
     await expect(page.getByText("Monthly contribution (€)")).toBeVisible();
     await expect(page.getByText("Pause from month no.")).toBeVisible();

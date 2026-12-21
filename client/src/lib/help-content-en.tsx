@@ -776,6 +776,18 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
         <UL>
           <li>Settings: instead of six cramped tabs, there is now a list of areas in three groups (General, Data and Security), each with a short line saying what it holds. On a computer the list is on the left and the chosen area opens beside it; on a phone you pick an area and go back to the list with “‹ Settings”.</li>
         </UL>
+        <H3>1.119.0</H3>
+        <UL>
+          <li>In Organise, the cards gave way to a list of all the areas (Parcels and goals, Categories, Platforms, Types, Transactions and Templates). On a computer the list sits on the left and the chosen area opens beside it, without changing page. On a phone, tap an area and it opens with "‹ Organise" to go back.</li>
+        </UL>
+        <H3>1.118.0</H3>
+        <UL>
+          <li>On Expenses, the filters moved to a "Filters" button next to the search. It opens a window in the middle of the screen with "All months", Category, Parcel and Platform. Active filters show below as tags you can remove with ✕.</li>
+        </UL>
+        <H3>1.117.0</H3>
+        <UL>
+          <li>In the Month plan, "More tools" moved out of the list next to the steps. There is now a "Tools" button at the top that opens a side panel (full screen on a phone) with cards: an icon, a name and a short line for each tool. When you open one, the button shows its name.</li>
+        </UL>
         <H3>1.116.0</H3>
         <UL>
           <li>The goal window on Home now always opens in the middle of the screen at the same size (small and compact). It no longer changes size when you switch from "Summary" to "Sub-goals": if there is a lot, the list scrolls inside it.</li>

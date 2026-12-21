@@ -773,6 +773,18 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
         <UL>
           <li>Definições: em vez de seis separadores apertados, há uma lista de áreas em três grupos (Geral, Dados e Segurança), cada uma com uma frase a explicar o que tem. No computador a lista fica à esquerda e a área escolhida abre ao lado; no telemóvel escolhes a área e voltas à lista com «‹ Definições».</li>
         </UL>
+        <H3>1.119.0</H3>
+        <UL>
+          <li>Em Organizar, os cartões deram lugar a uma lista com todas as áreas (Parcelas e metas, Categorias, Plataformas, Tipos, Movimentos e Modelos). No computador a lista fica à esquerda e a área escolhida abre ao lado, sem mudar de página. No telemóvel, tocas numa área e ela abre com «‹ Organizar» para voltar.</li>
+        </UL>
+        <H3>1.118.0</H3>
+        <UL>
+          <li>Nas Despesas, os filtros passaram para um botão «Filtros» ao lado da pesquisa. Abre uma janela ao centro do ecrã com «Todos os meses», Categoria, Parcela e Plataforma. Os filtros ativos aparecem por baixo como etiquetas que se tiram com ✕.</li>
+        </UL>
+        <H3>1.117.0</H3>
+        <UL>
+          <li>No Plano do mês, as «Mais ferramentas» saíram da lista ao lado dos passos. Agora há um botão «Ferramentas» no topo que abre um painel lateral (no telemóvel, ocupa o ecrã todo) com cartões: ícone, nome e uma frase por ferramenta. Quando abres uma, o botão passa a mostrar o nome dela.</li>
+        </UL>
         <H3>1.116.0</H3>
         <UL>
           <li>A janela de uma meta, no Início, abre sempre no meio do ecrã e com o mesmo tamanho (pequena e compacta). Já não muda de tamanho ao passar de «Resumo» para «Submetas»: se houver muita coisa, a lista desliza lá dentro.</li>
