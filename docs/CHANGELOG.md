@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.117.0 | 2026-12-21
+
+Plano do mês: botão «Ferramentas» com painel lateral
+
+- As «Mais ferramentas» deixaram de ser uma lista junto aos passos. Há um botão «Ferramentas» no topo da página que abre um painel lateral com cartões (ícone, nome e uma frase). No telemóvel o painel ocupa o ecrã todo.
+- Ao escolher uma ferramenta, o painel fecha-se, o botão mostra o nome dela e por cima do conteúdo aparece «Ferramentas › nome».
+- No Básico continuam só as ferramentas do dia a dia; o Detalhado junta as outras.
+
 ## 1.116.0 | 2026-12-20
 
 Metas no Início: janela compacta, ao centro e de tamanho fixo

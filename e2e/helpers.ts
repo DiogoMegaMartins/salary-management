@@ -94,3 +94,9 @@ export async function criarDadosDeExemplo(page: Page, nome: string): Promise<() 
   };
 }
 
+
+/** Abre o painel «Ferramentas» do Plano do mês (se ainda não estiver aberto). */
+export async function abrirFerramentas(page: Page) {
+  if (!(await page.getByTestId("dividir-tools").isVisible())) await clicar(page.getByTestId("button-tools"));
+  await page.getByTestId("dividir-tools").waitFor();
+}
