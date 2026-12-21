@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.121.0</H3>
+        <UL>
+          <li>In the Month plan, the tools (Month spending, Parcels and goals, Recurring items and reserves, Goal simulator and Totals breakdown) now sit in a “Tools” row under the steps. Tap the row, the list opens right there, pick one and the list closes. There is no header button or side panel any more.</li>
+        </UL>
         <H3>1.120.0</H3>
         <UL>
           <li>Settings: instead of six cramped tabs, there is now a list of areas in three groups (General, Data and Security), each with a short line saying what it holds. On a computer the list is on the left and the chosen area opens beside it; on a phone you pick an area and go back to the list with “‹ Settings”.</li>

@@ -273,6 +273,8 @@ export const pt = {
   "division.mais_ferramentas": "Mais ferramentas",
   "division.ferramentas": "Ferramentas",
   "division.ferramentas_escolhe": "Escolhe uma para abrir no Plano do mês.",
+  "division.ferramentas_n_one": "{n} ferramenta · toca para ver",
+  "division.ferramentas_n_other": "{n} ferramentas · toca para ver",
   "division.desc_gastos": "Despesas e movimentos deste mês",
   "division.desc_parcelas": "Ver e editar as parcelas e as metas",
   "division.desc_recorrencias": "Gastos que se repetem todos os meses",

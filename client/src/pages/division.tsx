@@ -3,9 +3,7 @@ import { tr } from "@/i18n/core";
 import { Link, useLocation, useRoute } from "wouter";
 import { AppShell } from "@/components/layout";
 import { SectionCard } from "@/components/kpi";
-import { ChevronDown, PieChart, PiggyBank, Repeat, Target, Wallet } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { ChevronDown, PieChart, PiggyBank, Repeat, Target, Wallet, Wrench } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MonthPicker } from "@/components/month-picker";
 import { useAppState, useDerived } from "@/lib/app";
@@ -121,12 +119,6 @@ export default function DivisionPage() {
           value={month.id}
           onChange={(id) => navigate(`/divisao/${id}`, { replace: true })}
         />
-        {shownTools.length > 0 && (
-          <Button variant="outline" className="h-9 gap-1.5 bg-card px-3 font-semibold pointer-coarse:min-h-11" onClick={() => setToolsOpen(true)} aria-haspopup="dialog" data-testid="button-tools">
-            {activeTool ? activeTool.label : tr("division.ferramentas")}
-            <ChevronDown className="h-4 w-4 opacity-60" aria-hidden="true" />
-          </Button>
-        )}
         </div>
       }
     >
@@ -135,6 +127,39 @@ export default function DivisionPage() {
           <div className="rounded-2xl border border-card-border bg-card p-1.5">
             <DividirSteps steps={steps} shown={["salario", "repartir", "fechar"].includes(view) ? view : null} onShow={setView} />
           </div>
+          {shownTools.length > 0 && (
+            <div className="rounded-2xl border border-card-border bg-card p-1.5">
+              <button
+                type="button" onClick={() => setToolsOpen((o) => !o)} aria-expanded={toolsOpen} aria-controls="dividir-tools" data-testid="button-tools"
+                className={cn("flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left transition-colors hover:bg-muted/60 pointer-coarse:min-h-14", activeTool && "bg-accent")}
+              >
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-primary"><Wrench className="h-3.5 w-3.5" aria-hidden="true" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{activeTool ? activeTool.label : tr("division.ferramentas")}</span>
+                  <span className="block text-xs leading-snug text-muted-foreground">{toolsOpen ? tr("division.ferramentas_escolhe") : tr("division.ferramentas_n", { n: shownTools.length })}</span>
+                </span>
+                <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", toolsOpen && "rotate-180")} aria-hidden="true" />
+              </button>
+              {toolsOpen && (
+                <ul id="dividir-tools" className="mt-1 flex flex-col gap-1" data-testid="dividir-tools">
+                  {shownTools.map((t) => (
+                    <li key={t.key}>
+                      <button
+                        type="button" onClick={() => { setView(t.key); setToolsOpen(false); }} data-testid={t.testId} aria-current={view === t.key ? "page" : undefined}
+                        className={cn("flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm transition-colors hover:bg-muted/60 pointer-coarse:min-h-12", view === t.key && "bg-accent font-semibold")}
+                      >
+                        <t.icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                        <span className="min-w-0">
+                          <span className="block">{t.label}</span>
+                          <span className="block text-xs font-normal leading-snug text-muted-foreground">{t.desc}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </aside>
 
         <div className="min-w-0 space-y-4" data-testid="dividir-view" data-view={view}>
@@ -160,28 +185,6 @@ export default function DivisionPage() {
           {view === "composicao" && <Composition />}
         </div>
       </div>
-      <Sheet open={toolsOpen} onOpenChange={setToolsOpen}>
-        <SheetContent side="right" className="w-full max-w-none content-start gap-3 overflow-y-auto sm:max-w-sm" data-testid="dividir-tools">
-          <SheetHeader className="text-left">
-            <SheetTitle>{tr("division.ferramentas")}</SheetTitle>
-            <SheetDescription>{tr("division.ferramentas_escolhe")}</SheetDescription>
-          </SheetHeader>
-          <ul className="grid gap-2">
-            {shownTools.map((t) => (
-              <li key={t.key}>
-                <button
-                  type="button" onClick={() => { setView(t.key); setToolsOpen(false); }} data-testid={t.testId} aria-current={view === t.key ? "page" : undefined}
-                  className={cn("grid w-full grid-cols-[auto_1fr] items-center gap-x-3 rounded-xl border px-3 py-3 text-left transition-colors hover:bg-muted/60 pointer-coarse:min-h-14", view === t.key ? "border-primary bg-accent" : "border-border bg-card")}
-                >
-                  <span className="row-span-2 grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary"><t.icon className="h-5 w-5" aria-hidden="true" /></span>
-                  <span className="text-sm font-semibold">{t.label}</span>
-                  <span className="text-xs text-muted-foreground">{t.desc}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </SheetContent>
-      </Sheet>
     </AppShell>
   );
 }
