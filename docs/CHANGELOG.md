@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.121.0 | 2026-12-21
+
+Plano do mês: ferramentas numa linha por baixo dos passos
+
+O botão «Ferramentas» no cabeçalho e o painel lateral deram lugar a uma linha por baixo dos passos.
+
+- Tocas em «Ferramentas» e a lista abre ali mesmo, com as cinco ferramentas.
+- Ao escolher uma, a lista fecha-se e a linha mostra o nome da ferramenta aberta.
+- O cabeçalho fica só com o seletor de mês e os ícones.
+
 ## 1.120.0 | 2026-12-21
 
 Definições: lista de áreas em vez de separadores

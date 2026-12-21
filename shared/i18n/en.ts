@@ -275,6 +275,8 @@ export const en: Record<keyof typeof pt, string> = {
   "division.mais_ferramentas": "More tools",
   "division.ferramentas": "Tools",
   "division.ferramentas_escolhe": "Pick one to open it in the Month plan.",
+  "division.ferramentas_n_one": "{n} tool · tap to see",
+  "division.ferramentas_n_other": "{n} tools · tap to see",
   "division.desc_gastos": "This month's expenses and movements",
   "division.desc_parcelas": "See and edit the parcels and goals",
   "division.desc_recorrencias": "Spending that repeats every month",

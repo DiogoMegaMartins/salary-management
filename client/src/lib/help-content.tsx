@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.121.0</H3>
+        <UL>
+          <li>No Plano do mês, as ferramentas (Gastos do mês, Parcelas e metas, Recorrências e reservas, Simulador de metas e Composição dos totais) passam a estar numa linha «Ferramentas» por baixo dos passos. Tocas na linha, a lista abre ali mesmo, escolhes uma e a lista fecha-se. Já não há botão no cabeçalho nem painel lateral.</li>
+        </UL>
         <H3>1.120.0</H3>
         <UL>
           <li>Definições: em vez de seis separadores apertados, há uma lista de áreas em três grupos (Geral, Dados e Segurança), cada uma com uma frase a explicar o que tem. No computador a lista fica à esquerda e a área escolhida abre ao lado; no telemóvel escolhes a área e voltas à lista com «‹ Definições».</li>
