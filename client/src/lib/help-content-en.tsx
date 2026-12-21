@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.118.0</H3>
+        <UL>
+          <li>On Expenses, the filters moved to a "Filters" button next to the search. It opens a window in the middle of the screen with "All months", Category, Parcel and Platform. Active filters show below as tags you can remove with ✕.</li>
+        </UL>
         <H3>1.116.0</H3>
         <UL>
           <li>The goal window on Home now always opens in the middle of the screen at the same size (small and compact). It no longer changes size when you switch from "Summary" to "Sub-goals": if there is a lot, the list scrolls inside it.</li>

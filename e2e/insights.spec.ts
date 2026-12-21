@@ -70,9 +70,9 @@ test.describe("Leituras sobre o histórico", () => {
       await expect(aviso).toContainText("Anomalia E2E");
       await expect(aviso).toContainText("acima do habitual");
       await page.getByTestId("button-alert-see").click();
-      await expect(page.getByTestId("select-expense-category")).toContainText("Anomalia E2E");
+      await expect(page.getByTestId("expense-active-filters")).toContainText("Anomalia E2E");
       await page.getByTestId("button-alert-see").click();
-      await expect(page.getByTestId("select-expense-category")).not.toContainText("Anomalia E2E");
+      await expect(page.getByTestId("expense-active-filters")).toHaveCount(0);
       // gráfico (por defeito), tabela e ambos
       await expect(page.getByTestId("out-chart")).toBeVisible();
       await page.getByTestId("out-mode-tab").click();

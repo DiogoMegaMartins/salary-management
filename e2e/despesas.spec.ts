@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { cabecalhosApi, clicar, entrar, sufixo } from "./helpers";
+import { abrirFiltros, cabecalhosApi, clicar, entrar, sufixo } from "./helpers";
 
 test.describe("Despesas: seletor de mês", () => {
   test("as setas e o calendário mudam o mês, com o estado ao lado", async ({ page, request }) => {
@@ -28,13 +28,18 @@ test.describe("Despesas: pesquisa em todos os meses", () => {
     await page.goto("/#/despesas");
     const total = page.getByTestId("expense-month-total");
     await expect(total).toContainText("do mês");
+    await abrirFiltros(page);
     await clicar(page.getByTestId("button-all-months"));
-    await expect(total).toContainText("todos os meses");
     await expect(page.getByTestId("button-all-months")).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
+    await expect(total).toContainText("todos os meses");
+    await expect(page.getByTestId("expense-active-filters")).toBeVisible();
     await page.reload();
     await expect(page.getByTestId("expense-month-total")).toContainText("todos os meses");
     // deixa tudo como estava para os outros testes
+    await abrirFiltros(page);
     await clicar(page.getByTestId("button-all-months"));
+    await page.keyboard.press("Escape");
     await expect(page.getByTestId("expense-month-total")).toContainText("do mês");
   });
 
@@ -93,7 +98,7 @@ test.describe("Despesas: pesquisa em todos os meses", () => {
       await painel.getByRole("button", { name: new RegExp(cat) }).click();
       await expect(a).toBeVisible();
       await expect(b).toHaveCount(0);
-      await expect(page.getByTestId("select-expense-category")).toContainText(cat);
+      await expect(page.getByTestId("expense-active-filters")).toContainText(cat);
       await painel.getByRole("button", { name: new RegExp(cat) }).click();
       await expect(b).toBeVisible();
     } finally {

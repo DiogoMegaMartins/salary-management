@@ -94,3 +94,9 @@ export async function criarDadosDeExemplo(page: Page, nome: string): Promise<() 
   };
 }
 
+
+/** Abre a janela «Filtros» das Despesas (se ainda não estiver aberta). */
+export async function abrirFiltros(page: Page) {
+  if (!(await page.getByTestId("expense-filters-dialog").isVisible())) await clicar(page.getByTestId("button-expense-filters"));
+  await page.getByTestId("expense-filters-dialog").waitFor();
+}
