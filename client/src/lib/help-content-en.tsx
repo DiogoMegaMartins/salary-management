@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.124.0</H3>
+        <UL>
+          <li>There is a new tool in the Month plan, “Payment calendar” (Detailed mode): it shows which days fixed expenses go out, whether they are paid and how much is still to go. Home shows an “Upcoming payments” card.</li>
+        </UL>
         <H3>1.121.0</H3>
         <UL>
           <li>In the Month plan, the tools (Month spending, Parcels and goals, Recurring items and reserves, Goal simulator and Totals breakdown) now sit in a “Tools” row under the steps. Tap the row, the list opens right there, pick one and the list closes. There is no header button or side panel any more.</li>

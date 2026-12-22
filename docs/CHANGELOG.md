@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.124.0 | 2026-12-22
+
+Calendário de pagamentos das despesas fixas
+
+Passas a ver quando saem as despesas fixas do mês.
+
+- Nova ferramenta «Calendário de pagamentos» no Plano do mês (modo Detalhado), em calendário ou lista, com o total que ainda vai sair.
+- Cada pagamento aparece como pago, por confirmar ou previsto.
+- No Início (modo Detalhado), um cartão «Próximos pagamentos» com os três seguintes, que se pode mover ou esconder como os outros.
+
 ## 1.121.0 | 2026-12-21
 
 Plano do mês: ferramentas numa linha por baixo dos passos

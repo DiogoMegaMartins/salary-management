@@ -3,13 +3,14 @@ import { tr } from "@/i18n/core";
 import { Link, useLocation, useRoute } from "wouter";
 import { AppShell } from "@/components/layout";
 import { SectionCard } from "@/components/kpi";
-import { ChevronDown, PieChart, PiggyBank, Repeat, Target, Wallet, Wrench } from "lucide-react";
+import { CalendarDays, ChevronDown, PieChart, PiggyBank, Repeat, Target, Wallet, Wrench } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MonthPicker } from "@/components/month-picker";
 import { useAppState, useDerived } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import { takePendingDividirTab, type DividirTab } from "@/lib/dividir-tab";
 import { DivisionPanel } from "@/components/months/division-panel";
+import { Calendario } from "@/components/calendario";
 import { MovementsPanel } from "@/components/months/movements-panel";
 import { DividirSteps } from "@/components/dividir-steps";
 import { SalaryInfo } from "@/components/salary-info";
@@ -21,7 +22,7 @@ import { computeMonth, fmtEur } from "@shared/calc";
 import { dividirSteps } from "@shared/dividir";
 import { parseUiMode } from "@shared/ui-mode";
 
-type View = "salario" | "repartir" | "gastos" | "parcelas" | "fechar" | "recorrencias" | "simulador" | "composicao";
+type View = "salario" | "repartir" | "gastos" | "parcelas" | "fechar" | "recorrencias" | "calendario" | "simulador" | "composicao";
 const FROM_TAB: Record<DividirTab, View> = { divisao: "repartir", movimentos: "gastos", parcelas: "parcelas", fecho: "fechar" };
 /** O mês da rota; sem rota válida, o último mês aberto (ou o último, se todos estiverem fechados). */
 function pickMonth<T extends { id: number; status: string }>(months: T[], wanted: number): T | undefined {
@@ -85,6 +86,7 @@ export default function DivisionPage() {
     { key: "gastos", label: tr("division.gastos_do_mes"), desc: tr("division.desc_gastos"), icon: Wallet, testId: "tool-gastos", show: features.movimentos && features.divisao },
     { key: "parcelas", label: tr("login.win.parcelas_e_metas"), desc: tr("division.desc_parcelas"), icon: PiggyBank, testId: "tool-parcelas", show: features.parcelas },
     { key: "recorrencias", label: tr("division.recorrencias_e_reservas"), desc: tr("division.desc_recorrencias"), icon: Repeat, testId: "tool-recorrencias", show: detailed },
+    { key: "calendario", label: tr("calendario.titulo"), desc: tr("calendario.desc"), icon: CalendarDays, testId: "tool-calendario", show: detailed },
     { key: "simulador", label: tr("division.simulador_de_metas"), desc: tr("division.desc_simulador"), icon: Target, testId: "tool-simulador", show: detailed },
     { key: "composicao", label: tr("division.composicao_dos_totais"), desc: tr("division.desc_composicao"), icon: PieChart, testId: "tool-composicao", show: detailed },
   ];
@@ -181,6 +183,7 @@ export default function DivisionPage() {
             </>
           )}
           {view === "recorrencias" && <Recurring />}
+          {view === "calendario" && <Calendario key={month.id} year={month.year} month={month.month} />}
           {view === "simulador" && <Simulator />}
           {view === "composicao" && <Composition />}
         </div>

@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.124.0</H3>
+        <UL>
+          <li>Há uma ferramenta nova no Plano do mês, «Calendário de pagamentos» (modo Detalhado): mostra em que dias saem as despesas fixas, se já estão pagas e quanto ainda falta sair. No Início aparece o cartão «Próximos pagamentos».</li>
+        </UL>
         <H3>1.121.0</H3>
         <UL>
           <li>No Plano do mês, as ferramentas (Gastos do mês, Parcelas e metas, Recorrências e reservas, Simulador de metas e Composição dos totais) passam a estar numa linha «Ferramentas» por baixo dos passos. Tocas na linha, a lista abre ali mesmo, escolhes uma e a lista fecha-se. Já não há botão no cabeçalho nem painel lateral.</li>
