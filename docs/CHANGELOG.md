@@ -2,6 +2,17 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.123.0 | 2026-12-22
+
+Lembretes no Início: distribuir, fechar o mês e despesas fixas
+
+A app passa a avisar o que está por fazer, no topo do Início.
+
+- Salário do mês ainda por distribuir.
+- Mês anterior por fechar, ou o atual nos últimos 4 dias.
+- Despesas fixas a vencer (modo Detalhado), com a antecedência que escolheres (3 dias por omissão).
+- Cada lembrete liga-se e desliga-se em Definições › Funcionalidades. São avisos dentro da app; não há notificações no telemóvel.
+
 ## 1.121.0 | 2026-12-21
 
 Plano do mês: ferramentas numa linha por baixo dos passos

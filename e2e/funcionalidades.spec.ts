@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { cabecalhosApi, entrar } from "./helpers";
+import { abrirDefinicao, cabecalhosApi, entrar } from "./helpers";
 
 const CHAVES = ["divisao", "movimentos", "parcelas", "plataformas", "irsJovem", "reconciliacao"];
 
@@ -24,11 +24,16 @@ test.describe("Funcionalidades ligáveis", () => {
     await page.getByTestId("feature-switch-parcelas").click();
     await expect(page.getByTestId("feature-switch-parcelas")).not.toBeChecked();
     await page.reload();
-    await page.getByTestId("settings-tab-funcionalidades").click();
+    await abrirDefinicao(page, "funcionalidades");
     await expect(page.getByTestId("feature-switch-parcelas")).not.toBeChecked();
 
     await page.getByTestId("feature-switch-parcelas").click();
     await expect(page.getByTestId("feature-switch-parcelas")).toBeChecked();
+
+    await page.getByTestId("select-reminder-days").selectOption("5");
+    await expect.poll(async () => (await (await page.request.get("/api/state", { headers: cabecalhosApi() })).json()).settings.reminderDays).toBe(5);
+    await page.getByTestId("select-reminder-days").selectOption("3");
+    await expect.poll(async () => (await (await page.request.get("/api/state", { headers: cabecalhosApi() })).json()).settings.reminderDays).toBe(3);
   });
 
   test("a reconciliação fica inativa quando os movimentos estão desligados", async ({ page }) => {

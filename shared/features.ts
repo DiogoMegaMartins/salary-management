@@ -5,7 +5,7 @@
  */
 import { tr } from "./i18n/core";
 
-export type FeatureKey = "divisao" | "movimentos" | "parcelas" | "plataformas" | "irsJovem" | "reconciliacao" | "assistente";
+export type FeatureKey = "divisao" | "movimentos" | "parcelas" | "plataformas" | "irsJovem" | "reconciliacao" | "assistente" | "lembreteDistribuir" | "lembreteFechar" | "lembreteFixas";
 
 export const FEATURES: { key: FeatureKey; label: string; help: string; requires?: FeatureKey }[] = [
   { key: "divisao", get label() { return tr("feature.divisao.label"); }, get help() { return tr("feature.divisao.help"); } },
@@ -15,6 +15,9 @@ export const FEATURES: { key: FeatureKey; label: string; help: string; requires?
   { key: "irsJovem", get label() { return tr("feature.irsJovem.label"); }, get help() { return tr("feature.irsJovem.help"); } },
   { key: "reconciliacao", get label() { return tr("feature.reconciliacao.label"); }, get help() { return tr("feature.reconciliacao.help"); }, requires: "movimentos" },
   { key: "assistente", get label() { return tr("feature.assistente.label"); }, get help() { return tr("feature.assistente.help"); } },
+  { key: "lembreteDistribuir", get label() { return tr("feature.lembreteDistribuir.label"); }, get help() { return tr("feature.lembreteDistribuir.help"); } },
+  { key: "lembreteFechar", get label() { return tr("feature.lembreteFechar.label"); }, get help() { return tr("feature.lembreteFechar.help"); } },
+  { key: "lembreteFixas", get label() { return tr("feature.lembreteFixas.label"); }, get help() { return tr("feature.lembreteFixas.help"); } },
 ];
 
 function rawOff(json: string | null | undefined): Record<string, unknown> {

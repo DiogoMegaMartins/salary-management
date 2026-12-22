@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.123.0</H3>
+        <UL>
+          <li>Home now shows reminders: salary still to distribute, month still to close and fixed expenses coming up (these in Detailed mode). Turn each one on or off in Settings › Features, where you also choose how many days ahead to be warned about fixed expenses.</li>
+        </UL>
         <H3>1.121.0</H3>
         <UL>
           <li>In the Month plan, the tools (Month spending, Parcels and goals, Recurring items and reserves, Goal simulator and Totals breakdown) now sit in a “Tools” row under the steps. Tap the row, the list opens right there, pick one and the list closes. There is no header button or side panel any more.</li>
