@@ -2,6 +2,17 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.126.0 | 2026-12-22
+
+Subsídios de férias e de Natal
+
+Passas a contar com os subsídios no plano do mês.
+
+- Em Definições › Cálculo escolhes «Num só mês» ou «Em duodécimos», o valor (por omissão, um salário líquido) e os meses, e vês o total do ano.
+- Os meses que criares a partir de agora já trazem o subsídio no disponível, numa linha própria.
+- No editor do mês podes mudar o valor ou tocar em «Usar previsto». Os meses já criados não mudam sozinhos.
+- Começa desligado.
+
 ## 1.121.0 | 2026-12-21
 
 Plano do mês: ferramentas numa linha por baixo dos passos

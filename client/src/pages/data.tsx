@@ -1,3 +1,4 @@
+import { SubsidiosSettings } from "@/components/subsidios-settings";
 import { useId, useRef, useState } from "react";
 import { tr, currentLocale } from "@/i18n/core";
 import { Calculator, ChevronRight, Download, FileSpreadsheet, HardDriveDownload, History, Lock, Palette, ShieldCheck, SlidersHorizontal, Upload } from "lucide-react";
@@ -141,6 +142,7 @@ export default function DataPage() {
             <ChevronRight className="size-4 rotate-180" aria-hidden="true" />{tr("data.definicoes")}
           </Button>
         <TabsContent value="calculo" className="mt-0"><div className="grid gap-4 xl:grid-cols-2">
+        <SubsidiosSettings />
         <SectionCard title={tr("data.regras_de_calculo")} description={tr("data.definem_como_o_liquido_e_o_valor_dispo")}>
           <div className="space-y-4">
             <label className="flex items-start justify-between gap-4">

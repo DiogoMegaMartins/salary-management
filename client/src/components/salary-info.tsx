@@ -41,6 +41,9 @@ export function SalaryInfo({ month, income, carryIn, previous, gross, descontos,
           <dl className="divide-y divide-border/60 text-sm">
             <div className="flex justify-between gap-3 py-1.5"><dt className="text-muted-foreground">{tr("salary_info.bruto")}</dt><dd className="tnum font-medium" data-testid="salary-gross">{fmtEur(gross)}</dd></div>
             <div className="flex justify-between gap-3 py-1.5"><dt className="text-muted-foreground">{tr("salary_info.descontos")}</dt><dd className="tnum font-medium">− {fmtEur(descontos)}</dd></div>
+            {month.subsidy > 0 && (
+              <div className="flex justify-between gap-3 py-1.5" data-testid="salary-subsidy"><dt className="text-muted-foreground">{tr("subsidios.no_mes")}</dt><dd className="tnum font-medium">+ {fmtEur(month.subsidy)}</dd></div>
+            )}
             <div className="flex justify-between gap-3 py-1.5"><dt className="text-muted-foreground">{tr("salary_info.salario_liquido_do_mes")}</dt><dd className="tnum font-medium" data-testid="salary-income">{fmtEur(income)}</dd></div>
             <div className="flex justify-between gap-3 py-1.5" data-testid="salary-carry" data-carry={carryIn}>
               <dt className="text-muted-foreground">{veio ? tr("salary_info.transportado_do_mes_anterior_v1", { v1: previous ? ` (${previous.label})` : "" }) : tr("salary_info.nada_transportado_do_mes_anterior")}</dt>

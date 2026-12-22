@@ -52,6 +52,9 @@ export const months = sqliteTable("months", {
   mealDaily: real("meal_daily").notNull().default(0),
   mealDays: real("meal_days").notNull().default(0),
 
+  // subsídio de férias ou de Natal que entra neste mês (valor líquido)
+  subsidy: real("subsidy").notNull().default(0),
+
   // reconciliacao (SM-001)
   deficitReason: text("deficit_reason").notNull().default(""), // reducao_saldo | movimento_parcela | credito | correcao
   deficitNote: text("deficit_note").notNull().default(""),
@@ -123,6 +126,11 @@ export const settings = sqliteTable("settings", {
   // modo de utilização: "basico" (o essencial) ou "detalhado" (tudo); quem já usa a app fica no detalhado
   uiMode: text("ui_mode").notNull().default("detalhado"),
   language: text("language").notNull().default("pt"),
+  // subsídios de férias e de Natal: nenhum | inteiro | duodecimos; valor 0 = um salário líquido
+  subsidyMode: text("subsidy_mode").notNull().default("nenhum"),
+  subsidyValue: real("subsidy_value").notNull().default(0),
+  subsidyHolidayMonth: integer("subsidy_holiday_month").notNull().default(6),
+  subsidyXmasMonth: integer("subsidy_xmas_month").notNull().default(11),
 });
 
 export type Settings = typeof settings.$inferSelect;

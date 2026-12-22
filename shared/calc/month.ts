@@ -78,7 +78,17 @@ export function mealOf(m: Month): number {
 
 /** Valor disponível para dividir em parcelas. */
 export function availableOf(m: Month, s: Settings): number {
-  return netOf(m, s) + (s.includeMeal ? mealOf(m) : 0);
+  return netOf(m, s) + (s.includeMeal ? mealOf(m) : 0) + (m.subsidy ?? 0);
+}
+
+/** Subsídios de férias e de Natal previstos para este mês, segundo as definições. */
+export function subsidioPrevisto(m: Month, s: Settings): number {
+  const valor = s.subsidyValue > 0 ? s.subsidyValue : netOf(m, s);
+  const total =
+    s.subsidyMode === "duodecimos" ? (valor * 2) / 12
+    : s.subsidyMode === "inteiro" ? (m.month === s.subsidyHolidayMonth ? valor : 0) + (m.month === s.subsidyXmasMonth ? valor : 0)
+    : 0;
+  return Math.round(total * 100) / 100;
 }
 
 /** O que se precisa de uma alocação para a converter em euros (as linhas inteiras da base também servem). */

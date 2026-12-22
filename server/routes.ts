@@ -25,6 +25,7 @@ import {
   descontosOf,
   grossOf,
   mealOf,
+  subsidioPrevisto,
 } from "@shared/calc";
 import * as XLSX from "xlsx";
 import { writeFileSync } from "node:fs";
@@ -274,7 +275,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     const year = Number(req.body?.year ?? src.year);
     const month = Number(req.body?.month ?? src.month);
     const label = String(req.body?.label ?? MONTH_NAMES[month - 1] ?? "").trim();
-    const target = parse(monthCreateSchema, { ...rest, year, month, label });
+    // o subsídio é o do mês de destino, não o do mês copiado
+    const subsidy = subsidioPrevisto({ ...src, month }, state.settings);
+    const target = parse(monthCreateSchema, { ...rest, subsidy, year, month, label });
     // tudo ou nada: se algo falhar, não fica um mês a meio
     return storage.transaction(() => {
       const created = storage.createMonth(target);
@@ -571,6 +574,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
           [tr("xlsx.descontos")]: round2(descontosOf(m)),
           [tr("xlsx.liquido")]: round2(c.net),
           [tr("xlsx.subsidio")]: round2(mealOf(m)),
+          [tr("xlsx.subsidio_ferias_natal")]: round2(m.subsidy),
           [tr("xlsx.disponivel")]: round2(c.available),
         };
         for (const p of parcels) row[p.name] = round2(c.byParcel[p.id] ?? 0);
