@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.125.0 | 2026-12-22
+
+Simulador «E se…»: aumento ou despesa nova, e o efeito nas metas
+
+Passas a experimentar um aumento ou uma despesa nova antes de acontecer.
+
+- No «Simulador de metas» há uma segunda vista, «E se…», com dois cursores: aumento do salário e nova despesa mensal.
+- Mostra quanto passa a sobrar por mês e quantos meses cada meta demora, ao lado do valor de hoje.
+- Nada é guardado.
+
 ## 1.121.0 | 2026-12-21
 
 Plano do mês: ferramentas numa linha por baixo dos passos

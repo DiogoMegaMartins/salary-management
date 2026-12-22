@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.125.0</H3>
+        <UL>
+          <li>The Goal simulator has a new “What if…” view: try a raise or a new expense and see what is left each month and how long each goal takes. Nothing is saved.</li>
+        </UL>
         <H3>1.121.0</H3>
         <UL>
           <li>In the Month plan, the tools (Month spending, Parcels and goals, Recurring items and reserves, Goal simulator and Totals breakdown) now sit in a “Tools” row under the steps. Tap the row, the list opens right there, pick one and the list closes. There is no header button or side panel any more.</li>

@@ -10,12 +10,13 @@ import { useAppState, useDerived } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import { takePendingDividirTab, type DividirTab } from "@/lib/dividir-tab";
 import { DivisionPanel } from "@/components/months/division-panel";
+import { SimuladorComESe } from "@/components/e-se";
 import { MovementsPanel } from "@/components/months/movements-panel";
 import { DividirSteps } from "@/components/dividir-steps";
 import { SalaryInfo } from "@/components/salary-info";
 import { ClosingChecklist, type ChecklistItem } from "@/components/closing-checklist";
 import { ParcelsPanel } from "@/pages/parcels";
-import { Composition, MonthClosing, Recurring, Simulator } from "@/pages/closing";
+import { Composition, MonthClosing, Recurring } from "@/pages/closing";
 import { cn } from "@/lib/utils";
 import { computeMonth, fmtEur } from "@shared/calc";
 import { dividirSteps } from "@shared/dividir";
@@ -181,7 +182,7 @@ export default function DivisionPage() {
             </>
           )}
           {view === "recorrencias" && <Recurring />}
-          {view === "simulador" && <Simulator />}
+          {view === "simulador" && <SimuladorComESe monthId={month.id} />}
           {view === "composicao" && <Composition />}
         </div>
       </div>

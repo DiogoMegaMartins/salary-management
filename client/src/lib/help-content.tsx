@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.125.0</H3>
+        <UL>
+          <li>O Simulador de metas tem uma vista nova, «E se…»: experimenta um aumento ou uma despesa nova e vê quanto sobra por mês e quanto demora cada meta. Nada é guardado.</li>
+        </UL>
         <H3>1.121.0</H3>
         <UL>
           <li>No Plano do mês, as ferramentas (Gastos do mês, Parcelas e metas, Recorrências e reservas, Simulador de metas e Composição dos totais) passam a estar numa linha «Ferramentas» por baixo dos passos. Tocas na linha, a lista abre ali mesmo, escolhes uma e a lista fecha-se. Já não há botão no cabeçalho nem painel lateral.</li>
