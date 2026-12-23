@@ -6,6 +6,7 @@ import { DashboardSubgoals, formatGoalMoney } from "@/components/dashboard-subgo
 import { GoalPaceLine } from "@/components/insights";
 import { cn } from "@/lib/utils";
 import { goalChip } from "@shared/goals-view";
+import { formatYearMonth } from "@shared/calc";
 import type { buildDashboardModel } from "@/lib/dashboard-model";
 
 export type Goal = NonNullable<ReturnType<typeof buildDashboardModel>>["goals"][number];
@@ -40,12 +41,45 @@ function span(months: number) {
   return tr("goals_card.meses", { n: months });
 }
 
-function missingLine(g: Goal) {
-  if (!hasTarget(g)) return tr("goals_card.sem_objetivo_meta_principal");
-  if (g.incomplete) return tr("goals_card.progresso_parcial");
-  if (g.missing <= 0) return tr("goals_card.meta_concluida");
+/** Uma linha do «Resumo», num cartão. */
+function Row({ label, value, strong, testId }: { label: string; value: string; strong?: boolean; testId?: string }) {
+  return (
+    <div className={cn("flex flex-wrap items-center justify-between gap-x-3 rounded-xl border px-3.5 py-2.5 text-sm", strong ? "border-primary bg-primary/10" : "border-card-border")} data-testid={testId}>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="tnum font-semibold">{value}</dd>
+    </div>
+  );
+}
+
+function GoalSummary({ g }: { g: Goal }) {
   const m = money(g);
-  return g.monthsLeft ? tr("goals_card.faltam_ritmo", { falta: m(g.missing), prazo: span(g.monthsLeft), ritmo: m(g.pace) }) : tr("goals_card.faltam", { falta: m(g.missing) });
+  const pct = Math.round(g.pct * 100);
+  const known = hasTarget(g) && !g.incomplete;
+  const open = known && g.missing > 0;
+  const eta = g.paceInfo.projectedMonth;
+  return (
+    <>
+      {hasTarget(g) && (
+        <div className="space-y-1.5">
+          <p className="tnum text-3xl font-bold">{pct}%</p>
+          <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
+            <div className="h-full rounded-full" style={{ width: `${Math.min(100, pct)}%`, background: g.parcel.color }} />
+          </div>
+        </div>
+      )}
+      {incompleteNote(g)}
+      {!hasTarget(g) && <p className="text-sm text-muted-foreground">{tr("goals_card.sem_objetivo_meta_principal")}</p>}
+      {hasTarget(g) && g.incomplete && <p className="text-sm text-muted-foreground">{tr("goals_card.progresso_parcial")}</p>}
+      <dl className="space-y-2">
+        {open && <Row label={tr("goals_card.falta")} value={m(g.missing)} strong testId="goal-row-falta" />}
+        {known && !open && <Row label={tr("goals_card.falta")} value={tr("goals_card.meta_concluida")} strong testId="goal-row-falta" />}
+        <Row label={tr("goals_card.ja_tens")} value={amounts(g)} />
+        {open && g.pace > 0 && <Row label={tr("goals_card.ritmo_atual")} value={tr("goals_card.por_mes", { valor: m(g.pace) })} />}
+        {open && eta && <Row label={tr("goals_card.data_prevista")} value={formatYearMonth(eta)} />}
+      </dl>
+      {!g.incomplete && <GoalPaceLine pace={g.paceInfo} money={m} testId={`dashboard-goal-pace-${g.parcel.id}`} />}
+    </>
+  );
 }
 
 /**
@@ -101,7 +135,6 @@ export function GoalsCard({ goals }: { goals: Goal[] }) {
 
 /** Janela com o detalhe de uma meta: «Resumo» (valor, o que falta, ritmo) e «Submetas». */
 function GoalDialogContent({ g, tab, setTab }: { g: Goal; tab: string; setTab: (t: string) => void }) {
-  const pct = Math.round(g.pct * 100);
   return (
     <DialogContent
       className="goal-popup flex h-[500px] max-h-[calc(100dvh-2rem)] max-w-none flex-col gap-3 overflow-hidden p-4 sm:max-w-none"
@@ -121,15 +154,7 @@ function GoalDialogContent({ g, tab, setTab }: { g: Goal; tab: string; setTab: (
           <TabsTrigger value="submetas" className="min-h-11 flex-1" data-testid="goal-tab-submetas">{tr("goals_card.submetas_n", { n: g.subs.length })}</TabsTrigger>
         </TabsList>
         <TabsContent value="resumo" className="m-0 min-h-0 flex-1 space-y-3 overflow-y-auto">
-          <p className="tnum text-2xl font-bold">{amounts(g)}</p>
-          {hasTarget(g) && (
-            <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-              <div className="h-full rounded-full" style={{ width: `${Math.min(100, pct)}%`, background: g.parcel.color }} />
-            </div>
-          )}
-          {incompleteNote(g)}
-          <p className="text-sm text-muted-foreground">{missingLine(g)}</p>
-          {!g.incomplete && <GoalPaceLine pace={g.paceInfo} money={money(g)} testId={`dashboard-goal-pace-${g.parcel.id}`} />}
+          <GoalSummary g={g} />
         </TabsContent>
         <TabsContent value="submetas" className="m-0 min-h-0 flex-1 space-y-2 overflow-y-auto">
           {g.subs.length > 0 ? <DashboardSubgoals subs={g.subs} /> : <p className="text-sm text-muted-foreground">{tr("goals_card.esta_meta_ainda_nao_tem_submetas")}</p>}
