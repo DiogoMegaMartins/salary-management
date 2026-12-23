@@ -387,6 +387,8 @@ export function validateCsvRows(rows: string[][], map: CsvMapping, existing: { d
   const start = opts.hasHeader ? 1 : 0;
   // a nota entra na chave: duas compras iguais no mesmo dia com descrições diferentes não são duplicados
   const exist = new Set(existing.map((e) => `${e.date.slice(0, 10)}|${cents(e.value)}|${(e.category ?? "").trim().toLowerCase()}|${(e.note ?? "").trim().toLowerCase()}`));
+  // sem categoria no ficheiro, compara-se sem ela (a app pode ter guardado uma sugerida)
+  const semCategoria = new Set(existing.map((e) => `${e.date.slice(0, 10)}|${cents(e.value)}|${(e.note ?? "").trim().toLowerCase()}`));
   const inFile = new Set<string>();
   const out: CsvRowResult[] = [];
   for (let i = start; i < rows.length; i++) {
@@ -405,7 +407,7 @@ export function validateCsvRows(rows: string[][], map: CsvMapping, existing: { d
     const res: CsvRowResult = { line: i + 1, ok: errors.length === 0, errors, date: date ?? undefined, value: amt ?? undefined, category, note: map.note != null ? (r[map.note] ?? "").trim() : "", parcelName: map.parcel != null ? (r[map.parcel] ?? "").trim() : "" };
     if (res.ok) {
       const k = `${date}|${cents(amt!)}|${category.toLowerCase()}|${(res.note ?? "").trim().toLowerCase()}`;
-      if (inFile.has(k)) res.duplicate = "ficheiro"; else if (exist.has(k)) res.duplicate = "existente";
+      if (inFile.has(k)) res.duplicate = "ficheiro"; else if (exist.has(k) || (!category && res.note && semCategoria.has(`${date}|${cents(amt!)}|${res.note.trim().toLowerCase()}`))) res.duplicate = "existente";
       inFile.add(k);
     }
     out.push(res);
