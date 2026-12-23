@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.125.0</H3>
+        <UL>
+          <li>O Simulador de metas tem uma vista nova, «E se…»: experimenta um aumento ou uma despesa nova e vê quanto sobra por mês e quanto demora cada meta. Nada é guardado.</li>
+        </UL>
         <H3>1.124.0</H3>
         <UL>
           <li>Há uma ferramenta nova no Plano do mês, «Calendário de pagamentos» (modo Detalhado): mostra em que dias saem as despesas fixas, se já estão pagas e quanto ainda falta sair. No Início aparece o cartão «Próximos pagamentos».</li>

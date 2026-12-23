@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.125.0</H3>
+        <UL>
+          <li>The Goal simulator has a new “What if…” view: try a raise or a new expense and see what is left each month and how long each goal takes. Nothing is saved.</li>
+        </UL>
         <H3>1.124.0</H3>
         <UL>
           <li>There is a new tool in the Month plan, “Payment calendar” (Detailed mode): it shows which days fixed expenses go out, whether they are paid and how much is still to go. Home shows an “Upcoming payments” card.</li>

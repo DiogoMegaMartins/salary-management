@@ -108,3 +108,19 @@ test("dividir: o calendário de pagamentos mostra a despesa fixa do mês, em cal
     await page.request.delete(`/api/recurring/${id}`, { headers: cabecalhosApi() });
   }
 });
+
+test("dividir: no simulador, a vista «E se» muda a sobra do mês e repõe", async ({ page }) => {
+  await entrar(page);
+  await page.goto("/#/divisao");
+  await abrirFerramentas(page);
+  await page.getByTestId("tool-simulador").click();
+  await page.getByTestId("simulador-vista-ese").click();
+  const sobra = page.getByTestId("ese-sobra");
+  const antes = await sobra.textContent();
+  await page.getByTestId("ese-despesa").fill("200");
+  await expect(sobra).not.toHaveText(antes!);
+  await page.getByTestId("ese-repor").evaluate((b) => b.scrollIntoView({ block: "center" })); // no telemóvel o botão fica junto à barra de baixo
+  await page.getByTestId("ese-repor").click();
+  await expect(sobra).toHaveText(antes!);
+  expect(await page.evaluate(() => document.scrollingElement!.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
