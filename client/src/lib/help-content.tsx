@@ -773,6 +773,14 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
         <UL>
           <li>Distribuição: o cursor já não salta, sem nomes repetidos, cartões do mesmo tamanho, «Restante» nos ativos e detalhes ordenados por valor.</li>
         </UL>
+        <H3>1.129.0</H3>
+        <UL>
+          <li>Distribuir o dinheiro trazido de outro mês já não aparece como excesso.</li>
+        </UL>
+        <H3>1.128.0</H3>
+        <UL>
+          <li>Os valores mostram vírgula nas casas decimais em vez de ponto, em toda a app.</li>
+        </UL>
         <H3>1.127.0</H3>
         <UL>
           <li>O editor do mês tem tamanho fixo e quatro separadores. Ao fechar um mês podes transportar o restante mesmo sem teres criado o mês seguinte: o valor aparece quando o criares.</li>

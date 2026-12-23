@@ -3,7 +3,7 @@
  * Precisão: todos os montantes são tratados em cêntimos inteiros nas somas e comparações.
  */
 import { allocationAmount, allocatedTotal, distribute, toCents } from "./calc";
-import { tr } from "./i18n/core";
+import { tr, localDecimal } from "./i18n/core";
 
 const cents = toCents;
 const euros = (c: number) => c / 100;
@@ -84,9 +84,10 @@ export function checkConsistency(d: CheckInput): Issue[] {
     const al = d.allocations.filter((a) => a.monthId === m.id);
     const total = allocatedTotal(al, avail);
     const pct = al.filter((a) => a.mode === "percentagem" && a.included !== 0).reduce((s, a) => s + a.value, 0);
-    if (cents(total) > cents(avail)) out.push({ severity: "erro", code: "dist_excede", where: monthLabel(m.id), message: tr("srv_evo08.a_distribuicao_v1_excede_o_valor_dispo", { v1: total.toFixed(2), v2: avail.toFixed(2) }), fix: tr("srv_evo08.reduz_alocacoes_em_meses_ou_ajusta_o_r") });
-    else if (avail > 0 && cents(avail) - cents(total) >= 1) out.push({ severity: "aviso", code: "por_distribuir", where: monthLabel(m.id), message: tr("srv_evo08.por_distribuir_v1", { v1: round2(avail - total).toFixed(2) }), fix: tr("srv_evo08.atribui_o_restante_a_uma_parcela_ou_de") });
-    if (pct > 100.0001) out.push({ severity: "erro", code: "pct_excede", where: monthLabel(m.id), message: tr("srv_evo08.as_percentagens_somam_v1", { v1: pct.toFixed(2) }), fix: tr("srv_evo08.reduz_as_percentagens_para_um_maximo_d") });
+    const disponivel = avail + (m.carryIn ?? 0);
+    if (cents(total) > cents(disponivel)) out.push({ severity: "erro", code: "dist_excede", where: monthLabel(m.id), message: tr("srv_evo08.a_distribuicao_v1_excede_o_valor_dispo", { v1: total.toFixed(2), v2: disponivel.toFixed(2) }), fix: tr("srv_evo08.reduz_alocacoes_em_meses_ou_ajusta_o_r") });
+    else if (disponivel > 0 && cents(disponivel) - cents(total) >= 1) out.push({ severity: "aviso", code: "por_distribuir", where: monthLabel(m.id), message: tr("srv_evo08.por_distribuir_v1", { v1: round2(disponivel - total).toFixed(2) }), fix: tr("srv_evo08.atribui_o_restante_a_uma_parcela_ou_de") });
+    if (pct > 100.0001) out.push({ severity: "erro", code: "pct_excede", where: monthLabel(m.id), message: tr("srv_evo08.as_percentagens_somam_v1", { v1: localDecimal(pct.toFixed(2)) }), fix: tr("srv_evo08.reduz_as_percentagens_para_um_maximo_d") });
     for (const a of al) {
       if (a.mode === "percentagem" && (a.value < 0 || a.value > 100)) out.push({ severity: "erro", code: "pct_invalida", where: `${monthLabel(m.id)} / ${pName(a.parcelId)}`, message: tr("srv_evo08.percentagem_invalida_value", { value: a.value }), fix: tr("srv_evo08.usa_um_valor_entre_0_e_100") });
       if (a.value < 0) out.push({ severity: "erro", code: "valor_negativo", where: `${monthLabel(m.id)} / ${pName(a.parcelId)}`, message: tr("srv_evo08.alocacao_negativa"), fix: tr("srv_evo08.corrige_o_valor") });

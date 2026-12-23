@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { monthLabelOf } from "@shared/calc";
-import { tr, currentLocale } from "@/i18n/core";
+import { tr, currentLocale, localDecimal } from "@/i18n/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -170,7 +170,7 @@ function ParcelModels({ state }: { state: AppState }) {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{p.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {p.defaultIncluded === 0 ? tr("models_manager.fica_de_fora") : p.defaultMode === "percentagem" ? `${p.defaultValue} % do disponível` : fmtEur(p.defaultValue)}
+                      {p.defaultIncluded === 0 ? tr("models_manager.fica_de_fora") : p.defaultMode === "percentagem" ? `${localDecimal(String(p.defaultValue))} % do disponível` : fmtEur(p.defaultValue)}
                       {platforms > 0 ? ` · ${platforms} ${platforms === 1 ? "plataforma" : "plataformas"}` : ""}
                     </p>
                   </div>

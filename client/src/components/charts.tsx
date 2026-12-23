@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { tr } from "@/i18n/core";
+import { tr, localDecimal } from "@/i18n/core";
 import { fmtEur, fmtPct } from "@shared/calc";
 import { focusSeries, legendAction, legendActionText } from "@shared/legend-filter";
 import { cn } from "@/lib/utils";
@@ -46,7 +46,7 @@ export const gridProps = {
 } as const;
 
 export function eurAxis(v: number) {
-  if (Math.abs(v) >= 1000) return `${(v / 1000).toFixed(1)}k`;
+  if (Math.abs(v) >= 1000) return `${localDecimal((v / 1000).toFixed(1))}k`;
   return String(Math.round(v));
 }
 

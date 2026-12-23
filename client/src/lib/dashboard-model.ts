@@ -19,7 +19,7 @@ export function buildDashboardModel(d: Derived | null | undefined, data: AppData
   const descontosTotal = c.reduce((a, x) => a + x.descontos, 0);
   const mealTotal = c.reduce((a, x) => a + x.meal, 0);
   const availableTotal = c.reduce((a, x) => a + x.available, 0);
-  const remainingTotal = c.reduce((a, x) => a + x.remaining, 0);
+  const remainingTotal = c.reduce((a, x) => a + x.available - x.allocated, 0);
   const savedTotal = c.reduce((a, x) => a + x.byKind.poupanca + x.byKind.investimento, 0);
   const spentTotal = c.reduce((a, x) => a + x.byKind.gastos, 0);
 

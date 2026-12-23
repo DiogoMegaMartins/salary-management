@@ -1,4 +1,4 @@
-import { tr } from "../i18n/core";
+import { tr, localDecimal } from "../i18n/core";
 /** Distribuição de um total por plataformas (EVO-03) e por ativos (EVO-06), em cêntimos inteiros. */
 
 /* ------------------------------------------------ distribuição por plataformas (EVO-03) */
@@ -36,7 +36,7 @@ export function distribute(totalEuros: number, lines: DistLine[]): DistResult {
   let percentSum = 0;
   if (lines[0].mode === "percentagem") {
     percentSum = lines.reduce((a, l) => a + l.value, 0);
-    if (percentSum > 100 + 1e-9) return { ...fail(tr("srv_distribution.as_percentagens_somam_v1_maximo_100", { v1: percentSum.toFixed(percentSum.toFixed(2) === "100.00" ? 4 : 2) })), percentSum };
+    if (percentSum > 100 + 1e-9) return { ...fail(tr("srv_distribution.as_percentagens_somam_v1_maximo_100", { v1: localDecimal(percentSum.toFixed(percentSum.toFixed(2) === "100.00" ? 4 : 2)) })), percentSum };
     let cum = 0;
     let prev = 0;
     amounts = lines.map((l) => {
@@ -52,7 +52,7 @@ export function distribute(totalEuros: number, lines: DistLine[]): DistResult {
   const distributedCents = amounts.reduce((a, b) => a + b, 0);
   if (distributedCents > totalCents)
     return {
-      ...fail(tr("srv_distribution.a_distribuicao_v1_excede_o_total_da_pa", { v1: (distributedCents / 100).toFixed(2), v2: (totalCents / 100).toFixed(2) })),
+      ...fail(tr("srv_distribution.a_distribuicao_v1_excede_o_total_da_pa", { v1: localDecimal((distributedCents / 100).toFixed(2)), v2: localDecimal((totalCents / 100).toFixed(2)) })),
       amountsCents: amounts,
       distributedCents,
       remainingCents: totalCents - distributedCents,

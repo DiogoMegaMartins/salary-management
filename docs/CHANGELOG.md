@@ -12,6 +12,18 @@ Distribuição: detalhe por plataforma e ativos mais claro
 - Cada ativo tem o botão «Restante», como as plataformas.
 - Plataformas e ativos aparecem do maior para o menor valor.
 
+## 1.129.0 | 2026-12-22
+
+Distribuir o dinheiro trazido de outro mês
+
+Num mês com restante transportado de outro, distribuir esse dinheiro já não aparece como «excede o valor». O passo «Distribuição», o seletor de mês, os lembretes e a verificação dos dados passam a contar o transportado.
+
+## 1.128.0 | 2026-12-22
+
+Valores com vírgula em toda a app
+
+Em português, os valores mostram vírgula nas casas decimais (1234,5) em vez de ponto, em toda a app: campos, percentagens, avisos e relatório do mês. Podes continuar a escrever com vírgula ou ponto. Em inglês continua o ponto.
+
 ## 1.127.0 | 2026-12-22
 
 Editor do mês mais arrumado e transporte para um mês ainda por criar

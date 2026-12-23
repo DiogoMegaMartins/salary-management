@@ -1,3 +1,4 @@
+import { NumberInput } from "@/components/number-input";
 import { useEffect, useState } from "react";
 import { tr } from "@/i18n/core";
 import { Button } from "@/components/ui/button";
@@ -138,16 +139,12 @@ export function ReconciliationPanel({
                       ({item.reason === "reserva" ? tr("reconciliation_panel.reserva_de_emergencia") : item.reason === "meta_proxima" ? tr("reconciliation_panel.meta_proxima") : item.reason === "outra_parcela" ? tr("reconciliation_panel.outra_parcela") : "saldo livre"})
                     </span>
                   </span>
-                  <Input
-                    type="number"
-                    step={0.01}
+                  <NumberInput
                     value={item.amount}
-                    onChange={(e) => {
-                      const v = Number(e.target.value) || 0;
-                      setSuggestion((cur) => cur!.map((x, xi) => (xi === i ? { ...x, amount: v } : x)));
-                    }}
-                    className="tnum h-8 w-28 text-sm"
-                    data-testid={`input-suggestion-amount-${i}`}
+                    onCommit={(v) => setSuggestion((cur) => cur!.map((x, xi) => (xi === i ? { ...x, amount: v } : x)))}
+                    label={tr("transactions_panel.valor")}
+                    className="h-8 w-28 text-sm"
+                    testId={`input-suggestion-amount-${i}`}
                   />
                 </li>
               ))}

@@ -34,14 +34,14 @@ test("modelo do mês: guardar, usar num mês novo e remover", async ({ page }) =
 
     // com modelo, o mês novo já vem preenchido
     await page.getByTestId("button-new-month").click();
-    await expect(page.getByTestId("input-base")).toHaveValue("1234.5");
+    await expect(page.getByTestId("input-base")).toHaveValue("1234,5");
     await expect(page.getByTestId("month-editor")).toContainText("Já vem preenchido com o teu modelo");
     await fechar();
 
     // continua depois de recarregar (está guardado no servidor)
     await page.reload();
     await page.getByTestId("button-new-month").click();
-    await expect(page.getByTestId("input-base")).toHaveValue("1234.5");
+    await expect(page.getByTestId("input-base")).toHaveValue("1234,5");
     await page.getByTestId("button-template-menu").click();
     await page.getByTestId("button-remove-template").click();
     await expect(page.getByRole("menu")).toHaveCount(0);

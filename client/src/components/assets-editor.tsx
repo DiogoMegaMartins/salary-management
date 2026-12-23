@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { tr } from "@/i18n/core";
+import { tr, localDecimal } from "@/i18n/core";
 import { ChevronRight, Plus, Scale, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -133,7 +133,7 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
         className={`inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-background px-3 text-xs font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 ${incompleteSaved ? "text-warning" : "text-primary"}`}
         data-testid={`button-assets-${key}`} aria-label={tr("assets_editor.ativos_de_platformname_label", { platformName: platformName, label: label })}
       >
-        {label}{incompleteSaved ? ` · faltam ${savedR.remainingPercent.toFixed(1)} %` : ""}
+        {label}{incompleteSaved ? ` · faltam ${localDecimal(savedR.remainingPercent.toFixed(1))} %` : ""}
         <ChevronRight className="h-3.5 w-3.5" aria-hidden />
       </button>
 
@@ -150,7 +150,7 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
           <div className="min-h-0 flex-1 overflow-y-auto p-5">
             <div className="flex flex-col gap-5 sm:flex-row">
               <div className="flex shrink-0 flex-col items-center gap-3 sm:w-44" data-testid={`summary-assets-${key}`}>
-                <Donut size={132} parts={rows.map((_, i) => ({ pct: percents[i] || 0, color: color(i) }))} center={`${(pctSum || 0).toFixed(pctSum % 1 ? 1 : 0)} %`} sub="distribuído" />
+                <Donut size={132} parts={rows.map((_, i) => ({ pct: percents[i] || 0, color: color(i) }))} center={`${localDecimal((pctSum || 0).toFixed(pctSum % 1 ? 1 : 0))} %`} sub="distribuído" />
                 <p className="text-center text-xs text-muted-foreground">
                   {r.ok
                     ? <>{tr("platform_distribution.distribuido")} <b className="tnum text-foreground">{fmtEur(r.distributedCents / 100)}</b><br />{tr("division_panel.por_distribuir")} <b className={`tnum ${r.remainingCents === 0 ? "text-success" : "text-foreground"}`}>{fmtEur(r.remainingCents / 100)}</b></>
@@ -177,7 +177,7 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
                     </div>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
                       <div className="min-w-[10rem] flex-1 basis-full sm:basis-0"><Slider value={x.value} scale={mode === "valor" ? total : 100} limit={x.value + left} step={step} onChange={(v) => patch(i, { value: round(v) })} label={tr("platform_distribution.cursor_de_v1", { v1: x.name || "ativo" })} color={color(i)} /></div>
-                      <span className="tnum ml-auto text-xs text-muted-foreground sm:w-28 sm:shrink-0 sm:text-right">{mode === "valor" ? `${(percents[i] || 0).toFixed(1)} %` : fmtEur(euros[i] || 0)}</span>
+                      <span className="tnum ml-auto text-xs text-muted-foreground sm:w-28 sm:shrink-0 sm:text-right">{mode === "valor" ? `${localDecimal((percents[i] || 0).toFixed(1))} %` : fmtEur(euros[i] || 0)}</span>
                       <button type="button" onClick={() => { patch(i, { value: round(x.value + left) }); setRev((n) => n + 1); }} className={`shrink-0 text-xs font-medium text-primary hover:underline ${left > 0 ? "" : "invisible"}`} title={tr("assets_editor.poe_neste_ativo_o_que_falta")} data-testid={`button-rest-asset-${key}-${i}`}>{tr("platform_distribution.restante")}</button>
                     </div>
                     <Input value={x.note} onChange={(e) => patch(i, { note: e.target.value })} placeholder={tr("register_expense.nota_opcional")} aria-label={tr("assets_editor.nota_de_v1", { v1: x.name || "ativo" })} className="h-8 text-xs" />
