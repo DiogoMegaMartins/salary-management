@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.132.0</H3>
+        <UL>
+          <li>IRS Jovem now reduces the calculated IRS, including months that already had a year selected. Enter the IRS rate before the discount.</li>
+        </UL>
         <H3>1.131.0</H3>
         <UL>
           <li>The goal window on Home no longer stretches across the whole screen, and the “Pick a goal…” line is gone.</li>

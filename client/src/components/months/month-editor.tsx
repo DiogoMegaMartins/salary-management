@@ -18,7 +18,7 @@ import { useAppState, useSave } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import type { Month } from "@shared/schema";
 import { errMsg } from "@/components/catalogs";
-import { monthNames, availableOf, descontosOf, fmtEur, grossOf, mealOf, subsidioPrevisto } from "@shared/calc";
+import { monthNames, availableOf, descontosOf, fmtEur, grossOf, irsJovemDe, mealOf, subsidioPrevisto } from "@shared/calc";
 import { editableMonthPatch } from "@shared/month-patch";
 import { monthTemplateJson, parseMonthTemplate } from "@shared/month-template";
 import { NumberField } from "@/components/months/number-field";
@@ -234,6 +234,7 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
                     <NumberField row label={tr("month_editor.outros_rend_suj_irs")} value={form.outrosIrs} onChange={(v) => set("outrosIrs", v)} hint={settings.excludeOutrosIrsFromNet ? tr("month_editor.excluido_do_liquido_definicoes") : undefined} disabled={ro} />
                     <NumberField row label={tr("month_editor.rendimentos_isentos")} value={form.isentos} onChange={(v) => set("isentos", v)} disabled={ro} />
                     {features.irsJovem && (
+                      <>
                       <div className="flex items-center justify-between gap-3 py-2">
                         <Label className="text-sm">{tr("month_editor.irs_jovem")}</Label>
                         <Select value={form.irsJovem || "nenhum"} disabled={ro} onValueChange={(v) => set("irsJovem", v === "nenhum" ? "" : v)}>
@@ -244,6 +245,14 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
                           </SelectContent>
                         </Select>
                       </div>
+                        {irsJovemDe(form) && (
+                          <p className="pb-2 text-xs text-muted-foreground" data-testid="text-irs-jovem">
+                            {form.descontosMode === "manual"
+                              ? tr("month_editor.irs_jovem_manual")
+                              : tr("month_editor.irs_jovem_info", { percent: irsJovemDe(form)!.percent, teto: fmtEur(irsJovemDe(form)!.tetoMensal) })}
+                          </p>
+                        )}
+                      </>
                     )}
                   </div>
                 )}

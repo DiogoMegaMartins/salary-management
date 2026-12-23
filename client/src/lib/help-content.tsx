@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.132.0</H3>
+        <UL>
+          <li>O IRS Jovem passa a reduzir o IRS calculado, também nos meses que já tinham o ano escolhido. Escreve a taxa de IRS de antes do desconto.</li>
+        </UL>
         <H3>1.131.0</H3>
         <UL>
           <li>A janela de uma meta no Início já não estica à largura do ecrã, e saiu a frase «Escolhe uma meta…».</li>
