@@ -61,9 +61,28 @@ function ssOf(m: Month): number {
   return (m.base + m.outrosIrsSs) * m.taxaSs;
 }
 
+/** IAS de cada ano (Indexante dos Apoios Sociais); para anos sem valor conhecido usa-se o mais próximo. */
+const IAS: Record<number, number> = { 2025: 522.5, 2026: 537.13 };
+
+/**
+ * IRS Jovem (art. 12.º-B do CIRS): percentagem isenta conforme o ano escolhido e teto mensal de 55 × IAS / 14.
+ * `null` quando não há ano escolhido.
+ */
+export function irsJovemDe(m: Pick<Month, "irsJovem" | "year">): { percent: number; tetoMensal: number } | null {
+  const n = Number(/\d+/.exec(m.irsJovem ?? "")?.[0]);
+  if (!(n >= 1 && n <= 10)) return null;
+  const ano = Math.min(2026, Math.max(2025, m.year || 2026));
+  return { percent: n === 1 ? 100 : n <= 4 ? 75 : n <= 7 ? 50 : 25, tetoMensal: Math.round(((55 * IAS[ano]) / 14) * 100) / 100 };
+}
+
 function irsOf(m: Month): number {
   if (m.descontosMode === "manual") return 0;
-  return (m.base + m.outrosIrs) * m.taxaIrsBase + m.outrosIrsSs * m.taxaIrsExtra;
+  const irs = (m.base + m.outrosIrs) * m.taxaIrsBase + m.outrosIrsSs * m.taxaIrsExtra;
+  const jovem = irsJovemDe(m);
+  const sujeito = m.base + m.outrosIrs + m.outrosIrsSs;
+  if (!jovem || sujeito <= 0) return irs;
+  // a taxa aplica-se só à parte não isenta do rendimento
+  return irs * (1 - Math.min(sujeito * (jovem.percent / 100), jovem.tetoMensal) / sujeito);
 }
 
 /** Vencimento líquido. */

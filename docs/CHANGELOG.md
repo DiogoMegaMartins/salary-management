@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.132.0 | 2026-12-23
+
+O IRS Jovem passa a reduzir o IRS calculado
+
+Nos meses com ano de IRS Jovem escolhido e descontos calculados pela fórmula, o IRS baixa conforme o ano (100%, 75%, 50% ou 25% isento), até 2110,15 € de rendimento por mês (2026). Atenção: os meses que já tinham um ano escolhido também mudam. A taxa de IRS a escrever é a de antes do desconto; se copiaste a do recibo já reduzida, muda-a ou usa o valor do recibo.
+
 ## 1.131.0 | 2026-12-22
 
 A janela da meta já não estica à largura do ecrã
