@@ -225,7 +225,6 @@ export const pt = {
   "inicio_summary.mais_categorias_no_modo_detalhado": "Mais categorias no modo Detalhado.",
   "inicio_summary.por_distribuir_neste_mes": "Por distribuir neste mês:",
   "goals_card.define_uma_meta_em_parcelas_e_metas_pa": "Define uma meta em Parcelas e metas para acompanhar o progresso aqui.",
-  "goals_card.escolhe_uma_meta_para_ver_o_ritmo_e_as": "Escolhe uma meta para ver o ritmo e as submetas.",
   "goals_card.resumo": "Resumo",
   "goals_card.submetas_n": "Submetas ({n})",
   "goals_card.submetas": "Submetas",

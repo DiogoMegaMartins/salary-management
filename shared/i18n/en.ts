@@ -227,7 +227,6 @@ export const en: Record<keyof typeof pt, string> = {
   "inicio_summary.mais_categorias_no_modo_detalhado": "More categories in Detailed mode.",
   "inicio_summary.por_distribuir_neste_mes": "Left to split this month:",
   "goals_card.define_uma_meta_em_parcelas_e_metas_pa": "Set a goal in Parcels and goals to follow its progress here.",
-  "goals_card.escolhe_uma_meta_para_ver_o_ritmo_e_as": "Choose a goal to see its pace and sub-goals.",
   "goals_card.resumo": "Summary",
   "goals_card.submetas_n": "Sub-goals ({n})",
   "goals_card.submetas": "Sub-goals",

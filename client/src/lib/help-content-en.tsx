@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.131.0</H3>
+        <UL>
+          <li>The goal window on Home no longer stretches across the whole screen, and the “Pick a goal…” line is gone.</li>
+        </UL>
         <H3>1.130.0</H3>
         <UL>
           <li>Distribution: the slider no longer jumps, no repeated names, equal-size cards, “Remaining” on assets and details sorted by value.</li>

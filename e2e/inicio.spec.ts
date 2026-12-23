@@ -179,11 +179,12 @@ test("início: metas em cartões; escolher uma abre uma janela com o ritmo e as 
     const cartaoB = page.getByTestId(`dashboard-goal-${b.id}`);
     await cartaoB.scrollIntoViewIfNeeded();
     await expect(cartaoB.getByTestId(`dashboard-goal-subs-${b.id}`)).toContainText("1 submeta"); // a referência às submetas no cartão
-    await expect(page.getByTestId("goals-pick-hint")).toBeVisible(); // nenhuma meta vem escolhida
     await expect(page.locator('[data-testid^="dashboard-goal-detail-"]')).toHaveCount(0);
     await clicar(cartaoB); // abre a janela da meta
     const detalhe = page.getByTestId(`dashboard-goal-detail-${b.id}`);
     await expect(detalhe).toBeVisible();
+    // janela compacta: não pode esticar à largura do ecrã (offsetWidth ignora a animação de abrir)
+    expect(await detalhe.evaluate((el) => (el as HTMLElement).offsetWidth)).toBeLessThanOrEqual(400);
     await expect(detalhe.getByTestId(`dashboard-goal-pace-${b.id}`)).toBeVisible(); // «Resumo» vem primeiro
     await clicar(detalhe.getByTestId("goal-tab-submetas"));
     await expect(detalhe.getByTestId(`dashboard-subgoal-${sub.id}`)).toContainText("Submeta de teste");

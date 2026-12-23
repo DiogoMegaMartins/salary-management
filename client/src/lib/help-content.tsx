@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.131.0</H3>
+        <UL>
+          <li>A janela de uma meta no Início já não estica à largura do ecrã, e saiu a frase «Escolhe uma meta…».</li>
+        </UL>
         <H3>1.130.0</H3>
         <UL>
           <li>Distribuição: o cursor já não salta, sem nomes repetidos, cartões do mesmo tamanho, «Restante» nos ativos e detalhes ordenados por valor.</li>

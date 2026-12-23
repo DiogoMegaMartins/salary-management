@@ -92,7 +92,6 @@ export function GoalsCard({ goals }: { goals: Goal[] }) {
         })}
       </div>
 
-      <p className="text-center text-xs text-muted-foreground" data-testid="goals-pick-hint">{tr("goals_card.escolhe_uma_meta_para_ver_o_ritmo_e_as")}</p>
       <Dialog open={opened !== null} onOpenChange={(o) => { if (!o) setOpenId(null); }}>
         {opened && <GoalDialogContent g={opened} tab={tab} setTab={setTab} />}
       </Dialog>
@@ -105,7 +104,7 @@ function GoalDialogContent({ g, tab, setTab }: { g: Goal; tab: string; setTab: (
   const pct = Math.round(g.pct * 100);
   return (
     <DialogContent
-      className="flex h-[380px] max-h-[calc(100dvh-2rem)] w-[min(310px,calc(100vw-3rem))] max-w-none flex-col gap-3 overflow-hidden p-4 sm:w-[400px] sm:max-w-none"
+      className="goal-popup flex h-[380px] max-h-[calc(100dvh-2rem)] max-w-none flex-col gap-3 overflow-hidden p-4 sm:max-w-none"
       data-testid={`dashboard-goal-detail-${g.parcel.id}`}
     >
       <DialogHeader className="pr-10 text-left">
