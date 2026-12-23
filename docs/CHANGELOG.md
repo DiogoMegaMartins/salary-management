@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.135.0 | 2026-12-23
+
+Fecho do mês: o restante já não mostra défice com o mês todo distribuído
+
+As despesas e os reforços feitos dentro do valor de cada parcela já estavam contados na distribuição e eram descontados outra vez. Agora só conta o que passa além do distribuído.
+
 ## 1.134.0 | 2026-12-23
 
 Fecho do mês: levar para o mês seguinte o que ficou por gastar
