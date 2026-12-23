@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.136.0</H3>
+        <UL>
+          <li>A janela da meta no Início é maior e as submetas já se leem bem.</li>
+        </UL>
         <H3>1.135.0</H3>
         <UL>
           <li>No Fecho, o restante já não desconta duas vezes as despesas e os reforços: com o mês todo distribuído deixa de aparecer défice.</li>

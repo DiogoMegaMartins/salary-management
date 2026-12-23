@@ -183,8 +183,8 @@ test("início: metas em cartões; escolher uma abre uma janela com o ritmo e as 
     await clicar(cartaoB); // abre a janela da meta
     const detalhe = page.getByTestId(`dashboard-goal-detail-${b.id}`);
     await expect(detalhe).toBeVisible();
-    // janela compacta: não pode esticar à largura do ecrã (offsetWidth ignora a animação de abrir)
-    expect(await detalhe.evaluate((el) => (el as HTMLElement).offsetWidth)).toBeLessThanOrEqual(400);
+    // não pode esticar à largura do ecrã (offsetWidth ignora a animação de abrir)
+    expect(await detalhe.evaluate((el) => (el as HTMLElement).offsetWidth)).toBeLessThanOrEqual(620);
     await expect(detalhe.getByTestId(`dashboard-goal-pace-${b.id}`)).toBeVisible(); // «Resumo» vem primeiro
     await clicar(detalhe.getByTestId("goal-tab-submetas"));
     await expect(detalhe.getByTestId(`dashboard-subgoal-${sub.id}`)).toContainText("Submeta de teste");

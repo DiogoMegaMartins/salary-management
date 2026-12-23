@@ -1305,10 +1305,10 @@ button:disabled,
 
 /* Janela da meta no Início: a regra geral das janelas (sem camada) ganha às classes de largura, por isso a largura vai aqui. */
 [data-ui='dialog'].goal-popup {
-  width: min(310px, calc(100vw - 3rem));
+  width: min(400px, calc(100vw - 2rem));
 }
 @media (min-width: 640px) {
   [data-ui='dialog'].goal-popup {
-    width: 400px;
+    width: min(620px, calc(100vw - 3rem));
   }
 }
