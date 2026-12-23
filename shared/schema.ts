@@ -335,6 +335,7 @@ export const monthClosures = sqliteTable("month_closures", {
   destination: text("destination").notNull().default("manter"), // transportar | reforcar | manter
   targetParcelId: integer("target_parcel_id"),
   carryToMonthId: integer("carry_to_month_id"),
+  spendingCarry: real("spending_carry").notNull().default(0), // parte do «por gastar» levada para o mês seguinte
   note: text("note").notNull().default(""),
   at: text("at").notNull().default(""),
 });

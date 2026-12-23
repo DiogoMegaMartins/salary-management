@@ -340,6 +340,7 @@ CREATE TABLE IF NOT EXISTS month_closures (
   destination TEXT NOT NULL DEFAULT 'manter',
   target_parcel_id INTEGER,
   carry_to_month_id INTEGER,
+  spending_carry REAL NOT NULL DEFAULT 0,
   note TEXT NOT NULL DEFAULT '',
   at TEXT NOT NULL DEFAULT ''
 );
@@ -407,6 +408,7 @@ for (const stmt of [
   "ALTER TABLE recurring_expenses ADD COLUMN interval_n INTEGER NOT NULL DEFAULT 1",
   "ALTER TABLE recurring_expenses ADD COLUMN weekdays TEXT NOT NULL DEFAULT ''",
   "ALTER TABLE recurring_expenses ADD COLUMN start_date TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE month_closures ADD COLUMN spending_carry REAL NOT NULL DEFAULT 0",
   "ALTER TABLE recurring_expenses ADD COLUMN end_after INTEGER",
 ]) {
   addColumn(stmt);
