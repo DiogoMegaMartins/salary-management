@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.142.0</H3>
+        <UL>
+          <li>When closing the month with the assistant, if some spending money is left, it asks how much to move to next month.</li>
+        </UL>
         <H3>1.141.0</H3>
         <UL>
           <li>The unallocated amount on Home now counts money carried from the previous month, so it no longer shows negative when everything is allocated.</li>

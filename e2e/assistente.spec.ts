@@ -128,6 +128,31 @@ test.describe("Assistente", () => {
     }
   });
 
+  test("fechar o mês: pergunta quanto passa do que ficou por gastar", async ({ page, request }, info) => {
+    // ano antigo para o mês aparecer entre os primeiros por fechar
+    const y = info.project.name === "telemovel" ? 2002 : 2001;
+    const H = { headers: cabecalhosApi() };
+    const gastos = ((await (await request.get("/api/state", H)).json()) as { parcels: { id: number; kind: string; archived?: number }[] }).parcels.find((p) => !p.archived && p.kind === "gastos")!;
+    const criar = async (month: number) => (await (await request.post("/api/months", { ...H, data: { year: y, month, label: "Teste fecho assistente", base: 1000, taxaSs: 0, taxaIrsBase: 0 } })).json()).id as number;
+    const a = await criar(5);
+    const b = await criar(6);
+    try {
+      await request.put("/api/allocations", { ...H, data: { monthId: a, parcelId: gastos.id, mode: "fixo", value: 1000, included: true } });
+      await page.reload();
+      await abrir(page);
+      await page.getByTestId("assistant-choice-fechar").click();
+      await page.getByTestId(`assistant-choice-${a}`).click();
+      await page.getByTestId("assistant-input").fill("250");
+      await page.getByTestId("assistant-input").press("Enter");
+      await page.getByTestId("assistant-confirm").click();
+      await expect(page.getByTestId("assistant-chat")).toContainText("fechado");
+      expect(((await (await request.get("/api/state", H)).json()) as { months: { id: number; carryIn: number }[] }).months.find((m) => m.id === b)!.carryIn).toBe(250);
+    } finally {
+      await request.post(`/api/months/${a}/reopen`, { ...H, data: { note: "limpeza do teste" } });
+      for (const id of [b, a]) await request.delete(`/api/months/${id}`, H);
+    }
+  });
+
   test("Como estou este mês? mostra o resumo e não grava nada", async ({ page }) => {
     await abrir(page);
     await page.getByTestId("assistant-choice-resumo").click();
