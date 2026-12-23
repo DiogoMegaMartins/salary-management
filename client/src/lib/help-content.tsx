@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.143.0</H3>
+        <UL>
+          <li>O ano do IRS Jovem e os dias de aviso das despesas fixas mudam com − e +, sem abrir lista. Os botões de modo de utilização, idioma e modo claro ou escuro têm um visual novo.</li>
+        </UL>
         <H3>1.142.0</H3>
         <UL>
           <li>Ao fechar o mês pelo assistente, se ficou dinheiro por gastar, ele pergunta quanto queres passar para o mês seguinte.</li>

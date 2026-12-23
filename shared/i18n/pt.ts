@@ -366,6 +366,8 @@ export const pt = {
   "month_editor.rendimentos_isentos": "Rendimentos isentos",
   "month_editor.irs_jovem_info": "Isento {percent}% do IRS, até {teto} de rendimento por mês. Escreve a taxa de IRS sem o desconto do IRS Jovem.",
   "month_editor.irs_jovem_manual": "Com o valor do recibo, o IRS Jovem não altera os descontos.",
+  "stepper.anterior": "{nome}: anterior",
+  "stepper.seguinte": "{nome}: seguinte",
   "month_editor.irs_jovem": "IRS Jovem",
   "month_editor.nao_aplicavel": "Não aplicável",
   "month_editor.descontos": "Descontos",

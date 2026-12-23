@@ -6,6 +6,7 @@ import { useLocation } from "wouter";
 import { useConfirm } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Stepper } from "@/components/ui/stepper";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -245,13 +246,11 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
                             </p>
                           )}
                         </div>
-                        <Select value={form.irsJovem || "nenhum"} disabled={ro} onValueChange={(v) => set("irsJovem", v === "nenhum" ? "" : v)}>
-                          <SelectTrigger aria-label={tr("month_editor.irs_jovem")} className="h-9 min-h-0! w-40 shrink-0 text-sm pointer-coarse:h-11" data-testid="select-irs-jovem"><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="nenhum">{tr("month_editor.nao_aplicavel")}</SelectItem>
-                            {["1º ano", "2º ano", "3º ano", "4º ano", "5º ano", "6º ano", "7º ano", "8º ano", "9º ano", "10º ano"].map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}
-                          </SelectContent>
-                        </Select>
+                        <Stepper
+                          label={tr("month_editor.irs_jovem")} testId="stepper-irs-jovem" disabled={ro}
+                          value={form.irsJovem || ""} onChange={(v) => set("irsJovem", v)}
+                          options={[{ value: "", label: tr("month_editor.nao_aplicavel") }, ...Array.from({ length: 10 }, (_, i) => ({ value: `${i + 1}º ano`, label: `${i + 1}º ano` }))]}
+                        />
                       </div>
                     )}
                   </div>

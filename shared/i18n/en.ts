@@ -368,6 +368,8 @@ export const en: Record<keyof typeof pt, string> = {
   "month_editor.rendimentos_isentos": "Exempt income",
   "month_editor.irs_jovem_info": "{percent}% exempt from IRS, up to {teto} of income per month. Enter the IRS rate without the IRS Jovem discount.",
   "month_editor.irs_jovem_manual": "With the payslip value, IRS Jovem does not change the deductions.",
+  "stepper.anterior": "{nome}: previous",
+  "stepper.seguinte": "{nome}: next",
   "month_editor.irs_jovem": "IRS Jovem",
   "month_editor.nao_aplicavel": "Not applicable",
   "month_editor.descontos": "Deductions",

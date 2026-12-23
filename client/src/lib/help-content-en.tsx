@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.143.0</H3>
+        <UL>
+          <li>The Youth IRS year and the fixed-expense warning days now change with − and + buttons, with no list to open. The usage mode, language and light or dark buttons have a new look.</li>
+        </UL>
         <H3>1.142.0</H3>
         <UL>
           <li>When closing the month with the assistant, if some spending money is left, it asks how much to move to next month.</li>

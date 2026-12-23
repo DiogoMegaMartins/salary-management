@@ -1,6 +1,7 @@
 import { SectionCard } from "@/components/kpi";
 import { tr } from "@/i18n/core";
 import { Button } from "@/components/ui/button";
+import { Stepper } from "@/components/ui/stepper";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { useSave, type AppState } from "@/lib/app";
@@ -12,6 +13,8 @@ export function FeaturesSettings({ settings }: { settings: AppState["settings"] 
   const save = useSave();
   const { toast } = useToast();
   const on = parseFeatures(settings.features);
+  // Enquanto grava, mostra já o valor escolhido, para dois toques seguidos avançarem dois passos.
+  const days = (save.settings.isPending ? Number(save.settings.variables?.reminderDays) || 0 : 0) || settings.reminderDays;
   return (
     <SectionCard className="h-auto min-h-0" title={tr("data.funcionalidades")} description={tr("features_settings.liga_so_o_que_usas_desligar_esconde_na")}>
       <UiModeControl settings={settings} />
@@ -45,15 +48,14 @@ export function FeaturesSettings({ settings }: { settings: AppState["settings"] 
         })}
       </ul>
       {on.lembreteFixas && (
-        <label className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
           {tr("features_settings.antecedencia")}
-          <select
-            className="h-9 rounded-md border border-input bg-background px-2 pointer-coarse:h-11" data-testid="select-reminder-days" value={settings.reminderDays}
-            onChange={(e) => save.settings.mutate({ reminderDays: Number(e.target.value) })}
-          >
-            {[...new Set([1, 2, 3, 5, 7, settings.reminderDays])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{tr("features_settings.dias_n", { n })}</option>)}
-          </select>
-        </label>
+          <Stepper
+            label={tr("features_settings.antecedencia")} testId="stepper-reminder-days" value={days}
+            onChange={(v) => save.settings.mutate({ reminderDays: v })}
+            options={[...new Set([1, 2, 3, 5, 7, days])].sort((a, b) => a - b).map((n) => ({ value: n, label: tr("features_settings.dias_n", { n }) }))}
+          />
+        </div>
       )}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
         <p className="text-xs text-muted-foreground">{tr("features_settings.nao_sabes_o_que_ligar_repete_as_pergun")}</p>

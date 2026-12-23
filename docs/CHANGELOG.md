@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.143.0 | 2026-12-23
+
+Escolhas sem lista: botões − e + no IRS Jovem e nos dias de aviso
+
+No formulário do mês, o ano do IRS Jovem muda com − e +, tal como a antecedência do aviso das despesas fixas nas Definições. Os botões de modo de utilização, idioma e modo claro ou escuro passam a ter fundo cinzento, com a opção escolhida em destaque.
+
 ## 1.142.0 | 2026-12-23
 
 Assistente: escolher quanto passa dos gastos ao fechar o mês
