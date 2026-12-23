@@ -104,7 +104,7 @@ function GoalDialogContent({ g, tab, setTab }: { g: Goal; tab: string; setTab: (
   const pct = Math.round(g.pct * 100);
   return (
     <DialogContent
-      className="goal-popup flex h-[380px] max-h-[calc(100dvh-2rem)] max-w-none flex-col gap-3 overflow-hidden p-4 sm:max-w-none"
+      className="goal-popup flex h-[500px] max-h-[calc(100dvh-2rem)] max-w-none flex-col gap-3 overflow-hidden p-4 sm:max-w-none"
       data-testid={`dashboard-goal-detail-${g.parcel.id}`}
     >
       <DialogHeader className="pr-10 text-left">

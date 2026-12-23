@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.136.0</H3>
+        <UL>
+          <li>The goal window on Home is larger and the sub-goals are readable again.</li>
+        </UL>
         <H3>1.134.0</H3>
         <UL>
           <li>When closing a month you can choose how much of what was left to spend goes to the next month, even if everything is allocated.</li>

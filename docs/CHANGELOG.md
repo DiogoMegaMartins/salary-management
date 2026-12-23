@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.136.0 | 2026-12-23
+
+Início: a janela da meta é maior e as submetas já se leem
+
+Com várias submetas, os cartões ficavam tão estreitos que o texto aparecia letra a letra. A janela é agora maior e os cartões só ficam lado a lado quando cabem.
+
 ## 1.134.0 | 2026-12-23
 
 Fecho do mês: levar para o mês seguinte o que ficou por gastar
