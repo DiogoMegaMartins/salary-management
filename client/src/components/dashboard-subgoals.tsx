@@ -18,7 +18,7 @@ export function DashboardSubgoals({ subs }: { subs: SubBreakdown[] }) {
   if (!subs.length) return null;
 
   return (
-    <ul aria-label={tr("goals_card.submetas")} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3">
+    <ul aria-label={tr("goals_card.submetas")} className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
       {subs.map(({ sub, balance, remaining, progress }) => {
         const hasTarget = sub.target != null && sub.target > 0;
         const pct = Math.max(0, Math.min(1, progress ?? 0));
