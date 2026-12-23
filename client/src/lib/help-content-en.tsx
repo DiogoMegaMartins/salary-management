@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.139.0</H3>
+        <UL>
+          <li>Settings on desktop: the menu is aligned and stays put, and formulas sit next to the goals.</li>
+        </UL>
         <H3>1.138.0</H3>
         <UL>
           <li>While editing the layout, the reset, cancel and save buttons stay in view as you scroll.</li>

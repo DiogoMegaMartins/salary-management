@@ -62,12 +62,13 @@ export default function DataPage() {
   const save = useSave();
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [showFormulas, setShowFormulas] = useState(false);
+  // com duas colunas as fórmulas abrem logo, ao lado dos objetivos
+  const [showFormulas, setShowFormulas] = useState(() => window.matchMedia("(min-width: 1280px)").matches);
   const [pending, setPending] = useState<Record<string, unknown> | null>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [previewError, setPreviewError] = useState("");
   const [tab, setTabState] = useState(() => { try { return sessionStorage.getItem("sm.settings.tab") || "calculo"; } catch { return "calculo"; } });
-  const setTab = (v: string) => { setTabState(v); try { sessionStorage.setItem("sm.settings.tab", v); } catch { /* sem armazenamento */ } };
+  const setTab = (v: string) => { setTabState(v); document.querySelector("main")?.scrollTo(0, 0); try { sessionStorage.setItem("sm.settings.tab", v); } catch { /* sem armazenamento */ } };
   // no telemóvel: primeiro a lista; vindo de outra página (ex.: Modelos) abre logo a área escolhida
   const [screen, setScreenState] = useState<"lista" | "detalhe">(() => { try { return sessionStorage.getItem("sm.settings.open") ? "detalhe" : "lista"; } catch { return "lista"; } });
   const setScreen = (v: "lista" | "detalhe") => { setScreenState(v); try { if (v === "detalhe") sessionStorage.setItem("sm.settings.open", "1"); else sessionStorage.removeItem("sm.settings.open"); } catch { /* sem armazenamento */ } };
@@ -114,7 +115,7 @@ export default function DataPage() {
   return (
     <AppShell title={tr("data.definicoes")} subtitle={tr("data.calculo_catalogos_backups_seguranca_e_")}>
       <Tabs value={activeTab} onValueChange={setTab} orientation="vertical" className="grid gap-4 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start" data-testid="settings-tabs">
-        <TabsList className={cn("h-auto flex-col items-stretch gap-4 overflow-visible bg-transparent p-0 shadow-none lg:sticky lg:top-4", screen === "detalhe" && "hidden lg:flex")} data-testid="settings-tablist">
+        <TabsList className={cn("h-auto flex-col items-stretch gap-4 overflow-visible bg-transparent p-0 shadow-none lg:sticky lg:top-0", screen === "detalhe" && "hidden lg:flex")} data-testid="settings-tablist">
           {SETTINGS_GROUPS.map((g) => {
             const itens = g.itens.filter((i) => shown.includes(i.id));
             if (!itens.length) return null;
@@ -137,7 +138,7 @@ export default function DataPage() {
             );
           })}
         </TabsList>
-        <div className={cn("min-w-0 space-y-4", screen === "lista" && "hidden lg:block")} data-testid="settings-painel">
+        <div className={cn("min-w-0 space-y-4 lg:pt-[1.375rem]", screen === "lista" && "hidden lg:block")} data-testid="settings-painel">
           <Button type="button" variant="ghost" size="sm" className="min-h-0! px-1 lg:hidden" onClick={() => setScreen("lista")} data-testid="settings-voltar">
             <ChevronRight className="size-4 rotate-180" aria-hidden="true" />{tr("data.definicoes")}
           </Button>
@@ -282,7 +283,6 @@ export default function DataPage() {
         <SectionCard
           title={tr("data.formulas_usadas")}
           description={tr("data.para_que_saibas_exatamente_o_que_a_apl")}
-          className="h-auto min-h-0 xl:col-span-2"
           collapse={{ open: showFormulas, onToggle: () => setShowFormulas((v) => !v), panelId: "formulas-panel", testId: "button-toggle-formulas" }}
         >
           <div>

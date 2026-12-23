@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.139.0 | 2026-12-23
+
+Definições: menu alinhado e fórmulas ao lado
+
+No computador, o menu das Definições fica alinhado com o conteúdo e não muda de sítio entre áreas. No Cálculo, as fórmulas passam para a direita, abertas, e os cartões ficam do mesmo tamanho dois a dois.
+
 ## 1.138.0 | 2026-12-23
 
 Editar o layout: a barra acompanha a página
