@@ -776,6 +776,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
         <UL>
           <li>Settings on desktop: the menu is aligned and stays put, and formulas sit next to the goals.</li>
         </UL>
+        <H3>1.138.0</H3>
+        <UL>
+          <li>While editing the layout, the reset, cancel and save buttons stay in view as you scroll.</li>
+        </UL>
         <H3>1.137.0</H3>
         <UL>
           <li>When closing a month you can type the amount that goes to the next month and see how much stays.</li>

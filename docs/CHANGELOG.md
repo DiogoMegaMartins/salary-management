@@ -8,6 +8,12 @@ Definições: menu alinhado e fórmulas ao lado
 
 No computador, o menu das Definições fica alinhado com o conteúdo e não muda de sítio entre áreas. No Cálculo, as fórmulas passam para a direita, abertas, e os cartões ficam do mesmo tamanho dois a dois.
 
+## 1.138.0 | 2026-12-23
+
+Editar o layout: a barra acompanha a página
+
+Ao editar o layout, a barra fica presa no topo enquanto percorres a página, com botões só com ícone para repor, cancelar e guardar.
+
 ## 1.137.0 | 2026-12-23
 
 Fecho do mês: escreves o valor que passa para o mês seguinte

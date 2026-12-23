@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { tr } from "@/i18n/core";
 import GridLayout, { type Layout } from "react-grid-layout";
-import { GripVertical, RotateCcw, Save, X } from "lucide-react";
+import { GripVertical, RotateCcw, Check, X } from "lucide-react";
 import { layoutEditor } from "@/lib/layout-editor";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -189,40 +189,41 @@ export function EditableSectionGrid({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">
-        <span className="flex items-center gap-1.5 text-primary">
-          <GripVertical className="h-4 w-4" />
-          {isCompact ? tr("editable_section_grid.layout_empilhado_arrasta_a_barra_para_") : tr("editable_section_grid.modo_de_edicao_arrasta_para_mover_usa_")}
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-2 rounded-lg border border-primary/40 bg-card px-3 py-2 text-sm shadow-sm" data-testid={`layout-bar-${pageKey}`}>
+        <span className="flex min-w-0 items-center gap-1.5 text-primary">
+          <GripVertical className="h-4 w-4 shrink-0" />
+          <span className="truncate">{tr("editable_section_grid.a_editar")}</span>
         </span>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {hasCustomLayout && (
             <Button
-              size="sm"
-              variant="ghost"
-              className="gap-1.5"
+              size="icon"
+              variant="outline"
+              aria-label={tr("editable_section_grid.repor")}
+              title={tr("editable_section_grid.repor")}
               onClick={() => setDraft(toRglLayout(sections, undefined))}
               data-testid={`button-reset-layout-${pageKey}`}
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-              {tr("editable_section_grid.repor")}
+              <RotateCcw className="h-4 w-4" />
             </Button>
           )}
           <Button
-            size="sm"
+            size="icon"
             variant="outline"
-            className="gap-1.5"
+            aria-label={tr("budget.cancelar")}
+            title={tr("budget.cancelar")}
             onClick={() => {
               setEditing(false);
               setDraft(null);
             }}
             data-testid={`button-cancel-layout-${pageKey}`}
           >
-            <X className="h-3.5 w-3.5" />
-            {tr("budget.cancelar")}
+            <X className="h-4 w-4" />
           </Button>
           <Button
-            size="sm"
-            className="gap-1.5"
+            size="icon"
+            aria-label={tr("editable_section_grid.guardar_layout")}
+            title={tr("editable_section_grid.guardar_layout")}
             disabled={isSaving}
             onClick={() => {
               const map: PageLayoutMap = {};
@@ -233,8 +234,7 @@ export function EditableSectionGrid({
             }}
             data-testid={`button-save-layout-${pageKey}`}
           >
-            <Save className="h-3.5 w-3.5" />
-            {tr("editable_section_grid.guardar_layout")}
+            <Check className="h-4 w-4" />
           </Button>
         </div>
       </div>
