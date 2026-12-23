@@ -772,6 +772,7 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
         <H3>1.129.0</H3>
         <UL>
           <li>Distribuir o dinheiro trazido de outro mês já não aparece como excesso.</li>
+        </UL>
         <H3>1.128.0</H3>
         <UL>
           <li>Os valores mostram vírgula nas casas decimais em vez de ponto, em toda a app.</li>
