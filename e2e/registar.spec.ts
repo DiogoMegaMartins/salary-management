@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cabecalhosApi, clicar, entrar, guardarTransacoes, sufixo } from "./helpers";
+import { abrirDefinicao, cabecalhosApi, clicar, entrar, guardarTransacoes, sufixo } from "./helpers";
 
 const definirModo = (page: Page, uiMode: "basico" | "detalhado") =>
   page.request.patch("/api/settings", { data: { uiMode }, headers: cabecalhosApi() });
@@ -136,7 +136,7 @@ test("registar: o botão só aparece no modo Básico (no Início), e o modo esco
   await expect(page.getByTestId("register-button")).toHaveCount(0);
   await page.reload();
   await expect(page.getByTestId("register-button")).toHaveCount(0);
-  await page.getByTestId("settings-tab-funcionalidades").click();
+  await abrirDefinicao(page, "funcionalidades");
   await page.getByTestId("ui-mode-basico").click();
   await expect(page.getByTestId("register-button")).toHaveCount(0); // nas Definições nunca aparece
   await page.goto("/#/");

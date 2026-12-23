@@ -13,6 +13,47 @@ Passas a contar com os subsídios no plano do mês.
 - No editor do mês podes mudar o valor ou tocar em «Usar previsto». Os meses já criados não mudam sozinhos.
 - Começa desligado.
 
+## 1.125.0 | 2026-12-22
+
+Simulador «E se…»: aumento ou despesa nova, e o efeito nas metas
+
+Passas a experimentar um aumento ou uma despesa nova antes de acontecer.
+
+- No «Simulador de metas» há uma segunda vista, «E se…», com dois cursores: aumento do salário e nova despesa mensal.
+- Mostra quanto passa a sobrar por mês e quantos meses cada meta demora, ao lado do valor de hoje.
+- Nada é guardado.
+
+## 1.124.0 | 2026-12-22
+
+Calendário de pagamentos das despesas fixas
+
+Passas a ver quando saem as despesas fixas do mês.
+
+- Nova ferramenta «Calendário de pagamentos» no Plano do mês (modo Detalhado), em calendário ou lista, com o total que ainda vai sair.
+- Cada pagamento aparece como pago, por confirmar ou previsto.
+- No Início (modo Detalhado), um cartão «Próximos pagamentos» com os três seguintes, que se pode mover ou esconder como os outros.
+
+## 1.123.0 | 2026-12-22
+
+Lembretes no Início: distribuir, fechar o mês e despesas fixas
+
+A app passa a avisar o que está por fazer, no topo do Início.
+
+- Salário do mês ainda por distribuir.
+- Mês anterior por fechar, ou o atual nos últimos 4 dias.
+- Despesas fixas a vencer (modo Detalhado), com a antecedência que escolheres (3 dias por omissão).
+- Cada lembrete liga-se e desliga-se em Definições › Funcionalidades. São avisos dentro da app; não há notificações no telemóvel.
+
+## 1.122.0 | 2026-12-22
+
+Importar CSV: categoria sugerida em cada linha
+
+Ao importar um extrato, as linhas sem categoria passam a ter uma sugestão, que se pode trocar antes de importar.
+
+- A sugestão usa primeiro o que já registaste (descrições parecidas) e depois palavras conhecidas (supermercado, combustível, farmácia…).
+- Só sugere categorias que já tens. Nada sai da app.
+- A pré-visualização mostra cada linha a importar, com a categoria para confirmar.
+
 ## 1.121.0 | 2026-12-21
 
 Plano do mês: ferramentas numa linha por baixo dos passos

@@ -51,6 +51,7 @@ test.describe("Fecho, importação e restauro", () => {
     await clicar(page.getByTestId("button-csv-preview"));
     await expect(page.getByTestId("csv-summary")).toContainText("1 a importar");
     await expect(page.getByTestId("csv-summary")).toContainText("0 com erro");
+    await expect(page.getByTestId("csv-category-2")).toHaveValue("Casa");
     await clicar(page.getByTestId("button-csv-import"));
     const importado = page.waitForResponse((r) => r.url().includes("/api/import/csv") && !r.url().includes("preview") && r.request().method() === "POST");
     await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();

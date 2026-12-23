@@ -124,6 +124,7 @@ CREATE TABLE IF NOT EXISTS settings (
   default_taxa_irs_extra REAL NOT NULL DEFAULT 0,
   last_backup_at TEXT NOT NULL DEFAULT '',
   backup_reminder_days INTEGER NOT NULL DEFAULT 30,
+  reminder_days INTEGER NOT NULL DEFAULT 3,
   access_code TEXT NOT NULL DEFAULT '',
   last_restore_at TEXT NOT NULL DEFAULT ''
 );
@@ -187,6 +188,7 @@ for (const stmt of [
   "ALTER TABLE transactions ADD COLUMN recurrence_id INTEGER",
   "ALTER TABLE transactions ADD COLUMN occurrence_key TEXT",
   "ALTER TABLE transactions ADD COLUMN import_batch_id INTEGER",
+  "ALTER TABLE settings ADD COLUMN reminder_days INTEGER NOT NULL DEFAULT 3",
   "ALTER TABLE months ADD COLUMN subsidy REAL NOT NULL DEFAULT 0",
 ]) {
   addColumn(stmt);

@@ -40,6 +40,7 @@ export const settingsPatchSchema = z.strictObject({
   lastBackupAt: z.string().max(40),
   lastRestoreAt: z.string().max(40),
   backupReminderDays: z.number().int().min(1).max(3650),
+  reminderDays: z.number().int().min(0).max(31),
   accessCode: z.string().max(200).refine((v) => v === "" || v.length >= MIN_CODE_LENGTH, { error: () => tr("srv_validation.o_codigo_tem_de_ter_pelo_menos_min_cod", { MIN_CODE_LENGTH: MIN_CODE_LENGTH }) }),
   annualSavingsGoal: num.min(0).max(1e9).transform(cents),
   emergencyParcelIds: z.string().max(500).regex(/^[\d,]*$/, { error: () => tr("srv_validation.lista_de_parcelas_invalida") }),

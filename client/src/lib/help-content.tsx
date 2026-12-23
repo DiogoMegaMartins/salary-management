@@ -773,6 +773,22 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
         <UL>
           <li>Podes contar com os subsídios de férias e de Natal: liga-os em Definições › Cálculo, num só mês ou em duodécimos. Os meses novos já os trazem no disponível; nos meses já criados, abre o mês e toca em «Usar previsto».</li>
         </UL>
+        <H3>1.125.0</H3>
+        <UL>
+          <li>O Simulador de metas tem uma vista nova, «E se…»: experimenta um aumento ou uma despesa nova e vê quanto sobra por mês e quanto demora cada meta. Nada é guardado.</li>
+        </UL>
+        <H3>1.124.0</H3>
+        <UL>
+          <li>Há uma ferramenta nova no Plano do mês, «Calendário de pagamentos» (modo Detalhado): mostra em que dias saem as despesas fixas, se já estão pagas e quanto ainda falta sair. No Início aparece o cartão «Próximos pagamentos».</li>
+        </UL>
+        <H3>1.123.0</H3>
+        <UL>
+          <li>O Início passa a mostrar lembretes: salário por distribuir, mês por fechar e despesas fixas a vencer (estas no modo Detalhado). Ligas e desligas cada um em Definições › Funcionalidades, onde também escolhes com quantos dias de antecedência queres o aviso das despesas fixas.</li>
+        </UL>
+        <H3>1.122.0</H3>
+        <UL>
+          <li>Ao importar um extrato CSV (Definições › Backups e importação), a pré-visualização mostra cada linha com uma categoria. Quando o ficheiro não a traz, a app sugere uma a partir do que já registaste e de palavras conhecidas; podes trocá-la ou deixar sem categoria antes de importar.</li>
+        </UL>
         <H3>1.121.0</H3>
         <UL>
           <li>No Plano do mês, as ferramentas (Gastos do mês, Parcelas e metas, Recorrências e reservas, Simulador de metas e Composição dos totais) passam a estar numa linha «Ferramentas» por baixo dos passos. Tocas na linha, a lista abre ali mesmo, escolhes uma e a lista fecha-se. Já não há botão no cabeçalho nem painel lateral.</li>

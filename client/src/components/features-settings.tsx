@@ -44,6 +44,17 @@ export function FeaturesSettings({ settings }: { settings: AppState["settings"] 
           );
         })}
       </ul>
+      {on.lembreteFixas && (
+        <label className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
+          {tr("features_settings.antecedencia")}
+          <select
+            className="h-9 rounded-md border border-input bg-background px-2 pointer-coarse:h-11" data-testid="select-reminder-days" value={settings.reminderDays}
+            onChange={(e) => save.settings.mutate({ reminderDays: Number(e.target.value) })}
+          >
+            {[...new Set([1, 2, 3, 5, 7, settings.reminderDays])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{tr("features_settings.dias_n", { n })}</option>)}
+          </select>
+        </label>
+      )}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
         <p className="text-xs text-muted-foreground">{tr("features_settings.nao_sabes_o_que_ligar_repete_as_pergun")}</p>
         <Button variant="outline" size="sm" onClick={() => save.settings.mutate({ onboardingDone: 0 })} data-testid="button-repeat-onboarding">

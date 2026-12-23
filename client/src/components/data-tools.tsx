@@ -1,3 +1,4 @@
+import { fmtEur } from "@shared/calc";
 import { useRef, useState } from "react";
 import { describeChange } from "@shared/i18n/change-log";
 import { tr } from "@/i18n/core";
@@ -160,6 +161,7 @@ export function CsvImport() {
   const [parcel, setParcel] = useState("");
   const [allowPos, setAllowPos] = useState(false);
   const [pv, setPv] = useState<CsvPreview | null>(null);
+  const [escolhas, setEscolhas] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const parcels = (data?.parcels ?? []).filter((p) => !p.archived);
@@ -177,7 +179,10 @@ export function CsvImport() {
   };
   const preview = async () => {
     setBusy(true);
-    try { setPv(await (await apiRequest("POST", "/api/import/csv/preview", { text, mapping: mapping(), hasHeader: true, allowPositive: allowPos })).json()); }
+    try {
+      const p: CsvPreview = await (await apiRequest("POST", "/api/import/csv/preview", { text, mapping: mapping(), hasHeader: true, allowPositive: allowPos })).json();
+      setEscolhas({ ...p.suggestions }); setPv(p);
+    }
     catch (e) { fail(tr("fail.previsualizar"))(e); } finally { setBusy(false); }
   };
   const doImport = async (force = false) => {
@@ -186,12 +191,13 @@ export function CsvImport() {
     if (!(await ask(tr("data_tools.importar_validas_movimento_s_como_desp", { validas: pv.summary.validas, v2: force ? " (ficheiro já importado antes)" : "" })))) return;
     setBusy(true);
     try {
-      const r = await (await apiRequest("POST", "/api/import/csv", { text, mapping: mapping(), hasHeader: true, allowPositive: allowPos, parcelId: Number(parcel), force, fileName: name })).json();
+      const r = await (await apiRequest("POST", "/api/import/csv", { text, mapping: mapping(), hasHeader: true, allowPositive: allowPos, parcelId: Number(parcel), force, fileName: name, categories: escolhas })).json();
       setDone(`${r.imported} movimento(s) importado(s).`); setPv(null); setText("");
       qc.invalidateQueries({ queryKey: ["/api/state"] });
       toast({ title: tr("data_tools.importacao_concluida") });
     } catch (e) { fail(tr("fail.importar"))(e); } finally { setBusy(false); }
   };
+  const linhas = (pv?.results ?? []).filter((r) => r.ok && !r.duplicate);
   const colOpts = header.map((h, i) => <SelectItem key={i} value={String(i)}>{h || `Coluna ${i + 1}`}</SelectItem>);
   const sel = (k: keyof typeof map, label: string, optional = false) => (
     <div className="space-y-1"><Label className="text-xs text-muted-foreground">{label}</Label>
@@ -226,6 +232,31 @@ export function CsvImport() {
                 <li key={r.line} className={r.ok ? "text-warning" : "text-destructive"}>Linha {r.line}: {r.ok ? `possível duplicado (${r.duplicate === "ficheiro" ? "no ficheiro" : tr("data_tools.ja_existe")})` : r.errors.join("; ")}</li>
               ))}
             </ul>
+            {linhas.length > 0 && (
+              <div className="space-y-1" data-testid="csv-rows">
+                <p className="text-xs text-muted-foreground">{tr("data_tools.categorias_sugeridas", { n: Object.keys(pv.suggestions).length })}</p>
+                <ul className="max-h-72 overflow-y-auto rounded-lg border border-border" tabIndex={0} aria-label={tr("data_tools.linhas_a_importar")}>
+                  {linhas.slice(0, 100).map((r) => (
+                    <li key={r.line} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border px-2.5 py-1.5 text-xs last:border-0">
+                      <span className="min-w-0 flex-1 basis-40 wrap-break-word"><span className="tnum text-muted-foreground">{r.date}</span> {r.note} <span className="tnum font-semibold">{fmtEur(r.value ?? 0)}</span></span>
+                      <span className="flex items-center gap-1.5">
+                        {pv.suggestions[r.line] && escolhas[r.line] === pv.suggestions[r.line] && <span className="text-primary">{tr("data_tools.sugerida")}</span>}
+                        <select
+                          className="h-9 max-w-44 rounded-md border border-input bg-background px-2 text-xs pointer-coarse:h-11" data-testid={`csv-category-${r.line}`}
+                          aria-label={tr("data_tools.categoria_da_linha", { line: r.line })}
+                          value={escolhas[r.line] ?? r.category ?? ""} onChange={(e) => setEscolhas({ ...escolhas, [r.line]: e.target.value })}
+                        >
+                          <option value="">{tr("data_tools.sem_categoria")}</option>
+                          {r.category && !pv.categories.includes(r.category) && <option value={r.category}>{r.category}</option>}
+                          {pv.categories.map((c) => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {linhas.length > 100 && <p className="text-xs text-muted-foreground">{tr("data_tools.so_as_primeiras_100")}</p>}
+              </div>
+            )}
             <div className="flex gap-2">
               <Button size="sm" disabled={busy || !parcel || pv.summary.erros > 0 || pv.summary.validas === 0 || pv.alreadyImported} onClick={() => doImport(false)} data-testid="button-csv-import">Importar {pv.summary.validas}</Button>
               {pv.alreadyImported && <Button size="sm" variant="outline" disabled={busy || !parcel || pv.summary.erros > 0} onClick={() => doImport(true)}>{tr("data_tools.importar_mesmo_assim")}</Button>}
