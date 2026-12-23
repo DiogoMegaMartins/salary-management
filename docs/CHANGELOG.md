@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.141.0 | 2026-12-23
+
+«Por alocar» no Início já não fica negativo com dinheiro transportado
+
+O «Por alocar» do Início (e do relatório) não contava o dinheiro trazido do mês anterior, por isso mostrava um valor negativo mesmo com tudo distribuído.
+
 ## 1.139.0 | 2026-12-23
 
 Definições: menu alinhado e fórmulas ao lado

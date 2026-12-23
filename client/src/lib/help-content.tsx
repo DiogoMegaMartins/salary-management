@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.141.0</H3>
+        <UL>
+          <li>O «Por alocar» no Início já conta o dinheiro trazido do mês anterior: com tudo distribuído, deixa de aparecer negativo.</li>
+        </UL>
         <H3>1.139.0</H3>
         <UL>
           <li>Definições no computador: menu alinhado e sempre no mesmo sítio, e fórmulas ao lado dos objetivos.</li>

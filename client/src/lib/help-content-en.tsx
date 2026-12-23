@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.141.0</H3>
+        <UL>
+          <li>The unallocated amount on Home now counts money carried from the previous month, so it no longer shows negative when everything is allocated.</li>
+        </UL>
         <H3>1.139.0</H3>
         <UL>
           <li>Settings on desktop: the menu is aligned and stays put, and formulas sit next to the goals.</li>

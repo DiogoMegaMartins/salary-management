@@ -46,3 +46,19 @@ export function transportePendente(
   }
   return { total: Math.round(total * 100) / 100, ids };
 }
+
+/**
+ * O que está por distribuir num conjunto de meses: conta o dinheiro trazido do mês anterior (`remaining` já o inclui)
+ * e tira o que um mês passou ao seguinte sem o distribuir, para não contar duas vezes.
+ */
+export function porDistribuir(
+  computed: { month: { id: number }; remaining: number }[],
+  closures: { id: number; monthId: number; action: string; destination: string; remainder: number; carryToMonthId: number | null }[],
+): number {
+  const total = computed.reduce((a, c) => {
+    const ultimo = closures.filter((f) => f.monthId === c.month.id).sort((x, y) => x.id - y.id).pop();
+    const passou = ultimo?.action === "fecho" && ultimo.destination === "transportar" && ultimo.carryToMonthId != null ? Math.max(0, ultimo.remainder) : 0;
+    return a + c.remaining - passou;
+  }, 0);
+  return Math.round(total * 100) / 100;
+}

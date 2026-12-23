@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { MonthClosure } from "@shared/schema";
 import { tr, localDecimal } from "@/i18n/core";
 import { useLocation } from "wouter";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -51,7 +53,8 @@ export default function Dashboard() {
   const legend = useLegendFilter(); // séries escondidas em cada gráfico (carregar na legenda)
   const { ref: donutFitRef, size: donutSize } = useSquareFit(0.45);
 
-  const model = useMemo(() => buildDashboardModel(d, data), [d, data]);
+  const closures = useQuery<MonthClosure[]>({ queryKey: ["/api/closures"], staleTime: 0 });
+  const model = useMemo(() => buildDashboardModel(d, data, new Date(), closures.data), [d, data, closures.data]);
 
   const cmpNet = useCompare(model?.series ?? [], (r) => Number(r.liquido) || 0);
 

@@ -1,4 +1,6 @@
 import { goalCtx } from "@/components/goal-panel";
+import { porDistribuir } from "@shared/closing";
+import type { MonthClosure } from "@shared/schema";
 import { goalBreakdown, goalPace, monthKeyOf, monthLabelShort } from "@shared/calc";
 import type { useAppState, useDerived } from "@/lib/app";
 
@@ -10,7 +12,7 @@ type AppData = NonNullable<ReturnType<typeof useAppState>["data"]>;
  * séries dos gráficos, peso por parcela, alertas de divisão e progresso das metas.
  * Função pura sobre o estado derivado; devolve `null` enquanto não há dados.
  */
-export function buildDashboardModel(d: Derived | null | undefined, data: AppData | undefined, today: Date = new Date()) {
+export function buildDashboardModel(d: Derived | null | undefined, data: AppData | undefined, today: Date = new Date(), closures: MonthClosure[] = []) {
   if (!d) return null;
   const c = d.computed;
   const n = c.length || 1;
@@ -19,7 +21,7 @@ export function buildDashboardModel(d: Derived | null | undefined, data: AppData
   const descontosTotal = c.reduce((a, x) => a + x.descontos, 0);
   const mealTotal = c.reduce((a, x) => a + x.meal, 0);
   const availableTotal = c.reduce((a, x) => a + x.available, 0);
-  const remainingTotal = c.reduce((a, x) => a + x.available - x.allocated, 0);
+  const remainingTotal = porDistribuir(c, closures);
   const savedTotal = c.reduce((a, x) => a + x.byKind.poupanca + x.byKind.investimento, 0);
   const spentTotal = c.reduce((a, x) => a + x.byKind.gastos, 0);
 
