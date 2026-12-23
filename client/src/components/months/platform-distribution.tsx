@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { tr } from "@/i18n/core";
+import { tr, localDecimal } from "@/i18n/core";
 import { Plus, Scale, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -201,7 +201,7 @@ export function PlatformDistribution({
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
                         <div className="min-w-[10rem] flex-1 basis-full sm:basis-0"><Slider value={l.value} scale={mode === "fixo" ? total : 100} limit={l.value + Math.max(0, remainingUnits)} step={sliderStep} onChange={(v) => patchLine(i, { value: Math.round(v * 100) / 100 })} label={tr("platform_distribution.cursor_de_v1", { v1: nameOf(l.platformId) })} color={colorOf(i)} /></div>
                         <span className="tnum ml-auto text-xs text-muted-foreground sm:w-36 sm:shrink-0 sm:text-right">
-                          {mode === "percentagem" ? fmtEur(amount) : `${pctOf(r.amountsCents[i] ?? 0).toFixed(1)} % da parcela`}
+                          {mode === "percentagem" ? fmtEur(amount) : `${localDecimal(pctOf(r.amountsCents[i] ?? 0).toFixed(1))} % da parcela`}
                         </span>
                         {r.remainingCents > 0 && (
                           <button type="button" onClick={() => fillRest(i)} className="shrink-0 text-xs font-medium text-primary hover:underline" title={tr("platform_distribution.poe_nesta_plataforma_o_que_falta_distr")}>{tr("platform_distribution.restante")}</button>

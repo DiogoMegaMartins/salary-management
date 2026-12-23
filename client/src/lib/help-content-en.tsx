@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.128.0</H3>
+        <UL>
+          <li>In Portuguese, values across the app now show a comma as the decimal separator. English keeps the dot.</li>
+        </UL>
         <H3>1.127.0</H3>
         <UL>
           <li>The month editor has a fixed size and four tabs. When closing a month you can carry the leftover even before the next month exists: it shows up when you create it.</li>

@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { parseAmount } from "@shared/assistant";
+import { localDecimal } from "@/i18n/core";
 
 /** Aceita dígitos, "," e "." enquanto o utilizador escreve; rejeita mais de um separador decimal. */
 export function isValidDecimalDraft(raw: string): boolean {
@@ -45,7 +46,7 @@ export function parseEuroDraft(raw: string, allowNegative = false): number | nul
 export function formatNumberForInput(value: number, decimals = 2): string {
   if (!Number.isFinite(value)) return "0";
   const f = 10 ** decimals;
-  return String(Math.round(value * f) / f);
+  return localDecimal(String(Math.round(value * f) / f));
 }
 
 export function NumberField({
@@ -79,13 +80,14 @@ export function NumberField({
   const decimals = suffix === "%" ? 4 : 2;
   const valid = (raw: string) => (euros ? isValidEuroDraft(raw, allowNegative) : isValidDecimalDraft(raw));
   const read = (raw: string) => (euros ? parseEuroDraft(raw, allowNegative) : parseDecimalDraft(raw));
-  const [draft, setDraft] = useState<string>(() => formatNumberForInput(value, decimals));
+  const fmt = (n: number) => formatNumberForInput(n, decimals);
+  const [draft, setDraft] = useState<string>(() => fmt(value));
   const [focused, setFocused] = useState(false);
 
   // Sincroniza o rascunho com o valor externo quando o campo não está a ser editado
   // (ex.: ao abrir o editor com outro registo, ou após um guardar bem-sucedido).
   useEffect(() => {
-    if (!focused) setDraft(formatNumberForInput(value, decimals));
+    if (!focused) setDraft(fmt(value));
   }, [value, focused, decimals]);
 
   const commit = (raw: string) => {
@@ -94,15 +96,15 @@ export function NumberField({
       return;
     }
     // sem mudanças no texto, nada se grava (um valor com mais casas do que as mostradas não pode ser arredondado só por sair do campo)
-    if (raw === formatNumberForInput(value, decimals)) return;
+    if (raw === fmt(value)) return;
     const parsed = read(raw);
     if (parsed === null) {
-      setDraft(formatNumberForInput(value, decimals));
+      setDraft(fmt(value));
       return;
     }
     const final = !allowNegative && parsed < 0 ? 0 : parsed;
     onChange(final);
-    setDraft(formatNumberForInput(final, decimals));
+    setDraft(fmt(final));
   };
 
   const id = useId();

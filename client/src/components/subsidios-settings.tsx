@@ -1,4 +1,4 @@
-import { tr, currentLocale } from "@/i18n/core";
+import { tr, currentLocale, localDecimal } from "@/i18n/core";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -41,7 +41,7 @@ export function SubsidiosSettings() {
           <>
             <label className="block space-y-1">
               <span className="text-xs text-muted-foreground">{tr("subsidios.valor")}</span>
-              <Input key={s.subsidyValue} defaultValue={String(s.subsidyValue)} inputMode="decimal" className="tnum h-9 w-40 text-sm" data-testid="input-subsidy-value"
+              <Input key={s.subsidyValue} defaultValue={localDecimal(String(s.subsidyValue))} inputMode="decimal" className="tnum h-9 w-40 text-sm" data-testid="input-subsidy-value"
                 onBlur={(e) => { const v = Number(e.target.value.replace(",", ".")); if (Number.isFinite(v) && v >= 0 && v !== s.subsidyValue) save.settings.mutate({ subsidyValue: v }); }} />
             </label>
             {s.subsidyMode === "inteiro" && (

@@ -22,3 +22,6 @@ export const tNow = (key: TKey, vars?: Vars) => translate(DICTS, currentLanguage
 export const tr = tNow;
 /** Código de formato (datas, números) do idioma atual, por exemplo "pt-PT" ou "en-GB". */
 export const currentLocale = () => LANGUAGE_LOCALE[currentLanguage()];
+
+/** Número já em texto (com ponto) → com vírgula nas casas decimais quando a app está em português. */
+export const localDecimal = (text: string): string => (currentLanguage() === "pt" ? text.replace(".", ",") : text);
