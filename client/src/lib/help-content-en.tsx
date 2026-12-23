@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.124.0</H3>
+        <UL>
+          <li>There is a new tool in the Month plan, “Payment calendar” (Detailed mode): it shows which days fixed expenses go out, whether they are paid and how much is still to go. Home shows an “Upcoming payments” card.</li>
+        </UL>
         <H3>1.123.0</H3>
         <UL>
           <li>Home now shows reminders: salary still to distribute, month still to close and fixed expenses coming up (these in Detailed mode). Turn each one on or off in Settings › Features, where you also choose how many days ahead to be warned about fixed expenses.</li>

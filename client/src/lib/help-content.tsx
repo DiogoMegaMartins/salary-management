@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.124.0</H3>
+        <UL>
+          <li>Há uma ferramenta nova no Plano do mês, «Calendário de pagamentos» (modo Detalhado): mostra em que dias saem as despesas fixas, se já estão pagas e quanto ainda falta sair. No Início aparece o cartão «Próximos pagamentos».</li>
+        </UL>
         <H3>1.123.0</H3>
         <UL>
           <li>O Início passa a mostrar lembretes: salário por distribuir, mês por fechar e despesas fixas a vencer (estas no modo Detalhado). Ligas e desligas cada um em Definições › Funcionalidades, onde também escolhes com quantos dias de antecedência queres o aviso das despesas fixas.</li>

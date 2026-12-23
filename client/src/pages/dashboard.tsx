@@ -36,6 +36,7 @@ import { YearOverYearCard, useYoYEmpty } from "@/components/yoy";
 import { InicioSummary } from "@/components/inicio-summary";
 import { InicioBasico } from "@/components/inicio-basico";
 import { Lembretes } from "@/components/lembretes";
+import { ProximosPagamentos } from "@/components/calendario";
 import { parseUiMode } from "@shared/ui-mode";
 
 export default function Dashboard() {
@@ -570,6 +571,16 @@ export default function Dashboard() {
               node: (
                 <SectionCard className={yoyEmpty ? "min-h-0" : undefined} title={tr("dashboard.comparacao_mensal_e_anual")} description={tr("dashboard.compara_com_um_ano_ou_com_outros_meses")}>
                   <YearOverYearCard d={d} />
+                </SectionCard>
+              ),
+            });
+            sections.push({
+              id: "proximos-pagamentos",
+              title: tr("calendario.proximos"),
+              defaultLayout: { x: 0, y: 68, w: 12, h: 8 },
+              node: (
+                <SectionCard title={tr("calendario.proximos")} description={tr("calendario.proximos_desc")}>
+                  <ProximosPagamentos />
                 </SectionCard>
               ),
             });
