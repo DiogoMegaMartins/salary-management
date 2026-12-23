@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.128.0</H3>
+        <UL>
+          <li>Os valores mostram vírgula nas casas decimais em vez de ponto, em toda a app.</li>
+        </UL>
         <H3>1.127.0</H3>
         <UL>
           <li>O editor do mês tem tamanho fixo e quatro separadores. Ao fechar um mês podes transportar o restante mesmo sem teres criado o mês seguinte: o valor aparece quando o criares.</li>

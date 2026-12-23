@@ -1,3 +1,4 @@
+import { NumberInput } from "@/components/number-input";
 import { csvTexto } from "@shared/csv-safe";
 import { useMemo, useState } from "react";
 import { storedText } from "@shared/i18n/stored";
@@ -189,13 +190,12 @@ export function DrillDownView({
                       </div>
                       <div className="space-y-1">
                         <Label className="text-xs text-muted-foreground">{tr("transactions_panel.valor")}</Label>
-                        <Input
-                          type="number"
-                          step="0.01"
+                        <NumberInput
                           value={draft.value ?? 0}
-                          onChange={(e) => setDraft((d) => ({ ...d, value: Number(e.target.value) }))}
-                          className="h-8 text-sm tnum"
-                          data-testid="input-edit-drilldown-value"
+                          onCommit={(value) => setDraft((d) => ({ ...d, value }))}
+                          label={tr("transactions_panel.valor")}
+                          className="h-8 text-sm"
+                          testId="input-edit-drilldown-value"
                         />
                       </div>
                     </div>

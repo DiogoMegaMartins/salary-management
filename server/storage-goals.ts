@@ -1,4 +1,5 @@
 /** Saldos iniciais, ajustes, submetas, atribuições de aportes e taxas de conversão (EVO-04). */
+import { localDecimal } from "../shared/i18n/core";
 import type { Subgoal, GoalEntry, ContributionLink, FxRate, Valuation } from "@shared/schema";
 import { tr } from "@shared/i18n/core";
 import { eq } from "drizzle-orm";
@@ -115,7 +116,7 @@ export const goalMethods = {
     if (!Number.isFinite(amount) || amount <= 0) throw httpError(400, tr("srv_storage_goals.montante_invalido"));
     const used = db.select().from(contributionLinks).where(eq(contributionLinks.transactionId, tx.id)).all().reduce((a, l) => a + Math.round(l.amount * 100), 0);
     if (used + Math.round(amount * 100) > Math.round(tx.value * 100))
-      throw httpError(409, tr("srv_storage_goals.so_restam_v1_por_atribuir_neste_movime", { v1: ((Math.round(tx.value * 100) - used) / 100).toFixed(2) }));
+      throw httpError(409, tr("srv_storage_goals.so_restam_v1_por_atribuir_neste_movime", { v1: localDecimal(((Math.round(tx.value * 100) - used) / 100).toFixed(2)) }));
     return db.insert(contributionLinks).values({ transactionId: tx.id, subgoalId: sg.id, amount }).returning().get();
   },
   deleteContributionLink(id: number) {
