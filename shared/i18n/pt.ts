@@ -441,6 +441,7 @@ export const pt = {
   "assets_editor.nome_do_ativo": "Nome do ativo",
   "assets_editor.adicionar_ativo": "Adicionar ativo",
   "assets_editor.poe_o_que_falta_numa_linha_outros": "Põe o que falta numa linha «Outros»",
+  "assets_editor.poe_neste_ativo_o_que_falta": "Põe neste ativo o que falta distribuir",
   "assets_editor.completar_com_outros": "Completar com «Outros»",
   "assets_editor.guardar_ativos": "Guardar ativos",
   "valuations.valor_atual_e_rentabilidade": "Valor atual e rentabilidade",

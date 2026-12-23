@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.130.0</H3>
+        <UL>
+          <li>Distribuição: o cursor já não salta, sem nomes repetidos, cartões do mesmo tamanho, «Restante» nos ativos e detalhes ordenados por valor.</li>
+        </UL>
         <H3>1.127.0</H3>
         <UL>
           <li>O editor do mês tem tamanho fixo e quatro separadores. Ao fechar um mês podes transportar o restante mesmo sem teres criado o mês seguinte: o valor aparece quando o criares.</li>

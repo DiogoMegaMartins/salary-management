@@ -41,6 +41,8 @@ export function Slider({ value, scale, limit, step, onChange, label, color: c }:
   return (
     <input
       type="range" min={0} max={max} step={step} value={Math.min(value, max)} aria-label={label}
+      // num ecrã tátil, mexer no cursor não tira o foco ao campo do valor, que depois repunha o número antigo
+      onPointerDown={() => (document.activeElement as HTMLElement | null)?.blur?.()}
       onChange={(e) => onChange(Math.min(Number(e.target.value), Math.max(0, limit)))}
       className="sm-range w-full min-w-0 cursor-pointer"
       style={{ ["--range-color" as string]: c, backgroundImage: `linear-gradient(to right, ${c} ${pct}%, hsl(var(--muted)) ${pct}%)` }}
@@ -60,7 +62,7 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
   const save = useSave();
   const { toast } = useToast();
   const saved = useMemo(
-    () => (data?.allocationAssets ?? []).filter((x) => x.allocationId === allocationId && x.platformId === platformId).sort((a, b) => a.position - b.position),
+    () => (data?.allocationAssets ?? []).filter((x) => x.allocationId === allocationId && x.platformId === platformId).sort((a, b) => b.percent - a.percent || a.position - b.position), // do maior para o menor
     [data, allocationId, platformId],
   );
   const savedR = distributeAssets(amount, saved.map((x) => ({ name: x.name, percent: x.percent })));
@@ -176,6 +178,7 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
                       <div className="min-w-[10rem] flex-1 basis-full sm:basis-0"><Slider value={x.value} scale={mode === "valor" ? total : 100} limit={x.value + left} step={step} onChange={(v) => patch(i, { value: round(v) })} label={tr("platform_distribution.cursor_de_v1", { v1: x.name || "ativo" })} color={color(i)} /></div>
                       <span className="tnum ml-auto text-xs text-muted-foreground sm:w-28 sm:shrink-0 sm:text-right">{mode === "valor" ? `${(percents[i] || 0).toFixed(1)} %` : fmtEur(euros[i] || 0)}</span>
+                      <button type="button" onClick={() => { patch(i, { value: round(x.value + left) }); setRev((n) => n + 1); }} className={`shrink-0 text-xs font-medium text-primary hover:underline ${left > 0 ? "" : "invisible"}`} title={tr("assets_editor.poe_neste_ativo_o_que_falta")} data-testid={`button-rest-asset-${key}-${i}`}>{tr("platform_distribution.restante")}</button>
                     </div>
                     <Input value={x.note} onChange={(e) => patch(i, { note: e.target.value })} placeholder={tr("register_expense.nota_opcional")} aria-label={tr("assets_editor.nota_de_v1", { v1: x.name || "ativo" })} className="h-8 text-xs" />
                   </div>

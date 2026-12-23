@@ -38,7 +38,7 @@ export function PlatformDistribution({
   const { data } = useAppState();
   const save = useSave();
   const { toast } = useToast();
-  const saved = useMemo(() => (data?.allocationPlatforms ?? []).filter((l) => l.allocationId === allocationId), [data, allocationId]);
+  const saved = useMemo(() => (data?.allocationPlatforms ?? []).filter((l) => l.allocationId === allocationId).sort((a, b) => b.value - a.value), [data, allocationId]); // do maior para o menor
   const savedLines: DistLine[] = saved.map((l) => ({ platformId: l.platformId, mode: l.mode as DistLine["mode"], value: l.value }));
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<DistLine[]>([]);
@@ -103,10 +103,9 @@ export function PlatformDistribution({
           </Button>
           {saved.length > 0 && savedResult.ok && (
             <span className="text-xs text-muted-foreground" data-testid={`detail-status-${parcelId}`}>
-              {saved.map((l) => nameOf(l.platformId)).join(" · ")}
               {savedResult.remainingCents > 0
-                ? <> · <span className="font-medium text-warning">{tr("platform_distribution.por_detalhar", { valor: fmtEur(savedResult.remainingCents / 100) })}</span></>
-                : <> · <span className="font-medium text-success">{tr("platform_distribution.detalhe_completo")}</span></>}
+                ? <><span className="font-medium text-warning">{tr("platform_distribution.por_detalhar", { valor: fmtEur(savedResult.remainingCents / 100) })}</span></>
+                : <><span className="font-medium text-success">{tr("platform_distribution.detalhe_completo")}</span></>}
             </span>
           )}
           {saved.length > 0 && !savedResult.ok && <span className="text-xs font-medium text-destructive" role="alert">{tr("platform_distribution.excede_o_total_da_parcela_corrige_o_de")}</span>}
@@ -203,9 +202,7 @@ export function PlatformDistribution({
                         <span className="tnum ml-auto text-xs text-muted-foreground sm:w-36 sm:shrink-0 sm:text-right">
                           {mode === "percentagem" ? fmtEur(amount) : `${pctOf(r.amountsCents[i] ?? 0).toFixed(1)} % da parcela`}
                         </span>
-                        {r.remainingCents > 0 && (
-                          <button type="button" onClick={() => fillRest(i)} className="shrink-0 text-xs font-medium text-primary hover:underline" title={tr("platform_distribution.poe_nesta_plataforma_o_que_falta_distr")}>{tr("platform_distribution.restante")}</button>
-                        )}
+                        <button type="button" onClick={() => fillRest(i)} className={`shrink-0 text-xs font-medium text-primary hover:underline ${r.remainingCents > 0 ? "" : "invisible"}`} title={tr("platform_distribution.poe_nesta_plataforma_o_que_falta_distr")}>{tr("platform_distribution.restante")}</button>
                       </div>
                     </section>
                   );

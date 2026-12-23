@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.130.0</H3>
+        <UL>
+          <li>Distribution: the slider no longer jumps, no repeated names, equal-size cards, “Remaining” on assets and details sorted by value.</li>
+        </UL>
         <H3>1.127.0</H3>
         <UL>
           <li>The month editor has a fixed size and four tabs. When closing a month you can carry the leftover even before the next month exists: it shows up when you create it.</li>
