@@ -106,11 +106,15 @@ test.describe("Fluxos de escrita", () => {
     await page.getByTestId("input-base").fill("1000");
     const liquido = await page.getByTestId("month-net").innerText();
     expect(liquido).toMatch(/\d/);
-    // o essencial está à vista; o resto só depois de «Ajustar tudo»
-    await expect(page.getByRole("tab")).toHaveCount(0);
+    // quatro separadores e a janela não muda de tamanho ao trocar
+    await expect(page.getByRole("tab")).toHaveCount(4);
     await expect(page.getByTestId("input-label")).toHaveCount(0);
-    await page.getByTestId("button-month-adjust").click();
-    await expect(page.getByRole("tab")).toHaveCount(3);
+    const altura = () => page.getByTestId("month-editor").evaluate((e) => (e as HTMLElement).offsetHeight); // sem a escala da animação de abrir
+    const antes = await altura();
+    for (const t of ["rend", "notas", "desc"]) {
+      await page.getByTestId(`month-tab-${t}`).click();
+      expect(await altura()).toBe(antes);
+    }
     await page.getByTestId("month-tab-desc").click();
     await expect(page.getByTestId("select-descontos-mode")).toBeVisible();
     await page.getByTestId("button-edit-identity").click();

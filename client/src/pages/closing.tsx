@@ -64,7 +64,7 @@ export function MonthClosing({ monthId }: { monthId: number }) {
   const closed = month.status === "fechado";
   const nk = nextMonthKey(month.year, month.month);
   const nextMonth = data.months.find((m) => m.year === nk.year && m.month === nk.month);
-  const plan = s ? closingPlan(s.remainder, !!nextMonth && nextMonth.status !== "fechado") : null;
+  const plan = s ? closingPlan(s.remainder, !nextMonth || nextMonth.status !== "fechado") : null;
   // sem restante positivo não há nada a escolher; com restante, transporta-se por defeito (se for possível)
   const dest = plan?.needsDestination ? destChoice ?? plan.defaultDest : "manter";
   const pendingHere = (pend.data ?? []).filter((p) => p.monthId === month.id);
@@ -81,7 +81,7 @@ export function MonthClosing({ monthId }: { monthId: number }) {
   const restanteText = plan?.kind === "deficit"
     ? tr("closing.acontece_defice", { v: fmtEur(-rem) })
     : !plan?.needsDestination ? tr("closing.acontece_sem_restante")
-    : dest === "transportar" ? tr("closing.acontece_transporta", { v: fmtEur(rem) })
+    : dest === "transportar" ? tr(nextMonth ? "closing.acontece_transporta" : "closing.acontece_guarda", { v: fmtEur(rem) })
     : dest === "reforcar" ? tr("closing.acontece_reforca", { v: fmtEur(rem) })
     : tr("closing.acontece_manter", { v: fmtEur(rem) });
   const rows = data.parcels.filter((p) => !p.archived).map((p) => {

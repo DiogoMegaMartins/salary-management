@@ -73,13 +73,18 @@ test.describe("Fecho do mês: restante e transporte", () => {
     await expect(page.getByTestId("division-status")).toContainText("800,00");
   });
 
-  test("sem mês seguinte: 'transportar' não se pode escolher e fica 'manter' por defeito", async ({ page, request }, info) => {
+  test("sem mês seguinte: o restante fica guardado e entra quando se cria o mês", async ({ page, request }, info) => {
     const y = info.project.name === "telemovel" ? 2085 : 2084;
     const c = await mes(request, y, 5, "Teste fecho C", [700]);
     ids.push(c);
     await abrirFecho(page, c);
-    await expect(page.getByTestId("closing-dest-manter")).toHaveAttribute("aria-checked", "true");
-    await expect(page.getByTestId("closing-dest-transportar")).toBeDisabled();
+    await expect(page.getByTestId("closing-dest-transportar")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByTestId("closing-happens")).toContainText("quando o criares");
+    const fecho = await request.post(`/api/months/${c}/close`, { headers: cabecalhosApi(), data: { destination: "transportar" } });
+    expect(fecho.ok()).toBe(true);
+    const seguinte = await mes(request, y, 6, "Teste fecho D", []);
+    ids.push(seguinte);
+    expect((await estado(request)).months.find((m) => m.id === seguinte)!.carryIn).toBe(300);
   });
 
   test("assistente: fechar um mês sem restante não pergunta o destino", async ({ page, request }, info) => {

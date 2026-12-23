@@ -17,3 +17,28 @@ export function closingPlan(remainder: number, nextMonthOpen: boolean): {
   if (remainder < 0) return { kind: "deficit", needsDestination: false, defaultDest: "manter", canCarry: false };
   return { kind: "positive", needsDestination: true, defaultDest: nextMonthOpen ? "transportar" : "manter", canCarry: nextMonthOpen };
 }
+
+/**
+ * Restantes transportados que ainda esperam pelo mês seguinte (fechou-se o mês sem o seguinte estar criado).
+ * Devolve o total para o mês `year`/`month` e os fechos a que corresponde.
+ */
+export function transportePendente(
+  closures: { id: number; monthId: number; action: string; destination: string; remainder: number; carryToMonthId: number | null }[],
+  months: { id: number; year: number; month: number; status?: string }[],
+  year: number,
+  month: number,
+): { total: number; ids: number[] } {
+  const anterior = month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
+  let total = 0;
+  const ids: number[] = [];
+  for (const m of months) {
+    if (m.year !== anterior.year || m.month !== anterior.month || m.status !== "fechado") continue;
+    // só conta o último fecho do mês: uma reabertura anula o anterior
+    const ultimo = closures.filter((c) => c.monthId === m.id && c.action === "fecho").sort((a, b) => a.id - b.id).pop();
+    if (ultimo && ultimo.destination === "transportar" && ultimo.carryToMonthId == null && ultimo.remainder > 0) {
+      total += ultimo.remainder;
+      ids.push(ultimo.id);
+    }
+  }
+  return { total: Math.round(total * 100) / 100, ids };
+}

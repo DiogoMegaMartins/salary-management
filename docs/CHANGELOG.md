@@ -2,6 +2,17 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.127.0 | 2026-12-22
+
+Editor do mês mais arrumado e transporte para um mês ainda por criar
+
+Criar e editar o mês ficou mais simples, e já podes fechar um mês sem teres criado o seguinte.
+
+- A janela tem sempre o mesmo tamanho, com quatro separadores (Vencimento, Outros rendimentos, Descontos e Notas). O lápis ao lado do título muda o nome, o mês e o ano.
+- «Guardar como modelo» e «Remover modelo» passaram para o botão «Modelo», e os botões ficam alinhados.
+- O campo do IRS Jovem tem o mesmo tamanho dos outros.
+- Ao fechar um mês podes transportar o restante mesmo sem o mês seguinte: fica guardado e aparece em «Transportado do mês anterior» quando o criares.
+
 ## 1.126.0 | 2026-12-22
 
 Subsídios de férias e de Natal

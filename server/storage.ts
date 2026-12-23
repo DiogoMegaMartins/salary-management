@@ -1,3 +1,4 @@
+import { transportePendente } from "@shared/closing";
 import { allocations, months, parcels, settings, transactions, categories, platforms, parcelPlatforms, parcelTypes, txTypes, allocationPlatforms, allocationAssets, rulePlatforms, ruleAssets, subgoals, goalEntries, contributionLinks, fxRates, valuations, monthClosures, changeLog, recurringExpenses, recurrenceSkips, reserves, importBatches, normName } from "@shared/schema";
 import { tr } from "@shared/i18n/core";
 import type {
@@ -227,7 +228,12 @@ export const storage = {
         .values({ monthId: row.id, parcelId: p.id, mode: p.defaultMode, value: p.defaultValue })
         .run();
     }
-    return row;
+    // restante de um mês fechado antes de este existir: entra agora como transportado
+    const fechos = db.select().from(monthClosures).all();
+    const pendente = transportePendente(fechos, db.select().from(months).all(), row.year, row.month);
+    if (!pendente.ids.length) return row;
+    for (const id of pendente.ids) db.update(monthClosures).set({ carryToMonthId: row.id }).where(eq(monthClosures.id, id)).run();
+    return db.update(months).set({ carryIn: pendente.total }).where(eq(months.id, row.id)).returning().get();
   },
   updateMonth(id: number, patch: Partial<Month>): Month {
     return db.update(months).set(patch).where(eq(months.id, id)).returning().get();
