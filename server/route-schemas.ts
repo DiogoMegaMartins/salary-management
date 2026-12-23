@@ -117,6 +117,7 @@ export const closeMonthSchema = z.strictObject({
   destination: z.enum(["transportar", "reforcar", "manter"]).optional(),
   targetParcelId: id.nullable().optional(),
   note: text(2000).optional(),
+  spendingCarry: z.number().finite().nonnegative().optional(),
 });
 export const reopenMonthSchema = z.strictObject({ note: text(2000).optional() });
 

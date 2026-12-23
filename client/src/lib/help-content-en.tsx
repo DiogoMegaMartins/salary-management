@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.134.0</H3>
+        <UL>
+          <li>When closing a month you can choose how much of what was left to spend goes to the next month, even if everything is allocated.</li>
+        </UL>
         <H3>1.133.0</H3>
         <UL>
           <li>In the month editor, calculated values now line up with the fields.</li>

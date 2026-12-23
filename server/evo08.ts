@@ -8,7 +8,8 @@ import { sqlite } from "./db";
 import { months, transactions, monthClosures, changeLog, recurringExpenses, recurrenceSkips, reserves, importBatches, categories as categoriesTable } from "@shared/schema";
 import { sugerirCategoria } from "@shared/category-suggest";
 import { availableOf, allocatedTotal } from "@shared/calc";
-import { checkConsistency, monthRemainder, nextMonthKey, isClosed, pendingOccurrences, occurrenceDates, occurrenceKeyOf, parseWeekdays, parseCsv, validateCsvRows, fingerprint, round2, type CsvMapping } from "@shared/evo08";
+import { checkConsistency, executionOfMonth, monthRemainder, nextMonthKey, isClosed, pendingOccurrences, occurrenceDates, occurrenceKeyOf, parseWeekdays, parseCsv, validateCsvRows, fingerprint, round2, type CsvMapping } from "@shared/evo08";
+import { carriedBy } from "@shared/closing";
 
 export { APP_VERSION } from "@shared/version";
 export const ENV_NAME = process.env.NODE_ENV === "production" ? "produção" : "desenvolvimento";
@@ -122,32 +123,40 @@ export function monthSummary(monthId: number) {
   return { month: m, available, carryIn: m.carryIn ?? 0, allocated, remainder, status: m.status, transactions: txs.length };
 }
 
-export function closeMonth(monthId: number, d: { destination?: string; targetParcelId?: number | null; note?: string }) {
+export function closeMonth(monthId: number, d: { destination?: string; targetParcelId?: number | null; note?: string; spendingCarry?: number }) {
   const sum = monthSummary(monthId);
   if (sum.status === "fechado") throw httpError(409, tr("srv_evo08.o_mes_ja_esta_fechado"));
   const dest = d.destination && ["transportar", "reforcar", "manter"].includes(d.destination) ? d.destination : "manter";
   const rem = sum.remainder;
+  // dos gastos só se pode levar o que ficou por gastar (mesmo com o mês todo distribuído)
+  const st = storage.getState();
+  const spending = new Set(st.parcels.filter((p) => p.kind === "gastos").map((p) => p.id));
+  const left = executionOfMonth(sum.available, st.allocations.filter((a) => a.monthId === monthId), st.transactions.filter((t) => t.monthId === monthId), spending).porExecutar;
+  const fromSpending = round2(d.spendingCarry ?? 0);
+  if (fromSpending > left + 0.004) throw httpError(400, tr("srv_evo08.transporte_maior_que_por_gastar"));
+  const carry = carriedBy({ destination: dest, remainder: rem, spendingCarry: fromSpending });
   let carryToMonthId: number | null = null;
   const run = () => {
-    if (rem > 0.004 && dest === "transportar") {
+    if (carry > 0.004) {
       const nk = nextMonthKey(sum.month.year, sum.month.month);
       const next = db.select().from(months).where(and(eq(months.year, nk.year), eq(months.month, nk.month))).get();
       // sem o mês seguinte, o valor fica à espera: entra quando o criarem (ver createMonth)
       if (next?.status === "fechado") throw httpError(409, tr("srv_evo08.o_mes_seguinte_esta_fechado"));
       if (next) {
         carryToMonthId = next.id;
-        db.update(months).set({ carryIn: round2((next.carryIn ?? 0) + rem) }).where(eq(months.id, next.id)).run();
+        db.update(months).set({ carryIn: round2((next.carryIn ?? 0) + carry) }).where(eq(months.id, next.id)).run();
       }
-    } else if (rem > 0.004 && dest === "reforcar") {
+    }
+    if (rem > 0.004 && dest === "reforcar") {
       if (d.targetParcelId == null) throw httpError(400, tr("srv_evo08.escolhe_a_parcela_meta_a_reforcar"));
       storage.createTransaction({ monthId, date: `${sum.month.year}-${String(sum.month.month).padStart(2, "0")}-${String(new Date(Date.UTC(sum.month.year, sum.month.month, 0)).getUTCDate()).padStart(2, "0")}`, type: "contribution", value: rem, parcelId: Number(d.targetParcelId), category: "", note: "Reforço do restante no fecho mensal" });
     } else if (rem < -0.004 && dest !== "manter") throw httpError(409, tr("srv_evo08.nao_ha_restante_positivo_para_transpor"));
     db.update(months).set({ status: "fechado" }).where(eq(months.id, monthId)).run();
-    db.insert(monthClosures).values({ monthId, action: "fecho", remainder: rem, destination: dest, targetParcelId: d.targetParcelId ?? null, carryToMonthId, note: d.note ?? "", at: new Date().toISOString() }).run();
+    db.insert(monthClosures).values({ monthId, action: "fecho", remainder: rem, destination: dest, targetParcelId: d.targetParcelId ?? null, carryToMonthId, spendingCarry: fromSpending, note: d.note ?? "", at: new Date().toISOString() }).run();
   };
   // o reforço grava um movimento: tem de acontecer antes de fechar (mês ainda aberto)
   sqlite.transaction(run)();
-  logChange("mês", monthId, "fechar", `restante ${rem} € → ${dest}`);
+  logChange("mês", monthId, "fechar", `restante ${rem} € → ${dest}${fromSpending > 0 ? `; dos gastos ${fromSpending} €` : ""}`);
   return monthSummary(monthId);
 }
 
@@ -158,10 +167,10 @@ export function reopenMonth(monthId: number, note: string) {
   if (!String(note ?? "").trim()) throw httpError(400, tr("srv_evo08.indica_o_motivo_da_reabertura"));
   const last = db.select().from(monthClosures).where(and(eq(monthClosures.monthId, monthId), eq(monthClosures.action, "fecho"))).all().slice(-1)[0];
   sqlite.transaction(() => {
-    if (last?.destination === "transportar" && last.carryToMonthId != null) {
+    if (last && last.carryToMonthId != null && carriedBy(last) > 0) {
       const next = db.select().from(months).where(eq(months.id, last.carryToMonthId)).get();
       if (next?.status === "fechado") throw httpError(409, tr("srv_evo08.o_mes_seguinte_esta_fechado_reabre_o_p"));
-      if (next) db.update(months).set({ carryIn: round2(Math.max(0, (next.carryIn ?? 0) - last.remainder)) }).where(eq(months.id, next.id)).run();
+      if (next) db.update(months).set({ carryIn: round2(Math.max(0, (next.carryIn ?? 0) - carriedBy(last))) }).where(eq(months.id, next.id)).run();
     }
     db.update(months).set({ status: "aberto" }).where(eq(months.id, monthId)).run();
     db.insert(monthClosures).values({ monthId, action: "reabertura", remainder: last?.remainder ?? 0, destination: "manter", note, at: new Date().toISOString() }).run();

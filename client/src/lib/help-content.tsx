@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.134.0</H3>
+        <UL>
+          <li>Ao fechar o mês podes escolher quanto do que ficou por gastar passa para o mês seguinte, mesmo com tudo distribuído.</li>
+        </UL>
         <H3>1.133.0</H3>
         <UL>
           <li>No editor do mês, os valores calculados ficam alinhados com os campos.</li>

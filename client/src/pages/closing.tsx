@@ -19,6 +19,7 @@ import { allocationAmount, fmtEur, goalBreakdown, monthKeyOf } from "@shared/cal
 import { cn } from "@/lib/utils";
 import { composeTotal, executionOfMonth, nextMonthKey, simulateGoal, suggestedContribution, ymOf } from "@shared/evo08";
 import { closingPlan } from "@shared/closing";
+import { CarrySpendingDialog } from "@/components/carry-spending-dialog";
 import type { ClosureRow, MonthSummary, PendingRow, RecurringRow, ReserveRow, VerifyResult } from "@/lib/api-types";
 
 const num = (s: string) => { const t = s.trim().replace(",", "."); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
@@ -43,6 +44,7 @@ export function MonthClosing({ monthId }: { monthId: number }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false); // confirmação expressa antes de fechar
+  const [asking, setAsking] = useState(false); // janela: quanto levar dos gastos
   const month = sorted.find((m) => m.id === monthId) ?? sorted[0];
   const summary = useQuery<MonthSummary>({ queryKey: ["/api/months", month?.id ?? 0, "summary"], enabled: !!month, staleTime: 0 });
   const history = useQuery<ClosureRow[]>({ queryKey: ["/api/closures"], staleTime: 0 });
@@ -74,8 +76,10 @@ export function MonthClosing({ monthId }: { monthId: number }) {
     setBusy(true);
     try { await fn(); toast({ title: ok }); refresh(qc); } catch (e) { toast({ title: tr("closing.nao_foi_possivel_concluir"), description: errMsg(e), variant: "destructive" }); } finally { setBusy(false); }
   };
-  const close = async () => {
-    await run(() => apiRequest("POST", `/api/months/${month.id}/close`, { destination: dest, targetParcelId: target === NONE ? null : Number(target), note }), tr("division.mes_fechado"));
+  const askSpending = exec.porExecutar > 0.005 && (!nextMonth || nextMonth.status !== "fechado");
+  const close = async (spendingCarry = 0) => {
+    setAsking(false);
+    await run(() => apiRequest("POST", `/api/months/${month.id}/close`, { destination: dest, targetParcelId: target === NONE ? null : Number(target), note, spendingCarry }), tr("division.mes_fechado"));
   };
   const rem = s?.remainder ?? 0;
   const restanteText = plan?.kind === "deficit"
@@ -98,6 +102,7 @@ export function MonthClosing({ monthId }: { monthId: number }) {
   return (
     <div className="space-y-4" data-testid="month-closing">
       {dialog}
+      {asking && <CarrySpendingDialog open left={exec.porExecutar} busy={busy} onCancel={() => setAsking(false)} onConfirm={(v) => void close(v)} />}
       {/* o estado do mês já se vê no topo da página; aqui fica só para leitores de ecrã */}
       <span className="sr-only" data-testid="closing-status">{closed ? tr("months.fechado") : tr("months.aberto")}</span>
 
@@ -192,7 +197,7 @@ export function MonthClosing({ monthId }: { monthId: number }) {
               {tr("closing.confirmo_tudo_certo")}
             </label>
             <div className="flex justify-end border-t border-border/50 pt-3">
-              <Button disabled={busy || !sure || !plan || (dest === "reforcar" && target === NONE)} onClick={close} data-testid="button-close-month">{busy ? tr("closing.a_fechar") : tr("closing.fechar_mes")}</Button>
+              <Button disabled={busy || !sure || !plan || (dest === "reforcar" && target === NONE)} onClick={() => (askSpending ? setAsking(true) : void close())} data-testid="button-close-month">{busy ? tr("closing.a_fechar") : tr("closing.fechar_mes")}</Button>
             </div>
           </>
         ) : (
@@ -210,7 +215,7 @@ export function MonthClosing({ monthId }: { monthId: number }) {
         {(history.data ?? []).filter((c) => c.monthId === month.id).length === 0 ? <p className="text-sm text-muted-foreground">{tr("closing.sem_registos_para_este_mes")}</p> : (
           <ul className="space-y-1 text-sm" data-testid="closing-history">
             {(history.data ?? []).filter((c) => c.monthId === month.id).map((c) => (
-              <li key={c.id}>{c.at.slice(0, 16).replace("T", " ")} · {c.action === "fecho" ? tr("closing.fecho_restante_v1_destination", { v1: fmtEur(c.remainder), destination: c.destination }) : tr("closing.reabertura")}{c.note ? ` · ${c.note}` : ""}</li>
+              <li key={c.id}>{c.at.slice(0, 16).replace("T", " ")} · {c.action === "fecho" ? tr("closing.fecho_restante_v1_destination", { v1: fmtEur(c.remainder), destination: c.destination }) : tr("closing.reabertura")}{c.action === "fecho" && c.spendingCarry > 0 ? ` · ${tr("closing.historico_dos_gastos", { v: fmtEur(c.spendingCarry) })}` : ""}{c.note ? ` · ${c.note}` : ""}</li>
             ))}
           </ul>
         )}
