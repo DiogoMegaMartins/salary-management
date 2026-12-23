@@ -89,6 +89,26 @@ test("dividir: Plano do mês continua no menu mesmo com Divisão e Movimentos de
   }
 });
 
+test("dividir: o calendário de pagamentos mostra a despesa fixa do mês, em calendário e em lista", async ({ page }, info) => {
+  const nome = `Fixa calendário ${info.project.name}`;
+  const criada = await page.request.post("/api/recurring", { headers: cabecalhosApi(), data: { name: nome, value: 42, dayOfMonth: 10, startMonth: "2020-01" } });
+  expect(criada.ok()).toBe(true);
+  const { id } = await criada.json();
+  try {
+    await entrar(page);
+    await page.goto("/#/divisao");
+    await abrirFerramentas(page);
+    await page.getByTestId("tool-calendario").click();
+    await page.getByTestId("calendario-dia-10").click();
+    await expect(page.getByTestId("calendario-detalhe")).toContainText(nome);
+    await page.getByTestId("calendario-vista-lista").click();
+    await expect(page.getByTestId("calendario")).toContainText(nome);
+    expect(await page.evaluate(() => document.scrollingElement!.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  } finally {
+    await page.request.delete(`/api/recurring/${id}`, { headers: cabecalhosApi() });
+  }
+});
+
 test("dividir: no simulador, a vista «E se» muda a sobra do mês e repõe", async ({ page }) => {
   await entrar(page);
   await page.goto("/#/divisao");

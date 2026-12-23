@@ -5,7 +5,8 @@ import type { recurringSchema, reserveSchema } from "./route-schemas";
 import { tr } from "@shared/i18n/core";
 import { db, storage, httpError } from "./storage";
 import { sqlite } from "./db";
-import { months, transactions, monthClosures, changeLog, recurringExpenses, recurrenceSkips, reserves, importBatches } from "@shared/schema";
+import { months, transactions, monthClosures, changeLog, recurringExpenses, recurrenceSkips, reserves, importBatches, categories as categoriesTable } from "@shared/schema";
+import { sugerirCategoria } from "@shared/category-suggest";
 import { availableOf, allocatedTotal } from "@shared/calc";
 import { checkConsistency, monthRemainder, nextMonthKey, isClosed, pendingOccurrences, occurrenceDates, occurrenceKeyOf, parseWeekdays, parseCsv, validateCsvRows, fingerprint, round2, type CsvMapping } from "@shared/evo08";
 
@@ -270,11 +271,25 @@ export function csvPreview(d: { text: string; mapping: CsvMapping; hasHeader?: b
   const already = db.select().from(importBatches).where(eq(importBatches.fingerprint, fp)).get();
   const results = validateCsvRows(rows, d.mapping, existing, { hasHeader, allowPositive: !!d.allowPositive });
   const summary = { total: results.length, validas: results.filter((r) => r.ok && !r.duplicate).length, erros: results.filter((r) => !r.ok).length, duplicadas: results.filter((r) => r.duplicate).length };
-  return { delimiter, header: hasHeader ? rows[0] : rows[0].map((_, i) => `Coluna ${i + 1}`), sample: rows.slice(hasHeader ? 1 : 0, 6), results, summary, fingerprint: fp, alreadyImported: !!already };
+  // linhas sem categoria no ficheiro: sugere uma a partir do que já foi registado
+  const categories = db.select().from(categoriesTable).all().filter((c) => c.active).map((c) => c.name);
+  const suggestions: Record<number, string> = {};
+  for (const r of results) {
+    if (!r.ok || r.category) continue;
+    const s = sugerirCategoria(r.note ?? "", existing, categories);
+    if (s) suggestions[r.line] = s;
+  }
+  return { suggestions, categories, delimiter, header: hasHeader ? rows[0] : rows[0].map((_, i) => `Coluna ${i + 1}`), sample: rows.slice(hasHeader ? 1 : 0, 6), results, summary, fingerprint: fp, alreadyImported: !!already };
 }
 
+/** A categoria escolhida no ecrã para uma linha; sem escolha, a do ficheiro. */
+const categoriaDaLinha = (escolhas: Record<string, unknown> | undefined, line: number, doFicheiro?: string) => {
+  const v = escolhas?.[String(line)];
+  return typeof v === "string" ? v.trim().slice(0, 100) : doFicheiro ?? "";
+};
+
 /** Importa só as linhas válidas e não duplicadas, numa única transação; recusa reimportação do mesmo ficheiro. */
-export function csvImport(d: { text: string; mapping: CsvMapping; hasHeader?: boolean; allowPositive?: boolean; parcelId: number; includeDuplicates?: boolean; force?: boolean; fileName?: string }) {
+export function csvImport(d: { text: string; mapping: CsvMapping; hasHeader?: boolean; allowPositive?: boolean; parcelId: number; includeDuplicates?: boolean; force?: boolean; fileName?: string; categories?: Record<string, unknown> }) {
   const pv = csvPreview(d);
   if (pv.alreadyImported && !d.force) throw httpError(409, tr("srv_evo08.este_ficheiro_ja_foi_importado_confirm"));
   if (pv.summary.erros > 0) throw httpError(400, tr("srv_evo08.corrige_primeiro_as_erros_linhas_com_e", { erros: pv.summary.erros }));
@@ -292,7 +307,7 @@ export function csvImport(d: { text: string; mapping: CsvMapping; hasHeader?: bo
     const batch = db.insert(importBatches).values({ fingerprint: pv.fingerprint, fileName: d.fileName ?? "", rows: rows.length, at: new Date().toISOString() }).returning().get();
     for (const r of rows) {
       const m = monthFor(r.date!)!;
-      const tx = storage.createTransaction({ monthId: m.id, date: r.date, type: "expense", value: r.value, parcelId: Number(d.parcelId), category: r.category ?? "", note: r.note ?? "" });
+      const tx = storage.createTransaction({ monthId: m.id, date: r.date, type: "expense", value: r.value, parcelId: Number(d.parcelId), category: categoriaDaLinha(d.categories, r.line, r.category), note: r.note ?? "" });
       db.update(transactions).set({ importBatchId: batch.id }).where(eq(transactions.id, tx.id)).run();
     }
     logChange("importação", batch.id, "importar", `${rows.length} movimentos (${d.fileName ?? "CSV"})`);
