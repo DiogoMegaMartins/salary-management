@@ -773,6 +773,14 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
         <UL>
           <li>Ao fechar o mês podes escrever o valor que passa para o mês seguinte e vês quanto fica neste.</li>
         </UL>
+        <H3>1.136.0</H3>
+        <UL>
+          <li>A janela da meta no Início é maior e as submetas já se leem bem.</li>
+        </UL>
+        <H3>1.135.0</H3>
+        <UL>
+          <li>No Fecho, o restante já não desconta duas vezes as despesas e os reforços: com o mês todo distribuído deixa de aparecer défice.</li>
+        </UL>
         <H3>1.134.0</H3>
         <UL>
           <li>Ao fechar o mês podes escolher quanto do que ficou por gastar passa para o mês seguinte, mesmo com tudo distribuído.</li>

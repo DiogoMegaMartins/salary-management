@@ -8,6 +8,18 @@ Fecho do mês: escreves o valor que passa para o mês seguinte
 
 Na janela de fecho, os atalhos deram lugar a um campo para escrever o valor. Em cima vês o que fica neste mês; por baixo, o que vai para o seguinte. A barra continua.
 
+## 1.136.0 | 2026-12-23
+
+Início: a janela da meta é maior e as submetas já se leem
+
+Com várias submetas, os cartões ficavam tão estreitos que o texto aparecia letra a letra. A janela é agora maior e os cartões só ficam lado a lado quando cabem.
+
+## 1.135.0 | 2026-12-23
+
+Fecho do mês: o restante já não mostra défice com o mês todo distribuído
+
+As despesas e os reforços feitos dentro do valor de cada parcela já estavam contados na distribuição e eram descontados outra vez. Agora só conta o que passa além do distribuído.
+
 ## 1.134.0 | 2026-12-23
 
 Fecho do mês: levar para o mês seguinte o que ficou por gastar
