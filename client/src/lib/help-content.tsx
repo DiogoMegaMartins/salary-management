@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.142.0</H3>
+        <UL>
+          <li>Ao fechar o mês pelo assistente, se ficou dinheiro por gastar, ele pergunta quanto queres passar para o mês seguinte.</li>
+        </UL>
         <H3>1.141.0</H3>
         <UL>
           <li>O «Por alocar» no Início já conta o dinheiro trazido do mês anterior: com tudo distribuído, deixa de aparecer negativo.</li>
