@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ACCESS_CODE, entrar } from "./helpers";
+import { abrirDefinicao, ACCESS_CODE, entrar } from "./helpers";
 
 /**
  * Contas com email e palavra-passe. Criar uma conta de verdade fecharia a API ao código de teste (e a bateria toda usa-o),
@@ -174,7 +174,7 @@ test("pessoas: o dono vê o cartão, acrescenta uma pessoa e pode desativá-la; 
   // quem não é dono não vê o cartão
   papel = "user";
   await page.reload();
-  await page.getByTestId("settings-tab-seguranca").click();
+  await abrirDefinicao(page, "seguranca"); // no telemóvel, depois de recarregar, a lista pode estar fechada
   await expect(page.getByTestId("account-card")).toBeVisible();
   await expect(page.getByTestId("users-card")).toHaveCount(0);
 });
