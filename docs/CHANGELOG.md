@@ -8,6 +8,12 @@ Fecho do mês: levar para o mês seguinte o que ficou por gastar
 
 Ao fechar um mês com dinheiro por gastar, uma janela pergunta quanto queres levar para o mês seguinte, mesmo com tudo distribuído. Há uma barra e os atalhos «Nada», «Metade» e «Tudo». Se reabrires o mês, o transporte é desfeito.
 
+## 1.133.0 | 2026-12-23
+
+Editor do mês com os valores alinhados
+
+O subsídio de alimentação e o valor transportado passam a ficar na mesma coluna dos campos, e a nota do IRS Jovem fica por baixo do nome.
+
 ## 1.132.0 | 2026-12-23
 
 O IRS Jovem passa a reduzir o IRS calculado
