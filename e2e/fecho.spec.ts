@@ -123,6 +123,12 @@ test.describe("Fecho do mês: restante e transporte", () => {
     expect((await request.post(`/api/months/${a}/close`, { ...H(), data: { spendingCarry: 1000.01 } })).status()).toBe(400);
   });
 
+  /** Responde «0» à pergunta sobre o que ficou por gastar. */
+  const semGastos = async (page: Page) => {
+    await page.getByTestId("assistant-input").fill("0");
+    await page.getByTestId("assistant-input").press("Enter");
+  };
+
   test("assistente: fechar um mês sem restante não pergunta o destino", async ({ page, request }, info) => {
     const y = info.project.name === "telemovel" ? 2001 : 2000; // o mais antigo: aparece primeiro na lista do assistente
     const id = await mes(request, y, 5, "Teste assistente fecho", [700, 300]);
@@ -131,6 +137,7 @@ test.describe("Fecho do mês: restante e transporte", () => {
     await page.getByTestId("assistant-fab").click();
     await page.getByTestId("assistant-choice-fechar").click();
     await page.getByTestId(`assistant-choice-${id}`).click();
+    await semGastos(page); // há dinheiro de gastos por usar: pergunta quanto levar
     await expect(page.getByTestId("assistant-chat")).toContainText("Sem restante");
     await page.getByTestId("assistant-confirm").click();
     await expect(page.getByTestId("assistant-chat")).toContainText("fechado");
@@ -148,6 +155,7 @@ test.describe("Fecho do mês: restante e transporte", () => {
     await page.getByTestId(`assistant-choice-${a}`).click();
     await expect(page.getByTestId("assistant-chat")).toContainText("restam 300,00");
     await page.getByTestId("assistant-choice-transportar").click();
+    await semGastos(page);
     await page.getByTestId("assistant-confirm").click();
     await expect(page.getByTestId("assistant-chat")).toContainText("fechado");
     expect((await estado(request)).months.find((m) => m.id === b)!.carryIn).toBe(300);

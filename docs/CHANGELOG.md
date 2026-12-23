@@ -8,6 +8,12 @@ Sem barrinha de deslocação nos separadores do mês
 
 Na janela de criar e editar o mês aparecia uma barrinha de deslocação ao lado dos separadores.
 
+## 1.142.0 | 2026-12-23
+
+Assistente: escolher quanto passa dos gastos ao fechar o mês
+
+Ao fechar o mês pelo assistente, se ficou dinheiro por gastar, ele pergunta quanto passa para o mês seguinte, como a janela do Fecho.
+
 ## 1.141.0 | 2026-12-23
 
 «Por alocar» no Início já não fica negativo com dinheiro transportado
