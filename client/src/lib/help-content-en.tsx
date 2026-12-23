@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.144.0</H3>
+        <UL>
+          <li>["The Help home shows tasks as cards, with quick questions and what's new below.", 'The assistant moved to the end of Help, as a single button.']</li>
+        </UL>
         <H3>1.141.0</H3>
         <UL>
           <li>The unallocated amount on Home now counts money carried from the previous month, so it no longer shows negative when everything is allocated.</li>

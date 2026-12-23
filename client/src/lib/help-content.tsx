@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.144.0</H3>
+        <UL>
+          <li>['A entrada da Ajuda mostra as tarefas em cartões, com as perguntas rápidas e as novidades por baixo.', 'O assistente passou para o fim da Ajuda, num só botão.']</li>
+        </UL>
         <H3>1.141.0</H3>
         <UL>
           <li>O «Por alocar» no Início já conta o dinheiro trazido do mês anterior: com tudo distribuído, deixa de aparecer negativo.</li>
