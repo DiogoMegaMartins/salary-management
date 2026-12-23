@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.129.0 | 2026-12-22
+
+Distribuir o dinheiro trazido de outro mês
+
+Num mês com restante transportado de outro, distribuir esse dinheiro já não aparece como «excede o valor». O passo «Distribuição», o seletor de mês, os lembretes e a verificação dos dados passam a contar o transportado.
+
 ## 1.127.0 | 2026-12-22
 
 Editor do mês mais arrumado e transporte para um mês ainda por criar

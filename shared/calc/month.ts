@@ -200,7 +200,8 @@ export function computeMonth(
     meal: mealOf(m),
     available,
     allocated,
-    remaining: available - allocated,
+    // o restante trazido de outro mês também está por distribuir (as percentagens continuam a contar só o rendimento)
+    remaining: available + (m.carryIn ?? 0) - allocated,
     savingsRate: available > 0 ? saved / available : 0,
     byParcel,
     byKind,

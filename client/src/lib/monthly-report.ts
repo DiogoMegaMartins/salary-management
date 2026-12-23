@@ -41,7 +41,7 @@ function buildMonthlyReportMarkdown(
   const grossTotal = c.reduce((a, x) => a + x.gross, 0);
   const descontosTotal = c.reduce((a, x) => a + x.descontos, 0);
   const availableTotal = c.reduce((a, x) => a + x.available, 0);
-  const remainingTotal = c.reduce((a, x) => a + x.remaining, 0);
+  const remainingTotal = c.reduce((a, x) => a + x.available - x.allocated, 0);
   const savedTotal = c.reduce((a, x) => a + x.byKind.poupanca + x.byKind.investimento, 0);
   const spentTotal = c.reduce((a, x) => a + x.byKind.gastos, 0);
   const savingsRate = availableTotal > 0 ? savedTotal / availableTotal : 0;
