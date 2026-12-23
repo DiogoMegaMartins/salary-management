@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { MonthClosure } from "@shared/schema";
 import { tr } from "@/i18n/core";
 import { FileText } from "lucide-react";
 import {
@@ -24,6 +26,7 @@ import { buildAnnualReportPdf, buildMonthlyReportPdf, downloadPdf } from "@/lib/
  */
 export function MonthlyReportDialog({ d }: { d: Derived }) {
   const { data } = useAppState();
+  const closures = useQuery<MonthClosure[]>({ queryKey: ["/api/closures"], staleTime: 0 });
   const [open, setOpen] = useState(false);
   const [hideAmounts, setHideAmounts] = useState(false);
   const [scope, setScope] = useState<string>("periodo"); // "periodo" ou um ano
@@ -32,7 +35,7 @@ export function MonthlyReportDialog({ d }: { d: Derived }) {
     if (!data) return;
     const stamp = new Date().toISOString().slice(0, 10);
     if (scope === "periodo") {
-      downloadPdf(buildMonthlyReportPdf(d, data.categories, { hideAmounts }), `relatorio-particao-salario-${stamp}.pdf`);
+      downloadPdf(buildMonthlyReportPdf(d, data.categories, { hideAmounts, closures: closures.data }), `relatorio-particao-salario-${stamp}.pdf`);
     } else {
       downloadPdf(buildAnnualReportPdf(d, Number(scope), { hideAmounts }), `relatorio-anual-${scope}-particao-salario.pdf`);
     }
