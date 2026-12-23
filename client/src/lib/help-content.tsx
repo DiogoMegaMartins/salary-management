@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.123.0</H3>
+        <UL>
+          <li>O Início passa a mostrar lembretes: salário por distribuir, mês por fechar e despesas fixas a vencer (estas no modo Detalhado). Ligas e desligas cada um em Definições › Funcionalidades, onde também escolhes com quantos dias de antecedência queres o aviso das despesas fixas.</li>
+        </UL>
         <H3>1.122.0</H3>
         <UL>
           <li>Ao importar um extrato CSV (Definições › Backups e importação), a pré-visualização mostra cada linha com uma categoria. Quando o ficheiro não a traz, a app sugere uma a partir do que já registaste e de palavras conhecidas; podes trocá-la ou deixar sem categoria antes de importar.</li>
