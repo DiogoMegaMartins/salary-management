@@ -206,7 +206,7 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
                     <NumberField row label={tr("month_editor.dias_no_mes")} value={form.mealDays} onChange={(v) => set("mealDays", v)} suffix="dias" step={0.5} disabled={ro} />
                     <div className="flex items-center justify-between gap-3 py-2 text-sm">
                       <span>{tr("month_editor.subsidio_de_alimentacao")}</span>
-                      <b className="tnum" data-testid="month-meal-total">{fmtEur(mealOf(form))}</b>
+                      <FixedValue value={mealOf(form)} testId="month-meal-total" />
                     </div>
                     {(settings.subsidyMode !== "nenhum" || form.subsidy > 0) && (
                       <div>
@@ -221,7 +221,7 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
                     {carry > 0 && (
                       <div className="flex items-center justify-between gap-3 py-2 text-sm" data-testid="month-carry">
                         <span>{tr("month_editor.transportado")}</span>
-                        <b className="tnum text-success">{fmtEur(carry)}</b>
+                        <FixedValue value={carry} className="text-success" />
                       </div>
                     )}
                   </div>
@@ -234,9 +234,17 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
                     <NumberField row label={tr("month_editor.outros_rend_suj_irs")} value={form.outrosIrs} onChange={(v) => set("outrosIrs", v)} hint={settings.excludeOutrosIrsFromNet ? tr("month_editor.excluido_do_liquido_definicoes") : undefined} disabled={ro} />
                     <NumberField row label={tr("month_editor.rendimentos_isentos")} value={form.isentos} onChange={(v) => set("isentos", v)} disabled={ro} />
                     {features.irsJovem && (
-                      <>
                       <div className="flex items-center justify-between gap-3 py-2">
-                        <Label className="text-sm">{tr("month_editor.irs_jovem")}</Label>
+                        <div className="min-w-0">
+                          <Label className="text-sm">{tr("month_editor.irs_jovem")}</Label>
+                          {irsJovemDe(form) && (
+                            <p className="text-[11px] text-muted-foreground" data-testid="text-irs-jovem">
+                              {form.descontosMode === "manual"
+                                ? tr("month_editor.irs_jovem_manual")
+                                : tr("month_editor.irs_jovem_info", { percent: irsJovemDe(form)!.percent, teto: fmtEur(irsJovemDe(form)!.tetoMensal) })}
+                            </p>
+                          )}
+                        </div>
                         <Select value={form.irsJovem || "nenhum"} disabled={ro} onValueChange={(v) => set("irsJovem", v === "nenhum" ? "" : v)}>
                           <SelectTrigger aria-label={tr("month_editor.irs_jovem")} className="h-9 min-h-0! w-40 shrink-0 text-sm pointer-coarse:h-11" data-testid="select-irs-jovem"><SelectValue /></SelectTrigger>
                           <SelectContent>
@@ -245,14 +253,6 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
                           </SelectContent>
                         </Select>
                       </div>
-                        {irsJovemDe(form) && (
-                          <p className="pb-2 text-xs text-muted-foreground" data-testid="text-irs-jovem">
-                            {form.descontosMode === "manual"
-                              ? tr("month_editor.irs_jovem_manual")
-                              : tr("month_editor.irs_jovem_info", { percent: irsJovemDe(form)!.percent, teto: fmtEur(irsJovemDe(form)!.tetoMensal) })}
-                          </p>
-                        )}
-                      </>
                     )}
                   </div>
                 )}
@@ -325,5 +325,15 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
       </DialogContent>
     {confirmDialog}
     </Dialog>
+  );
+}
+
+/** Valor calculado (sem caixa), alinhado com os números e o «€» dos campos acima. */
+function FixedValue({ value, className = "", testId }: { value: number; className?: string; testId?: string }) {
+  return (
+    <span className={`relative w-40 shrink-0 pr-[41px] text-right ${className}`} data-testid={testId}>
+      <b className="tnum">{fmtEur(value).replace(/\s*€/, "")}</b>
+      <span className="absolute right-[13px] top-1/2 -translate-y-1/2 text-xs font-normal text-muted-foreground">€</span>
+    </span>
   );
 }

@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.133.0 | 2026-12-23
+
+Editor do mês com os valores alinhados
+
+O subsídio de alimentação e o valor transportado passam a ficar na mesma coluna dos campos, e a nota do IRS Jovem fica por baixo do nome.
+
 ## 1.132.0 | 2026-12-23
 
 O IRS Jovem passa a reduzir o IRS calculado
