@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.138.0 | 2026-12-23
+
+Editar o layout: a barra acompanha a página
+
+Ao editar o layout, a barra fica presa no topo enquanto percorres a página, com botões só com ícone para repor, cancelar e guardar.
+
 ## 1.137.0 | 2026-12-23
 
 Fecho do mês: escreves o valor que passa para o mês seguinte
