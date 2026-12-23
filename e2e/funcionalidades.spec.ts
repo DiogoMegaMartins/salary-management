@@ -93,9 +93,7 @@ test.describe("Editor do mês", () => {
     };
     await abrirPrimeiro();
     await expect(page.locator('[data-testid="month-editor"] input:focus, [data-testid="month-editor"] textarea:focus'), "ao abrir o mês, o cursor não vai logo para nenhum campo").toHaveCount(0);
-    await expect(page.getByRole("tab")).toHaveCount(0);
-    await page.getByTestId("button-month-adjust").click();
-    await expect(page.getByRole("tab")).toHaveCount(3);
+    await expect(page.getByRole("tab")).toHaveCount(4);
     const semDeslocacao = await page.getByRole("tablist").evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
     expect(semDeslocacao, "os separadores cabem na largura, sem deslocação").toBe(true);
     await expect(page.getByTestId("division-glance")).toBeVisible();
@@ -113,14 +111,14 @@ test.describe("Editor do mês", () => {
     await page.goto("/#/meses");
     await page.getByTestId("button-new-month").click();
     await expect(page.getByTestId("month-editor")).toBeVisible();
-    await page.getByTestId("button-month-adjust").click();
+    await page.getByTestId("month-tab-rend").click();
     await expect(page.getByTestId("select-irs-jovem")).toHaveCount(0);
     await page.getByTestId("button-close-month-editor").click();
 
     await ligarTudo(request);
     await page.reload();
     await page.getByTestId("button-new-month").click();
-    await page.getByTestId("button-month-adjust").click();
+    await page.getByTestId("month-tab-rend").click();
     await expect(page.getByTestId("select-irs-jovem")).toBeVisible();
   });
 });

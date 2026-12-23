@@ -178,7 +178,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
         <UL>
           <li><strong>Create</strong> — the "New month" button at the top of the page.</li>
           <li><strong>Status</strong> — each month is <em>Open</em> or <em>Closed</em>. The <KBD>Distribute</KBD> button opens that month's Monthly plan (on a closed month it is called <KBD>Review</KBD>).</li>
-          <li><strong>Edit</strong> — in the month's <KBD>⋯</KBD> menu, «Edit salary» (or «View salary» if it is closed). The form shows the net amount prominently, the base salary, the daily amount and the allowance days. <KBD>Adjust everything</KBD> opens the tabs Other income, Deductions and Notes; <KBD>Label, month and year</KBD> changes the identification. Below, a strip says what is left to distribute and has the <KBD>Distribute</KBD> button. A closed month is read-only, with <KBD>Reopen month</KBD>.</li>
+          <li><strong>Edit</strong> — in the month's <KBD>⋯</KBD> menu, «Edit salary» (or «View salary» if it is closed). The form shows the net amount prominently and four tabs: Salary, Other income, Deductions and Notes. The pencil next to the title changes the label, month and year; the <KBD>Template</KBD> button saves or removes the template for new months. Below, a strip says what is left to distribute and has the <KBD>Distribute</KBD> button. A closed month is read-only, with <KBD>Reopen month</KBD>.</li>
         </UL>
         <H3>Distribute a month</H3>
         <StepsWithScreen
@@ -463,7 +463,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
         <H3>Close the month</H3>
         <OL>
           <li>In the table by parcel, review income, expenses and distributions, and what happens when you close.</li>
-          <li>If money is left over, choose where the remainder goes with one of three buttons: <KBD>Carry over to the next month</KBD> (already chosen, as long as the next month exists and is open), <KBD>Top up parcel/goal</KBD> or <KBD>Keep as unassigned</KBD>. With no remainder, or with the month in deficit, it closes without choosing anything.</li>
+          <li>If money is left over, choose where the remainder goes with one of three buttons: <KBD>Carry over to the next month</KBD> (already chosen; if the next month does not exist yet, the amount is kept and goes in when you create it), <KBD>Top up parcel/goal</KBD> or <KBD>Keep as unassigned</KBD>. With no remainder, or with the month in deficit, it closes without choosing anything.</li>
           <li>If you like, write a note, tick <KBD>I confirm everything is right</KBD> and press <KBD>Close month</KBD>.</li>
         </OL>
         <P>A closed month refuses financial changes. To change it, open the Closing step, write the reason and press <KBD>Reopen month</KBD>. The carry-over shows up in the next month as "Carry-over" and never counts as income, but it is part of what is left to distribute: the Monthly plan shows it and includes it in the available amount and in "Left to split". You can also close the month with the assistant ("Close the month").</P>
@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.127.0</H3>
+        <UL>
+          <li>The month editor has a fixed size and four tabs. When closing a month you can carry the leftover even before the next month exists: it shows up when you create it.</li>
+        </UL>
         <H3>1.126.0</H3>
         <UL>
           <li>You can include holiday and Christmas bonuses: turn them on in Settings › Calculation, in one month or spread monthly. New months include them in the available amount; for existing months, open the month and tap “Use planned”.</li>

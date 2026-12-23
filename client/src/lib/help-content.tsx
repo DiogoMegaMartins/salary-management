@@ -174,7 +174,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         <UL>
           <li><strong>Criar</strong> — botão "Novo mês" no topo da página.</li>
           <li><strong>Estado</strong> — cada mês está <em>Aberto</em> ou <em>Fechado</em>. O botão <KBD>Distribuir</KBD> abre o Plano do mês desse mês (num mês fechado chama-se <KBD>Rever</KBD>).</li>
-          <li><strong>Editar</strong> — no menu <KBD>⋯</KBD> do mês, «Editar» (ou «Ver vencimento», se estiver fechado). O formulário mostra o líquido em destaque, o vencimento base, o valor diário e os dias do subsídio. <KBD>Ajustar tudo</KBD> abre os separadores Outros rendimentos, Descontos e Notas; <KBD>Etiqueta, mês e ano</KBD> muda a identificação. Por baixo, uma faixa diz «Falta distribuir…» e tem o botão <KBD>Distribuir</KBD>. Num mês fechado o formulário é só de leitura, com <KBD>Reabrir mês</KBD>.</li>
+          <li><strong>Editar</strong> — no menu <KBD>⋯</KBD> do mês, «Editar» (ou «Ver vencimento», se estiver fechado). O formulário mostra o líquido em destaque e quatro separadores: Vencimento, Outros rendimentos, Descontos e Notas. O lápis ao lado do título muda a etiqueta, o mês e o ano; o botão <KBD>Modelo</KBD> guarda ou remove o modelo dos meses novos. Por baixo, uma faixa diz «Falta distribuir…» e tem o botão <KBD>Distribuir</KBD>. Num mês fechado o formulário é só de leitura, com <KBD>Reabrir mês</KBD>.</li>
         </UL>
         <H3>Distribuir um mês</H3>
         <StepsWithScreen
@@ -460,7 +460,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         <H3>Fechar o mês</H3>
         <OL>
           <li>Na tabela por parcela, revê rendimentos, despesas e distribuições, e o que acontece ao fechar.</li>
-          <li>Se sobrar dinheiro, escolhe o destino do restante num de três botões: <KBD>Transportar para o mês seguinte</KBD> (já vem escolhido, desde que o mês seguinte exista e esteja aberto), <KBD>Reforçar parcela ou meta</KBD> ou <KBD>Manter como não atribuído</KBD>. Sem restante, ou com o mês em défice, fecha-se sem escolher nada.</li>
+          <li>Se sobrar dinheiro, escolhe o destino do restante num de três botões: <KBD>Transportar para o mês seguinte</KBD> (já vem escolhido; se o mês seguinte ainda não existir, o valor fica guardado e entra quando o criares), <KBD>Reforçar parcela ou meta</KBD> ou <KBD>Manter como não atribuído</KBD>. Sem restante, ou com o mês em défice, fecha-se sem escolher nada.</li>
           <li>Se quiseres, escreve uma nota, marca <KBD>Confirmo que está tudo certo</KBD> e carrega em <KBD>Fechar mês</KBD>.</li>
         </OL>
         <P>Um mês fechado recusa alterações financeiras. Para o alterar, abre o passo Fecho, escreve o motivo e carrega em <KBD>Reabrir mês</KBD>. O transporte aparece no mês seguinte como "Transporte" e nunca conta como rendimento, mas entra no que há por distribuir: o Plano do mês mostra-o e inclui-o no disponível e no "Por distribuir". Também podes fechar o mês com o assistente ("Fechar o mês").</P>
@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.127.0</H3>
+        <UL>
+          <li>O editor do mês tem tamanho fixo e quatro separadores. Ao fechar um mês podes transportar o restante mesmo sem teres criado o mês seguinte: o valor aparece quando o criares.</li>
+        </UL>
         <H3>1.126.0</H3>
         <UL>
           <li>Podes contar com os subsídios de férias e de Natal: liga-os em Definições › Cálculo, num só mês ou em duodécimos. Os meses novos já os trazem no disponível; nos meses já criados, abre o mês e toca em «Usar previsto».</li>

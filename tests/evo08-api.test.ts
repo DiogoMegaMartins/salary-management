@@ -89,7 +89,7 @@ test("reabertura exige motivo, desfaz o transporte e fica no histórico", async 
   assert.equal((await call("POST", "/api/transactions", { monthId: mDez.id, date: "2026-12-10", type: "expense", value: 5, parcelId: p1.id })).status, 200);
 });
 
-test("fecho com reforço de meta cria aporte e fecha; transporte exige mês seguinte existente", async () => {
+test("fecho com reforço de meta cria aporte e fecha; transporte sem mês seguinte fica à espera dele", async () => {
   const mMar = mk(2027, 3), mAbr = mk(2027, 4);
   void mAbr;
   storage.setAllocation(mMar.id, p1.id, "fixo", 400);
@@ -99,8 +99,12 @@ test("fecho com reforço de meta cria aporte e fecha; transporte exige mês segu
   assert.equal(aporte.value, 600);
   assert.equal(aporte.parcelId, p2.id);
   const sem = storage.createMonth({ year: 2030, month: 5, label: "x", base: 100, taxaSs: 0, taxaIrsBase: 0 } as any);
-  assert.equal((await call("POST", `/api/months/${sem.id}/close`, { destination: "transportar" })).status, 409);
-  assert.equal(state().months.find((m) => m.id === sem.id)!.status, "aberto"); // rollback: nada mudou
+  assert.equal((await call("POST", `/api/months/${sem.id}/close`, { destination: "transportar" })).status, 200);
+  const seguinte = storage.createMonth({ year: 2030, month: 6, label: "y", base: 100, taxaSs: 0, taxaIrsBase: 0 } as any);
+  assert.equal(seguinte.carryIn, 100);
+  // reabrir o mês anterior retira o transporte
+  assert.equal((await call("POST", `/api/months/${sem.id}/reopen`, { note: "teste" })).status, 200);
+  assert.equal(state().months.find((m) => m.id === seguinte.id)!.carryIn, 0);
 });
 
 test("manter como não atribuído fecha sem movimentos nem transporte", async () => {

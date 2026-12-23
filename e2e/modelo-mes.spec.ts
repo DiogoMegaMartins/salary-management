@@ -16,11 +16,20 @@ test("modelo do mês: guardar, usar num mês novo e remover", async ({ page }) =
     // sem modelo, o mês novo começa a zero e não há «Remover modelo»
     await page.getByTestId("button-new-month").click();
     await expect(page.getByTestId("input-base")).toHaveValue(/^(0|)$/);
+    await page.getByTestId("button-template-menu").click();
+    await expect(page.getByTestId("button-save-template")).toBeVisible();
     await expect(page.getByTestId("button-remove-template")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
 
     await page.getByTestId("input-base").fill("1234,5");
+    await page.getByTestId("button-template-menu").click();
     await page.getByTestId("button-save-template").click();
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await page.getByTestId("button-template-menu").click();
     await expect(page.getByTestId("button-remove-template")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
     await fechar();
 
     // com modelo, o mês novo já vem preenchido
@@ -33,8 +42,13 @@ test("modelo do mês: guardar, usar num mês novo e remover", async ({ page }) =
     await page.reload();
     await page.getByTestId("button-new-month").click();
     await expect(page.getByTestId("input-base")).toHaveValue("1234.5");
+    await page.getByTestId("button-template-menu").click();
     await page.getByTestId("button-remove-template").click();
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await page.getByTestId("button-template-menu").click();
     await expect(page.getByTestId("button-remove-template")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
     await fechar();
 
     await page.getByTestId("button-new-month").click();

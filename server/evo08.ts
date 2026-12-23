@@ -132,10 +132,12 @@ export function closeMonth(monthId: number, d: { destination?: string; targetPar
     if (rem > 0.004 && dest === "transportar") {
       const nk = nextMonthKey(sum.month.year, sum.month.month);
       const next = db.select().from(months).where(and(eq(months.year, nk.year), eq(months.month, nk.month))).get();
-      if (!next) throw httpError(409, tr("srv_evo08.cria_primeiro_o_mes_seguinte_para_tran"));
-      if (next.status === "fechado") throw httpError(409, tr("srv_evo08.o_mes_seguinte_esta_fechado"));
-      carryToMonthId = next.id;
-      db.update(months).set({ carryIn: round2((next.carryIn ?? 0) + rem) }).where(eq(months.id, next.id)).run();
+      // sem o mês seguinte, o valor fica à espera: entra quando o criarem (ver createMonth)
+      if (next?.status === "fechado") throw httpError(409, tr("srv_evo08.o_mes_seguinte_esta_fechado"));
+      if (next) {
+        carryToMonthId = next.id;
+        db.update(months).set({ carryIn: round2((next.carryIn ?? 0) + rem) }).where(eq(months.id, next.id)).run();
+      }
     } else if (rem > 0.004 && dest === "reforcar") {
       if (d.targetParcelId == null) throw httpError(400, tr("srv_evo08.escolhe_a_parcela_meta_a_reforcar"));
       storage.createTransaction({ monthId, date: `${sum.month.year}-${String(sum.month.month).padStart(2, "0")}-${String(new Date(Date.UTC(sum.month.year, sum.month.month, 0)).getUTCDate()).padStart(2, "0")}`, type: "contribution", value: rem, parcelId: Number(d.targetParcelId), category: "", note: "Reforço do restante no fecho mensal" });
