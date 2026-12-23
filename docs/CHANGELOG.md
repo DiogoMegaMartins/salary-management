@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.122.0 | 2026-12-22
+
+Importar CSV: categoria sugerida em cada linha
+
+Ao importar um extrato, as linhas sem categoria passam a ter uma sugestão, que se pode trocar antes de importar.
+
+- A sugestão usa primeiro o que já registaste (descrições parecidas) e depois palavras conhecidas (supermercado, combustível, farmácia…).
+- Só sugere categorias que já tens. Nada sai da app.
+- A pré-visualização mostra cada linha a importar, com a categoria para confirmar.
+
 ## 1.121.0 | 2026-12-21
 
 Plano do mês: ferramentas numa linha por baixo dos passos
