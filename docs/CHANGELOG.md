@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.143.0 | 2026-12-23
+
+Sem barrinha de deslocação nos separadores do mês
+
+Na janela de criar e editar o mês aparecia uma barrinha de deslocação ao lado dos separadores.
+
 ## 1.142.0 | 2026-12-23
 
 Assistente: escolher quanto passa dos gastos ao fechar o mês

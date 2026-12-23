@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.143.0</H3>
+        <UL>
+          <li>The month window tabs no longer show a small scrollbar.</li>
+        </UL>
         <H3>1.142.0</H3>
         <UL>
           <li>When closing the month with the assistant, if some spending money is left, it asks how much to move to next month.</li>
