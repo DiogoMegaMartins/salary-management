@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.130.0</H3>
+        <UL>
+          <li>Distribuição: o cursor já não salta, sem nomes repetidos, cartões do mesmo tamanho, «Restante» nos ativos e detalhes ordenados por valor.</li>
+        </UL>
         <H3>1.129.0</H3>
         <UL>
           <li>Distribuir o dinheiro trazido de outro mês já não aparece como excesso.</li>

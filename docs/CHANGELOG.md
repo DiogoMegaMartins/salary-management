@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.130.0 | 2026-12-22
+
+Distribuição: detalhe por plataforma e ativos mais claro
+
+- Ao arrastar o cursor, os valores já não saltam: a barra mantém a largura.
+- Os nomes das plataformas já não aparecem duas vezes nos cartões.
+- Os cartões das parcelas ficam todos com o mesmo tamanho no computador.
+- Cada ativo tem o botão «Restante», como as plataformas.
+- Plataformas e ativos aparecem do maior para o menor valor.
+
 ## 1.129.0 | 2026-12-22
 
 Distribuir o dinheiro trazido de outro mês

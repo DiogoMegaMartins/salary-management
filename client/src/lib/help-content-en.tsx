@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.130.0</H3>
+        <UL>
+          <li>Distribution: the slider no longer jumps, no repeated names, equal-size cards, “Remaining” on assets and details sorted by value.</li>
+        </UL>
         <H3>1.129.0</H3>
         <UL>
           <li>Distributing money carried over from another month no longer shows as exceeding.</li>
