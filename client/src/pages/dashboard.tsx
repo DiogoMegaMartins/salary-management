@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { tr } from "@/i18n/core";
+import { tr, localDecimal } from "@/i18n/core";
 import { useLocation } from "wouter";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -556,7 +556,7 @@ export default function Dashboard() {
                   ]}
                 />
                 <span className="text-xs text-muted-foreground tnum">
-                  {tr("dashboard.reserva_meses", { n: model.runway.toFixed(1) })}
+                  {tr("dashboard.reserva_meses", { n: localDecimal(model.runway.toFixed(1)) })}
                 </span>
               </div>
             </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { tr } from "@/i18n/core";
+import { tr, localDecimal } from "@/i18n/core";
 import { AlertTriangle, CheckCircle2, Info, Plus, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { SectionCard } from "@/components/kpi";
@@ -110,7 +110,7 @@ export default function BudgetPage() {
     if (!draft.name.trim()) return;
     save.createCategory.mutate({
       name: draft.name.trim(),
-      monthlyBudget: Number(draft.monthlyBudget) || 0,
+      monthlyBudget: Number(draft.monthlyBudget.replace(",", ".")) || 0,
       essential: draft.essential ? 1 : 0,
     });
     setDraft({ name: "", monthlyBudget: "", essential: false });
@@ -203,7 +203,7 @@ export default function BudgetPage() {
             />
             <Stat
               label={tr("budget.meses_de_cobertura")}
-              value={runway.mediaDespesasEssenciais > 0 ? runway.runwayMeses.toFixed(1) : "—"}
+              value={runway.mediaDespesasEssenciais > 0 ? localDecimal(runway.runwayMeses.toFixed(1)) : "—"}
               testId="stat-runway"
             />
             <Stat
@@ -380,7 +380,8 @@ export default function BudgetPage() {
               <Label htmlFor="cat-budget">{tr("budget.orcamento_mensal")}</Label>
               <Input
                 id="cat-budget"
-                type="number"
+                type="text"
+                inputMode="decimal"
                 value={draft.monthlyBudget}
                 onChange={(e) => setDraft({ ...draft, monthlyBudget: e.target.value })}
                 placeholder="0"

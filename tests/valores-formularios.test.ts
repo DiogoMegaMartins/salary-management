@@ -18,8 +18,8 @@ test("valores em euros: sinal negativo só quando permitido (editar uma saída)"
 });
 
 test("valores com quatro casas não são arredondados só por mostrar", () => {
-  assert.equal(formatNumberForInput(33.3333, 4), "33.3333");
-  assert.equal(formatNumberForInput(33.3333, 2), "33.33");
+  assert.equal(formatNumberForInput(33.3333, 4), "33,3333");
+  assert.equal(formatNumberForInput(33.3333, 2), "33,33");
 });
 
 test("texto gravado: nomes especiais não são tomados por chaves", () => {

@@ -775,6 +775,9 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
         <H3>1.129.0</H3>
         <UL>
           <li>Distributing money carried over from another month no longer shows as exceeding.</li>
+        <H3>1.128.0</H3>
+        <UL>
+          <li>In Portuguese, values across the app now show a comma as the decimal separator. English keeps the dot.</li>
         </UL>
         <H3>1.127.0</H3>
         <UL>

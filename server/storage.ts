@@ -1,3 +1,4 @@
+import { localDecimal } from "../shared/i18n/core";
 import { transportePendente } from "@shared/closing";
 import { allocations, months, parcels, settings, transactions, categories, platforms, parcelPlatforms, parcelTypes, txTypes, allocationPlatforms, allocationAssets, rulePlatforms, ruleAssets, subgoals, goalEntries, contributionLinks, fxRates, valuations, monthClosures, changeLog, recurringExpenses, recurrenceSkips, reserves, importBatches, normName } from "@shared/schema";
 import { tr } from "@shared/i18n/core";
@@ -324,7 +325,7 @@ export const storage = {
       if (!["contribution", "withdrawal"].includes(type) || parcel !== cur.parcelId)
         throw httpError(409, tr("srv_storage.o_movimento_tem_valor_atribuido_a_subm"));
       if (Math.round(value * 100) < used)
-        throw httpError(409, tr("srv_storage.o_movimento_tem_v1_atribuidos_a_submet", { v1: (used / 100).toFixed(2) }));
+        throw httpError(409, tr("srv_storage.o_movimento_tem_v1_atribuidos_a_submet", { v1: localDecimal((used / 100).toFixed(2)) }));
     }
     return db.update(transactions).set(patch).where(eq(transactions.id, id)).returning().get();
   },
