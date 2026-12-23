@@ -140,11 +140,31 @@ export function checkConsistency(d: CheckInput): Issue[] {
 
 /* ----------------------------------------------------------------- 4. fecho mensal */
 
-/** Valor restante de um mês: disponível + transporte recebido - despesas - alocado. O transporte NÃO é rendimento. */
-export function monthRemainder(available: number, carryIn: number, allocated: number, txs: Tx[]): number {
-  const despesas = sumEuros(txs.filter((t) => t.type === "expense" || t.type === "withdrawal").map((t) => t.value));
-  const aportes = sumEuros(txs.filter((t) => t.type === "contribution").map((t) => t.value));
-  return round2(available + carryIn - despesas - allocated - aportes);
+/** Nota do movimento criado ao reforçar uma meta no fecho: esse dinheiro sai do restante, não do plano. */
+export const NOTA_REFORCO = "Reforço do restante no fecho mensal";
+
+/** Quanto foi distribuído a cada parcela num mês. */
+export function plannedByParcel(allocations: Alloc[], available: number): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const a of allocations) out.set(a.parcelId, round2((out.get(a.parcelId) ?? 0) + allocationAmount(a, available)));
+  return out;
+}
+
+/**
+ * Valor restante de um mês: disponível + transporte recebido - distribuído - o que passou além do distribuído.
+ * Despesas, retiradas e reforços dentro do valor da parcela já estão contados no distribuído. O transporte NÃO é rendimento.
+ */
+export function monthRemainder(available: number, carryIn: number, allocated: number, txs: Tx[], planned: Map<number, number> = new Map()): number {
+  const feito = new Map<number | null, number[]>();
+  const fora: number[] = [];
+  for (const t of txs) {
+    if (t.type !== "expense" && t.type !== "withdrawal" && t.type !== "contribution") continue;
+    if (t.note === NOTA_REFORCO) fora.push(t.value);
+    else feito.set(t.parcelId ?? null, [...(feito.get(t.parcelId ?? null) ?? []), t.value]);
+  }
+  for (const [parcelId, values] of Array.from(feito.entries()))
+    fora.push(Math.max(0, round2(sumEuros(values) - (parcelId == null ? 0 : planned.get(parcelId) ?? 0))));
+  return round2(available + carryIn - allocated - sumEuros(fora));
 }
 
 /** Mês seguinte (muda de ano em dezembro). */

@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.135.0</H3>
+        <UL>
+          <li>No Fecho, o restante já não desconta duas vezes as despesas e os reforços: com o mês todo distribuído deixa de aparecer défice.</li>
+        </UL>
         <H3>1.134.0</H3>
         <UL>
           <li>Ao fechar o mês podes escolher quanto do que ficou por gastar passa para o mês seguinte, mesmo com tudo distribuído.</li>

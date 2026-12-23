@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.135.0</H3>
+        <UL>
+          <li>At month close, expenses and contributions are no longer subtracted twice from the remainder, so a fully allocated month no longer shows a deficit.</li>
+        </UL>
         <H3>1.134.0</H3>
         <UL>
           <li>When closing a month you can choose how much of what was left to spend goes to the next month, even if everything is allocated.</li>
