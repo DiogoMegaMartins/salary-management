@@ -42,7 +42,7 @@ const fechar = async (page: Page) => {
   const fechado = page.getByTestId("closing-status").filter({ hasText: "Fechado" });
   await expect(janela.or(fechado).first()).toBeAttached();
   if (await janela.isVisible()) {
-    await page.getByTestId("carry-shortcut-0").click();
+    await page.getByTestId("carry-input").fill("0");
     await page.getByTestId("button-carry-confirm").click();
   }
 };
@@ -111,11 +111,11 @@ test.describe("Fecho do mês: restante e transporte", () => {
     await page.getByTestId("closing-confirm").click();
     await page.getByTestId("button-close-month").click();
     await expect(page.getByTestId("carry-dialog")).toContainText("1 000,00");
-    await page.getByTestId("carry-shortcut-1").click();
-    await expect(page.getByTestId("carry-summary")).toContainText("500,00");
+    await page.getByTestId("carry-input").fill("499,50");
+    await expect(page.getByTestId("carry-stays")).toContainText("500,50");
     await page.getByTestId("button-carry-confirm").click();
     await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
-    expect((await estado(request)).months.find((m) => m.id === b)!.carryIn).toBe(500);
+    expect((await estado(request)).months.find((m) => m.id === b)!.carryIn).toBe(499.5);
     // reabrir desfaz o transporte
     expect((await request.post(`/api/months/${a}/reopen`, { ...H(), data: { note: "teste" } })).ok()).toBe(true);
     expect((await estado(request)).months.find((m) => m.id === b)!.carryIn).toBe(0);

@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.137.0 | 2026-12-23
+
+Fecho do mês: escreves o valor que passa para o mês seguinte
+
+Na janela de fecho, os atalhos deram lugar a um campo para escrever o valor. Em cima vês o que fica neste mês; por baixo, o que vai para o seguinte. A barra continua.
+
 ## 1.136.0 | 2026-12-23
 
 Início: a janela da meta é maior e as submetas já se leem

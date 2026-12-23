@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.137.0</H3>
+        <UL>
+          <li>Ao fechar o mês podes escrever o valor que passa para o mês seguinte e vês quanto fica neste.</li>
+        </UL>
         <H3>1.136.0</H3>
         <UL>
           <li>A janela da meta no Início é maior e as submetas já se leem bem.</li>
