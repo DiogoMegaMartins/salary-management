@@ -231,6 +231,14 @@ test.describe("Detalhe por plataforma (opcional)", () => {
     const campo = page.getByTestId(`input-dist-value-${m.a}-0`);
     await campo.fill("100");
     await campo.blur();
+    // arrastar até ao limite não muda a largura do cursor (se mudasse, o valor saltava debaixo do dedo)
+    const cursor = page.getByTestId(`dist-line-${m.a}-0`).locator('input[type="range"]');
+    const largura = (await cursor.boundingBox())!.width;
+    await cursor.fill("300");
+    await expect(campo).toHaveValue("300");
+    expect((await cursor.boundingBox())!.width).toBeCloseTo(largura, 0);
+    await campo.fill("100");
+    await campo.blur();
     await page.getByTestId(`button-save-dist-${m.a}`).click();
     await expect(page.getByTestId(`detail-status-${m.a}`)).toContainText("Por detalhar 200,00");
   });

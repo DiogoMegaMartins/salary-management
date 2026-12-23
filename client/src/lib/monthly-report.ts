@@ -1,5 +1,5 @@
 import type { Category, Month } from "@shared/schema";
-import { tr, currentLocale } from "@/i18n/core";
+import { tr, currentLocale, localDecimal } from "@/i18n/core";
 import { markdownToPdf } from "@shared/pdf";
 import { buildAnnualReportMarkdown, mdCell } from "@shared/annual-report";
 import { goalBaseAt } from "@/components/goal-panel";
@@ -41,7 +41,7 @@ function buildMonthlyReportMarkdown(
   const grossTotal = c.reduce((a, x) => a + x.gross, 0);
   const descontosTotal = c.reduce((a, x) => a + x.descontos, 0);
   const availableTotal = c.reduce((a, x) => a + x.available, 0);
-  const remainingTotal = c.reduce((a, x) => a + x.remaining, 0);
+  const remainingTotal = c.reduce((a, x) => a + x.available - x.allocated, 0);
   const savedTotal = c.reduce((a, x) => a + x.byKind.poupanca + x.byKind.investimento, 0);
   const spentTotal = c.reduce((a, x) => a + x.byKind.gastos, 0);
   const savingsRate = availableTotal > 0 ? savedTotal / availableTotal : 0;
@@ -51,7 +51,7 @@ function buildMonthlyReportMarkdown(
   const prevNetTotal = pc.reduce((a, x) => a + x.net, 0);
   const prevSavedTotal = pc.reduce((a, x) => a + x.byKind.poupanca + x.byKind.investimento, 0);
   const prevSpentTotal = pc.reduce((a, x) => a + x.byKind.gastos, 0);
-  const pct = (curr: number, prev: number) => (prev !== 0 ? ((curr / prev - 1) * 100).toFixed(1) : null);
+  const pct = (curr: number, prev: number) => (prev !== 0 ? localDecimal(((curr / prev - 1) * 100).toFixed(1)) : null);
 
   const alerts = d.computed
     .map((x, i) => ({ month: d.months[i], remaining: x.remaining }))

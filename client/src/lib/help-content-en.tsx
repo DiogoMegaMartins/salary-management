@@ -776,6 +776,18 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
         <UL>
           <li>The goal window on Home no longer stretches across the whole screen, and the “Pick a goal…” line is gone.</li>
         </UL>
+        <H3>1.130.0</H3>
+        <UL>
+          <li>Distribution: the slider no longer jumps, no repeated names, equal-size cards, “Remaining” on assets and details sorted by value.</li>
+        </UL>
+        <H3>1.129.0</H3>
+        <UL>
+          <li>Distributing money carried over from another month no longer shows as exceeding.</li>
+        </UL>
+        <H3>1.128.0</H3>
+        <UL>
+          <li>In Portuguese, values across the app now show a comma as the decimal separator. English keeps the dot.</li>
+        </UL>
         <H3>1.127.0</H3>
         <UL>
           <li>The month editor has a fixed size and four tabs. When closing a month you can carry the leftover even before the next month exists: it shows up when you create it.</li>

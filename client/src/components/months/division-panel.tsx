@@ -145,7 +145,7 @@ export function DivisionPanel({ month }: { month: Month }) {
       <p className="text-xs leading-relaxed text-muted-foreground">{tr("division_panel.os_valores_sao_guardados_ao_sair_de_ca")}</p>
 
       {/* parcelas */}
-      <div className="grid items-start gap-3 lg:grid-cols-2">
+      <div className="grid gap-3 lg:auto-rows-fr lg:grid-cols-2">
         {rows.map((r) => (
           <fieldset
             key={r.p.id}

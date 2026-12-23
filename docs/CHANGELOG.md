@@ -8,6 +8,28 @@ A janela da meta já não estica à largura do ecrã
 
 Ao abrir uma meta no Início, a janela fica compacta (400×380 no computador), em vez de ocupar a largura toda do ecrã. Saiu também a frase «Escolhe uma meta para ver o ritmo e as submetas».
 
+## 1.130.0 | 2026-12-22
+
+Distribuição: detalhe por plataforma e ativos mais claro
+
+- Ao arrastar o cursor, os valores já não saltam: a barra mantém a largura.
+- Os nomes das plataformas já não aparecem duas vezes nos cartões.
+- Os cartões das parcelas ficam todos com o mesmo tamanho no computador.
+- Cada ativo tem o botão «Restante», como as plataformas.
+- Plataformas e ativos aparecem do maior para o menor valor.
+
+## 1.129.0 | 2026-12-22
+
+Distribuir o dinheiro trazido de outro mês
+
+Num mês com restante transportado de outro, distribuir esse dinheiro já não aparece como «excede o valor». O passo «Distribuição», o seletor de mês, os lembretes e a verificação dos dados passam a contar o transportado.
+
+## 1.128.0 | 2026-12-22
+
+Valores com vírgula em toda a app
+
+Em português, os valores mostram vírgula nas casas decimais (1234,5) em vez de ponto, em toda a app: campos, percentagens, avisos e relatório do mês. Podes continuar a escrever com vírgula ou ponto. Em inglês continua o ponto.
+
 ## 1.127.0 | 2026-12-22
 
 Editor do mês mais arrumado e transporte para um mês ainda por criar

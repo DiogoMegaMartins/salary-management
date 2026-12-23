@@ -442,6 +442,7 @@ export const en: Record<keyof typeof pt, string> = {
   "assets_editor.nome_do_ativo": "Asset name",
   "assets_editor.adicionar_ativo": "Add asset",
   "assets_editor.poe_o_que_falta_numa_linha_outros": "Put what is left on an \"Other\" line",
+  "assets_editor.poe_neste_ativo_o_que_falta": "Put what is left in this asset",
   "assets_editor.completar_com_outros": "Fill with \"Other\"",
   "assets_editor.guardar_ativos": "Save assets",
   "valuations.valor_atual_e_rentabilidade": "Current value and return",
