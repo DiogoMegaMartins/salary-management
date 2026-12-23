@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.131.0 | 2026-12-22
+
+A janela da meta já não estica à largura do ecrã
+
+Ao abrir uma meta no Início, a janela fica compacta (400×380 no computador), em vez de ocupar a largura toda do ecrã.
+
 ## 1.127.0 | 2026-12-22
 
 Editor do mês mais arrumado e transporte para um mês ainda por criar

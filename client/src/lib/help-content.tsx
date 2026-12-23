@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.131.0</H3>
+        <UL>
+          <li>A janela de uma meta no Início já não estica à largura do ecrã.</li>
+        </UL>
         <H3>1.127.0</H3>
         <UL>
           <li>O editor do mês tem tamanho fixo e quatro separadores. Ao fechar um mês podes transportar o restante mesmo sem teres criado o mês seguinte: o valor aparece quando o criares.</li>

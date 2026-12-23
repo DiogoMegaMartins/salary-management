@@ -1302,3 +1302,13 @@ button:disabled,
 @media print {
   details::details-content { content-visibility: visible; display: block; }
 }
+
+/* Janela da meta no Início: a regra geral das janelas (sem camada) ganha às classes de largura, por isso a largura vai aqui. */
+[data-ui='dialog'].goal-popup {
+  width: min(310px, calc(100vw - 3rem));
+}
+@media (min-width: 640px) {
+  [data-ui='dialog'].goal-popup {
+    width: 400px;
+  }
+}
