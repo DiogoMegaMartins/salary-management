@@ -12,6 +12,27 @@ Passas a ver quando saem as despesas fixas do mês.
 - Cada pagamento aparece como pago, por confirmar ou previsto.
 - No Início (modo Detalhado), um cartão «Próximos pagamentos» com os três seguintes, que se pode mover ou esconder como os outros.
 
+## 1.123.0 | 2026-12-22
+
+Lembretes no Início: distribuir, fechar o mês e despesas fixas
+
+A app passa a avisar o que está por fazer, no topo do Início.
+
+- Salário do mês ainda por distribuir.
+- Mês anterior por fechar, ou o atual nos últimos 4 dias.
+- Despesas fixas a vencer (modo Detalhado), com a antecedência que escolheres (3 dias por omissão).
+- Cada lembrete liga-se e desliga-se em Definições › Funcionalidades. São avisos dentro da app; não há notificações no telemóvel.
+
+## 1.122.0 | 2026-12-22
+
+Importar CSV: categoria sugerida em cada linha
+
+Ao importar um extrato, as linhas sem categoria passam a ter uma sugestão, que se pode trocar antes de importar.
+
+- A sugestão usa primeiro o que já registaste (descrições parecidas) e depois palavras conhecidas (supermercado, combustível, farmácia…).
+- Só sugere categorias que já tens. Nada sai da app.
+- A pré-visualização mostra cada linha a importar, com a categoria para confirmar.
+
 ## 1.121.0 | 2026-12-21
 
 Plano do mês: ferramentas numa linha por baixo dos passos

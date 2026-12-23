@@ -106,3 +106,11 @@ export async function abrirFerramentas(page: Page) {
   if (!(await page.getByTestId("dividir-tools").isVisible())) await clicar(page.getByTestId("button-tools"));
   await page.getByTestId("dividir-tools").waitFor();
 }
+
+/** Escolhe uma área nas Definições; no telemóvel, se outra área estiver aberta, volta primeiro à lista. */
+export async function abrirDefinicao(page: Page, id: string) {
+  const separador = page.getByTestId(`settings-tab-${id}`);
+  await separador.or(page.getByTestId("settings-voltar")).filter({ visible: true }).first().waitFor();
+  if (!(await separador.isVisible())) await page.getByTestId("settings-voltar").click();
+  await separador.click();
+}

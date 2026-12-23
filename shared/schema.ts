@@ -91,6 +91,7 @@ export const settings = sqliteTable("settings", {
   lastBackupAt: text("last_backup_at").notNull().default(""),
   lastRestoreAt: text("last_restore_at").notNull().default(""),
   backupReminderDays: integer("backup_reminder_days").notNull().default(30),
+  reminderDays: integer("reminder_days").notNull().default(3), // antecedência dos lembretes de despesas fixas
   accessCode: text("access_code").notNull().default(""),
   /** Modelo dos valores do recibo para os meses novos (JSON; vazio se não há). */
   monthTemplate: text("month_template").notNull().default(""),

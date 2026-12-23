@@ -23,7 +23,7 @@ import { dividirSteps } from "@shared/dividir";
 import { parseUiMode } from "@shared/ui-mode";
 
 type View = "salario" | "repartir" | "gastos" | "parcelas" | "fechar" | "recorrencias" | "calendario" | "simulador" | "composicao";
-const FROM_TAB: Record<DividirTab, View> = { divisao: "repartir", movimentos: "gastos", parcelas: "parcelas", fecho: "fechar" };
+const FROM_TAB: Record<DividirTab, View> = { divisao: "repartir", movimentos: "gastos", parcelas: "parcelas", fecho: "fechar", recorrencias: "recorrencias" };
 /** O mês da rota; sem rota válida, o último mês aberto (ou o último, se todos estiverem fechados). */
 function pickMonth<T extends { id: number; status: string }>(months: T[], wanted: number): T | undefined {
   return months.find((m) => m.id === wanted) ?? [...months].reverse().find((m) => m.status !== "fechado") ?? months[months.length - 1];

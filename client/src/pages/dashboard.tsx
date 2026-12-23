@@ -35,6 +35,7 @@ import { buildDashboardModel } from "@/lib/dashboard-model";
 import { YearOverYearCard, useYoYEmpty } from "@/components/yoy";
 import { InicioSummary } from "@/components/inicio-summary";
 import { InicioBasico } from "@/components/inicio-basico";
+import { Lembretes } from "@/components/lembretes";
 import { ProximosPagamentos } from "@/components/calendario";
 import { parseUiMode } from "@shared/ui-mode";
 
@@ -80,6 +81,7 @@ export default function Dashboard() {
       actions={detailed ? <MonthlyReportDialog d={d} /> : undefined}
     >
       {/* No Detalhado com meses, o resumo vive na grelha, ao lado dos cartões pequenos. */}
+      <Lembretes />
       {!detailed && <InicioBasico state={data!} />}
       {detailed && empty && <InicioSummary state={data!} detailed />}
       {!detailed ? null : empty ? (
