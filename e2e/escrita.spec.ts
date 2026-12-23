@@ -108,6 +108,9 @@ test.describe("Fluxos de escrita", () => {
     expect(liquido).toMatch(/\d/);
     // quatro separadores e a janela não muda de tamanho ao trocar
     await expect(page.getByRole("tab")).toHaveCount(4);
+    // a barra de separadores não mostra barrinha de deslocação
+    expect(await page.getByRole("tablist").evaluate((e) => getComputedStyle(e).overflowY)).toBe("hidden");
+    expect(await page.getByRole("tablist").evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(0);
     await expect(page.getByTestId("input-label")).toHaveCount(0);
     const altura = () => page.getByTestId("month-editor").evaluate((e) => (e as HTMLElement).offsetHeight); // sem a escala da animação de abrir
     const antes = await altura();

@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.143.0</H3>
+        <UL>
+          <li>Na janela do mês, os separadores já não mostram uma barrinha de deslocação.</li>
+        </UL>
         <H3>1.141.0</H3>
         <UL>
           <li>O «Por alocar» no Início já conta o dinheiro trazido do mês anterior: com tudo distribuído, deixa de aparecer negativo.</li>
