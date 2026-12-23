@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.140.0 | 2026-12-23
+
+Resumo da meta em cartões
+
+No Início, o separador «Resumo» da janela de uma meta mostra agora a percentagem e, em linhas separadas, o que falta, o que já tens, o ritmo atual e a data prevista.
+
 ## 1.139.0 | 2026-12-23
 
 Definições: menu alinhado e fórmulas ao lado
