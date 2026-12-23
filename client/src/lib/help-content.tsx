@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.139.0</H3>
+        <UL>
+          <li>Definições no computador: menu alinhado e sempre no mesmo sítio, e fórmulas ao lado dos objetivos.</li>
+        </UL>
         <H3>1.137.0</H3>
         <UL>
           <li>Ao fechar o mês podes escrever o valor que passa para o mês seguinte e vês quanto fica neste.</li>

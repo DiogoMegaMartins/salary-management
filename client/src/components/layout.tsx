@@ -253,7 +253,7 @@ export function AppShell({
       </header>
       <KeyboardShortcuts />
 
-      <main ref={mainRef} tabIndex={-1} className="min-h-0 min-w-0 col-start-1 lg:col-start-2 outline-hidden overflow-y-auto overscroll-contain px-4 py-5 md:px-6 md:py-6">
+      <main ref={mainRef} tabIndex={-1} className="min-h-0 min-w-0 col-start-1 lg:col-start-2 outline-hidden overflow-y-auto overscroll-contain [scrollbar-gutter:stable] px-4 py-5 md:px-6 md:py-6">
         {failed ? (
           <div role="alert" className="mx-auto mt-10 max-w-md space-y-3 rounded-lg border border-border bg-card p-5 text-center" data-testid="state-error">
             <p className="font-medium">{t("layout.erroDados")}</p>
