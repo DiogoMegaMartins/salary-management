@@ -130,7 +130,7 @@ test.describe("Assistente", () => {
 
   test("fechar o mês: pergunta quanto passa do que ficou por gastar", async ({ page, request }, info) => {
     // ano antigo para o mês aparecer entre os primeiros por fechar
-    const y = info.project.name === "telemovel" ? 2002 : 2001;
+    const y = info.project.name === "telemovel" ? 2005 : 2004;
     const H = { headers: cabecalhosApi() };
     const gastos = ((await (await request.get("/api/state", H)).json()) as { parcels: { id: number; kind: string; archived?: number }[] }).parcels.find((p) => !p.archived && p.kind === "gastos")!;
     const criar = async (month: number) => (await (await request.post("/api/months", { ...H, data: { year: y, month, label: "Teste fecho assistente", base: 1000, taxaSs: 0, taxaIrsBase: 0 } })).json()).id as number;
