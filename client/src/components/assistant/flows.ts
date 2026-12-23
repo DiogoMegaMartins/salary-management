@@ -2,7 +2,7 @@ import { computeMonth, monthName as monthNameOf, allocationAmount, allocatedTota
 import { editableMonthPatch } from "@shared/month-patch";
 import { divisionStatus, planLeftover, type LeftoverPart } from "@shared/division";
 import { closingPlan, type ClosingDest } from "@shared/closing";
-import { monthRemainder, nextMonthKey } from "@shared/evo08";
+import { monthRemainder, nextMonthKey, plannedByParcel } from "@shared/evo08";
 import { tr } from "@/i18n/core";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { latestOpenMonth, monthOfDate, parseAmount, parseDate, shiftDate, targetMonth } from "@shared/assistant";
@@ -314,7 +314,7 @@ function fecharFlow(ctx: Ctx): Step {
     const allocs = state.allocations.filter((a) => a.monthId === month.id);
     const allocated = allocatedTotal(allocs, available);
     const carry = month.carryIn ?? 0;
-    const remainder = monthRemainder(available, carry, allocated, state.transactions.filter((t) => t.monthId === month.id));
+    const remainder = monthRemainder(available, carry, allocated, state.transactions.filter((t) => t.monthId === month.id), plannedByParcel(allocs, available));
     const nk = nextMonthKey(month.year, month.month);
     const next = state.months.find((m) => m.year === nk.year && m.month === nk.month);
     const plan = closingPlan(remainder, !!next && next.status !== "fechado");

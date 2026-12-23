@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sumEuros, round2, executionOfMonth, checkConsistency, monthRemainder, nextMonthKey, pendingOccurrences, suggestedContribution, occurrenceDates, occurrencesIn, monthsLeft, simulateGoal, parseAmount, parseDatePT, parseCsv, validateCsvRows, fingerprint, daysInMonth } from "../shared/evo08";
+import { sumEuros, round2, executionOfMonth, checkConsistency, monthRemainder, NOTA_REFORCO, nextMonthKey, pendingOccurrences, suggestedContribution, occurrenceDates, occurrencesIn, monthsLeft, simulateGoal, parseAmount, parseDatePT, parseCsv, validateCsvRows, fingerprint, daysInMonth } from "../shared/evo08";
 import { goalBreakdown, monthKeyOf } from "../shared/calc";
 
 test("precisão: somas em cêntimos evitam deriva de vírgula flutuante", () => {
@@ -255,4 +255,12 @@ test("verificação de dados: percentagens de parcelas fora do mês não contam 
     { id: 3, monthId: 1, parcelId: 3, mode: "percentagem", value: 50, included: 0 },
   ], availableByMonth: { 1: 1000 } };
   assert.ok(!codes(d).includes("erro:pct_excede"));
+});
+
+test("restante do mês: gastar dentro do que foi distribuído não cria défice", () => {
+  const planned = new Map([[1, 700], [2, 300]]);
+  const gasto = tx({ value: 800, parcelId: 2 }); // 500 além dos 300 da parcela
+  assert.equal(monthRemainder(1000, 0, 1000, [tx({ value: 650, parcelId: 1 })], planned), 0);
+  assert.equal(monthRemainder(1000, 0, 1000, [gasto], planned), -500);
+  assert.equal(monthRemainder(1200, 0, 1000, [tx({ value: 200, parcelId: 1, type: "contribution", note: NOTA_REFORCO })], planned), 0);
 });

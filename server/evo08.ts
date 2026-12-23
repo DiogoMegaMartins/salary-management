@@ -8,7 +8,7 @@ import { sqlite } from "./db";
 import { months, transactions, monthClosures, changeLog, recurringExpenses, recurrenceSkips, reserves, importBatches, categories as categoriesTable } from "@shared/schema";
 import { sugerirCategoria } from "@shared/category-suggest";
 import { availableOf, allocatedTotal } from "@shared/calc";
-import { checkConsistency, executionOfMonth, monthRemainder, nextMonthKey, isClosed, pendingOccurrences, occurrenceDates, occurrenceKeyOf, parseWeekdays, parseCsv, validateCsvRows, fingerprint, round2, type CsvMapping } from "@shared/evo08";
+import { checkConsistency, executionOfMonth, monthRemainder, plannedByParcel, NOTA_REFORCO, nextMonthKey, isClosed, pendingOccurrences, occurrenceDates, occurrenceKeyOf, parseWeekdays, parseCsv, validateCsvRows, fingerprint, round2, type CsvMapping } from "@shared/evo08";
 import { carriedBy } from "@shared/closing";
 
 export { APP_VERSION } from "@shared/version";
@@ -117,9 +117,10 @@ export function monthSummary(monthId: number) {
   const m = st.months.find((x) => x.id === monthId);
   if (!m) throw httpError(404, tr("srv_routes.mes_nao_encontrado"));
   const available = availableOf(m, st.settings);
-  const allocated = allocatedTotal(st.allocations.filter((a) => a.monthId === monthId), available);
+  const allocs = st.allocations.filter((a) => a.monthId === monthId);
+  const allocated = allocatedTotal(allocs, available);
   const txs = st.transactions.filter((t) => t.monthId === monthId);
-  const remainder = monthRemainder(available, m.carryIn ?? 0, allocated, txs);
+  const remainder = monthRemainder(available, m.carryIn ?? 0, allocated, txs, plannedByParcel(allocs, available));
   return { month: m, available, carryIn: m.carryIn ?? 0, allocated, remainder, status: m.status, transactions: txs.length };
 }
 
@@ -149,7 +150,7 @@ export function closeMonth(monthId: number, d: { destination?: string; targetPar
     }
     if (rem > 0.004 && dest === "reforcar") {
       if (d.targetParcelId == null) throw httpError(400, tr("srv_evo08.escolhe_a_parcela_meta_a_reforcar"));
-      storage.createTransaction({ monthId, date: `${sum.month.year}-${String(sum.month.month).padStart(2, "0")}-${String(new Date(Date.UTC(sum.month.year, sum.month.month, 0)).getUTCDate()).padStart(2, "0")}`, type: "contribution", value: rem, parcelId: Number(d.targetParcelId), category: "", note: "Reforço do restante no fecho mensal" });
+      storage.createTransaction({ monthId, date: `${sum.month.year}-${String(sum.month.month).padStart(2, "0")}-${String(new Date(Date.UTC(sum.month.year, sum.month.month, 0)).getUTCDate()).padStart(2, "0")}`, type: "contribution", value: rem, parcelId: Number(d.targetParcelId), category: "", note: NOTA_REFORCO });
     } else if (rem < -0.004 && dest !== "manter") throw httpError(409, tr("srv_evo08.nao_ha_restante_positivo_para_transpor"));
     db.update(months).set({ status: "fechado" }).where(eq(months.id, monthId)).run();
     db.insert(monthClosures).values({ monthId, action: "fecho", remainder: rem, destination: dest, targetParcelId: d.targetParcelId ?? null, carryToMonthId, spendingCarry: fromSpending, note: d.note ?? "", at: new Date().toISOString() }).run();
