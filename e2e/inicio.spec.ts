@@ -141,10 +141,10 @@ test("início Básico: dá para editar e guardar o layout", async ({ page, reque
   await entrar(page);
   await abrirInicio(page);
   await clicar(page.getByTestId("button-edit-layout"));
-  await expect(page.getByText("Modo de edição")).toBeVisible();
+  await expect(page.getByTestId("layout-bar-painel-basico")).toBeVisible();
   await expect(page.getByText("Valor disponível", { exact: true }).first()).toBeVisible(); // as secções ficam arrastáveis
   await clicar(page.getByTestId("button-save-layout-painel-basico"));
-  await expect(page.getByText("Modo de edição")).toBeHidden();
+  await expect(page.getByTestId("layout-bar-painel-basico")).toBeHidden();
   await expect(async () => {
     const e = await (await request.get("/api/state", { headers: cabecalhosApi() })).json();
     const guardado = JSON.parse(e.settings.pageLayouts || "{}")["painel-basico"];
