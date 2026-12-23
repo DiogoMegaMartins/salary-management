@@ -35,6 +35,18 @@ const abrirFecho = async (page: Page, id: number) => {
   await expect(page.getByTestId("month-closing")).toBeVisible();
 };
 
+/** Fecha pela página; se perguntar pelo que ficou por gastar, não leva nada. */
+const fechar = async (page: Page) => {
+  await page.getByTestId("button-close-month").click();
+  const janela = page.getByTestId("carry-dialog");
+  const fechado = page.getByTestId("closing-status").filter({ hasText: "Fechado" });
+  await expect(janela.or(fechado).first()).toBeAttached();
+  if (await janela.isVisible()) {
+    await page.getByTestId("carry-shortcut-0").click();
+    await page.getByTestId("button-carry-confirm").click();
+  }
+};
+
 test.describe("Fecho do mês: restante e transporte", () => {
   let ids: number[] = [];
   test.beforeEach(async ({ page }) => entrar(page));
@@ -49,7 +61,7 @@ test.describe("Fecho do mês: restante e transporte", () => {
     await expect(page.getByTestId("closing-dest")).toHaveCount(0);
     await expect(page.getByTestId("button-close-month"), "só fecha depois de confirmar").toBeDisabled();
     await page.getByTestId("closing-confirm").click();
-    await page.getByTestId("button-close-month").click();
+    await fechar(page);
     await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
   });
 
@@ -62,7 +74,7 @@ test.describe("Fecho do mês: restante e transporte", () => {
     await expect(page.getByTestId("closing-dest-transportar")).toHaveAttribute("aria-checked", "true");
     await expect(page.getByTestId("closing-happens")).toContainText("transportado para o mês seguinte");
     await page.getByTestId("closing-confirm").click();
-    await page.getByTestId("button-close-month").click();
+    await fechar(page);
     await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
     expect((await estado(request)).months.find((m) => m.id === b)!.carryIn).toBe(300);
     // a Divisão do mês seguinte conta o transporte: 1000 + 300 - 500 = 800 por distribuir
@@ -85,6 +97,30 @@ test.describe("Fecho do mês: restante e transporte", () => {
     const seguinte = await mes(request, y, 6, "Teste fecho D", []);
     ids.push(seguinte);
     expect((await estado(request)).months.find((m) => m.id === seguinte)!.carryIn).toBe(300);
+  });
+
+  test("tudo distribuído: escolhe-se quanto levar do que ficou por gastar", async ({ page, request }, info) => {
+    const y = info.project.name === "telemovel" ? 2087 : 2086;
+    const parcelas = ((await (await request.get("/api/state", H())).json()) as { parcels: { id: number; kind: string; archived?: number; sortOrder: number }[] }).parcels
+      .filter((p) => !p.archived).sort((a, b) => a.sortOrder - b.sortOrder);
+    const i = parcelas.findIndex((p) => p.kind === "gastos");
+    const a = await mes(request, y, 5, "Teste gastos A", parcelas.map((_, k) => (k === i ? 1000 : 0)));
+    const b = await mes(request, y, 6, "Teste gastos B", []);
+    ids.push(a, b);
+    await abrirFecho(page, a);
+    await page.getByTestId("closing-confirm").click();
+    await page.getByTestId("button-close-month").click();
+    await expect(page.getByTestId("carry-dialog")).toContainText("1 000,00");
+    await page.getByTestId("carry-shortcut-1").click();
+    await expect(page.getByTestId("carry-summary")).toContainText("500,00");
+    await page.getByTestId("button-carry-confirm").click();
+    await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
+    expect((await estado(request)).months.find((m) => m.id === b)!.carryIn).toBe(500);
+    // reabrir desfaz o transporte
+    expect((await request.post(`/api/months/${a}/reopen`, { ...H(), data: { note: "teste" } })).ok()).toBe(true);
+    expect((await estado(request)).months.find((m) => m.id === b)!.carryIn).toBe(0);
+    // não deixa levar mais do que o que ficou por gastar
+    expect((await request.post(`/api/months/${a}/close`, { ...H(), data: { spendingCarry: 1000.01 } })).status()).toBe(400);
   });
 
   test("assistente: fechar um mês sem restante não pergunta o destino", async ({ page, request }, info) => {
