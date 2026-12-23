@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.144.0</H3>
+        <UL>
+          <li>["The Help home shows tasks as cards, with quick questions and what's new below.", 'The assistant moved to the end of Help, as a single button.']</li>
+        </UL>
         <H3>1.143.0</H3>
         <UL>
           <li>The month window tabs no longer show a small scrollbar.</li>

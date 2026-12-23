@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.144.0 | 2026-12-23
+
+Ajuda nova: cartões, novidades e assistente no fim
+
+- A entrada da Ajuda mostra seis tarefas em cartões do mesmo tamanho; «Mais tarefas» mostra as restantes. Os passos aparecem ao tocar num cartão.
+- Perguntas rápidas e novidades lado a lado em ecrãs largos.
+- O assistente aparece uma só vez, no fim da página, sem o botão flutuante por cima.
+- Ícones simples no índice e nos cartões; no computador a página fica alinhada à esquerda.
+
 ## 1.143.0 | 2026-12-23
 
 Sem barrinha de deslocação nos separadores do mês

@@ -2,8 +2,10 @@ import { AppInfo } from "@/components/data-tools";
 import { tr, currentLanguage, type TKey } from "@/i18n/core";
 import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useLocation } from "wouter";
-import { Search, Printer, Download, Link2, Check, ArrowLeft, ArrowRight, ChevronDown, Rocket, LayoutGrid, Smartphone, BookOpen, Split, PlusCircle, Flag, Save, Lock, WifiOff } from "lucide-react";
+import { Search, Printer, Download, Link2, Check, ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { AppShell } from "@/components/layout";
+import { openAssistant } from "@/components/assistant/assistant-fab";
+import { useFeature } from "@/lib/features";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { HELP_VERSION, HELP_UPDATED_AT, H3, type HelpSection } from "@/lib/help-parts";
@@ -54,41 +56,52 @@ function extractText(node: ReactNode): string {
   return "";
 }
 
-const groupMeta = (): Record<string, { icon: ReactNode; text: string }> => ({
-  "Introdução": { icon: <Rocket className="h-4 w-4" />, text: tr("help.para_quem_esta_a_comecar") },
-  "Áreas da aplicação": { icon: <LayoutGrid className="h-4 w-4" />, text: tr("help.cada_pagina_do_menu_explicada") },
-  "Telemóvel e offline": { icon: <Smartphone className="h-4 w-4" />, text: tr("help.usar_fora_do_computador_e_sem_rede") },
-  "Referência": { icon: <BookOpen className="h-4 w-4" />, text: tr("help.para_consultar_quando_for_preciso") },
-});
+/** Ícones simples e reconhecíveis, iguais no índice e nos cartões. */
+const emoji = (e: string) => <span className="inline-block w-5 shrink-0 text-center leading-none" aria-hidden>{e}</span>;
+const GROUP_ICON: Record<string, string> = { "Introdução": "🚀", "Áreas da aplicação": "🗂️", "Telemóvel e offline": "📱", "Referência": "📚" };
+const groupMeta = (): Record<string, { icon: ReactNode }> => Object.fromEntries(Object.entries(GROUP_ICON).map(([g, e]) => [g, { icon: emoji(e) }]));
 
-type Task = { key: string; cat: "planear" | "dia" | "dados"; icon: ReactNode; title: string; text: string; steps: string[]; where: string; tip: string; slug: string; related: string[] };
+type Task = { key: string; icon: string; title: string; text: string; steps: string[]; where: string; tip: string; slug: string; related: string[] };
 /** Tarefas mais comuns: passos curtos, onde carregar, uma dica e as ligações para os artigos completos. */
 const tasks = (): Task[] => [
-  { key: "dividir", cat: "planear", icon: <Split className="h-4 w-4" />, title: tr("help.dividir_o_meu_salario"), text: tr("help.parcelas_percentagens_e_o_que_sobra"), slug: "fecho-e-planeamento", related: ["fecho-e-planeamento", "parcelas-e-metas", "formulas-e-calculos"],
+  { key: "dividir", icon: "✂️", title: tr("help.dividir_o_meu_salario"), text: tr("help.parcelas_percentagens_e_o_que_sobra"), slug: "fecho-e-planeamento", related: ["fecho-e-planeamento", "parcelas-e-metas", "formulas-e-calculos"],
     steps: [tr("help.t0"), tr("help.t0b"), tr("help.t0c")], where: tr("help.ot.dividir.onde"), tip: tr("help.ot.dividir.dica") },
-  { key: "meta", cat: "planear", icon: <Flag className="h-4 w-4" />, title: tr("help.criar_e_acompanhar_uma_meta"), text: tr("help.ferias_emergencia_entrada_de_casa"), slug: "plataformas-e-metas-avancadas", related: ["plataformas-e-metas-avancadas", "parcelas-e-metas"],
+  { key: "meta", icon: "🚩", title: tr("help.criar_e_acompanhar_uma_meta"), text: tr("help.ferias_emergencia_entrada_de_casa"), slug: "plataformas-e-metas-avancadas", related: ["plataformas-e-metas-avancadas", "parcelas-e-metas"],
     steps: [tr("help.t2"), tr("help.t2b"), tr("help.t2c")], where: tr("help.ot.meta.onde"), tip: tr("help.ot.meta.dica") },
-  { key: "despesa", cat: "dia", icon: <PlusCircle className="h-4 w-4" />, title: tr("help.registar_uma_despesa"), text: tr("help.em_poucos_segundos"), slug: "despesas-e-categorias", related: ["despesas-e-categorias", "orcamento-e-alertas"],
+  { key: "despesa", icon: "💳", title: tr("help.registar_uma_despesa"), text: tr("help.em_poucos_segundos"), slug: "despesas-e-categorias", related: ["despesas-e-categorias", "orcamento-e-alertas"],
     steps: [tr("help.t1"), tr("help.t1b"), tr("help.t1c")], where: tr("help.ot.despesa.onde"), tip: tr("help.ot.despesa.dica") },
-  nova("estou", "dia", <LayoutGrid className="h-4 w-4" />, "painel", ["painel", "meses"]),
-  nova("corrigir", "dia", <BookOpen className="h-4 w-4" />, "meses", ["meses", "fecho-e-planeamento"]),
-  nova("fechar", "dia", <Lock className="h-4 w-4" />, "fecho-e-planeamento", ["fecho-e-planeamento", "meses"]),
-  { key: "backup", cat: "dados", icon: <Save className="h-4 w-4" />, title: tr("help.fazer_uma_copia_de_seguranca"), text: tr("help.exportar_guardar_e_restaurar"), slug: "dados-e-backups", related: ["dados-e-backups", "perguntas-frequentes"],
+  nova("estou", "📊", "painel", ["painel", "meses"]),
+  nova("corrigir", "✏️", "meses", ["meses", "fecho-e-planeamento"]),
+  nova("fechar", "🔒", "fecho-e-planeamento", ["fecho-e-planeamento", "meses"]),
+  { key: "backup", icon: "💾", title: tr("help.fazer_uma_copia_de_seguranca"), text: tr("help.exportar_guardar_e_restaurar"), slug: "dados-e-backups", related: ["dados-e-backups", "perguntas-frequentes"],
     steps: [tr("help.t3"), tr("help.t3b"), tr("help.t3c")], where: tr("help.ot.backup.onde"), tip: tr("help.ot.backup.dica") },
-  { key: "offline", cat: "dados", icon: <WifiOff className="h-4 w-4" />, title: tr("help.usar_sem_internet"), text: tr("help.copia_cifrada_neste_dispositivo"), slug: "modo-offline", related: ["modo-offline", "sincronizacao-e-conflitos", "usar-no-telemovel"],
+  { key: "offline", icon: "📴", title: tr("help.usar_sem_internet"), text: tr("help.copia_cifrada_neste_dispositivo"), slug: "modo-offline", related: ["modo-offline", "sincronizacao-e-conflitos", "usar-no-telemovel"],
     steps: [tr("help.t4"), tr("help.t4b"), tr("help.t4c")], where: tr("help.ot.offline.onde"), tip: tr("help.ot.offline.dica") },
-  { key: "acesso", cat: "dados", icon: <Lock className="h-4 w-4" />, title: tr("help.entrar_e_recuperar_o_acesso"), text: tr("help.email_palavra_passe_e_codigo_de_emerge"), slug: "privacidade-e-seguranca", related: ["privacidade-e-seguranca", "perguntas-frequentes"],
+  { key: "acesso", icon: "🔑", title: tr("help.entrar_e_recuperar_o_acesso"), text: tr("help.email_palavra_passe_e_codigo_de_emerge"), slug: "privacidade-e-seguranca", related: ["privacidade-e-seguranca", "perguntas-frequentes"],
     steps: [tr("help.t5"), tr("help.t5b"), tr("help.t5c")], where: tr("help.ot.acesso.onde"), tip: tr("help.ot.acesso.dica") },
-  nova("ocultar", "dados", <Lock className="h-4 w-4" />, "fecho-e-planeamento", ["fecho-e-planeamento", "privacidade-e-seguranca"]),
-  nova("idioma", "dados", <BookOpen className="h-4 w-4" />, "visao-geral", ["visao-geral", "notas-de-versao"]),
+  nova("ocultar", "🙈", "fecho-e-planeamento", ["fecho-e-planeamento", "privacidade-e-seguranca"]),
+  nova("idioma", "🌍", "visao-geral", ["visao-geral", "notas-de-versao"]),
 ];
 /** Tarefa com texto em `help.nt.<chave>.*` (título, resumo, três passos, onde e dica). */
-function nova(key: string, cat: Task["cat"], icon: ReactNode, slug: string, related: string[]): Task {
+function nova(key: string, icon: string, slug: string, related: string[]): Task {
   const k = (n: string) => tr(`help.nt.${key}.${n}` as TKey);
-  return { key, cat, icon, slug, related, title: k("titulo"), text: k("texto"), steps: [k("p0"), k("p1"), k("p2")], where: k("onde"), tip: k("dica") };
+  return { key, icon, slug, related, title: k("titulo"), text: k("texto"), steps: [k("p0"), k("p1"), k("p2")], where: k("onde"), tip: k("dica") };
 }
-const CATS = ["planear", "dia", "dados"] as const;
-const catLabel = (c: (typeof CATS)[number]) => tr(`help.cat.${c}` as TKey);
+/** Os seis cartões do início; as restantes tarefas aparecem com «Mais tarefas». */
+const MAIN_TASKS = ["dividir", "fechar", "despesa", "meta", "corrigir", "backup"];
+/** As três versões mais recentes, lidas das notas de versão. */
+function latestNews(body: ReactNode) {
+  const nodes = Children.toArray(isValidElement<{ children?: ReactNode }>(body) && body.type === Fragment ? body.props.children : body);
+  const news: { version: string; text: string }[] = [];
+  for (let i = 0; i < nodes.length - 1 && news.length < 3; i++) {
+    const h = nodes[i];
+    if (!isValidElement<{ children?: ReactNode }>(h) || h.type !== H3) continue;
+    const list = nodes[i + 1];
+    const first = isValidElement<{ children?: ReactNode }>(list) ? Children.toArray(list.props.children)[0] : list;
+    news.push({ version: extractText(h.props.children), text: extractText(first).replace(/\s+/g, " ").trim() });
+  }
+  return news;
+}
 /** Perguntas rápidas do início da Ajuda: n é o número das chaves help.faq.q/a/w; `slug` é o artigo completo (se houver). */
 const QUICK: { n: number; slug?: string }[] = [
   { n: 3, slug: "fecho-e-planeamento" },
@@ -182,12 +195,12 @@ function HelpSide({ groups, tasks: taskList, activeSlug, activeTask, toc, naviga
   const on = "bg-primary/10 font-semibold text-primary";
   return (
     <nav aria-label={tr("help.indice")} tabIndex={0} className="hidden max-h-[calc(100vh-1rem)] self-start overflow-y-auto rounded-xl border border-card-border bg-card p-3 lg:sticky lg:top-2 lg:block print:hidden" data-testid="help-side">
-      <button type="button" onClick={() => navigate("/ajuda")} className={`${item} font-semibold ${!activeSlug && !activeTask ? on : ""}`} data-testid="side-help-home"><BookOpen className="h-4 w-4 shrink-0" aria-hidden />{tr("help.inicio_da_ajuda")}</button>
+      <button type="button" onClick={() => navigate("/ajuda")} className={`${item} font-semibold ${!activeSlug && !activeTask ? on : ""}`} data-testid="side-help-home">{emoji("🏠")}{tr("help.inicio_da_ajuda")}</button>
       <details key={activeSlug ?? "inicio"} open={!activeSlug} className="group mt-3" data-testid="side-tasks">
         <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-2 px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground [&::-webkit-details-marker]:hidden">{tr("help.o_que_queres_fazer")}<ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden /></summary>
       {taskList.map((t) => (
         <button key={t.key} type="button" onClick={() => onTask(t.key)} className={`${item} ${!activeSlug && activeTask === t.key ? on : ""}`} aria-current={!activeSlug && activeTask === t.key ? "true" : undefined} data-testid={`side-task-${t.key}`}>
-          <span className="shrink-0 text-primary">{t.icon}</span><span className="min-w-0">{t.title}</span>
+          {emoji(t.icon)}<span className="min-w-0">{t.title}</span>
         </button>
       ))}
       </details>
@@ -223,8 +236,9 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
   const [, navigate] = useLocation();
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
-  const [cat, setCat] = useState<(typeof CATS)[number]>("planear");
-  const [taskKey, setTaskKey] = useState("dividir");
+  const [taskKey, setTaskKey] = useState("");
+  const [allTasks, setAllTasks] = useState(false);
+  const assistant = useFeature("assistente");
   const [openQ, setOpenQ] = useState<number | null>(null); // pergunta rápida aberta (só uma de cada vez)
   const [toc, setToc] = useState<{ id: string; text: string }[]>([]);
   const articleRef = useRef<HTMLElement>(null);
@@ -294,12 +308,12 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
   );
 
   const goTask = (key: string) => {
-    const t = tasks().find((x) => x.key === key);
-    if (t) { setCat(t.cat); setTaskKey(t.key); }
+    setTaskKey(key);
+    if (!MAIN_TASKS.includes(key)) setAllTasks(true);
     navigate("/ajuda");
   };
   const side = <HelpSide groups={groups} tasks={tasks()} activeSlug={active?.slug ?? null} activeTask={taskKey} toc={toc} navigate={navigate} onTask={goTask} />;
-  const layout = "mx-auto w-full max-w-6xl lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-6";
+  const layout = "w-full max-w-6xl lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-6";
 
   // ---------- artigo ----------
   if (active) {
@@ -337,17 +351,18 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
 
   // ---------- entrada da Ajuda ----------
   const taskList = tasks();
-  const visible = taskList.filter((t) => t.cat === cat);
-  const task = visible.find((t) => t.key === taskKey) ?? visible[0];
-  const relatedSections = task.related.map((sl) => sectionsWithText.find((x) => x.slug === sl)).filter((x): x is NonNullable<typeof x> => !!x);
+  const visible = allTasks ? taskList : MAIN_TASKS.map((k) => taskList.find((t) => t.key === k)!);
+  const task = taskList.find((t) => t.key === taskKey);
+  const relatedSections = (task?.related ?? []).map((sl) => sectionsWithText.find((x) => x.slug === sl)).filter((x): x is NonNullable<typeof x> => !!x);
+  const news = latestNews(sectionsWithText.find((s) => s.slug === "notas-de-versao")?.body);
+  const heading = "mb-2 text-sm font-semibold";
   return (
     <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={<AppInfo updatedAt={HELP_UPDATED_AT} />} actions={actions}>
       <div className={layout}>
         {side}
         <div className="min-w-0 space-y-6" data-testid="help-home">
         <div className="rounded-2xl border border-card-border bg-card p-4 sm:p-6">
-          <h2 className="text-lg font-semibold tracking-tight">{tr("help.como_podemos_ajudar")}</h2>
-          <p className="mb-3 text-sm text-muted-foreground">{tr("help.pesquisa_ou_escolhe_o_que_queres_fazer")}</p>
+          <h2 className="mb-3 text-lg font-semibold tracking-tight">{tr("help.como_podemos_ajudar")}</h2>
           <div className="relative max-w-xl">
             <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
             <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("help.pesquisar_na_ajuda")} className="h-10 pl-9" data-testid="input-help-search" aria-label={tr("help.pesquisar_na_documentacao")} />
@@ -369,53 +384,35 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
           </section>
         ) : (
           <>
-            <section aria-label={tr("help.faq.titulo")} data-testid="help-faq">
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("help.faq.titulo")}</h2>
-              <div className="space-y-2">
-                {QUICK.map(({ n, slug }) => {
-                  const open = openQ === n;
-                  const where = tr(`help.faq.w${n}` as TKey);
-                  return (
-                    <div key={n} className="rounded-xl border border-card-border bg-card">
-                      <button
-                        type="button" aria-expanded={open} aria-controls={`faq-a-${n}`} onClick={() => setOpenQ(open ? null : n)} data-testid={`faq-q-${n}`}
-                        className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm font-semibold"
-                      >
-                        {tr(`help.faq.q${n}` as TKey)}
-                        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} aria-hidden />
-                      </button>
-                      {open && (
-                        <div id={`faq-a-${n}`} role="region" className="space-y-2 px-4 pb-3" data-testid={`faq-a-${n}`}>
-                          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                            {where.split(" › ").map((w, i, all) => (<span key={i} className="flex items-center gap-1.5"><span className="rounded-md border border-card-border bg-background px-1.5 py-0.5">{w}</span>{i < all.length - 1 && <span aria-hidden>›</span>}</span>))}
-                          </p>
-                          <p className="text-sm text-muted-foreground">{tr(`help.faq.a${n}` as TKey)}</p>
-                          {slug && <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate(`/ajuda/${slug}`)}>{tr("help.faq.abrir_artigo")}<ArrowRight className="h-3.5 w-3.5" /></Button>}
-                        </div>
-                      )}
+            <details className="rounded-xl border border-card-border bg-card px-4 py-2 lg:hidden" data-testid="help-all">
+              <summary className="min-h-8 cursor-pointer text-sm font-semibold text-primary">{tr("help.todos", { n: sectionsWithText.length })}</summary>
+              <div className="space-y-4 pb-2 pt-3">
+                {groups.map((g) => (
+                  <section key={g.group} aria-label={groupLabel(g.group)}>
+                    <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{groupMeta()[g.group]?.icon}{groupLabel(g.group)}</h2>
+                    <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-2">
+                      {g.items.map((s) => (
+                        <button key={s.slug} type="button" onClick={() => navigate(`/ajuda/${s.slug}`)} className="rounded-lg border border-card-border bg-background p-2.5 text-left text-sm font-medium transition-colors hover:border-primary" data-testid={`link-help-${s.slug}`}>{s.title}</button>
+                      ))}
                     </div>
-                  );
-                })}
-                <button type="button" className="min-h-10 py-2 text-sm text-primary underline" onClick={() => navigate("/ajuda/perguntas-frequentes")}>{tr("help.faq.mais")}</button>
-              </div>
-            </section>
-
-            <section aria-label={tr("help.o_que_queres_fazer")} data-testid="help-tasks">
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("help.o_que_queres_fazer")}</h2>
-              <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={tr("help.o_que_queres_fazer")}>
-                {CATS.map((c) => (
-                  <button key={c} type="button" aria-pressed={c === cat} onClick={() => { setCat(c); setTaskKey(taskList.find((t) => t.cat === c)!.key); }} className={`min-h-10 rounded-full border px-4 text-sm transition-colors ${c === cat ? "border-primary bg-primary text-primary-foreground" : "border-card-border bg-card hover:border-primary/60"}`} data-testid={`help-cat-${c}`}>{catLabel(c)}</button>
+                  </section>
                 ))}
               </div>
-              <div className="grid gap-4 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
-                <div className="grid content-start gap-2">
-                  {visible.map((t) => (
-                    <button key={t.key} type="button" aria-pressed={t.key === task.key} onClick={() => setTaskKey(t.key)} className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors ${t.key === task.key ? "border-primary bg-primary/5" : "border-card-border bg-card hover:border-primary/60"}`} data-testid={`help-task-${t.key}`}>
-                      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-muted text-primary">{t.icon}</span>
-                      <span className="min-w-0"><span className="block text-sm font-semibold">{t.title}</span><span className="block text-xs text-muted-foreground">{t.text}</span></span>
-                    </button>
-                  ))}
-                </div>
+            </details>
+
+            <section aria-label={tr("help.o_que_queres_fazer")} data-testid="help-tasks">
+              <h2 className={heading}>{tr("help.o_que_queres_fazer")}</h2>
+              <div className="grid auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {visible.map((t) => (
+                  <button key={t.key} type="button" aria-pressed={t.key === taskKey} onClick={() => setTaskKey(t.key === taskKey ? "" : t.key)} className={`flex h-full flex-col items-start justify-start gap-2 rounded-xl border p-3 text-left transition-colors ${t.key === taskKey ? "border-primary bg-primary/5" : "border-card-border bg-card hover:border-primary/60"}`} data-testid={`help-task-${t.key}`}>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-xl" aria-hidden>{t.icon}</span>
+                    <span className="min-w-0"><span className="block text-sm font-semibold">{t.title}</span><span className="block text-xs text-muted-foreground">{t.text}</span></span>
+                  </button>
+                ))}
+              </div>
+              <Button variant="ghost" size="sm" className="mt-1" aria-expanded={allTasks} onClick={() => setAllTasks(!allTasks)} data-testid="help-more-tasks">{tr(allTasks ? "help.menos_tarefas" : "help.mais_tarefas")}</Button>
+              {task && (
+                <div className="mt-2">
                 <div className="min-w-0 rounded-xl border border-card-border bg-card p-4 sm:p-5" aria-live="polite" data-testid="help-task-steps">
                   <h3 className="text-base font-semibold">{task.title}</h3>
                   <p className="mt-0.5 text-xs text-muted-foreground">{tr("help.tempo_passos", { n: task.steps.length })}</p>
@@ -445,24 +442,63 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
                     </div>
                   )}
                 </div>
-              </div>
+                </div>
+              )}
             </section>
 
-            <details className="rounded-xl border border-card-border bg-card px-4 py-2 lg:hidden" data-testid="help-all">
-              <summary className="min-h-8 cursor-pointer text-sm font-semibold text-primary">{tr("help.todos", { n: sectionsWithText.length })}</summary>
-              <div className="space-y-4 pb-2 pt-3">
-                {groups.map((g) => (
-                  <section key={g.group} aria-label={groupLabel(g.group)}>
-                    <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{groupMeta()[g.group]?.icon}{groupLabel(g.group)}</h2>
-                    <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-2">
-                      {g.items.map((s) => (
-                        <button key={s.slug} type="button" onClick={() => navigate(`/ajuda/${s.slug}`)} className="rounded-lg border border-card-border bg-background p-2.5 text-left text-sm font-medium transition-colors hover:border-primary" data-testid={`link-help-${s.slug}`}>{s.title}</button>
-                      ))}
+            <div className="grid gap-6 xl:grid-cols-2 xl:gap-4">
+              <section className="flex min-w-0 flex-col" aria-label={tr("help.faq.titulo")} data-testid="help-faq">
+                <h2 className={heading}>{tr("help.faq.titulo")}</h2>
+                <div className="flex-1 overflow-hidden rounded-xl border border-card-border bg-card">
+                {QUICK.map(({ n, slug }) => {
+                  const open = openQ === n;
+                  const where = tr(`help.faq.w${n}` as TKey);
+                  return (
+                    <div key={n} className="border-b border-card-border last:border-0">
+                      <button
+                        type="button" aria-expanded={open} aria-controls={`faq-a-${n}`} onClick={() => setOpenQ(open ? null : n)} data-testid={`faq-q-${n}`}
+                        className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm font-medium"
+                      >
+                        {tr(`help.faq.q${n}` as TKey)}
+                        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} aria-hidden />
+                      </button>
+                      {open && (
+                        <div id={`faq-a-${n}`} role="region" className="space-y-2 px-4 pb-3" data-testid={`faq-a-${n}`}>
+                          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                            {where.split(" › ").map((w, i, all) => (<span key={i} className="flex items-center gap-1.5"><span className="rounded-md border border-card-border bg-background px-1.5 py-0.5">{w}</span>{i < all.length - 1 && <span aria-hidden>›</span>}</span>))}
+                          </p>
+                          <p className="text-sm text-muted-foreground">{tr(`help.faq.a${n}` as TKey)}</p>
+                          {slug && <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate(`/ajuda/${slug}`)}>{tr("help.faq.abrir_artigo")}<ArrowRight className="h-3.5 w-3.5" /></Button>}
+                        </div>
+                      )}
                     </div>
-                  </section>
-                ))}
-              </div>
-            </details>
+                  );
+                })}
+                </div>
+                <button type="button" className="min-h-10 self-start py-2 text-sm text-primary underline" onClick={() => navigate("/ajuda/perguntas-frequentes")}>{tr("help.faq.mais")}</button>
+              </section>
+              <section className="flex min-w-0 flex-col" aria-label={tr("help.novidades")} data-testid="help-news">
+                <h2 className={heading}>{tr("help.novidades")}</h2>
+                <div className="flex-1 overflow-hidden rounded-xl border border-card-border bg-card">
+                  {news.map((n) => (
+                    <button key={n.version} type="button" onClick={() => navigate("/ajuda/notas-de-versao")} className="block w-full border-b border-card-border px-4 py-2.5 text-left last:border-0 hover:bg-muted">
+                      <span className="line-clamp-2 text-sm">{n.text}</span>
+                      <span className="block text-xs text-muted-foreground">{n.version}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </div>
+
+            {assistant && (
+              <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-primary/10 p-4" aria-label={tr("help.nao_encontraste")} data-testid="help-assistant">
+                <div>
+                  <p className="text-sm font-semibold">{tr("help.nao_encontraste")}</p>
+                  <p className="text-xs text-muted-foreground">{tr("help.assistente_passo_a_passo")}</p>
+                </div>
+                <Button onClick={openAssistant} data-testid="help-ask-assistant">{tr("help.perguntar_assistente")}</Button>
+              </section>
+            )}
           </>
         )}
         </div>

@@ -103,6 +103,7 @@ test("idioma: em inglês os meses e os valores seguem o formato inglês, e a Aju
     await expect(page.getByText("€1,255.00").locator("visible=true").first()).toBeVisible();
     await page.goto("/#/ajuda");
     await expect(page.getByText("How can we help?")).toBeVisible();
+    await page.getByTestId("help-task-dividir").click();
     await expect(page.getByTestId("help-task-steps")).toContainText("Monthly plan");
     if (test.info().project.name === "telemovel") {
       await page.getByTestId("help-all").locator("summary").click();
