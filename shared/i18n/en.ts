@@ -1768,6 +1768,7 @@ export const en: Record<keyof typeof pt, string> = {
   "kind.investimento": "Investment",
   "help.exportar": "Export",
   "help.imprimir": "Print",
+  "help.subtitulo": "How to use the app",
   "help.ajuda_e_documentacao": "Help and documentation",
   "help.indice": "Help index",
   "help.inicio_da_ajuda": "Help home",

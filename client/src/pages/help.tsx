@@ -153,7 +153,7 @@ export default function HelpPage() {
   }, []);
   if (!sections) {
     return (
-      <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={<AppInfo updatedAt={HELP_UPDATED_AT} />}>
+      <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")}>
         <div className="mx-auto w-full max-w-5xl space-y-3" data-testid="help-loading" aria-busy="true">
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-64 w-full" />
@@ -306,10 +306,11 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
     const prev = index > 0 ? sectionsWithText[index - 1] : null;
     const next = index < sectionsWithText.length - 1 ? sectionsWithText[index + 1] : null;
     return (
-      <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={<AppInfo updatedAt={HELP_UPDATED_AT} />} actions={actions}>
+      <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")} actions={actions}>
         <div className={layout}>
         {side}
         <div className="min-w-0" data-testid="help-content">
+          <div className="mb-3 text-xs text-muted-foreground"><AppInfo updatedAt={HELP_UPDATED_AT} /></div>
           <nav aria-label={tr("help.caminho")} className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground print:hidden">
             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate("/ajuda")} data-testid="button-help-back"><ArrowLeft className="h-3.5 w-3.5" />{tr("help.ajuda")}</Button>
             <span aria-hidden>›</span><span>{groupLabel(active.group)}</span><span aria-hidden>›</span><span className="text-foreground">{active.title}</span>
@@ -341,10 +342,11 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
   const task = visible.find((t) => t.key === taskKey) ?? visible[0];
   const relatedSections = task.related.map((sl) => sectionsWithText.find((x) => x.slug === sl)).filter((x): x is NonNullable<typeof x> => !!x);
   return (
-    <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={<AppInfo updatedAt={HELP_UPDATED_AT} />} actions={actions}>
+    <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")} actions={actions}>
       <div className={layout}>
         {side}
         <div className="min-w-0 space-y-6" data-testid="help-home">
+        <div className="text-xs text-muted-foreground"><AppInfo updatedAt={HELP_UPDATED_AT} /></div>
         <div className="rounded-2xl border border-card-border bg-card p-4 sm:p-6">
           <h2 className="text-lg font-semibold tracking-tight">{tr("help.como_podemos_ajudar")}</h2>
           <p className="mb-3 text-sm text-muted-foreground">{tr("help.pesquisa_ou_escolhe_o_que_queres_fazer")}</p>

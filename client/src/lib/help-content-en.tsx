@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.144.0</H3>
+        <UL>
+          <li>Page headers now have the same size everywhere, with the “This year” filter next to the title. In Help, the version and backup status appear at the top of the page.</li>
+        </UL>
         <H3>1.143.0</H3>
         <UL>
           <li>The Youth IRS year and the fixed-expense warning days now change with − and + buttons, with no list to open. The usage mode, language and light or dark buttons have a new look.</li>

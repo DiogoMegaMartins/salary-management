@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.144.0 | 2026-12-23
+
+Cabeçalhos com o mesmo tamanho em todas as páginas
+
+O filtro «Este ano» passa para o lado do título, ao centro, por isso o Início, o Orçamento, a Carteira e os movimentos do período deixam de ter um cabeçalho mais alto. No telemóvel, o filtro fica na linha dos ícones e «Relatório» e «Voltar ao Início» ficam só com o ícone. Na Ajuda, a versão e o estado da cópia de segurança passam para o topo da página.
+
 ## 1.143.0 | 2026-12-23
 
 Escolhas sem lista: botões − e + no IRS Jovem e nos dias de aviso

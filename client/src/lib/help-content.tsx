@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.144.0</H3>
+        <UL>
+          <li>Os cabeçalhos passam a ter o mesmo tamanho em todas as páginas, com o filtro «Este ano» ao lado do título. Na Ajuda, a versão e a cópia de segurança aparecem no topo da página.</li>
+        </UL>
         <H3>1.143.0</H3>
         <UL>
           <li>O ano do IRS Jovem e os dias de aviso das despesas fixas mudam com − e +, sem abrir lista. Os botões de modo de utilização, idioma e modo claro ou escuro têm um visual novo.</li>

@@ -62,15 +62,15 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
 
   return (
     <Popover>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-w-0 max-w-full">
         <PopoverTrigger asChild>
-          <Button variant="outline" className="h-auto min-h-11 w-full justify-between gap-3 px-3.5 py-1.5 font-normal md:w-auto md:min-w-72 md:max-w-lg" data-testid="button-filters" aria-label={`${tr("filter_bar.filtros")}: ${summary}`}>
+          <Button variant="outline" className="h-auto min-h-11 min-w-0 max-w-full gap-2 px-3 py-1.5 font-normal md:min-h-9 md:max-w-xs" data-testid="button-filters" aria-label={`${tr("filter_bar.filtros")}: ${summary}`}>
             <span className="min-w-0 truncate text-sm font-semibold">{summary}</span>
             <ChevronDown className="h-4 w-4 shrink-0 opacity-60" />
           </Button>
         </PopoverTrigger>
       </div>
-      <PopoverContent align="start" className="w-[min(26rem,calc(100vw-2rem))] max-h-[min(36rem,calc(100dvh-8rem))] space-y-1 overflow-y-auto p-1.5">
+      <PopoverContent align="center" className="w-[min(26rem,calc(100vw-2rem))] max-h-[min(36rem,calc(100dvh-8rem))] space-y-1 overflow-y-auto p-1.5">
         <div>
           <SectionHeader label={tr("filter_bar.periodo")} value={periodFull} active={!wholeYear} open={section === "periodo"} onClick={() => toggle("periodo")} testId="button-filter-period" />
           {section === "periodo" && (

@@ -1766,6 +1766,7 @@ export const pt = {
   "kind.investimento": "Investimento",
   "help.exportar": "Exportar",
   "help.imprimir": "Imprimir",
+  "help.subtitulo": "Como usar a app",
   "help.ajuda_e_documentacao": "Ajuda e documentação",
   "help.indice": "Índice da Ajuda",
   "help.inicio_da_ajuda": "Início da Ajuda",
