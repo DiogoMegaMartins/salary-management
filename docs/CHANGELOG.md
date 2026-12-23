@@ -6,7 +6,7 @@ Ordem do mais recente para o mais antigo.
 
 A janela da meta já não estica à largura do ecrã
 
-Ao abrir uma meta no Início, a janela fica compacta (400×380 no computador), em vez de ocupar a largura toda do ecrã.
+Ao abrir uma meta no Início, a janela fica compacta (400×380 no computador), em vez de ocupar a largura toda do ecrã. Saiu também a frase «Escolhe uma meta para ver o ritmo e as submetas».
 
 ## 1.127.0 | 2026-12-22
 

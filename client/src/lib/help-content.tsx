@@ -771,7 +771,7 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
       <>
         <H3>1.131.0</H3>
         <UL>
-          <li>A janela de uma meta no Início já não estica à largura do ecrã.</li>
+          <li>A janela de uma meta no Início já não estica à largura do ecrã, e saiu a frase «Escolhe uma meta…».</li>
         </UL>
         <H3>1.127.0</H3>
         <UL>

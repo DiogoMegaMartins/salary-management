@@ -774,7 +774,7 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
       <>
         <H3>1.131.0</H3>
         <UL>
-          <li>The goal window on Home no longer stretches across the whole screen.</li>
+          <li>The goal window on Home no longer stretches across the whole screen, and the “Pick a goal…” line is gone.</li>
         </UL>
         <H3>1.127.0</H3>
         <UL>

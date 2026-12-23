@@ -92,7 +92,6 @@ export function GoalsCard({ goals }: { goals: Goal[] }) {
         })}
       </div>
 
-      <p className="text-center text-xs text-muted-foreground" data-testid="goals-pick-hint">{tr("goals_card.escolhe_uma_meta_para_ver_o_ritmo_e_as")}</p>
       <Dialog open={opened !== null} onOpenChange={(o) => { if (!o) setOpenId(null); }}>
         {opened && <GoalDialogContent g={opened} tab={tab} setTab={setTab} />}
       </Dialog>
