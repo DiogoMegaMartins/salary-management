@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.126.0</H3>
+        <UL>
+          <li>Podes contar com os subsídios de férias e de Natal: liga-os em Definições › Cálculo, num só mês ou em duodécimos. Os meses novos já os trazem no disponível; nos meses já criados, abre o mês e toca em «Usar previsto».</li>
+        </UL>
         <H3>1.125.0</H3>
         <UL>
           <li>O Simulador de metas tem uma vista nova, «E se…»: experimenta um aumento ou uma despesa nova e vê quanto sobra por mês e quanto demora cada meta. Nada é guardado.</li>

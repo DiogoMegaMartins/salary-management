@@ -14,7 +14,7 @@ import { useAppState, useSave } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import type { Month } from "@shared/schema";
 import { errMsg } from "@/components/catalogs";
-import { monthNames, availableOf, descontosOf, fmtEur, grossOf, mealOf } from "@shared/calc";
+import { monthNames, availableOf, descontosOf, fmtEur, grossOf, mealOf, subsidioPrevisto } from "@shared/calc";
 import { editableMonthPatch } from "@shared/month-patch";
 import { monthTemplateJson, parseMonthTemplate } from "@shared/month-template";
 import { NumberField } from "@/components/months/number-field";
@@ -192,6 +192,16 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
                 <span>{tr("month_editor.subsidio_de_alimentacao")}</span>
                 <b className="tnum" data-testid="month-meal-total">{fmtEur(mealOf(form))}</b>
               </div>
+              {(settings.subsidyMode !== "nenhum" || form.subsidy > 0) && (
+                <div>
+                  <NumberField row label={tr("subsidios.no_mes")} value={form.subsidy} onChange={(v) => set("subsidy", v)} testId="input-subsidy" disabled={ro} />
+                  {!ro && subsidioPrevisto(form, settings) !== form.subsidy && (
+                    <Button type="button" size="sm" variant="outline" className="mb-2" onClick={() => set("subsidy", subsidioPrevisto(form, settings))} data-testid="button-subsidy-usar">
+                      {tr("subsidios.usar_previsto", { valor: fmtEur(subsidioPrevisto(form, settings)) })}
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
 
             <div>

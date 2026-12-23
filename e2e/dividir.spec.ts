@@ -124,3 +124,18 @@ test("dividir: no simulador, a vista «E se» muda a sobra do mês e repõe", as
   await expect(sobra).toHaveText(antes!);
   expect(await page.evaluate(() => document.scrollingElement!.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test("definições: os subsídios ligam-se, mostram o total do ano e desligam-se", async ({ page }) => {
+  await entrar(page);
+  await page.goto("/#/dados");
+  await page.getByTestId("settings-tab-calculo").click();
+  try {
+    await page.getByTestId("subsidio-modo-duodecimos").click();
+    await expect(page.getByTestId("subsidios-total")).toBeVisible();
+    expect(await page.evaluate(() => document.scrollingElement!.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    await page.getByTestId("subsidio-modo-nenhum").click();
+    await expect(page.getByTestId("subsidios-total")).toHaveCount(0);
+  } finally {
+    await page.request.patch("/api/settings", { data: { subsidyMode: "nenhum" }, headers: cabecalhosApi() });
+  }
+});

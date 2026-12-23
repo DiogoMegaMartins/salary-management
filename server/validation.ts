@@ -29,6 +29,10 @@ const isFeaturesJson = (s: string) => {
 export const settingsPatchSchema = z.strictObject({
   defaultMealDaily: num.min(0).max(1000).transform(cents),
   includeMeal: bool01,
+  subsidyMode: z.enum(["nenhum", "inteiro", "duodecimos"]),
+  subsidyValue: num.min(0).max(1e9).transform(cents),
+  subsidyHolidayMonth: z.number().int().min(1).max(12),
+  subsidyXmasMonth: z.number().int().min(1).max(12),
   excludeOutrosIrsFromNet: bool01,
   defaultTaxaSs: num.min(0).max(1),
   defaultTaxaIrsBase: num.min(0).max(1),
@@ -76,6 +80,7 @@ const monthFields = {
   descontosMode: z.enum(["auto", "manual"]),
   descontosManual: money,
   mealDaily: z.number().min(0).max(1000).transform(cents), mealDays: z.number().min(0).max(31),
+  subsidy: money,
   deficitReason: short(100), deficitNote: short(2000), notes: short(5000),
 };
 /** `status` e `carryIn` não fazem parte: só mudam pelo fecho/reabertura. Campos desconhecidos são ignorados. */

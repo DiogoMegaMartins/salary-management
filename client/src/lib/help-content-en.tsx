@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.126.0</H3>
+        <UL>
+          <li>You can include holiday and Christmas bonuses: turn them on in Settings › Calculation, in one month or spread monthly. New months include them in the available amount; for existing months, open the month and tap “Use planned”.</li>
+        </UL>
         <H3>1.125.0</H3>
         <UL>
           <li>The Goal simulator has a new “What if…” view: try a raise or a new expense and see what is left each month and how long each goal takes. Nothing is saved.</li>

@@ -24,7 +24,7 @@ export function monthPatchProblem(d: Record<string, unknown>): string {
     outrosIrs: (v) => nr(v, 0, 1e9), isentos: (v) => nr(v, 0, 1e9), descontosManual: (v) => nr(v, 0, 1e9),
     taxaIrsBase: (v) => nr(v, 0, 1), taxaIrsExtra: (v) => nr(v, 0, 1), taxaSs: (v) => nr(v, 0, 1),
     irsJovem: (v) => txt(v, 50), descontosMode: (v) => v === "auto" || v === "manual",
-    mealDaily: (v) => nr(v, 0, 1000), mealDays: (v) => nr(v, 0, 31),
+    mealDaily: (v) => nr(v, 0, 1000), mealDays: (v) => nr(v, 0, 31), subsidy: (v) => nr(v, 0, 1e9),
     deficitReason: (v) => txt(v, 100), deficitNote: (v) => txt(v, 2000), notes: (v) => txt(v, 5000),
   };
   for (const [k, v] of Object.entries(d)) {

@@ -102,6 +102,7 @@ CREATE TABLE IF NOT EXISTS months (
   descontos_manual REAL NOT NULL DEFAULT 0,
   meal_daily REAL NOT NULL DEFAULT 0,
   meal_days REAL NOT NULL DEFAULT 0,
+  subsidy REAL NOT NULL DEFAULT 0,
   deficit_reason TEXT NOT NULL DEFAULT '',
   deficit_note TEXT NOT NULL DEFAULT '',
   notes TEXT NOT NULL DEFAULT ''
@@ -188,6 +189,7 @@ for (const stmt of [
   "ALTER TABLE transactions ADD COLUMN occurrence_key TEXT",
   "ALTER TABLE transactions ADD COLUMN import_batch_id INTEGER",
   "ALTER TABLE settings ADD COLUMN reminder_days INTEGER NOT NULL DEFAULT 3",
+  "ALTER TABLE months ADD COLUMN subsidy REAL NOT NULL DEFAULT 0",
 ]) {
   addColumn(stmt);
 }
@@ -221,6 +223,15 @@ for (const stmt of [
 }
 /* idioma da app: português por defeito (a pessoa escolhe em Definições › Aparência) */
 addColumn("ALTER TABLE settings ADD COLUMN language TEXT NOT NULL DEFAULT 'pt'");
+/* subsídios de férias e de Natal: desligados por defeito */
+for (const stmt of [
+  "ALTER TABLE settings ADD COLUMN subsidy_mode TEXT NOT NULL DEFAULT 'nenhum'",
+  "ALTER TABLE settings ADD COLUMN subsidy_value REAL NOT NULL DEFAULT 0",
+  "ALTER TABLE settings ADD COLUMN subsidy_holiday_month INTEGER NOT NULL DEFAULT 6",
+  "ALTER TABLE settings ADD COLUMN subsidy_xmas_month INTEGER NOT NULL DEFAULT 11",
+]) {
+  addColumn(stmt);
+}
 sqlite.exec("CREATE TABLE IF NOT EXISTS ai_usage (day TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0)");
 
 /* ---- EVO-02: catálogos (tabelas novas, aditivas; nada existente é alterado ou apagado) ---- */
