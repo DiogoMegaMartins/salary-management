@@ -2,8 +2,8 @@ import { computeMonth, monthName as monthNameOf, allocationAmount, allocatedTota
 import { editableMonthPatch } from "@shared/month-patch";
 import { divisionStatus, planLeftover, type LeftoverPart } from "@shared/division";
 import { closingPlan, type ClosingDest } from "@shared/closing";
-import { monthRemainder, nextMonthKey, plannedByParcel } from "@shared/evo08";
-import { tr } from "@/i18n/core";
+import { executionOfMonth, monthRemainder, nextMonthKey, plannedByParcel } from "@shared/evo08";
+import { localDecimal, tr } from "@/i18n/core";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { latestOpenMonth, monthOfDate, parseAmount, parseDate, shiftDate, targetMonth } from "@shared/assistant";
 import type { Month } from "@shared/schema";
@@ -325,13 +325,20 @@ function fecharFlow(ctx: Ctx): Step {
       ...(carry > 0 ? [{ label: tr("flows.l_transporte"), value: fmtEur(carry) }] : []),
       { label: tr("flows.l_restante"), value: fmtEur(remainder) },
     ];
-    const confirmar = (dest: ClosingDest, parcelId: number | null, what: string): Step => ({
+    const txs = state.transactions.filter((t) => t.monthId === month.id);
+    const spendingIds = new Set(state.parcels.filter((p) => p.kind === "gastos").map((p) => p.id));
+    const porGastar = !next || next.status !== "fechado" ? executionOfMonth(available, allocs, txs, spendingIds).porExecutar : 0;
+    const resumo = (dest: ClosingDest, parcelId: number | null, what: string, spendingCarry: number): Step => ({
       kind: "confirm",
       ask: tr("flows.vou_fechar"),
-      rows: [...rows, { label: tr("flows.l_destino"), value: what }],
+      rows: [
+        ...rows,
+        { label: tr("flows.l_destino"), value: what },
+        ...(porGastar > 0.005 ? [{ label: tr("flows.l_dos_gastos"), value: fmtEur(spendingCarry) }] : []),
+      ],
       run: async () => {
         try {
-          await apiRequest("POST", `/api/months/${month.id}/close`, { destination: dest, targetParcelId: parcelId, note: "" });
+          await apiRequest("POST", `/api/months/${month.id}/close`, { destination: dest, targetParcelId: parcelId, note: "", spendingCarry });
           await queryClient.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("/api/") });
           return { kind: "done", message: tr("flows.mes_fechado_ok", { mes: name }), actions: [home] };
         } catch (e) {
@@ -339,6 +346,21 @@ function fecharFlow(ctx: Ctx): Step {
         }
       },
     });
+    // com dinheiro por gastar, pergunta quanto passa para o mês seguinte (como na janela do Fecho)
+    const confirmar = (dest: ClosingDest, parcelId: number | null, what: string): Step =>
+      porGastar <= 0.005
+        ? resumo(dest, parcelId, what, 0)
+        : {
+            kind: "text",
+            ask: tr("flows.ask_gastos", { valor: fmtEur(porGastar) }),
+            placeholder: localDecimal(porGastar.toFixed(2)),
+            inputMode: "decimal",
+            parse: (text) => {
+              const v = /^\s*0([.,]0+)?\s*€?\s*$/.test(text) ? 0 : parseAmount(text);
+              return v == null || v > porGastar + 0.005 ? { ok: false, error: tr("flows.err_gastos", { valor: fmtEur(porGastar) }) } : { ok: true, value: Math.min(v, porGastar), label: fmtEur(v) };
+            },
+            next: (v) => resumo(dest, parcelId, what, v as number),
+          };
     if (!plan.needsDestination)
       return confirmar("manter", null, plan.kind === "deficit" ? tr("flows.deficit", { valor: fmtEur(-remainder) }) : tr("flows.sem_restante"));
     const choices = [

@@ -776,6 +776,14 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
         <UL>
           <li>["The Help home shows tasks as cards, with quick questions and what's new below.", 'The assistant moved to the end of Help, as a single button.']</li>
         </UL>
+        <H3>1.143.0</H3>
+        <UL>
+          <li>The month window tabs no longer show a small scrollbar.</li>
+        </UL>
+        <H3>1.142.0</H3>
+        <UL>
+          <li>When closing the month with the assistant, if some spending money is left, it asks how much to move to next month.</li>
+        </UL>
         <H3>1.141.0</H3>
         <UL>
           <li>The unallocated amount on Home now counts money carried from the previous month, so it no longer shows negative when everything is allocated.</li>
