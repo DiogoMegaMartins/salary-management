@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.140.0</H3>
+        <UL>
+          <li>Tapping a goal on Home now shows what is left, what you have saved, the current pace and the expected date, each in its own card.</li>
+        </UL>
         <H3>1.139.0</H3>
         <UL>
           <li>Settings on desktop: the menu is aligned and stays put, and formulas sit next to the goals.</li>

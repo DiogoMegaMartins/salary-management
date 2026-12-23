@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.140.0</H3>
+        <UL>
+          <li>Ao tocar numa meta no Início, o separador «Resumo» mostra o que falta, o que já tens, o ritmo atual e a data prevista, cada um no seu cartão.</li>
+        </UL>
         <H3>1.139.0</H3>
         <UL>
           <li>Definições no computador: menu alinhado e sempre no mesmo sítio, e fórmulas ao lado dos objetivos.</li>

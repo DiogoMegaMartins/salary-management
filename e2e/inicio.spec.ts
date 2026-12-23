@@ -164,7 +164,7 @@ test("modo Básico: Orçamento e Carteira também deixam editar o layout", async
   }
 });
 
-test("início: metas em cartões; escolher uma abre uma janela com o ritmo e as submetas", async ({ page, request }) => {
+test("início: metas em cartões; escolher uma abre uma janela com o ritmo e as submetas", async ({ page, request }, info) => {
   const estado = async () => (await (await request.get("/api/state", { headers: cabecalhosApi() })).json());
   const e0 = await estado();
   const [a, b] = e0.parcels.filter((p: any) => !p.archived);
@@ -186,6 +186,7 @@ test("início: metas em cartões; escolher uma abre uma janela com o ritmo e as 
     // não pode esticar à largura do ecrã (offsetWidth ignora a animação de abrir)
     expect(await detalhe.evaluate((el) => (el as HTMLElement).offsetWidth)).toBeLessThanOrEqual(620);
     await expect(detalhe.getByTestId(`dashboard-goal-pace-${b.id}`)).toBeVisible(); // «Resumo» vem primeiro
+    await expect(detalhe.getByTestId("goal-row-falta")).toBeVisible();
     await clicar(detalhe.getByTestId("goal-tab-submetas"));
     await expect(detalhe.getByTestId(`dashboard-subgoal-${sub.id}`)).toContainText("Submeta de teste");
     await page.keyboard.press("Escape");
