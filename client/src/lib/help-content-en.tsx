@@ -772,9 +772,14 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.145.0</H3>
+        <UL>
+          <li>Help now matches the chosen design: short menu by subject, six cards, frequent questions and what's new, at full width.</li>
+        </UL>
         <H3>1.144.0</H3>
         <UL>
-          <li>["The Help home shows tasks as cards, with quick questions and what's new below.", 'The assistant moved to the end of Help, as a single button.']</li>
+          <li>The Help home shows tasks as cards, with quick questions and what's new below.</li>
+          <li>The assistant moved to the end of Help, as a single button.</li>
         </UL>
         <H3>1.143.0</H3>
         <UL>
