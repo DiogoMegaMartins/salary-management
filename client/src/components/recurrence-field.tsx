@@ -1,3 +1,4 @@
+import { segButton } from "@/components/ui/segmented";
 import { Repeat } from "lucide-react";
 import { tr } from "@/i18n/core";
 import { cn } from "@/lib/utils";
@@ -81,7 +82,7 @@ export function repeatPayload(r: Repeat, d: { date: string; name: string; value:
   };
 }
 
-const seg = (on: boolean) => cn("rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors pointer-coarse:min-h-10", on ? "bg-card text-primary shadow-xs" : "text-muted-foreground hover:text-foreground");
+const seg = (on: boolean) => segButton(on, "text-xs");
 const chip = (on: boolean) => cn("rounded-full border px-3 py-1 text-xs font-medium pointer-coarse:min-h-9", on ? "border-primary bg-primary/10 text-primary" : "border-border");
 
 export function RecurrenceField({ value, onChange, date }: { value: Repeat; onChange: (v: Repeat) => void; date: string }) {
@@ -121,7 +122,7 @@ export function RecurrenceField({ value, onChange, date }: { value: Repeat; onCh
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-muted-foreground">{tr("recurrence.a_cada")}</span>
               {stepper("n", 1, tr("recurrence.a_cada"))}
-              <span className="inline-flex rounded-lg bg-muted p-0.5" role="group" aria-label={tr("recurrence.unidade")}>
+              <span className="inline-flex rounded-[10px] bg-muted p-[3px]" role="group" aria-label={tr("recurrence.unidade")}>
                 {UNITS.map((u) => <button key={u} type="button" aria-pressed={value.unit === u} onClick={() => set({ unit: u })} className={seg(value.unit === u)} data-testid={`repeat-unit-${u}`}>{unitLabel(u, value.n)}</button>)}
               </span>
             </div>
@@ -139,7 +140,7 @@ export function RecurrenceField({ value, onChange, date }: { value: Repeat; onCh
           )}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted-foreground">{tr("recurrence.termina")}</span>
-            <span className="inline-flex rounded-lg bg-muted p-0.5" role="group" aria-label={tr("recurrence.termina")}>
+            <span className="inline-flex rounded-[10px] bg-muted p-[3px]" role="group" aria-label={tr("recurrence.termina")}>
               {([["nunca", tr("recurrence.nunca")], ["n", tr("recurrence.apos_n_vezes")], ["data", tr("recurrence.numa_data")]] as const).map(([k, l]) => (
                 <button key={k} type="button" aria-pressed={value.end === k} onClick={() => set({ end: k, ...(k === "data" && !value.endMonth ? { endMonth: date.slice(0, 7) } : {}) })} className={seg(value.end === k)} data-testid={`repeat-end-${k}`}>{l}</button>
               ))}

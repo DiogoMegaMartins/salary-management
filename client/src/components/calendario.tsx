@@ -1,7 +1,7 @@
+import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { tr, currentLocale } from "@/i18n/core";
-import { Button } from "@/components/ui/button";
 import { SectionCard } from "@/components/kpi";
 import { useAppState } from "@/lib/app";
 import { cn } from "@/lib/utils";
@@ -61,9 +61,9 @@ export function Calendario({ year, month }: { year: number; month: number }) {
     <div data-testid="calendario">
       <SectionCard className="h-auto min-h-0" title={tr("calendario.titulo")} description={tr("calendario.ainda_vao_sair", { valor: fmtEur(total), n: porSair.length })}>
         <div className="space-y-3">
-          <div className="flex gap-2">
+          <div className={cn(SEG_TRACK, "flex-wrap")}>
             {(["calendario", "lista"] as const).map((v) => (
-              <Button key={v} size="sm" variant={vista === v ? "default" : "outline"} aria-pressed={vista === v} onClick={() => setVista(v)} data-testid={`calendario-vista-${v}`}>{tr(`calendario.vista_${v}`)}</Button>
+              <button key={v} type="button" className={segButton(vista === v)} aria-pressed={vista === v} onClick={() => setVista(v)} data-testid={`calendario-vista-${v}`}>{tr(`calendario.vista_${v}`)}</button>
             ))}
           </div>
           {vista === "lista" ? <ListaPagamentos pagamentos={pagamentos} vazio={tr("calendario.sem_pagamentos")} /> : (

@@ -35,7 +35,7 @@ test("modelos: recibo dos meses novos (criar à mão, editar, guardar de um mês
     // guardar a partir de um mês existente substitui o modelo (pede confirmação)
     await page.goto("/#/organizar/modelos");
     await page.getByTestId("model-recibo-month").click();
-    await page.getByRole("option").first().click();
+    await page.getByTestId("month-picker-panel").locator('[data-testid^="month-pick-"]').first().click();
     await page.getByTestId("model-recibo-from-month").click();
     await page.getByTestId("button-confirm-ok").click();
     await expect(page.getByTestId("model-recibo-values")).not.toContainText(/2\s000,00/);
@@ -55,6 +55,7 @@ test("modelos: parcelas (limpar um modelo) e despesas que se repetem (pausar, el
   const criada = await (await request.post("/api/recurring", { headers: H, data: { name: "Ginásio teste", value: 30, dayOfMonth: 5, startMonth: "2026-01" } })).json();
   try {
     await abrir(page);
+    await page.getByTestId("models-tab-parcelas").click();
     // parcelas: limpa o modelo da primeira (se houver) e vê-o sair da lista
     if (comModelo.length) {
       const p = comModelo[0];
@@ -63,6 +64,7 @@ test("modelos: parcelas (limpar um modelo) e despesas que se repetem (pausar, el
       await expect(page.getByTestId(`model-parcel-${p.id}`)).toHaveCount(0);
     }
     // recorrentes
+    await page.getByTestId("models-tab-despesas").click();
     const linha = page.getByTestId(`model-recurring-${criada.id}`);
     await expect(linha).toContainText("Ginásio teste");
     await page.getByTestId(`model-recurring-toggle-${criada.id}`).click();
@@ -84,10 +86,12 @@ test("modelos: disposição das páginas (repor o original) e valores de partida
   try {
     await request.patch("/api/settings", { headers: H, data: { pageLayouts: JSON.stringify({ carteira: { a: { x: 0, y: 0, w: 6, h: 2 } } }) } });
     await abrir(page);
+    await page.getByTestId("models-tab-paginas").click();
     await expect(page.getByTestId("model-layout-carteira")).toContainText("Carteira");
     await page.getByTestId("model-layout-reset-carteira").click();
     await expect(page.getByTestId("model-layouts-empty")).toBeVisible();
 
+    await page.getByTestId("models-tab-recibo").click();
     await expect(page.getByTestId("model-defaults")).toContainText("Taxa Segurança Social");
     await page.getByTestId("model-defaults-edit").click();
     await expect(page.getByTestId("settings-tab-calculo")).toHaveAttribute("data-state", "active");

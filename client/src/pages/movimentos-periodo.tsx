@@ -48,9 +48,9 @@ export default function PeriodMovementsPage() {
   }, [d, tipo]);
 
   const back = (
-    <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate("/")} data-testid="button-drilldown-back">
+    <Button variant="outline" size="sm" className="gap-1.5 max-md:min-w-11" onClick={() => navigate("/")} data-testid="button-drilldown-back">
       <ArrowLeft className="h-4 w-4" />
-      {tr("movimentos_periodo.voltar_ao_inicio")}
+      <span className="max-md:sr-only">{tr("movimentos_periodo.voltar_ao_inicio")}</span>
     </Button>
   );
 

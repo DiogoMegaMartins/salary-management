@@ -30,9 +30,9 @@ test.describe("Funcionalidades ligáveis", () => {
     await page.getByTestId("feature-switch-parcelas").click();
     await expect(page.getByTestId("feature-switch-parcelas")).toBeChecked();
 
-    await page.getByTestId("select-reminder-days").selectOption("5");
+    await page.getByTestId("stepper-reminder-days-mais").click(); // 3 → 5 dias
     await expect.poll(async () => (await (await page.request.get("/api/state", { headers: cabecalhosApi() })).json()).settings.reminderDays).toBe(5);
-    await page.getByTestId("select-reminder-days").selectOption("3");
+    await page.getByTestId("stepper-reminder-days-menos").click();
     await expect.poll(async () => (await (await page.request.get("/api/state", { headers: cabecalhosApi() })).json()).settings.reminderDays).toBe(3);
   });
 
@@ -112,13 +112,13 @@ test.describe("Editor do mês", () => {
     await page.getByTestId("button-new-month").click();
     await expect(page.getByTestId("month-editor")).toBeVisible();
     await page.getByTestId("month-tab-rend").click();
-    await expect(page.getByTestId("select-irs-jovem")).toHaveCount(0);
+    await expect(page.getByTestId("stepper-irs-jovem")).toHaveCount(0);
     await page.getByTestId("button-close-month-editor").click();
 
     await ligarTudo(request);
     await page.reload();
     await page.getByTestId("button-new-month").click();
     await page.getByTestId("month-tab-rend").click();
-    await expect(page.getByTestId("select-irs-jovem")).toBeVisible();
+    await expect(page.getByTestId("stepper-irs-jovem")).toBeVisible();
   });
 });

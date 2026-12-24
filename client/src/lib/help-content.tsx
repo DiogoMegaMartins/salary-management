@@ -769,6 +769,22 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.149.0</H3>
+        <UL>
+          <li>Organizar › Modelos mostra um modelo de cada vez. O mês de origem escolhe-se num calendário (mês e ano) e os botões ficaram mais pequenos, no fundo de cada cartão.</li>
+        </UL>
+        <H3>1.148.0</H3>
+        <UL>
+          <li>Os botões para escolher entre poucas opções (por exemplo € ou %, ou Gráfico ou Tabela) têm agora o mesmo estilo em toda a app.</li>
+        </UL>
+        <H3>1.147.0</H3>
+        <UL>
+          <li>Os cabeçalhos passam a ter o mesmo tamanho em todas as páginas, com o filtro «Este ano» ao lado do título. Na Ajuda, a versão e a cópia de segurança aparecem no topo da página.</li>
+        </UL>
+        <H3>1.146.0</H3>
+        <UL>
+          <li>O ano do IRS Jovem e os dias de aviso das despesas fixas mudam com − e +, sem abrir lista. Os botões de modo de utilização, idioma e modo claro ou escuro têm um visual novo.</li>
+        </UL>
         <H3>1.145.0</H3>
         <UL>
           <li>A Ajuda fica como o desenho escolhido: menu curto por assunto, seis cartões, perguntas frequentes e novidades, a toda a largura.</li>

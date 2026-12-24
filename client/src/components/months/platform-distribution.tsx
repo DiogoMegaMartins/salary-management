@@ -1,3 +1,4 @@
+import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useMemo, useState } from "react";
 import { tr, localDecimal } from "@/i18n/core";
 import { Plus, Scale, Trash2 } from "lucide-react";
@@ -152,10 +153,10 @@ export function PlatformDistribution({
                   {mode === "percentagem" && lines.length > 0 && <span className="text-xs text-muted-foreground">{tr("platform_distribution.percent_distribuido", { valor: r.percentSum.toFixed(2) })}</span>}
                 </div>
                 {!r.ok && <p className="text-center text-xs font-medium text-destructive" role="alert" data-testid={`error-dist-${parcelId}`}>{r.error}</p>}
-                <div className="flex overflow-hidden rounded-md border text-xs" role="radiogroup" aria-label={tr("platform_distribution.repartir_por")} data-testid={`select-dist-mode-${parcelId}`}>
+                <div className={SEG_TRACK} role="radiogroup" aria-label={tr("platform_distribution.repartir_por")} data-testid={`select-dist-mode-${parcelId}`}>
                   {([["fixo", "Valor (€)"], ["percentagem", "Percentagem"]] as const).map(([m, label]) => (
                     <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => switchMode(m)} data-testid={`mode-dist-${parcelId}-${m}`}
-                      className={`min-h-9 flex-1 px-2.5 pointer-coarse:min-h-11 ${mode === m ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted"}`}>{label}</button>
+                      className={segButton(mode === m, "flex-1 text-xs")}>{label}</button>
                   ))}
                 </div>
                 <Button variant="outline" size="sm" className="min-h-9 gap-1.5" onClick={equalise} disabled={lines.length < 2} data-testid={`button-equalise-${parcelId}`}>

@@ -1,4 +1,5 @@
 import { tr } from "@/i18n/core";
+import { SEG_ITEM, SEG_TRACK } from "@/components/ui/segmented";
 import { useToast } from "@/hooks/use-toast";
 import { useSave, type AppState } from "@/lib/app";
 import { UI_MODES, UI_MODE_LABELS, parseUiMode } from "@shared/ui-mode";
@@ -14,11 +15,11 @@ export function UiModeControl({ settings }: { settings: AppState["settings"] }) 
         <p id="ui-mode-label" className="text-sm font-medium">{tr("ui_mode_settings.modo_de_utilizacao")}</p>
         <p className="text-xs text-muted-foreground" data-testid="ui-mode-desc">{UI_MODE_LABELS[mode].descricao}</p>
       </div>
-      <div role="radiogroup" aria-labelledby="ui-mode-label" className="inline-flex overflow-hidden rounded-lg border" data-testid="ui-mode-settings">
+      <div role="radiogroup" aria-labelledby="ui-mode-label" className={SEG_TRACK} data-testid="ui-mode-settings">
         {UI_MODES.map((m) => (
           <label
             key={m}
-            className="relative cursor-pointer border-r px-4 py-1.5 text-sm last:border-r-0 hover:bg-muted has-checked:bg-primary/10 has-checked:font-semibold has-checked:ring-2 has-checked:ring-inset has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-ring pointer-coarse:py-2.5"
+            className={SEG_ITEM}
             data-testid={`ui-mode-${m}`}
           >
             <input

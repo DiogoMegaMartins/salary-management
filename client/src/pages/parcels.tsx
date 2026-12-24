@@ -1,3 +1,4 @@
+import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useState } from "react";
 import { tr } from "@/i18n/core";
 import { ArchiveRestore, ArrowLeft, ChevronRight, Plus } from "lucide-react";
@@ -260,10 +261,10 @@ export function ParcelsPanel() {
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{tr("parcel_form.valor_por_omissao")}</Label>
               <div className="flex gap-2">
-                <div role="group" aria-label={tr("parcel_form.tipo_de_valor")} className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5">
+                <div role="group" aria-label={tr("parcel_form.tipo_de_valor")} className={SEG_TRACK}>
                   {([["percentagem", "%"], ["fixo", "€"]] as const).map(([m, label]) => (
                     <button key={m} type="button" aria-pressed={draft.mode === m} onClick={() => setDraft({ ...draft, mode: m })} data-testid={`button-parcel-mode-${m}`}
-                      className={cn("min-w-9 rounded-md px-2.5 py-1.5 text-sm font-medium pointer-coarse:min-h-10", draft.mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>{label}</button>
+                      className={segButton(draft.mode === m, "min-w-9")}>{label}</button>
                   ))}
                 </div>
                 <Input inputMode="decimal" value={draft.value} onChange={(e) => (draft.mode === "percentagem" ? isValidDecimalDraft(e.target.value) : isValidEuroDraft(e.target.value)) && setDraft({ ...draft, value: e.target.value })} placeholder={draft.mode === "percentagem" ? "10" : "100"} aria-label={tr("parcel_form.valor_por_omissao")} className="tnum" data-testid="input-new-parcel-value" />

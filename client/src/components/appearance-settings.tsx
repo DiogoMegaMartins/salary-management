@@ -1,4 +1,5 @@
 import { SectionCard } from "@/components/kpi";
+import { SEG_ITEM, SEG_TRACK } from "@/components/ui/segmented";
 import { useAppearance } from "@/lib/appearance";
 import { COLOR_MODES, PALETTES, type Palette } from "@shared/appearance";
 import { LANGUAGES, LANGUAGE_NAMES } from "@shared/language";
@@ -13,9 +14,6 @@ const SWATCH: Record<Palette, [string, string, string]> = {
   mare: ["#f2f6f4", "#ffffff", "#0e7c86"],
 };
 
-const seg =
-  "relative cursor-pointer border-r px-3.5 py-1.5 text-sm last:border-r-0 hover:bg-muted has-checked:bg-primary/10 has-checked:font-semibold has-checked:ring-2 has-checked:ring-inset has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-ring pointer-coarse:py-2.5";
-
 /** Escolha do idioma, do modo claro/escuro e da cor da app, numa linha cada. Fica guardada na conta. */
 export function AppearanceSettings() {
   const { t, lang, setLanguage } = useT();
@@ -29,9 +27,9 @@ export function AppearanceSettings() {
             <p id="ap-idioma" className="text-sm font-medium">{t("ap.idioma.titulo")}</p>
             <p className="text-xs text-muted-foreground">{t("ap.idioma.texto")}</p>
           </div>
-          <div role="radiogroup" aria-labelledby="ap-idioma" className="inline-flex overflow-hidden rounded-lg border" data-testid="language-settings">
+          <div role="radiogroup" aria-labelledby="ap-idioma" className={SEG_TRACK} data-testid="language-settings">
             {LANGUAGES.map((l) => (
-              <label key={l} className={seg} data-testid={`language-option-${l}`}>
+              <label key={l} className={SEG_ITEM} data-testid={`language-option-${l}`}>
                 <input type="radio" name="language" value={l} className="sr-only" checked={lang === l} onChange={() => setLanguage(l)} aria-label={LANGUAGE_NAMES[l]} lang={l} />
                 <span lang={l}>{LANGUAGE_NAMES[l]}</span>
               </label>
@@ -43,9 +41,9 @@ export function AppearanceSettings() {
             <p id="ap-modo" className="text-sm font-medium">{t("ap.modo.titulo")}</p>
             <p className="text-xs text-muted-foreground">{t("ap.modo.texto")}</p>
           </div>
-          <div role="radiogroup" aria-labelledby="ap-modo" className="inline-flex overflow-hidden rounded-lg border">
+          <div role="radiogroup" aria-labelledby="ap-modo" className={SEG_TRACK}>
             {COLOR_MODES.map((m) => (
-              <label key={m} className={seg} data-testid={`mode-${m}`}>
+              <label key={m} className={SEG_ITEM} data-testid={`mode-${m}`}>
                 <input type="radio" name="color-mode" value={m} className="sr-only" checked={mode === m} onChange={() => setMode(m)} aria-label={modeKey(m)} />
                 {modeKey(m)}
               </label>

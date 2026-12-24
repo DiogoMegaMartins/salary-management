@@ -1,3 +1,4 @@
+import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useMemo } from "react";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { tr } from "@/i18n/core";
@@ -26,11 +27,11 @@ export const topDeviation = (rows: CategoryCompareRow[]) => rows.filter((r) => r
 export function OutOfPatternSwitch({ mode, onMode }: { mode: OutMode; onMode: (m: OutMode) => void }) {
   const opts: [OutMode, string, string][] = [["graf", tr("out_of_pattern.grafico"), ""], ["tab", tr("out_of_pattern.tabela"), ""], ["amb", tr("out_of_pattern.ambos"), "hidden md:inline-flex"]];
   return (
-    <div role="group" aria-label={tr("out_of_pattern.vista")} className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5" data-testid="out-switch">
+    <div role="group" aria-label={tr("out_of_pattern.vista")} className={SEG_TRACK} data-testid="out-switch">
       {opts.map(([k, label, cls]) => (
         <button
           key={k} type="button" aria-pressed={mode === k} onClick={() => onMode(k)} data-testid={`out-mode-${k}`}
-          className={cn("items-center rounded-md px-2.5 py-1 text-xs font-medium pointer-coarse:min-h-9", cls || "inline-flex", mode === k ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
+          className={segButton(mode === k, cn("items-center text-xs", cls || "inline-flex"))}
         >
           {label}
         </button>

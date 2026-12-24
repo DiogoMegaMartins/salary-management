@@ -45,9 +45,9 @@ export function MonthlyReportDialog({ d }: { d: Derived }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-1.5" data-testid="button-open-report">
+        <Button variant="outline" size="sm" className="gap-1.5 max-md:min-w-11" data-testid="button-open-report">
           <FileText className="h-3.5 w-3.5" />
-          {tr("monthly_report_dialog.relatorio")}
+          <span className="max-md:sr-only">{tr("monthly_report_dialog.relatorio")}</span>
         </Button>
       </DialogTrigger>
       <DialogContent data-testid="dialog-monthly-report">

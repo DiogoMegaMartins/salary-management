@@ -1,3 +1,4 @@
+import { segButton } from "@/components/ui/segmented";
 import { useState } from "react";
 import { tr } from "@/i18n/core";
 import { Button } from "@/components/ui/button";
@@ -109,7 +110,7 @@ export function MovementDialog({
                 aria-checked={kind === k}
                 data-testid={`movement-kind-${k}`}
                 onClick={() => setKind(k)}
-                className={`rounded-md px-2 py-1.5 text-sm transition-colors ${kind === k ? "bg-background font-medium shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
+                className={segButton(kind === k, "px-2")}
               >
                 {k === "entrada" ? tr("parcel_detail.entrada") : k === "saida" ? tr("parcel_detail.saida") : k === "transferir" ? tr("movement_dialog.transferir") : tr("movement_dialog.corrigir_total")}
               </button>

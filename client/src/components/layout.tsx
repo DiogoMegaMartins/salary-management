@@ -212,18 +212,20 @@ export function AppShell({
       </aside>
 
       <header className="app-header col-start-1 lg:col-start-2 [@media(min-height:760px)]:sticky top-0 z-20 flex min-w-0 flex-col gap-3 border-b border-card-border bg-accent px-4 py-4 md:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-[1_1_16rem] items-center gap-3">
-            <div className="min-w-0">
-              <h1 className="wrap-break-word text-xl font-semibold tracking-tight md:text-2xl" data-testid="text-page-title">
-                {title}
-              </h1>
-              {subtitle && <div className="wrap-break-word text-xs text-muted-foreground md:text-sm">{subtitle}</div>}
-            </div>
+        {/* Mesma altura em todas as páginas: título e, ao lado, o filtro ao centro. No telemóvel o filtro fica na linha dos ícones. */}
+        <div className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 md:gap-x-3", filters ? "md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1fr)_auto_auto]")}>
+          <div className="col-span-3 min-w-0 md:col-span-1">
+            <h1 className="wrap-break-word text-xl font-semibold tracking-tight md:text-2xl" data-testid="text-page-title">
+              {title}
+            </h1>
+            {subtitle && <div className="truncate text-xs text-muted-foreground md:text-sm" title={typeof subtitle === "string" ? subtitle : undefined}>{subtitle}</div>}
           </div>
-          <div className="flex min-w-0 basis-full flex-wrap items-center gap-2 md:basis-auto" data-testid="header-tools">
-            {actions}
-            <div className="ml-auto flex items-center gap-2" data-testid="header-icons">
+          <div className="col-start-2 row-start-2 flex min-h-11 min-w-0 items-center justify-center md:row-start-1 md:min-h-0" data-testid="header-filters">
+            {filters}
+          </div>
+          <div className="contents md:col-start-3 md:row-start-1 md:flex md:min-w-0 md:items-center md:justify-end md:gap-2">
+            <div className="col-start-1 row-start-2 flex min-w-0 items-center gap-2">{actions}</div>
+            <div className="col-start-3 row-start-2 flex items-center justify-end gap-2" data-testid="header-icons">
             <Button variant="ghost" size="icon" onClick={togglePrivacy} data-testid="button-privacy" aria-pressed={hidden} aria-label={hidden ? t("layout.mostrarMontantes") : t("layout.ocultarMontantes")} title={t("layout.ocultarTitle")}>
               {hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
@@ -247,7 +249,6 @@ export function AppShell({
             </div>
           </div>
         </div>
-        {filters}
         <OfflineStatus />
         <UpdateNotice />
       </header>
