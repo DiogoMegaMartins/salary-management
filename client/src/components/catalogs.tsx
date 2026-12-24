@@ -183,7 +183,7 @@ export function CreateTypeDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{tr("budget.cancelar")}</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>{tr("budget.cancelar")}</Button>
           <Button onClick={submit} disabled={!name.trim()} data-testid="button-create-type">{tr("expenses.criar")}</Button>
         </DialogFooter>
       </DialogContent>
@@ -232,7 +232,7 @@ function TypeGroup({
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-9 w-9"
+                  className="h-9 w-9 shrink-0 text-muted-foreground"
                   title={r.archived ? tr("parcels.reativar") : tr("catalogs.arquivar")}
                   aria-label={`${r.archived ? tr("parcels.reativar") : tr("catalogs.arquivar")} ${r.name}`}
                   onClick={() => onArchive(r.id, !r.archived)}
@@ -270,7 +270,7 @@ export function TypesSection({ state }: { state: AppState }) {
   const fail = (title: string) => (e: unknown) => toast({ title, description: errMsg(e), variant: "destructive" });
   const { ask, dialog: confirmDialog } = useConfirm();
   const confirmDelete = (what: string, run: () => void) =>
-    ask(tr("catalogs.eliminar_what", { what: what }), tr("catalogs.so_e_possivel_se_nao_estiver_em_uso")).then((ok) => ok && run());
+    ask(tr("catalogs.eliminar_what", { what: what }), tr("catalogs.so_e_possivel_se_nao_estiver_em_uso"), tr("organize_movements.eliminar")).then((ok) => ok && run());
   const natureLabel = (n: string) => TX_NATURES.find((x) => x.value === n)?.label ?? n;
   const kindLabel = (k: string) => KINDS.find((x) => x.value === k)?.label ?? k;
   const q = query.trim().toLocaleLowerCase();

@@ -61,6 +61,7 @@ test("modelos: parcelas (limpar um modelo) e despesas que se repetem (pausar, el
       const p = comModelo[0];
       await expect(page.getByTestId(`model-parcel-${p.id}`)).toBeVisible();
       await page.getByTestId(`model-parcel-clear-${p.id}`).click();
+      await page.getByTestId("button-confirm-ok").click();
       await expect(page.getByTestId(`model-parcel-${p.id}`)).toHaveCount(0);
     }
     // editar ali mesmo, como no recibo

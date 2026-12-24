@@ -67,7 +67,7 @@ export function ValuationsCard({ d }: { d: Derived }) {
       description={tr("valuations.escreve_quanto_vale_cada_parcela_numa_")}
       actions={
         <Button size="sm" onClick={() => open()} disabled={rows.length === 0} data-testid="button-add-valuation">
-          <Plus className="mr-1 h-3.5 w-3.5" />{tr("valuations.registar_valor")}
+          <Plus className="h-4 w-4" aria-hidden />{tr("valuations.registar_valor")}
         </Button>
       }
     >
@@ -143,11 +143,11 @@ export function ValuationsCard({ d }: { d: Derived }) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                      className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
                       aria-label={tr("valuations.remover_o_valor_de_v1_em_date", { v1: parcelName(v.parcelId), date: v.date })}
                       data-testid={`button-delete-valuation-${v.id}`}
                       onClick={() =>
-                        ask(tr("valuations.remover_o_valor_de_v1_v2_date", { v1: fmtEur(v.value), v2: parcelName(v.parcelId), date: v.date })).then(
+                        ask(tr("valuations.remover_o_valor_de_v1_v2_date", { v1: fmtEur(v.value), v2: parcelName(v.parcelId), date: v.date }), undefined, tr("expenses.remover")).then(
                           (ok) =>
                             ok &&
                             save.deleteValuation.mutate(v.id, {
@@ -156,7 +156,7 @@ export function ValuationsCard({ d }: { d: Derived }) {
                         )
                       }
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </li>
                 ))}
@@ -245,7 +245,7 @@ export function ValuationDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{tr("platform_distribution.cancelar")}</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>{tr("platform_distribution.cancelar")}</Button>
           <Button
             disabled={!valid || save.createValuation.isPending}
             data-testid="button-save-valuation"

@@ -157,22 +157,22 @@ export function DrillDownView({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-7 w-7 text-muted-foreground"
+                        className="h-9 w-9 shrink-0 text-muted-foreground"
                         aria-label={tr("drill_down_view.editar_movimento")}
                         onClick={() => startEdit(t)}
                         data-testid={`button-edit-drilldown-${t.id}`}
                       >
-                        <Pencil className="h-3.5 w-3.5" />
+                        <Pencil className="h-4 w-4" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                        className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
                         aria-label={tr("drill_down_view.eliminar_movimento")}
                         onClick={() => setConfirmDeleteId(t.id)}
                         data-testid={`button-delete-drilldown-${t.id}`}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>

@@ -151,7 +151,7 @@ function ReciboModel({ state }: { state: AppState }) {
               <EditButton testId="model-recibo-edit" label={template ? undefined : tr("models_manager.criar_a_mao")} onClick={() => setEditing(template ?? parseMonthTemplate(monthTemplateJson(blankMonth({ ...state.settings, monthTemplate: "" }, 2026, 1))))} />
               {template && (
                 <Button size="sm" variant="outline" className={cn(MINI, "so-texto text-destructive")} disabled={save.settings.isPending} data-testid="model-recibo-remove"
-                  onClick={async () => { if (await ask(tr("models_manager.remover_o_modelo"), tr("models_manager.os_meses_novos_voltam_a_comecar_com_os"))) store("", "Modelo removido."); }}>
+                  onClick={async () => { if (await ask(tr("models_manager.remover_o_modelo"), tr("models_manager.os_meses_novos_voltam_a_comecar_com_os"), tr("expenses.remover"))) store("", "Modelo removido."); }}>
                   <Trash2 aria-hidden />{tr("expenses.remover")}
                 </Button>
               )}
@@ -256,7 +256,7 @@ function ParcelModels({ state }: { state: AppState }) {
                     </p>
                   </div>
                   <Button size="sm" variant="outline" className={cn(MINI, "text-destructive")} disabled={busy} data-testid={`model-parcel-clear-${p.id}`}
-                    onClick={() => run(() => apiRequest("DELETE", `/api/parcels/${p.id}/model`), `Modelo de ${p.name} removido.`)}>{tr("models_manager.limpar")}</Button>
+                    onClick={async () => { if (await ask(tr("models_manager.limpar_o_modelo_de_name", { name: p.name }), tr("models_manager.os_meses_ja_feitos_nao_mudam"), tr("models_manager.limpar"))) void run(() => apiRequest("DELETE", `/api/parcels/${p.id}/model`), `Modelo de ${p.name} removido.`); }}>{tr("models_manager.limpar")}</Button>
                 </li>
               );
             })}
@@ -271,7 +271,7 @@ function ParcelModels({ state }: { state: AppState }) {
             {editable.length > 0 && <EditButton testId="model-parcels-edit" onClick={() => setEditing({})} />}
             {withModel.length > 0 && (
               <Button size="sm" variant="outline" className={cn(MINI, "so-texto text-destructive")} disabled={busy} data-testid="model-parcels-clear-all"
-                onClick={async () => { if (await ask(tr("models_manager.limpar_todos_os_modelos_das_parcelas"), tr("models_manager.os_meses_ja_feitos_nao_mudam"))) void run(() => apiRequest("DELETE", "/api/parcel-models"), "Modelos das parcelas removidos."); }}>
+                onClick={async () => { if (await ask(tr("models_manager.limpar_todos_os_modelos_das_parcelas"), tr("models_manager.os_meses_ja_feitos_nao_mudam"), tr("models_manager.limpar"))) void run(() => apiRequest("DELETE", "/api/parcel-models"), "Modelos das parcelas removidos."); }}>
                 <Trash2 aria-hidden />{tr("models_manager.limpar_todos")}
               </Button>
             )}
@@ -320,7 +320,7 @@ function RecurringModels() {
     void run(async () => { for (const x of changes) if (x) await patch(x.r, x.change); setEditing(null); }, tr("models_manager.modelo_guardado"));
   };
   const clearAll = async () => {
-    if (!(await ask(tr("models_manager.limpar_todas_as_despesas_que_se_repetem"), tr("models_manager.deixa_de_gerar_despesas_as_que_ja_conf")))) return;
+    if (!(await ask(tr("models_manager.limpar_todas_as_despesas_que_se_repetem"), tr("models_manager.deixa_de_gerar_despesas_as_que_ja_conf"), tr("models_manager.limpar")))) return;
     void run(async () => { try { for (const r of list.data ?? []) await apiRequest("DELETE", `/api/recurring/${r.id}`); } finally { await refresh(); } }, tr("models_manager.despesas_que_se_repetem_removidas"));
   };
 
@@ -364,7 +364,7 @@ function RecurringModels() {
                   <Badge variant={r.active ? "secondary" : "outline"}>{r.active ? tr("models_manager.ativa") : tr("models_manager.pausada")}</Badge>
                   <Button size="sm" variant="outline" className={MINI} disabled={busy} onClick={() => toggle(r)} data-testid={`model-recurring-toggle-${r.id}`}>{r.active ? tr("models_manager.pausar") : tr("models_manager.ativar")}</Button>
                   <Button size="sm" variant="outline" className={cn(MINI, "text-destructive")} disabled={busy} data-testid={`model-recurring-delete-${r.id}`}
-                    onClick={async () => { if (await ask(tr("models_manager.eliminar_name", { name: r.name }), tr("models_manager.deixa_de_gerar_despesas_as_que_ja_conf"))) void run(() => apiRequest("DELETE", `/api/recurring/${r.id}`), "Despesa eliminada."); }}>{tr("organize_movements.eliminar")}</Button>
+                    onClick={async () => { if (await ask(tr("models_manager.eliminar_name", { name: r.name }), tr("models_manager.deixa_de_gerar_despesas_as_que_ja_conf"), tr("organize_movements.eliminar"))) void run(() => apiRequest("DELETE", `/api/recurring/${r.id}`), "Despesa eliminada."); }}>{tr("organize_movements.eliminar")}</Button>
                 </div>
               </li>
             ))}

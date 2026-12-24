@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.160.0 | 2026-12-24
+
+Botões iguais em toda a app
+
+- Apagar, remover ou limpar passa a pedir confirmação com um botão vermelho que diz o que vai acontecer.
+- «Limpar» o modelo de uma parcela passa a pedir confirmação.
+- Os botões de editar, arquivar e apagar nas listas têm o mesmo tamanho e o mesmo aspeto.
+- «Novo mês», «Nova parcela» e «Nova» (despesas que se repetem) têm a altura dos outros botões do topo.
+- «Cancelar» tem o mesmo aspeto em todos os formulários.
+
 ## 1.159.0 | 2026-12-24
 
 Modelos mais claros

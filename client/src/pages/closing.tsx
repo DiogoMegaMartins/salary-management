@@ -288,7 +288,7 @@ export function Recurring() {
     <div className="@container space-y-4" data-testid="recurring">
       {dialog}
       <div className="flex justify-end">
-        <Button size="sm" className="gap-1.5" onClick={() => setKind("recorrente")} data-testid="button-new-recurring"><Plus className="h-4 w-4" aria-hidden="true" />{tr("rec.nova")}</Button>
+        <Button className="gap-1.5" onClick={() => setKind("recorrente")} data-testid="button-new-recurring"><Plus className="h-4 w-4" aria-hidden="true" />{tr("rec.nova")}</Button>
       </div>
       <section className={card}>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -334,7 +334,7 @@ export function Recurring() {
                   <span className="block text-xs text-muted-foreground">{recurrenceSummary(x)}</span>
                 </span>
                 <span className="tnum shrink-0 font-semibold">{fmtEur(x.value)}</span>
-                <Button size="icon" variant="ghost" className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive" aria-label={`${tr("organize_movements.eliminar")} ${x.name}`} onClick={async () => (await ask(tr("closing.eliminar_a_recorrencia_name_os_movimen", { name: x.name }))) && act(() => apiRequest("DELETE", `/api/recurring/${x.id}`), "Recorrência eliminada")}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
+                <Button size="icon" variant="ghost" className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive" aria-label={`${tr("organize_movements.eliminar")} ${x.name}`} onClick={async () => (await ask(tr("closing.eliminar_a_recorrencia_name_os_movimen", { name: x.name }), undefined, tr("organize_movements.eliminar"))) && act(() => apiRequest("DELETE", `/api/recurring/${x.id}`), "Recorrência eliminada")}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
               </li>
             ))}
           </ul>
@@ -361,7 +361,7 @@ export function Recurring() {
                         if (!first) return toast({ title: tr("closing.nao_ha_mes_aberto_para_registar_o_paga"), variant: "destructive" });
                         act(() => apiRequest("POST", `/api/reserves/${x.id}/pay`, { monthId: first.id, date: `${ymOf(first.year, first.month)}-01` }), "Reserva paga e despesa criada");
                       }}>{tr("closing.marcar_como_paga")}</Button>
-                      <Button size="sm" variant="ghost" className="hover:text-destructive" onClick={async () => (await ask(tr("closing.eliminar_a_reserva_name", { name: x.name }))) && act(() => apiRequest("DELETE", `/api/reserves/${x.id}`), "Reserva eliminada")}>{tr("organize_movements.eliminar")}</Button>
+                      <Button size="sm" variant="ghost" className="hover:text-destructive" onClick={async () => (await ask(tr("closing.eliminar_a_reserva_name", { name: x.name }), undefined, tr("organize_movements.eliminar"))) && act(() => apiRequest("DELETE", `/api/reserves/${x.id}`), "Reserva eliminada")}>{tr("organize_movements.eliminar")}</Button>
                     </div>
                   )}
                 </li>

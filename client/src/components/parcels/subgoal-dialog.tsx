@@ -207,7 +207,7 @@ export function SubgoalDialog({
           )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{tr("parcel_detail.cancelar")}</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>{tr("parcel_detail.cancelar")}</Button>
           <Button disabled={!valid} onClick={submit} data-testid="button-save-subgoal">{tr("parcel_detail.guardar")}</Button>
         </DialogFooter>
       </DialogContent>

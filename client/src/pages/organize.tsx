@@ -69,7 +69,7 @@ export default function OrganizePage() {
               onArchive={(id, archived) => save.parcel.mutate({ id, patch: { archived: archived ? 1 : 0 } }, { onError: fail(tr("fail.alterar")) })}
               onDelete={async (id) => {
                 const p = parcs.find((x) => x.id === id);
-                if (await ask(tr("organize.eliminar_a_parcela_v1", { v1: p?.name ?? "" }), tr("organize.nao_tem_movimentos_nem_reservas_esta_a"))) save.deleteParcel.mutate(id, { onError: fail("Não foi possível eliminar") });
+                if (await ask(tr("organize.eliminar_a_parcela_v1", { v1: p?.name ?? "" }), tr("organize.nao_tem_movimentos_nem_reservas_esta_a"), tr("organize_movements.eliminar"))) save.deleteParcel.mutate(id, { onError: fail("Não foi possível eliminar") });
               }}
             />
             <p className="mt-4 text-sm text-muted-foreground">
@@ -92,7 +92,7 @@ export default function OrganizePage() {
               onArchive={(id, archived) => save.updateCategory.mutate({ id, patch: { active: archived ? 0 : 1 } }, { onError: fail(tr("fail.alterar")) })}
               onDelete={async (id) => {
                 const c = cats.find((x) => x.id === id);
-                if (await ask(tr("organize.eliminar_a_categoria_v1", { v1: c?.name ?? "" }), tr("organize.nao_tem_movimentos_esta_acao_nao_se_de"))) save.deleteCategory.mutate(id, { onError: fail("Não foi possível eliminar") });
+                if (await ask(tr("organize.eliminar_a_categoria_v1", { v1: c?.name ?? "" }), tr("organize.nao_tem_movimentos_esta_acao_nao_se_de"), tr("organize_movements.eliminar"))) save.deleteCategory.mutate(id, { onError: fail("Não foi possível eliminar") });
               }}
             />
         </>
@@ -111,7 +111,7 @@ export default function OrganizePage() {
               onArchive={(id, archived) => save.updatePlatform.mutate({ id, patch: { archived: archived ? 1 : 0 } }, { onError: fail(tr("fail.alterar")) })}
               onDelete={async (id) => {
                 const p = plats.find((x) => x.id === id);
-                if (await ask(tr("organize.eliminar_a_plataforma_v1", { v1: p?.name ?? "" }), tr("organize.nao_esta_ligada_a_nenhuma_parcela_esta"))) save.deletePlatform.mutate(id, { onError: fail("Não foi possível eliminar") });
+                if (await ask(tr("organize.eliminar_a_plataforma_v1", { v1: p?.name ?? "" }), tr("organize.nao_esta_ligada_a_nenhuma_parcela_esta"), tr("organize_movements.eliminar"))) save.deletePlatform.mutate(id, { onError: fail("Não foi possível eliminar") });
               }}
             />
         </>

@@ -247,12 +247,12 @@ export default function ExpensesPage() {
                           <p className="truncate text-xs text-muted-foreground">{storedText(t.category) || tr("expenses.sem_categoria")}{parcelName(t.parcelId) ? ` · ${parcelName(t.parcelId)}` : ""}</p>
                         </div>
                         <span className="tnum font-medium">{fmtEur(t.value)}</span>
-                        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={tr("expenses.editar")} data-testid={`button-edit-expense-${t.id}`}
+                        <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-muted-foreground" aria-label={tr("expenses.editar")} data-testid={`button-edit-expense-${t.id}`}
                           onClick={() => setDialog({ edit: t })}>
-                          <Pencil className="h-3.5 w-3.5" />
+                          <Pencil className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 hover:text-destructive" aria-label={tr("expenses.remover")} data-testid={`button-delete-expense-${t.id}`}
-                          onClick={() => ask(tr("expenses.remover_a_despesa_de_v1_v2", { v1: fmtEur(t.value), v2: t.note ? ` (${t.note})` : "" })).then((ok) => ok && save.deleteTransaction.mutate(t.id, {
+                        <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive" aria-label={tr("expenses.remover")} data-testid={`button-delete-expense-${t.id}`}
+                          onClick={() => ask(tr("expenses.remover_a_despesa_de_v1_v2", { v1: fmtEur(t.value), v2: t.note ? ` (${t.note})` : "" }), undefined, tr("expenses.remover")).then((ok) => ok && save.deleteTransaction.mutate(t.id, {
                             onError: fail(tr("valuations.nao_foi_possivel_remover")),
                             onSuccess: () => toast({
                               title: tr("expenses.despesa_removida"),
@@ -271,7 +271,7 @@ export default function ExpensesPage() {
                               ),
                             }),
                           }))}>
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     ))}

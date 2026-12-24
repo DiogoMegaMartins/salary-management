@@ -243,7 +243,7 @@ export default function BudgetPage() {
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
             </div>
             <Button size="sm" onClick={() => setAddingCategory(true)} data-testid="button-add-category">
-              <Plus className="mr-1 h-3.5 w-3.5" />
+              <Plus className="h-4 w-4" aria-hidden />
               {tr("expenses.categoria")}
             </Button>
           </div>
@@ -315,12 +315,12 @@ export default function BudgetPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                          className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
                           aria-label={tr("budget.eliminar_a_categoria_categoryname", { categoryName: row.categoryName })}
-                          onClick={() => ask(tr("budget.eliminar_a_categoria_categoryname_2", { categoryName: row.categoryName })).then((ok) => ok && save.deleteCategory.mutate(row.category!.id))}
+                          onClick={() => ask(tr("budget.eliminar_a_categoria_categoryname_2", { categoryName: row.categoryName }), undefined, tr("organize_movements.eliminar")).then((ok) => ok && save.deleteCategory.mutate(row.category!.id))}
                           data-testid={`button-delete-category-${row.category.id}`}
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       )}
                     </td>
@@ -399,7 +399,7 @@ export default function BudgetPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setAddingCategory(false)}>
+            <Button variant="ghost" onClick={() => setAddingCategory(false)}>
               {tr("budget.cancelar")}
             </Button>
             <Button onClick={saveCategory} data-testid="button-save-category">

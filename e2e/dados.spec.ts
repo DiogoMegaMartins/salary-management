@@ -68,7 +68,7 @@ test.describe("Fecho, importação e restauro", () => {
     const linha = page.locator('[data-testid^="row-expense-"]', { hasText: nota });
     await expect(linha).toBeVisible();
     await clicar(linha.getByRole("button", { name: "Remover" }));
-    await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Remover" }).click();
     await expect(linha).toHaveCount(0);
   });
 

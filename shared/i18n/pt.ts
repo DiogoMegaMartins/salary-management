@@ -1283,6 +1283,7 @@ export const pt = {
   "models_manager.divisao_pelas_parcelas": "Divisão pelas parcelas",
   "models_manager.nenhuma_parcela_tem_modelo_guarda_a_di": "Nenhuma parcela tem modelo. Guarda a divisão de um mês como modelo, ou usa «Guardar como modelo» na divisão do mês.",
   "models_manager.limpar": "Limpar",
+  "models_manager.limpar_o_modelo_de_name": "Limpar o modelo de {name}?",
   "models_manager.limpar_todos": "Limpar todos",
   "models_manager.despesas_que_se_repetem": "Despesas que se repetem",
   "models_manager.cada_uma_gera_uma_despesa_por_mes_para": "Cada uma gera uma despesa por mês, para confirmares no Plano do mês",
