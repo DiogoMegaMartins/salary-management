@@ -91,15 +91,15 @@ export function MonthPicker({ months, value, onChange, variant = "plano", trigge
       </div>
       {titulo ? null : stepper ? (
         <span
-          className={cn("inline-flex items-center gap-1.5 whitespace-nowrap h-9 rounded-md px-3.5 text-[13px] font-semibold pointer-coarse:h-11", cur === "fechado" ? "bg-muted text-muted-foreground" : cur === "falta" ? "bg-warning/15 text-warning" : "bg-success/15 text-success")}
+          className={cn("inline-flex items-center gap-1.5 whitespace-nowrap h-9 rounded-md px-3.5 text-[13px] font-semibold pointer-coarse:h-11", cur === "fechado" ? "bg-destructive text-white" : cur === "falta" ? "bg-warning/15 text-warning" : "bg-success/15 text-success")}
           data-testid="month-picker-status"
         >
-          <span className={cn("h-1.5 w-1.5 rounded-full", DOT[cur])} aria-hidden="true" />
+          <span className={cn("h-1.5 w-1.5 rounded-full", cur === "fechado" ? "bg-white" : DOT[cur])} aria-hidden="true" />
           {cur === "fechado" ? tr("months.fechado") : cur === "falta" ? tr("month_picker.falta_distribuir_valor", { valor: fmtEur(current.remaining) }) : tr("month_picker.distribuido")}
         </span>
       ) : (
       <span
-        className={cn("inline-flex items-center gap-1 h-9 rounded-md px-3.5 text-[13px] font-semibold pointer-coarse:h-11", cur === "fechado" ? "bg-muted text-muted-foreground" : "bg-success/15 text-success")}
+        className={cn("inline-flex items-center gap-1 h-9 rounded-md px-3.5 text-[13px] font-semibold pointer-coarse:h-11", cur === "fechado" ? "bg-destructive text-white" : "bg-success/15 text-success")}
         data-testid="month-picker-status"
       >
         {cur === "fechado" ? <Lock className="h-3 w-3" aria-hidden="true" /> : <CheckCircle2 className="h-3 w-3" aria-hidden="true" />}

@@ -10,6 +10,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { errMsg } from "@/components/catalogs";
 import { useConfirm } from "@/components/confirm";
+import { FilterChips, FiltersButton } from "@/components/filters-button";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAppState, useSave } from "@/lib/app";
 import { fmtEur } from "@shared/calc";
@@ -82,28 +84,36 @@ export function MovementsManager() {
   };
   const open = (kind: "category" | "parcel") => { setChoice(kind === "category" ? (categoryNames[0] ?? NO_CATEGORY) : String(parcels[0]?.id ?? "")); setChange(kind); };
 
-  const select = (label: string, value: string, set: (v: string) => void, options: { value: string; label: string }[], testId: string) => (
-    <Select value={value} onValueChange={(v) => { set(v); setSelected(new Set()); setLimit(LIMIT); }}>
-      <SelectTrigger aria-label={label} className="h-10 w-full sm:w-44" data-testid={testId}><SelectValue /></SelectTrigger>
-      <SelectContent>{options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
-    </Select>
-  );
+  const reset = () => { setSelected(new Set()); setLimit(LIMIT); };
+  const filters = [
+    { key: "month", label: tr("inicio_summary.mes"), value: month, set: setMonth, testId: "mov-month", options: [{ value: ALL, label: tr("expenses.todos_os_meses") }, ...months.map((m) => ({ value: String(m.id), label: `${m.label} ${m.year}` }))] },
+    { key: "category", label: tr("yoy.categoria"), value: category, set: setCategory, testId: "mov-category", options: [{ value: ALL, label: tr("expenses.todas_as_categorias") }, { value: NO_CATEGORY, label: tr("expenses.sem_categoria") }, ...categoryNames.map((c) => ({ value: c, label: c }))] },
+    { key: "parcel", label: tr("expenses.parcela"), value: parcel, set: setParcel, testId: "mov-parcel", options: [{ value: ALL, label: tr("expenses.todas_as_parcelas") }, ...parcels.map((p) => ({ value: String(p.id), label: p.name }))] },
+    { key: "type", label: tr("filter_bar.tipo"), value: type, set: setType, testId: "mov-type", options: [{ value: ALL, label: tr("organize_movements.todos_os_tipos") }, ...TRANSACTION_TYPES.map((t) => ({ value: t.value, label: t.label }))] },
+  ];
+  const active = filters.filter((f) => f.value !== ALL).map((f) => ({ key: f.key, label: f.options.find((o) => o.value === f.value)?.label ?? f.value, clear: () => { f.set(ALL); reset(); } }));
 
   return (
     <div className="space-y-4" data-testid="mov-manage">
       {dialog}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1 basis-56">
+      <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1 sm:max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={search} onChange={(e) => { setSearch(e.target.value); setSelected(new Set()); setLimit(LIMIT); }} placeholder={tr("organize_movements.procurar_por_nota_categoria_ou_valor")} aria-label={tr("organize_movements.procurar_movimentos")} className="h-10 pl-9" data-testid="mov-search" />
+          <Input value={search} onChange={(e) => { setSearch(e.target.value); reset(); }} placeholder={tr("organize_movements.procurar_por_nota_categoria_ou_valor")} aria-label={tr("organize_movements.procurar_movimentos")} className="h-10 pl-9" data-testid="mov-search" />
         </div>
-        <div className="grid w-full grid-cols-2 gap-2 sm:contents">
-        {select(tr("inicio_summary.mes"), month, setMonth, [{ value: ALL, label: tr("expenses.todos_os_meses") }, ...months.map((m) => ({ value: String(m.id), label: `${m.label} ${m.year}` }))], "mov-month")}
-        {select(tr("yoy.categoria"), category, setCategory, [{ value: ALL, label: tr("expenses.todas_as_categorias") }, { value: NO_CATEGORY, label: tr("expenses.sem_categoria") }, ...categoryNames.map((c) => ({ value: c, label: c }))], "mov-category")}
-        {select(tr("expenses.parcela"), parcel, setParcel, [{ value: ALL, label: tr("expenses.todas_as_parcelas") }, ...parcels.map((p) => ({ value: String(p.id), label: p.name }))], "mov-parcel")}
-        {select(tr("filter_bar.tipo"), type, setType, [{ value: ALL, label: tr("organize_movements.todos_os_tipos") }, ...TRANSACTION_TYPES.map((t) => ({ value: t.value, label: t.label }))], "mov-type")}
-        </div>
+        <FiltersButton testPrefix="mov" active={active} onClear={() => { filters.forEach((f) => f.set(ALL)); reset(); }}>
+          {filters.map((f) => (
+            <div key={f.key} className="grid gap-1.5">
+              <Label className="text-xs text-muted-foreground">{f.label}</Label>
+              <Select value={f.value} onValueChange={(v) => { f.set(v); reset(); }}>
+                <SelectTrigger aria-label={f.label} className="h-10 w-full pointer-coarse:min-h-11" data-testid={f.testId}><SelectValue /></SelectTrigger>
+                <SelectContent>{f.options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+          ))}
+        </FiltersButton>
       </div>
+      <FilterChips active={active} />
 
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-card-border bg-card px-4 py-3" data-testid="mov-bar">
         <label className="flex items-center gap-2 text-sm">

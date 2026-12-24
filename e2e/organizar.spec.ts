@@ -76,7 +76,9 @@ test("organizar: criar, renomear, arquivar, restaurar e eliminar uma categoria",
   // arquivar: some da lista; "Mostrar arquivadas" traz de volta; restaurar
   await renomeada.getByRole("button", { name: /Arquivar/ }).click();
   await expect(page.locator('[data-testid^="cat-row-"]', { hasText: novo })).toHaveCount(0);
-  await clicar(page.getByTestId("cat-show-archived"));
+  await clicar(page.getByTestId("cat-filters"));
+  await page.getByTestId("cat-filter-todas").first().click();
+  await page.getByTestId("cat-filters-done").click();
   const arq = page.locator('[data-testid^="cat-row-"]', { hasText: novo });
   await expect(arq).toContainText("Arquivada");
   await arq.getByRole("button", { name: /Restaurar/ }).click();

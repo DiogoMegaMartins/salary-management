@@ -2,13 +2,23 @@
 
 Ordem do mais recente para o mais antigo.
 
-## 1.153.0 | 2026-12-24
+## 1.154.0 | 2026-12-24
 
 Relatórios passam para as Definições
 
 - Em Definições › Relatórios escolhes o relatório, o período e os dados, e exportas em PDF, Excel ou CSV.
 - O Início e o Orçamento deixam de ter o botão «Relatório».
 - A Ajuda deixa de ter os botões «Exportar» e «Imprimir», as notas de versão, a linha com a versão e o último backup, e o cartão do assistente. O assistente continua no botão flutuante.
+
+## 1.153.0 | 2026-12-24
+
+Cartões, filtros e botões mais claros
+
+- Novo lançamento, despesa recorrente e reserva abrem numa janela, com o valor em grande e escolhas em botões.
+- O Calendário de pagamentos mostra o que falta sair e o valor em cada dia; o Simulador de metas diz logo o mês em que chegas à meta.
+- No Organizar, os filtros e o «Nova» abrem numa janela, também nos Movimentos.
+- Parcelas e metas têm a lista e o detalhe do mesmo tamanho; nos Meses, os estados e os botões também.
+- O estado «Fechado» aparece a vermelho no Plano do mês e a cor da app escolhe-se em botões como os outros.
 
 ## 1.152.0 | 2026-12-24
 
