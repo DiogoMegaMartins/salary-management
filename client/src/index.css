@@ -1314,3 +1314,9 @@ button:disabled,
     width: min(620px, calc(100vw - 3rem));
   }
 }
+
+/* Gráficos: clicar não desenha um retângulo à volta; com o teclado o contorno continua a aparecer. */
+.recharts-wrapper:focus:not(:focus-visible),
+.recharts-wrapper *:focus:not(:focus-visible) {
+  outline: none;
+}
