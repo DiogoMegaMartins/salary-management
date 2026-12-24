@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { usePersisted } from "@/lib/persisted";
 import { ExpenseDialog } from "@/components/expense-dialog";
 import { ExpenseSplitDialog } from "@/components/expense-split-dialog";
-import { ChevronDown, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Search, ChevronDown, Pencil, Plus, Trash2, X } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,7 @@ import { ToastAction } from "@/components/ui/toast";
 import { useAppState, useDerived, useSave } from "@/lib/app";
 import { useUiMode } from "@/lib/ui-mode";
 import { SectionCard } from "@/components/kpi";
-import { HabitualChip, OutOfPattern, OutOfPatternAlert, OutOfPatternSwitch, type OutMode } from "@/components/out-of-pattern";
+import { OutOfPattern, OutOfPatternAlert, OutOfPatternSwitch, type OutMode } from "@/components/out-of-pattern";
 import { errMsg } from "@/components/catalogs";
 import { UNCLASSIFIED, categoryComparison, categoryKey, categoryTotals, expenseView, fmtEur } from "@shared/calc";
 import { ExpenseCategories } from "@/components/expense-categories";
@@ -118,57 +118,43 @@ export default function ExpensesPage() {
   ];
 
   return (
-    <AppShell title={tr("expenses.despesas")} subtitle={tr("expenses.os_mesmos_movimentos_dos_meses_agrupad")}>
+    <AppShell title={tr("expenses.despesas")} subtitle={tr("expenses.os_mesmos_movimentos_dos_meses_agrupad")} filters={
+      <MonthPicker
+        variant="setas"
+        triggerTestId="select-expense-month"
+        months={data.months.map((m) => ({ id: m.id, year: m.year, month: m.month, label: m.label, status: m.status, remaining: derived?.allComputed.find((c) => c.month.id === m.id)?.remaining ?? 0 }))}
+        value={month.id}
+        onChange={(id) => setMonthSel(String(id))}
+      />
+    }>
       <div className="space-y-4" data-testid="page-expenses">
         {confirmDialog}
         <ExpenseDialog open={dialog != null} onOpenChange={(o) => !o && setDialog(null)} edit={dialog?.edit ?? null} defaultDate={defaultDate} onSplit={setSplitting} testId="expense-dialog" />
         <ExpenseSplitDialog tx={splitting} open={splitting != null} onOpenChange={(o) => !o && setSplitting(null)} />
-        <div className="flex flex-col gap-4 rounded-2xl border border-card-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-5" data-testid="expense-month-header">
-          <div className="min-w-0 space-y-1.5 sm:space-y-0">
-            <Label className="text-xs text-muted-foreground sm:sr-only">{tr("expenses.mes")}</Label>
-            <MonthPicker
-              variant="setas"
-              triggerTestId="select-expense-month"
-              months={data.months.map((m) => ({ id: m.id, year: m.year, month: m.month, label: m.label, status: m.status, remaining: derived?.allComputed.find((c) => c.month.id === m.id)?.remaining ?? 0 }))}
-              value={month.id}
-              onChange={(id) => setMonthSel(String(id))}
-            />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 sm:justify-end">
-            <div data-testid="expense-month-total">
-              <p className="text-xs text-muted-foreground">{allMonths ? tr("expenses.total_de_despesas_todos_os_meses") : tr("expenses.total_de_despesas_do_mes")}</p>
-              <p className="tnum text-xl font-semibold">{fmtEur(view.monthTotal)}</p>
-              {detailed && derived && !allMonths && <HabitualChip d={derived} monthId={month.id} />}
-            </div>
-            {view.filteredCount !== view.count && (
-              <div data-testid="expense-filtered-total">
-                <p className="text-xs text-muted-foreground">{tr("expenses.filtrado_n", { n: view.filteredCount })}</p>
-                <p className="tnum text-xl font-semibold">{fmtEur(view.filteredTotal)}</p>
-              </div>
-            )}
-            <Button size="sm" className="gap-1.5" onClick={() => setDialog({ edit: null })} data-testid="button-new-expense">
-              <Plus className="h-4 w-4" />{tr("expenses.nova_despesa")}
-            </Button>
-          </div>
-        </div>
-
         {detailed && derived && !allMonths && <OutOfPatternAlert d={derived} monthId={month.id} active={cat === ALL ? null : cat} onToggle={(c) => setCat(c ?? ALL)} />}
 
-        <p className="text-xs text-muted-foreground">
-          {tr("expenses.nota_total", { transf: view.excludedTransfers > 0 ? tr("expenses.transferencias_e", { n: view.excludedTransfers }) : "" })}
-        </p>
         {view.unclassifiedCount > 0 && (
           <button type="button" className="text-xs text-warning underline" onClick={() => setCat(UNCLASSIFIED)} data-testid="button-show-unclassified">
             {tr("expenses.sem_categoria_n", { n: view.unclassifiedCount, valor: fmtEur(view.unclassifiedTotal) })}
           </button>
         )}
 
-        <div className="flex gap-2" data-testid="expense-filters">
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("expenses.pesquisar_descricao")} aria-label={tr("expenses.pesquisar_descricao")} className="h-9 min-w-0 flex-1 text-sm sm:w-56 sm:flex-none" data-testid="input-expense-search" />
-          <Button variant="outline" className="h-9 shrink-0 gap-1.5 bg-card px-3 font-semibold pointer-coarse:min-h-11" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog" data-testid="button-expense-filters">
+        {view.filteredCount !== view.count && (
+          <p className="tnum text-sm font-medium" data-testid="expense-filtered-total">{tr("expenses.filtrado_n", { n: view.filteredCount })}: {fmtEur(view.filteredTotal)}</p>
+        )}
+
+        <div className="flex flex-wrap gap-2" data-testid="expense-filters">
+          <div className="relative min-w-0 flex-1 basis-56">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("expenses.pesquisar_descricao")} aria-label={tr("expenses.pesquisar_descricao")} className="h-10 pl-9 text-sm" data-testid="input-expense-search" />
+          </div>
+          <Button variant="outline" className="h-10 shrink-0 gap-1.5 bg-card px-3 font-semibold pointer-coarse:min-h-11" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog" data-testid="button-expense-filters">
             {tr("expenses.filtros")}
             {activeFilters.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs text-primary-foreground" data-testid="expense-filters-count">{activeFilters.length}</span>}
             <ChevronDown className="h-4 w-4 opacity-60" aria-hidden="true" />
+          </Button>
+          <Button className="h-10 shrink-0 gap-1.5 pointer-coarse:min-h-11" onClick={() => setDialog({ edit: null })} data-testid="button-new-expense">
+            <Plus className="h-4 w-4" aria-hidden />{tr("expenses.nova_despesa")}
           </Button>
         </div>
         {activeFilters.length > 0 && (

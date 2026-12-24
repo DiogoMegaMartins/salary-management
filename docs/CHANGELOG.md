@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.157.0 | 2026-12-24
+
+Tipos mais limpos e pesquisa das Despesas
+
+- Organizar › Tipos já não tem o texto de explicação no topo.
+- Nas Despesas, a pesquisa ocupa a largura toda, com o botão «Filtros» ao lado, como nos outros menus.
+- O botão «Nova despesa» passou para o lado de «Filtros».
+- O mês das Despesas escolhe-se no cabeçalho; saíram o cartão com o total e o texto pequeno por cima da lista.
+
 ## 1.156.0 | 2026-12-24
 
 Plano do mês: escolher e criar sem sair da janela
