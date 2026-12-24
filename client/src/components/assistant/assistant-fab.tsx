@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
-import { useLocation } from "wouter";
 import { tr } from "@/i18n/core";
 import { ChevronLeft, ChevronRight, MessageCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -44,7 +43,6 @@ export function AssistantFab() {
   const [dim, setDim] = useState(false);
   const gesture = useRef<{ id: number; sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
-  const [location] = useLocation();
   useEffect(() => {
     const abrir = () => setOpen(true);
     window.addEventListener(OPEN, abrir);
@@ -105,7 +103,7 @@ export function AssistantFab() {
   if (!data || !on || data.settings.onboardingDone === 0) return null;
   return (
     <>
-      {!open && !(typing && isMobile) && location !== "/ajuda" && (
+      {!open && !(typing && isMobile) && (
         <Button
           size="icon"
           className={`fixed! z-40! touch-none select-none rounded-full shadow-lg transition-[opacity,width] duration-200 motion-reduce:transition-none ${place.hidden ? `w-6! ${place.side === "left" ? "rounded-l-none!" : "rounded-r-none!"} h-14` : "h-14 w-14"} ${dim && !drag ? "opacity-50" : ""} ${drag ? "cursor-grabbing transition-none" : ""}`}
