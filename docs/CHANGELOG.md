@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.153.0 | 2026-12-24
+
+Cartões, filtros e botões mais claros
+
+- Novo lançamento, despesa recorrente e reserva abrem numa janela, com o valor em grande e escolhas em botões.
+- O Calendário de pagamentos mostra o que falta sair e o valor em cada dia; o Simulador de metas diz logo o mês em que chegas à meta.
+- No Organizar, os filtros e o «Nova» abrem numa janela, também nos Movimentos.
+- Parcelas e metas têm a lista e o detalhe do mesmo tamanho; nos Meses, os estados e os botões também.
+- O estado «Fechado» aparece a vermelho no Plano do mês e a cor da app escolhe-se em botões como os outros.
+
 ## 1.152.0 | 2026-12-24
 
 Plano do mês: botões mais arrumados

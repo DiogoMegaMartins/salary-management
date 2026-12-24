@@ -769,6 +769,14 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.153.0</H3>
+        <UL>
+          <li>Novo lançamento, despesa recorrente e reserva abrem numa janela, com o valor em grande e escolhas em botões.</li>
+          <li>O Calendário de pagamentos mostra o que falta sair e o valor em cada dia; o Simulador de metas diz logo o mês em que chegas à meta.</li>
+          <li>No Organizar, os filtros e o «Nova» abrem numa janela, também nos Movimentos.</li>
+          <li>Parcelas e metas têm a lista e o detalhe do mesmo tamanho; nos Meses, os estados e os botões também.</li>
+          <li>O estado «Fechado» aparece a vermelho no Plano do mês e a cor da app escolhe-se em botões como os outros.</li>
+        </UL>
         <H3>1.152.0</H3>
         <UL>
           <li>No Plano do mês, «Aberto» ou «Fechado» tem a altura do botão do mês, os botões do Rendimento são mais pequenos e os do modelo ficam à direita.</li>
