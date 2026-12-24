@@ -68,8 +68,8 @@ export default function Months() {
   const openClosing = (m: Month) => { setPendingDividirTab("fecho"); navigate(`/divisao/${m.id}`); };
 
   const StatusChip = ({ m }: { m: Month }) => m.status === "fechado"
-    ? <span className="inline-flex items-center gap-1 rounded-full bg-destructive px-2.5 py-0.5 text-xs font-semibold text-white" data-testid={`month-status-${m.id}`}><Lock className="h-3 w-3" aria-hidden="true" />{tr("months.fechado")}</span>
-    : <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success" data-testid={`month-status-${m.id}`}><CircleCheck className="h-3 w-3" aria-hidden="true" />{tr("months.aberto")}</span>;
+    ? <span className="inline-flex w-22 items-center justify-center gap-1 rounded-full bg-destructive py-0.5 text-xs font-semibold text-white" data-testid={`month-status-${m.id}`}><Lock className="h-3 w-3" aria-hidden="true" />{tr("months.fechado")}</span>
+    : <span className="inline-flex w-22 items-center justify-center gap-1 rounded-full bg-success/15 py-0.5 text-xs font-semibold text-success" data-testid={`month-status-${m.id}`}><CircleCheck className="h-3 w-3" aria-hidden="true" />{tr("months.aberto")}</span>;
 
   /** Botão principal: «Distribuir» (cheio) num mês aberto, «Rever» (azul suave) num mês fechado. */
   const MainButton = ({ m, mobile }: { m: Month; mobile?: boolean }) => {
@@ -78,7 +78,7 @@ export default function Months() {
     return (
       <Button
         size="sm" variant={closed ? "ghost" : "default"} onClick={() => navigate(`/divisao/${m.id}`)}
-        className={cn("h-9 gap-1.5 px-3.5 font-semibold", closed && "bg-primary/10 text-primary hover:bg-primary/15")}
+        className={cn("h-9 w-29 gap-1.5 px-0 font-semibold", closed && "bg-primary/10 text-primary hover:bg-primary/15")}
         data-testid={mobile ? `button-mobile-division-${m.id}` : `button-division-${m.id}`}
       >
         {closed ? <Eye className="h-4 w-4" aria-hidden="true" /> : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
