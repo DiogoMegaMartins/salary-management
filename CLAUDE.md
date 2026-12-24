@@ -22,4 +22,4 @@ Nunca ponhas segredos, tokens ou códigos de acesso nos commits nem nos PRs.
 ## Testes e CI
 - `npm test` (unitários), `npm run check` e `npm run check:worker` (tipos), `npm run build`, e a interface com `npm run test:e2e` (servidor Node) ou `E2E_TARGET=worker npx playwright test` (Worker, o que corre em produção). Mais em `docs/DESENVOLVIMENTO-E-TESTES.md`.
 - **Em local corre só o que mudaste:** `npm test`, tipos, `build` e os testes de interface das páginas tocadas (`E2E_TARGET=worker npx playwright test e2e/<ficheiro>.spec.ts`). A bateria completa corre no CI (partida em 4 partes, cerca de 4 minutos num ramo) e bloqueia o merge se falhar; não a repitas em local antes do push.
-- Sobe a versão (`package.json`) e escreve a entrada em `docs/CHANGELOG.md` e nas notas de versão da Ajuda (`client/src/lib/help-content.tsx`) quando há alterações para o utilizador.
+- Sobe a versão (`package.json`) e escreve a entrada em `docs/CHANGELOG.md` quando há alterações para o utilizador. A Ajuda já não tem notas de versão.

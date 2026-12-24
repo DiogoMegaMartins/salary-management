@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { APP_VERSION } from "@shared/version";
 import { tr } from "@/i18n/core";
 
 /**
@@ -164,5 +163,3 @@ export function ArchitectureDiagram() {
 }
 
 
-export const HELP_VERSION = APP_VERSION;
-export const HELP_UPDATED_AT = "2026-12-11";

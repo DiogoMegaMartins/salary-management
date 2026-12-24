@@ -15,8 +15,8 @@ test("versão nova: se o servidor tem uma versão mais nova do que a da janela, 
 });
 
 test("versão igual: não aparece nenhum aviso", async ({ page }) => {
+  const resposta = page.waitForResponse("**/api/app-info");
   await entrar(page);
-  await page.goto("/#/ajuda"); // a Ajuda também pede a versão ao servidor
-  await expect(page.getByTestId("app-info")).toContainText("Versão");
+  await resposta;
   await expect(page.getByTestId("update-notice")).toHaveCount(0);
 });

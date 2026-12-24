@@ -70,11 +70,11 @@ test("Básico: Carteira mostra só o valor atual por parcela", async ({ page }) 
   await expect(page.getByTestId("kpi-total")).toHaveCount(0);
 });
 
-test("Básico: Definições mostra só Funcionalidades, Aparência, Backups e Segurança", async ({ page }) => {
+test("Básico: Definições mostra só Funcionalidades, Aparência, Relatórios, Backups e Segurança", async ({ page }) => {
   await modo(page, "basico");
   await entrar(page);
   await page.goto("/#/dados");
-  for (const t of ["funcionalidades", "aparencia", "backups", "seguranca"]) await expect(page.getByTestId(`settings-tab-${t}`)).toBeVisible();
+  for (const t of ["funcionalidades", "aparencia", "relatorios", "backups", "seguranca"]) await expect(page.getByTestId(`settings-tab-${t}`)).toBeVisible();
   for (const t of ["calculo", "historico"]) await expect(page.getByTestId(`settings-tab-${t}`)).toHaveCount(0);
   // mesmo com o separador Cálculo guardado de antes, abre num separador visível
   await expect(page.getByTestId("settings-tab-funcionalidades")).toHaveAttribute("aria-selected", /true|false/);
@@ -92,7 +92,7 @@ test("Detalhado: Definições mostra todos os separadores", async ({ page }) => 
 
 test("Definições: os separadores cabem todos na largura, sem deslocação lateral (Básico e Detalhado)", async ({ page }) => {
   await entrar(page);
-  for (const [m, quantos] of [["basico", 4], ["detalhado", 6]] as const) {
+  for (const [m, quantos] of [["basico", 5], ["detalhado", 7]] as const) {
     await modo(page, m);
     await page.goto("/#/dados");
     await page.reload();

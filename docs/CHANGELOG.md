@@ -2,11 +2,20 @@
 
 Ordem do mais recente para o mais antigo.
 
-## 1.154.0 | 2026-12-24
+## 1.155.0 | 2026-12-24
 
-«Aberto» e «Fechado» iguais
+«Aberto» e «Fechado» iguais, e Organizar mais fácil
 
 - O estado «Aberto» aparece a verde cheio, como o «Fechado» a vermelho, e no Plano do mês os dois têm o mesmo tamanho.
+
+## 1.154.0 | 2026-12-24
+
+Relatórios passam para as Definições
+
+- Em Definições › Relatórios escolhes o relatório, o período e os dados, e exportas em PDF, Excel ou CSV.
+- O Início e o Orçamento deixam de ter o botão «Relatório».
+- A Ajuda deixa de ter os botões «Exportar» e «Imprimir», as notas de versão, a linha com a versão e o último backup, e o cartão do assistente. O assistente continua no botão flutuante.
+- No Início, passar o rato (ou tocar) num gráfico acende o mês escolhido, e clicar já não desenha um retângulo à volta.
 
 ## 1.153.0 | 2026-12-24
 

@@ -11,43 +11,13 @@ import { useConfirm } from "@/components/confirm";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { errMsg } from "@/components/catalogs";
-import { Link } from "wouter";
 import { useAppState } from "@/lib/app";
-import { cn, daysSince } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { parseCsv } from "@shared/evo08";
 import { paginate, pageWindow } from "@shared/pagination";
-import type { AppInfo, ChangeLogRow, CsvPreview, VerifyResult } from "@/lib/api-types";
+import type { ChangeLogRow, CsvPreview, VerifyResult } from "@/lib/api-types";
 
 const NONE = "-1";
-
-/** Versão e ambiente da aplicação. */
-/** Versão, ambiente, formato de backup, último backup e atalhos: no topo da Ajuda. */
-export function AppInfo({ updatedAt }: { updatedAt?: string }) {
-  const q = useQuery<AppInfo>({ queryKey: ["/api/app-info"], staleTime: 60000 });
-  const { data } = useAppState();
-  // última cópia de segurança guardada (exportada) e se o lembrete já passou
-  const s = data?.settings;
-  const since = s ? daysSince(s.lastBackupAt) : null;
-  const overdue = s ? since === null || since >= s.backupReminderDays : false;
-  const sep = <span aria-hidden="true" className="mx-1.5">·</span>;
-  return (
-    <p className="flex flex-wrap items-center gap-y-0.5" data-testid="app-info">
-      <span>{tr("data_tools.versao", { v: q.data?.version ?? "…" })}</span>
-      {q.data && <>{sep}<span>{tr("data_tools.ambiente", { v: q.data.environment === "produção" ? tr("data_tools.env_producao") : q.data.environment === "desenvolvimento" ? tr("data_tools.env_desenvolvimento") : q.data.environment })}</span>{sep}<span>{tr("data_tools.formato_backup", { v: q.data.schemaVersion })}</span></>}
-      {updatedAt && <>{sep}<span>{tr("data_tools.ajuda_atualizada", { v: updatedAt })}</span></>}
-      {s && (
-        <>
-          {sep}
-          <Link href="/dados" data-testid="backup-status" className={cn("underline-offset-2 hover:underline", overdue && "font-medium text-warning")}>
-            {since === null ? tr("data_tools.ainda_sem_backup_guardado") : since === 0 ? tr("data_tools.backup_guardado_hoje") : tr("data_tools.ultimo_backup_ha_since_v2", { dias: tr("unit.dias", { n: since }) })}
-            {overdue ? tr("data_tools.guarda_um_novo") : ""}
-          </Link>
-        </>
-      )}
-      <span className="hidden lg:inline-flex lg:items-center">{sep}{tr("data_tools.atalhos_carrega")}&nbsp;<kbd className="rounded-sm border border-border bg-muted px-1 text-[10px]">?</kbd></span>
-    </p>
-  );
-}
 
 /** Verificar dados: erros bloqueantes e avisos informativos; nunca corrige valores sozinho. */
 export function VerifyData() {
