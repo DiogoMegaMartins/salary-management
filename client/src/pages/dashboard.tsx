@@ -138,7 +138,7 @@ export default function Dashboard() {
                   : tr("unit.meses", { n: model.n })
               }
               testId="kpi-net"
-              helpSlug="painel"
+              helpSlug="formulas-e-calculos"
             />
   ) },
   { id: "kpi-avg", title: tr("dashboard.media_mensal"), node: (
@@ -163,7 +163,7 @@ export default function Dashboard() {
               delta={model.comparison.hasData ? model.comparison.spentDelta : null}
               hint={tr("dashboard.v1_do_disponivel", { v1: fmtPct(model.availableTotal > 0 ? model.spentTotal / model.availableTotal : 0) })}
               testId="kpi-spent"
-              helpSlug="painel"
+              helpSlug="formulas-e-calculos"
               onClick={() => navigate("/movimentos/gastos")}
             />
   ) },

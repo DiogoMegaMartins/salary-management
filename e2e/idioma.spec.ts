@@ -105,16 +105,11 @@ test("idioma: em inglês os meses e os valores seguem o formato inglês, e a Aju
     await expect(page.getByText("How can we help?")).toBeVisible();
     await page.getByTestId("help-task-dividir").click();
     await expect(page.getByTestId("help-task-steps")).toContainText("Monthly plan");
-    if (test.info().project.name === "telemovel") {
-      await page.getByTestId("help-all").locator("summary").click();
-      await page.getByTestId("link-help-comecar-rapidamente").click();
-    } else {
-      await page.getByTestId("side-all").locator("summary").click();
-      await page.getByTestId("side-help-comecar-rapidamente").click();
-    }
-    await expect(page.getByText("Introduction").locator("visible=true").first()).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "Getting started" })).toBeVisible();
-    await expect(page.getByText("Open Months", { exact: false }).first()).toBeVisible();
+    if (test.info().project.name === "telemovel") await page.getByTestId("link-help-rendimentos-e-descontos").click();
+    else await page.getByTestId("side-menu-rendimentos-e-descontos").click();
+    await expect(page.getByText("The month").locator("visible=true").first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Income" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 3, name: "Create the month" })).toBeVisible();
   } finally {
     await request.patch("/api/settings", { headers: cabecalhosApi(), data: { language: "pt" } });
   }

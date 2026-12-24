@@ -14,23 +14,16 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await expect(page.getByTestId("help-task-tip")).toBeVisible();
     await clicar(page.getByTestId("help-task-more"));
     await expect(page).toHaveURL(/#\/ajuda\/dados-e-backups$/);
-    await expect(page.getByRole("heading", { level: 2 })).toContainText("Definições");
+    await expect(page.getByRole("heading", { level: 2 })).toContainText("Os teus dados");
     await clicar(page.getByTestId("button-help-back"));
     await expect(page.getByTestId("help-home")).toBeVisible();
   });
 
-  test("as perguntas frequentes abrem e a lista completa de artigos está sempre à esquerda (ou escondida no telemóvel)", async ({ page }, info) => {
+  test("o menu leva a cada ponto e as perguntas frequentes abrem", async ({ page }, info) => {
     await entrar(page);
     await page.goto("/#/ajuda");
-    if (info.project.name === "telemovel") {
-      await expect(page.getByTestId("link-help-comecar-rapidamente")).toBeHidden();
-      await page.getByTestId("help-all").locator("summary").click();
-      await expect(page.getByTestId("link-help-comecar-rapidamente")).toBeVisible();
-    } else {
-      await expect(page.getByTestId("help-side")).toBeVisible();
-      await page.getByTestId("side-all").locator("summary").click();
-      await expect(page.getByTestId("side-help-comecar-rapidamente")).toBeVisible();
-    }
+    const menu = info.project.name === "telemovel" ? page.getByTestId("help-menu").getByRole("button") : page.getByTestId("help-side").locator('[data-testid^="side-menu-"]');
+    await expect(menu).toHaveCount(8);
     // perguntas rápidas: uma de cada vez, com o caminho na app e o botão para o artigo
     await page.getByTestId("faq-q-0").click();
     await expect(page.getByTestId("faq-a-0")).toContainText("Foi gasto ou alocado mais");
@@ -57,9 +50,6 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await expect(page).toHaveURL(/#\/ajuda\/fecho-e-planeamento$/);
     await expect(page.getByTestId("side-menu-fecho-e-planeamento")).toHaveAttribute("aria-current", "page");
     await expect(page.getByTestId("help-toc")).toBeVisible();
-    await page.getByTestId("side-all").locator("summary").click();
-    await clicar(page.getByTestId("side-help-meses"));
-    await expect(page.getByTestId("side-help-meses")).toHaveAttribute("aria-current", "page");
     await clicar(page.getByTestId("side-help-home"));
     await expect(page).toHaveURL(/#\/ajuda$/);
   });
@@ -86,17 +76,17 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await expect(page.getByTestId("link-help-dados-e-backups")).toBeVisible();
     await page.getByTestId("input-help-search").fill("zzzz-nao-existe");
     await expect(page.getByTestId("help-results")).toContainText("Sem resultados");
-    await page.goto("/#/ajuda/visao-geral");
+    await page.goto("/#/ajuda/parcelas-e-metas");
     await expect(page.getByTestId("button-help-prev")).toBeVisible();
     await clicar(page.getByTestId("button-help-next"));
-    await expect(page).toHaveURL(/#\/ajuda\/como-funciona$/);
+    await expect(page).toHaveURL(/#\/ajuda\/fecho-e-planeamento$/);
   });
 
   test("as ligações antigas para um artigo continuam a funcionar", async ({ page }) => {
     await entrar(page);
     await page.goto("/#/ajuda/formulas-e-calculos");
     await expect(page.getByTestId("help-content")).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2 })).toHaveText("Fórmulas e cálculos");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText("Referência");
   });
 });
 
@@ -107,26 +97,4 @@ test("a Ajuda só descarrega os artigos do idioma em uso", async ({ page }) => {
   await page.goto("/#/ajuda");
   await expect(page.getByTestId("help-home")).toBeVisible();
   expect(pedidos).toEqual(["help-content"]);
-});
-
-test("os artigos têm passos com um excerto do ecrã", async ({ page }) => {
-  await entrar(page);
-  await page.goto("/#/ajuda/meses");
-  await page.getByTestId("help-open-all").click();
-  const passos = page.getByTestId("help-steps-screen").first();
-  await expect(passos).toBeVisible();
-  await expect(passos).toContainText("Distribuir");
-  await expect(passos.getByRole("listitem")).toHaveCount(3);
-});
-
-test("As metas avançadas e as Definições têm passos com um desenho por passo", async ({ page }) => {
-  await entrar(page);
-  for (const slug of ["plataformas-e-metas-avancadas", "dados-e-backups"]) {
-    await page.goto(`/#/ajuda/${slug}`);
-    await page.getByTestId("help-open-all").click();
-    const blocos = page.getByTestId("help-steps-each");
-    await expect(blocos).toHaveCount(4);
-    await expect(blocos.first().getByRole("listitem")).toHaveCount(3);
-  }
-  await expect(page.getByTestId("help-steps-each").first()).toContainText("Backup JSON");
 });
