@@ -1,5 +1,6 @@
+import { cn } from "@/lib/utils";
+import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { tr, currentLocale, localDecimal } from "@/i18n/core";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SectionCard } from "@/components/kpi";
@@ -32,9 +33,9 @@ export function SubsidiosSettings() {
   return (
     <SectionCard title={tr("subsidios.titulo")} description={tr("subsidios.desc")}>
       <div className="space-y-3" data-testid="subsidios-settings">
-        <div className="flex flex-wrap gap-2">
+        <div className={cn(SEG_TRACK, "flex-wrap")}>
           {(["nenhum", "inteiro", "duodecimos"] as const).map((m) => (
-            <Button key={m} type="button" size="sm" variant={s.subsidyMode === m ? "default" : "outline"} aria-pressed={s.subsidyMode === m} onClick={() => save.settings.mutate({ subsidyMode: m })} data-testid={`subsidio-modo-${m}`}>{tr(`subsidios.modo_${m}`)}</Button>
+            <button key={m} type="button" className={segButton(s.subsidyMode === m)} aria-pressed={s.subsidyMode === m} onClick={() => save.settings.mutate({ subsidyMode: m })} data-testid={`subsidio-modo-${m}`}>{tr(`subsidios.modo_${m}`)}</button>
           ))}
         </div>
         {s.subsidyMode !== "nenhum" && (

@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.145.0 | 2026-12-23
+
+Botões de escolha com o mesmo estilo em toda a app
+
+As escolhas entre duas ou três opções (€ ou %, Gráfico ou Tabela, Calendário ou Lista, subsídios, destino do que sobra, tipo de movimento e repetição) passam a usar o mesmo fundo cinzento, com a opção escolhida em destaque.
+
 ## 1.144.0 | 2026-12-23
 
 Cabeçalhos com o mesmo tamanho em todas as páginas

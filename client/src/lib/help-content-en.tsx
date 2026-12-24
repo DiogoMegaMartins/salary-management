@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.145.0</H3>
+        <UL>
+          <li>Buttons for picking between a few options (for example € or %, or Chart or Table) now look the same across the app.</li>
+        </UL>
         <H3>1.144.0</H3>
         <UL>
           <li>Page headers now have the same size everywhere, with the “This year” filter next to the title. In Help, the version and backup status appear at the top of the page.</li>

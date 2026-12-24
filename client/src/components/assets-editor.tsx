@@ -1,3 +1,4 @@
+import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useEffect, useMemo, useState } from "react";
 import { tr, localDecimal } from "@/i18n/core";
 import { ChevronRight, Plus, Scale, Trash2 } from "lucide-react";
@@ -156,10 +157,10 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
                     ? <>{tr("platform_distribution.distribuido")} <b className="tnum text-foreground">{fmtEur(r.distributedCents / 100)}</b><br />{tr("division_panel.por_distribuir")} <b className={`tnum ${r.remainingCents === 0 ? "text-success" : "text-foreground"}`}>{fmtEur(r.remainingCents / 100)}</b></>
                     : "—"}
                 </p>
-                <div className="flex overflow-hidden rounded-md border text-xs" role="radiogroup" aria-label={tr("platform_distribution.repartir_por")}>
+                <div className={SEG_TRACK} role="radiogroup" aria-label={tr("platform_distribution.repartir_por")}>
                   {([["valor", "Valor (€)"], ["percentagem", "Percentagem"]] as const).map(([m, l]) => (
                     <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => switchMode(m)} data-testid={`mode-assets-${key}-${m}`}
-                      className={`min-h-9 px-2.5 pointer-coarse:min-h-11 ${mode === m ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted"}`}>{l}</button>
+                      className={segButton(mode === m, "text-xs")}>{l}</button>
                   ))}
                 </div>
               </div>

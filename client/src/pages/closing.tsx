@@ -1,3 +1,4 @@
+import { segButton } from "@/components/ui/segmented";
 import { useMemo, useState, type ReactNode } from "react";
 import { tr } from "@/i18n/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,7 +17,6 @@ import { apiRequest } from "@/lib/queryClient";
 import { errMsg } from "@/components/catalogs";
 import { goalCtx } from "@/components/goal-panel";
 import { allocationAmount, fmtEur, goalBreakdown, monthKeyOf } from "@shared/calc";
-import { cn } from "@/lib/utils";
 import { composeTotal, executionOfMonth, nextMonthKey, simulateGoal, suggestedContribution, ymOf } from "@shared/evo08";
 import { closingPlan } from "@shared/closing";
 import { CarrySpendingDialog } from "@/components/carry-spending-dialog";
@@ -160,12 +160,12 @@ export function MonthClosing({ monthId }: { monthId: number }) {
             {plan?.needsDestination ? (
               <div className="space-y-1.5">
                 <p id="closing-dest-label" className="text-xs text-muted-foreground">{tr("closing.destino_do_restante")}</p>
-                <div role="radiogroup" aria-labelledby="closing-dest-label" className="grid gap-1 rounded-lg border border-border bg-muted/40 p-1 sm:grid-cols-3" data-testid="closing-dest">
+                <div role="radiogroup" aria-labelledby="closing-dest-label" className="grid gap-1 rounded-[10px] bg-muted p-[3px] sm:grid-cols-3" data-testid="closing-dest">
                   {([["transportar", tr("closing.transportar_mes_seguinte"), !plan.canCarry], ["reforcar", tr("closing.reforcar_parcela_meta"), false], ["manter", tr("closing.manter_como_nao_atribuido"), false]] as const).map(([k, label, off]) => (
                     <button
                       key={k} type="button" role="radio" aria-checked={dest === k} disabled={off} onClick={() => setDestChoice(k)} data-testid={`closing-dest-${k}`}
                       title={off ? tr("closing.cria_o_mes_seguinte_primeiro") : undefined}
-                      className={cn("rounded-md px-2.5 py-2 text-left text-xs font-medium transition-colors pointer-coarse:min-h-11 disabled:cursor-not-allowed disabled:opacity-50", dest === k ? "bg-primary text-primary-foreground" : "hover:bg-muted")}
+                      className={segButton(dest === k, "py-2 text-left text-xs pointer-coarse:min-h-11 disabled:cursor-not-allowed")}
                     >
                       {label}
                     </button>

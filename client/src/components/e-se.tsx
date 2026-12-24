@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useState } from "react";
 import { tr } from "@/i18n/core";
 import { Button } from "@/components/ui/button";
@@ -12,9 +14,9 @@ export function SimuladorComESe({ monthId }: { monthId: number }) {
   const [vista, setVista] = useState<"metas" | "ese">("metas");
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
+      <div className={cn(SEG_TRACK, "flex-wrap")}>
         {(["metas", "ese"] as const).map((v) => (
-          <Button key={v} size="sm" variant={vista === v ? "default" : "outline"} aria-pressed={vista === v} onClick={() => setVista(v)} data-testid={`simulador-vista-${v}`}>{tr(`ese.vista_${v}`)}</Button>
+          <button key={v} type="button" className={segButton(vista === v)} aria-pressed={vista === v} onClick={() => setVista(v)} data-testid={`simulador-vista-${v}`}>{tr(`ese.vista_${v}`)}</button>
         ))}
       </div>
       {vista === "metas" ? <Simulator /> : <ESe monthId={monthId} />}

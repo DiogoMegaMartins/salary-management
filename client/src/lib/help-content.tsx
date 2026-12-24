@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.145.0</H3>
+        <UL>
+          <li>Os botões para escolher entre poucas opções (por exemplo € ou %, ou Gráfico ou Tabela) têm agora o mesmo estilo em toda a app.</li>
+        </UL>
         <H3>1.144.0</H3>
         <UL>
           <li>Os cabeçalhos passam a ter o mesmo tamanho em todas as páginas, com o filtro «Este ano» ao lado do título. Na Ajuda, a versão e a cópia de segurança aparecem no topo da página.</li>

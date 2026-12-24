@@ -1,3 +1,4 @@
+import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useMemo, useState } from "react";
 import { tr } from "@/i18n/core";
 import { Minus, Plus, Save, Wand2, Scale } from "lucide-react";
@@ -168,13 +169,13 @@ export function DivisionPanel({ month }: { month: Month }) {
             {r.included && (
               <>
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex overflow-hidden rounded-md border text-xs" role="radiogroup" aria-label={tr("division_panel.modo_de_name", { name: r.p.name })}>
+                  <div className={SEG_TRACK} role="radiogroup" aria-label={tr("division_panel.modo_de_name", { name: r.p.name })}>
                     {(["fixo", "percentagem"] as const).map((m) => (
                       <button
                         key={m} type="button" role="radio" aria-checked={r.mode === m} disabled={isClosedMonth}
                         data-testid={`mode-${r.p.id}-${m}`}
                         onClick={() => setMode(r, m)}
-                        className={`min-h-9 px-3 pointer-coarse:min-h-11 ${r.mode === m ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted"}`}
+                        className={segButton(r.mode === m, "min-w-9 text-xs")}
                       >{m === "fixo" ? "€" : "%"}</button>
                     ))}
                   </div>
