@@ -82,6 +82,8 @@ test("acessibilidade: diálogos e painéis abertos sem violações", async ({ pa
   await entrar(page);
   await page.getByTestId("register-button").click();
   await expect(page.getByTestId("register-dialog")).toBeVisible();
+  // a meio da animação de abrir o contraste ainda não é o final
+  await page.getByTestId("register-dialog").evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
   expect(await axeAgora(page), "diálogo Registar despesa").toEqual([]);
   await page.keyboard.press("Escape");
   await page.getByTestId("assistant-fab").click();
