@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.150.0 | 2026-12-24
+
+«Este ano» junto aos ícones e Movimentos a toda a largura
+
+O filtro «Este ano» sai do centro do cabeçalho e passa para a direita, junto ao «Relatório» e aos ícones, no telemóvel e no computador. A página dos movimentos do período passa a usar a largura toda do ecrã.
+
 ## 1.149.0 | 2026-12-24
 
 Modelos: um de cada vez, mês num calendário e botões pequenos
