@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Lock } from "lucide-react";
+import { CalendarDays, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Lock } from "lucide-react";
 import { tr } from "@/i18n/core";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ const stateText = (s: State) => (s === "fechado" ? tr("months.fechado") : s === 
  * Escolha do mês no topo: o nome do mês abre um calendário de 12 meses com setas de ano. Cada mês traz uma bolinha
  * (verde: distribuído, amarelo: falta distribuir, cinzento: fechado); os meses que não existem ficam desligados.
  */
-export function MonthPicker({ months, value, onChange, variant = "plano", triggerTestId = "select-division-month" }: { months: PickerMonth[]; value: number; onChange: (id: number) => void; variant?: "plano" | "setas" | "etiqueta"; triggerTestId?: string }) {
+export function MonthPicker({ months, value, onChange, variant = "plano", triggerTestId = "select-division-month" }: { months: PickerMonth[]; value: number; onChange: (id: number) => void; variant?: "plano" | "setas" | "etiqueta" | "origem"; triggerTestId?: string }) {
   const current = months.find((m) => m.id === value) ?? months[0];
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(current.year);
@@ -27,7 +27,9 @@ export function MonthPicker({ months, value, onChange, variant = "plano", trigge
   const cur = stateOf(current);
   const stepper = variant === "setas";
   /** "etiqueta": só uma etiqueta «Mês Ano ▾» que abre o calendário (sem setas, sem estado, sem bolinhas). */
-  const titulo = variant === "etiqueta";
+  const origem = variant === "origem";
+  /** "origem": botão pequeno e destacado com calendário («Set 2026 ▾»), para escolher o mês de onde se copia. */
+  const titulo = variant === "etiqueta" || origem;
   // mês anterior e seguinte entre os meses que existem
   const ordered = [...months].sort((a, b) => a.year * 12 + a.month - (b.year * 12 + b.month));
   const at = ordered.findIndex((m) => m.id === current.id);
@@ -42,10 +44,18 @@ export function MonthPicker({ months, value, onChange, variant = "plano", trigge
       )}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
+          {origem ? (
+            <button type="button" className="relative inline-flex h-7 min-h-0! items-center gap-1 whitespace-nowrap rounded-[7px] border-[1.5px] border-primary bg-primary/10 px-2 text-xs! font-bold text-primary after:absolute after:inset-x-0 after:-inset-y-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" aria-label={`${tr("models_manager.mes_de_origem")}: ${monthLabelOf(current)} ${current.year}`} data-testid={triggerTestId}>
+              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+              {monthName(current.month).slice(0, 3)} {current.year}
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : (
           <Button variant={stepper ? "ghost" : "outline"} className={cn("h-9 gap-1.5 px-3 font-semibold", stepper ? "min-w-40 justify-center rounded-none border-x pointer-coarse:min-h-11 max-sm:flex-1" : titulo ? "rounded-full bg-card px-4 text-[15px] pointer-coarse:min-h-11" : "bg-card")} aria-label={`${tr("inicio_summary.mes")}: ${monthLabelOf(current)} ${current.year}`} data-testid={triggerTestId}>
             {monthLabelOf(current)} {current.year}
             <ChevronDown className="h-4 w-4 opacity-60" aria-hidden="true" />
           </Button>
+          )}
         </PopoverTrigger>
         <PopoverContent align={stepper ? "center" : titulo ? "start" : "end"} collisionPadding={12} className="w-[min(18rem,calc(100vw-2rem))] p-3" data-testid="month-picker-panel">
           <div className="mb-2 flex items-center justify-between">

@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.146.0 | 2026-12-24
+
+Modelos: um de cada vez, mês num calendário e botões pequenos
+
+Em Organizar › Modelos escolhes em cima o que queres ver (Recibo, Parcelas, Despesas ou Páginas). O mês de origem escolhe-se num calendário com mês e ano, e já vem no mês mais recente. «Guardar» fica à esquerda, ao lado do mês, e «Editar» e «Remover» à direita.
+
 ## 1.145.0 | 2026-12-23
 
 Botões de escolha com o mesmo estilo em toda a app

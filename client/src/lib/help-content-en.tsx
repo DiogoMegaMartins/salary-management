@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.146.0</H3>
+        <UL>
+          <li>Organise › Templates shows one template at a time. The source month is picked from a calendar (month and year) and the buttons are smaller, at the bottom of each card.</li>
+        </UL>
         <H3>1.145.0</H3>
         <UL>
           <li>Buttons for picking between a few options (for example € or %, or Chart or Table) now look the same across the app.</li>

@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.146.0</H3>
+        <UL>
+          <li>Organizar › Modelos mostra um modelo de cada vez. O mês de origem escolhe-se num calendário (mês e ano) e os botões ficaram mais pequenos, no fundo de cada cartão.</li>
+        </UL>
         <H3>1.145.0</H3>
         <UL>
           <li>Os botões para escolher entre poucas opções (por exemplo € ou %, ou Gráfico ou Tabela) têm agora o mesmo estilo em toda a app.</li>
