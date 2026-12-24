@@ -24,14 +24,6 @@ test.describe("Atalhos de teclado e estado do backup", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("dialog-shortcuts")).toHaveCount(0);
   });
-
-  test("a Ajuda mostra a versão e o estado do último backup; o menu já não", async ({ page }) => {
-    await entrar(page);
-    await expect(page.getByTestId("backup-status")).toHaveCount(0);
-    await page.goto("/#/ajuda");
-    await expect(page.getByTestId("app-info")).toContainText(/Versão \d+\.\d+\.\d+/);
-    await expect(page.getByTestId("backup-status")).toContainText(/backup/i);
-  });
 });
 
 test.describe("Ecrã do código: o motivo da falha", () => {

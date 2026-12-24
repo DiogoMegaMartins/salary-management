@@ -1,14 +1,11 @@
-import { AppInfo } from "@/components/data-tools";
 import { tr, currentLanguage, type TKey } from "@/i18n/core";
 import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useLocation } from "wouter";
-import { Search, Printer, Download, Link2, Check, ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
+import { Search, Link2, Check, ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { AppShell } from "@/components/layout";
-import { openAssistant } from "@/components/assistant/assistant-fab";
-import { useFeature } from "@/lib/features";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { HELP_VERSION, HELP_UPDATED_AT, H3, type HelpSection } from "@/lib/help-parts";
+import { H3, type HelpSection } from "@/lib/help-parts";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function highlightRanges(text: string, query: string): { text: string; match: boolean }[] {
@@ -76,19 +73,6 @@ const tasks = (): Task[] => {
     t("backup", "💾", ["dados-e-backups", "perguntas-frequentes"], [tr("help.t3"), tr("help.t3b"), tr("help.t3c")], tr("help.ot.backup.onde"), tr("help.ot.backup.dica")),
   ];
 };
-/** As três versões mais recentes, lidas das notas de versão. */
-function latestNews(body: ReactNode) {
-  const nodes = Children.toArray(isValidElement<{ children?: ReactNode }>(body) && body.type === Fragment ? body.props.children : body);
-  const news: { version: string; text: string }[] = [];
-  for (let i = 0; i < nodes.length - 1 && news.length < 3; i++) {
-    const h = nodes[i];
-    if (!isValidElement<{ children?: ReactNode }>(h) || h.type !== H3) continue;
-    const list = nodes[i + 1];
-    const first = isValidElement<{ children?: ReactNode }>(list) ? Children.toArray(list.props.children)[0] : list;
-    news.push({ version: extractText(h.props.children), text: extractText(first).replace(/\s+/g, " ").trim() });
-  }
-  return news;
-}
 /** Perguntas rápidas do início da Ajuda: n é o número das chaves help.faq.q/a/w; `slug` é o artigo completo (se houver). */
 const QUICK: { n: number; slug?: string }[] = [
   { n: 7, slug: "fecho-e-planeamento" },
@@ -233,7 +217,6 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
   const [taskKey, setTaskKey] = useState("");
-  const assistant = useFeature("assistente");
   const [openQ, setOpenQ] = useState<number | null>(null); // pergunta rápida aberta (só uma de cada vez)
   const [toc, setToc] = useState<{ id: string; text: string }[]>([]);
   const articleRef = useRef<HTMLElement>(null);
@@ -280,28 +263,6 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
     setCopied(slug);
     setTimeout(() => setCopied(null), 1500);
   };
-  const exportMarkdown = () => {
-    const md: string[] = [`# ${tr("help.export_titulo")}`, "", tr("help.export_versao", { v: HELP_VERSION, data: HELP_UPDATED_AT }), ""];
-    for (const g of groups) {
-      md.push(`## ${g.group}`, "");
-      for (const s of g.items) md.push(`### ${s.title}`, "", s.plainText, "");
-    }
-    const blob = new Blob([md.join("\n")], { type: "text/markdown;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "ajuda-personal-salary-management.md";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const actions = (
-    <div className="flex items-center gap-2">
-      <Button variant="outline" size="sm" className="gap-1.5" onClick={exportMarkdown} data-testid="button-export-help"><Download className="h-3.5 w-3.5" />{tr("help.exportar")}</Button>
-      <Button variant="outline" size="sm" className="gap-1.5" onClick={() => window.print()} data-testid="button-print-help"><Printer className="h-3.5 w-3.5" />{tr("help.imprimir")}</Button>
-    </div>
-  );
-
   const side = <HelpSide groups={groups} activeSlug={active?.slug ?? null} toc={toc} navigate={navigate} />;
   const layout = "w-full lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-6";
 
@@ -310,11 +271,10 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
     const prev = index > 0 ? sectionsWithText[index - 1] : null;
     const next = index < sectionsWithText.length - 1 ? sectionsWithText[index + 1] : null;
     return (
-      <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")} actions={actions}>
+      <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")}>
         <div className={layout}>
         {side}
         <div className="min-w-0" data-testid="help-content">
-          <div className="mb-3 text-xs text-muted-foreground"><AppInfo updatedAt={HELP_UPDATED_AT} /></div>
           <nav aria-label={tr("help.caminho")} className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground print:hidden">
             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate("/ajuda")} data-testid="button-help-back"><ArrowLeft className="h-3.5 w-3.5" />{tr("help.ajuda")}</Button>
             <span aria-hidden>›</span><span>{groupLabel(active.group)}</span><span aria-hidden>›</span><span className="text-foreground">{active.title}</span>
@@ -344,14 +304,12 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
   const taskList = tasks();
   const task = taskList.find((t) => t.key === taskKey);
   const relatedSections = (task?.related ?? []).map((sl) => sectionsWithText.find((x) => x.slug === sl)).filter((x): x is NonNullable<typeof x> => !!x);
-  const news = latestNews(sectionsWithText.find((s) => s.slug === "notas-de-versao")?.body);
   const heading = "mb-2 text-sm font-semibold";
   return (
-    <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")} actions={actions}>
+    <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")}>
       <div className={layout}>
         {side}
         <div className="min-w-0 space-y-6" data-testid="help-home">
-        <div className="text-xs text-muted-foreground"><AppInfo updatedAt={HELP_UPDATED_AT} /></div>
         <div className="rounded-2xl border border-card-border bg-card p-4 sm:p-6">
           <h2 className="mb-3 text-lg font-semibold tracking-tight">{tr("help.como_podemos_ajudar")}</h2>
           <div className="relative max-w-xl">
@@ -436,8 +394,7 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
               )}
             </section>
 
-            <div className="grid gap-6 xl:grid-cols-2 xl:gap-4">
-              <section className="flex min-w-0 flex-col" aria-label={tr("help.faq.titulo")} data-testid="help-faq">
+            <section className="flex min-w-0 flex-col" aria-label={tr("help.faq.titulo")} data-testid="help-faq">
                 <h2 className={heading}>{tr("help.faq.frequentes")}</h2>
                 <div className="flex-1 overflow-hidden rounded-xl border border-card-border bg-card">
                 {QUICK.map(({ n, slug }) => {
@@ -466,28 +423,6 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
                 })}
                 </div>
               </section>
-              <section className="flex min-w-0 flex-col" aria-label={tr("help.novidades")} data-testid="help-news">
-                <h2 className={heading}>{tr("help.novidades")}</h2>
-                <div className="flex-1 overflow-hidden rounded-xl border border-card-border bg-card">
-                  {news.map((n) => (
-                    <button key={n.version} type="button" onClick={() => navigate("/ajuda/notas-de-versao")} className="block w-full border-b border-card-border px-4 py-2.5 text-left last:border-0 hover:bg-muted">
-                      <span className="line-clamp-2 text-sm">{n.text}</span>
-                      <span className="block text-xs text-muted-foreground">{n.version}</span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            </div>
-
-            {assistant && (
-              <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-primary/10 p-4" aria-label={tr("help.nao_encontraste")} data-testid="help-assistant">
-                <div>
-                  <p className="text-sm font-semibold">{tr("help.nao_encontraste")}</p>
-                  <p className="text-xs text-muted-foreground">{tr("help.assistente_passo_a_passo")}</p>
-                </div>
-                <Button onClick={openAssistant} data-testid="help-ask-assistant">{tr("help.perguntar_assistente")}</Button>
-              </section>
-            )}
           </>
         )}
         </div>

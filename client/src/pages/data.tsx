@@ -1,7 +1,7 @@
 import { SubsidiosSettings } from "@/components/subsidios-settings";
 import { useId, useRef, useState } from "react";
 import { tr, currentLocale } from "@/i18n/core";
-import { Calculator, ChevronRight, Download, FileSpreadsheet, HardDriveDownload, History, Lock, Palette, ShieldCheck, SlidersHorizontal, Upload } from "lucide-react";
+import { Calculator, ChevronRight, Download, FileSpreadsheet, FileText, HardDriveDownload, History, Lock, Palette, ShieldCheck, SlidersHorizontal, Upload } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SectionCard } from "@/components/kpi";
@@ -33,6 +33,7 @@ import { VerifyData, ChangeHistory, CsvImport } from "@/components/data-tools";
 import { FeaturesSettings } from "@/components/features-settings";
 import { AppearanceSettings } from "@/components/appearance-settings";
 import { parseUiMode, visibleSettingsTabs } from "@shared/ui-mode";
+import { ReportsSettings } from "@/components/reports-settings";
 import { AiSettings } from "@/components/ai-settings";
 import { OfflineSettings } from "@/components/offline-status";
 import { cn, daysSince } from "@/lib/utils";
@@ -48,6 +49,7 @@ const SETTINGS_GROUPS = [
     { id: "aparencia", nome: "data.aparencia", desc: "data.desc_aparencia", Icon: Palette },
   ] },
   { titulo: "data.grupo_dados", itens: [
+    { id: "relatorios", nome: "reports.titulo", desc: "reports.descricao_menu", Icon: FileText },
     { id: "backups", nome: "data.backups_e_importacao", desc: "data.desc_backups", Icon: HardDriveDownload },
     { id: "historico", nome: "data.historico", desc: "data.desc_historico", Icon: History },
   ] },
@@ -86,7 +88,7 @@ export default function DataPage() {
   const overdue = since === null || since >= s.backupReminderDays;
   const restoreSince = daysSince(s.lastRestoreAt);
 
-  const ALL_TABS = ["calculo", "funcionalidades", "aparencia", "backups", "seguranca", "historico"];
+  const ALL_TABS = ["calculo", "funcionalidades", "aparencia", "relatorios", "backups", "seguranca", "historico"];
   const shown = visibleSettingsTabs(ALL_TABS, parseUiMode(s.uiMode));
   const activeTab = shown.includes(tab) ? tab : shown[0];
 
@@ -142,6 +144,7 @@ export default function DataPage() {
           <Button type="button" variant="ghost" size="sm" className="min-h-0! px-1 lg:hidden" onClick={() => setScreen("lista")} data-testid="settings-voltar">
             <ChevronRight className="size-4 rotate-180" aria-hidden="true" />{tr("data.definicoes")}
           </Button>
+        <TabsContent value="relatorios" className="mt-0">{d && <ReportsSettings d={d} />}</TabsContent>
         <TabsContent value="calculo" className="mt-0"><div className="grid gap-4 xl:grid-cols-2">
         <SubsidiosSettings />
         <SectionCard title={tr("data.regras_de_calculo")} description={tr("data.definem_como_o_liquido_e_o_valor_dispo")}>

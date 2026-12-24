@@ -29,7 +29,7 @@ export function visibleSections<T extends { id: string }>(page: keyof typeof BAS
 }
 
 /** Separadores das Definições que o Básico mantém. */
-const BASIC_SETTINGS_TABS = ["funcionalidades", "aparencia", "backups", "seguranca"] as const;
+const BASIC_SETTINGS_TABS = ["funcionalidades", "aparencia", "relatorios", "backups", "seguranca"] as const;
 
 export function visibleSettingsTabs(all: string[], mode: UiMode): string[] {
   return mode === "detalhado" ? all : all.filter((t) => (BASIC_SETTINGS_TABS as readonly string[]).includes(t));

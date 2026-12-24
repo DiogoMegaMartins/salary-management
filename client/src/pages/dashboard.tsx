@@ -23,14 +23,13 @@ import { AppShell } from "@/components/layout";
 import { FilterBar } from "@/components/filter-bar";
 import { Kpi, SectionCard } from "@/components/kpi";
 import { visibleShares } from "@shared/legend-filter";
-import { ChartTooltip, LegendDots, axisProps, barCursorProps, cursorProps, useCompare, eurAxis, gridProps, useLegendFilter, useSquareFit } from "@/components/charts";
+import { ChartTooltip, LegendDots, axisProps, barCursorProps, cursorProps, useCompare, eurAxis, gridProps, useLegendFilter, useMonthHighlight, useSquareFit } from "@/components/charts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { useAppState, useDerived } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import { GoalsCard } from "@/components/goals-card";
 import { fmtEur, fmtPct, monthLabelShort } from "@shared/calc";
-import { MonthlyReportDialog } from "@/components/monthly-report-dialog";
 import { EditableSectionGrid, type SectionSpec } from "@/components/editable-section-grid";
 import { usePageLayout } from "@/lib/page-layout";
 import { buildDashboardModel } from "@/lib/dashboard-model";
@@ -51,6 +50,10 @@ export default function Dashboard() {
   const yoyEmpty = useYoYEmpty(d);
   const pageLayout = usePageLayout(data?.settings ?? {}, "painel");
   const legend = useLegendFilter(); // séries escondidas em cada gráfico (carregar na legenda)
+  const hlNet = useMonthHighlight();
+  const hlParcels = useMonthHighlight();
+  const hlGross = useMonthHighlight();
+  const hlKinds = useMonthHighlight();
   const { ref: donutFitRef, size: donutSize } = useSquareFit(0.45);
 
   const closures = useQuery<MonthClosure[]>({ queryKey: ["/api/closures"], staleTime: 0 });
@@ -81,7 +84,6 @@ export default function Dashboard() {
       title={tr("dashboard.inicio")}
       subtitle={detailed ? tr("dashboard.visao_geral_do_rendimento_e_da_divisao") : tr("dashboard.o_teu_mes_de_relance")}
       filters={detailed ? <FilterBar d={d} /> : undefined}
-      actions={detailed ? <MonthlyReportDialog d={d} /> : undefined}
     >
       {/* No Detalhado com meses, o resumo vive na grelha, ao lado dos cartões pequenos. */}
       <Lembretes />
@@ -225,7 +227,7 @@ export default function Dashboard() {
               {cmpNet.readout}
               <div className="h-[300px] touch-pan-y in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...cmpNet.handlers}>
+                  <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...hlNet.handlers} {...cmpNet.handlers}>
                     <defs>
                       <linearGradient id="fillNet" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="hsl(var(--chart-1))" stopOpacity={0.35} />
@@ -253,8 +255,9 @@ export default function Dashboard() {
                       stroke="hsl(var(--chart-1))"
                       strokeWidth={2}
                       fill="url(#fillNet)"
+                      activeDot={{ r: 6 }}
                     />
-                    <Bar dataKey="subsidio" name={tr("chart.subsidio_alimentacao")} hide={legend.isHidden("rendimento", tr("chart.subsidio_alimentacao"))} fill="hsl(var(--chart-4))" fillOpacity={0.6} activeBar={{ fillOpacity: 1 }} radius={[3, 3, 0, 0]} barSize={14} />
+                    <Bar dataKey="subsidio" name={tr("chart.subsidio_alimentacao")} hide={legend.isHidden("rendimento", tr("chart.subsidio_alimentacao"))} fill="hsl(var(--chart-4))" activeBar={false} shape={hlNet.bar(0.6)} radius={[3, 3, 0, 0]} barSize={14} />
                     <Line
                       yAxisId="pct"
                       type="linear"
@@ -264,6 +267,7 @@ export default function Dashboard() {
                       stroke="hsl(var(--chart-3))"
                       strokeWidth={2}
                       dot={{ r: 2.5 }}
+                      activeDot={{ r: 6 }}
                       unit="%"
                     />
                   </ComposedChart>
@@ -376,7 +380,7 @@ export default function Dashboard() {
           <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
             <div className="h-[320px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
               <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...hlParcels.handlers}>
                   <CartesianGrid {...gridProps} />
                   <XAxis dataKey="name" {...axisProps} />
                   <YAxis {...axisProps} tickFormatter={eurAxis} width={44} />
@@ -389,8 +393,8 @@ export default function Dashboard() {
                       hide={legend.isHidden("divisao", p.name)}
                       stackId="a"
                       fill={p.color}
-                      fillOpacity={0.7}
-                      activeBar={{ fillOpacity: 1 }}
+                      activeBar={false}
+                      shape={hlParcels.bar(0.85)}
                       radius={i === d.parcels.length - 1 ? [3, 3, 0, 0] : undefined}
                     />
                   ))}
@@ -504,13 +508,13 @@ export default function Dashboard() {
             <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
               <div className="h-[240px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                  <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...hlGross.handlers}>
                     <CartesianGrid {...gridProps} />
                     <XAxis dataKey="name" {...axisProps} />
                     <YAxis {...axisProps} tickFormatter={eurAxis} width={44} />
                     <Tooltip trigger={isMobile ? "click" : "hover"} content={<ChartTooltip />} />
-                    <Bar dataKey="liquido" name={tr("chart.liquido")} hide={legend.isHidden("bruto", tr("chart.liquido"))} stackId="b" fill="hsl(var(--chart-1))" />
-                    <Bar dataKey="descontos" name={tr("chart.descontos")} hide={legend.isHidden("bruto", tr("chart.descontos"))} stackId="b" fill="hsl(var(--chart-5))" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="liquido" activeBar={false} shape={hlGross.bar()} name={tr("chart.liquido")} hide={legend.isHidden("bruto", tr("chart.liquido"))} stackId="b" fill="hsl(var(--chart-1))" />
+                    <Bar dataKey="descontos" activeBar={false} shape={hlGross.bar()} name={tr("chart.descontos")} hide={legend.isHidden("bruto", tr("chart.descontos"))} stackId="b" fill="hsl(var(--chart-5))" radius={[3, 3, 0, 0]} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
@@ -537,14 +541,14 @@ export default function Dashboard() {
             <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
               <div className="h-[240px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                  <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...hlKinds.handlers}>
                     <CartesianGrid {...gridProps} />
                     <XAxis dataKey="name" {...axisProps} />
                     <YAxis {...axisProps} tickFormatter={eurAxis} width={44} />
                     <Tooltip trigger={isMobile ? "click" : "hover"} content={<ChartTooltip total />} />
-                    <Bar dataKey="gastos" name={tr("chart.gastos")} hide={legend.isHidden("tipos", tr("chart.gastos"))} stackId="c" fill="hsl(var(--chart-5))" />
-                    <Bar dataKey="poupanca" name={tr("chart.poupanca")} hide={legend.isHidden("tipos", tr("chart.poupanca"))} stackId="c" fill="hsl(var(--chart-2))" />
-                    <Bar dataKey="investimento" name={tr("chart.investimento")} hide={legend.isHidden("tipos", tr("chart.investimento"))} stackId="c" fill="hsl(var(--chart-1))" radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="gastos" activeBar={false} shape={hlKinds.bar()} name={tr("chart.gastos")} hide={legend.isHidden("tipos", tr("chart.gastos"))} stackId="c" fill="hsl(var(--chart-5))" />
+                    <Bar dataKey="poupanca" activeBar={false} shape={hlKinds.bar()} name={tr("chart.poupanca")} hide={legend.isHidden("tipos", tr("chart.poupanca"))} stackId="c" fill="hsl(var(--chart-2))" />
+                    <Bar dataKey="investimento" activeBar={false} shape={hlKinds.bar()} name={tr("chart.investimento")} hide={legend.isHidden("tipos", tr("chart.investimento"))} stackId="c" fill="hsl(var(--chart-1))" radius={[3, 3, 0, 0]} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>

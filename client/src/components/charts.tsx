@@ -3,7 +3,7 @@ import { tr, localDecimal } from "@/i18n/core";
 import { fmtEur, fmtPct } from "@shared/calc";
 import { focusSeries, legendAction, legendActionText } from "@shared/legend-filter";
 import { cn } from "@/lib/utils";
-import { ReferenceArea } from "recharts";
+import { Rectangle, ReferenceArea, type RectangleProps } from "recharts";
 
 /**
  * Mede o container pai e devolve o maior lado quadrado que cabe nele,
@@ -139,6 +139,24 @@ export function LegendDots({ items, chart, filter }: { items: { name: string; co
 export const cursorProps = { stroke: "hsl(var(--foreground))", strokeDasharray: "3 3", strokeOpacity: 0.6 } as const;
 /** Em gráficos de barras, a coluna sob o dedo ganha destaque. */
 export const barCursorProps = { fill: "hsl(var(--muted))", fillOpacity: 0.5 } as const;
+
+/**
+ * Destaque do mês sob o rato (ou o dedo): as barras desse mês acendem e as dos outros meses esbatem.
+ * `handlers` vão no gráfico; `bar(opacidade)` vai em cada `<Bar>` como `shape`, com `activeBar={false}`.
+ */
+export function useMonthHighlight() {
+  const [month, setMonth] = useState<number | null>(null);
+  const pick = (s: { activeTooltipIndex?: number | string | null } | undefined) => {
+    const i = s?.activeTooltipIndex;
+    setMonth(i == null || !Number.isFinite(Number(i)) ? null : Number(i));
+  };
+  const handlers = { onMouseMove: pick, onClick: pick, onMouseLeave: () => setMonth(null) };
+  const bar = (opacity = 1) => function MonthBar(props: RectangleProps & { index?: number }) {
+    const fillOpacity = month == null ? opacity : props.index === month ? 1 : opacity * 0.35;
+    return <Rectangle {...props} fillOpacity={fillOpacity} style={{ transition: "fill-opacity .15s" }} />;
+  };
+  return { handlers, bar };
+}
 
 /**
  * Comparar dois pontos de um gráfico de linhas: arrasta-se o dedo de um ponto a outro (só por toque).

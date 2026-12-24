@@ -40,13 +40,13 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await expect(page.getByTestId("faq-a-0")).toHaveCount(0);
   });
 
-  test("o assistente aparece uma só vez, no fim da entrada", async ({ page }) => {
+  test("sem notas de versão, linha da versão nem cartão do assistente", async ({ page }) => {
     await entrar(page);
     await page.goto("/#/ajuda");
-    await expect(page.getByTestId("help-news")).toBeVisible();
-    await expect(page.getByTestId("assistant-fab")).toHaveCount(0);
-    await clicar(page.getByTestId("help-ask-assistant"));
-    await expect(page.getByTestId("assistant-sheet")).toBeVisible();
+    await expect(page.getByTestId("help-faq")).toBeVisible();
+    for (const id of ["help-news", "help-assistant", "app-info"]) await expect(page.getByTestId(id)).toHaveCount(0);
+    await expect(page.getByText(/Notas de versão/)).toHaveCount(0);
+    await expect(page.getByTestId("assistant-fab")).toBeVisible(); // o botão flutuante fica
   });
 
   test("o índice à esquerda leva aos artigos e mostra onde estás", async ({ page }, info) => {
