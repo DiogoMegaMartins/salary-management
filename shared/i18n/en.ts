@@ -1021,7 +1021,6 @@ export const en: Record<keyof typeof pt, string> = {
   "organize.categorias": "Categories",
   "organize.movimentos": "Transactions",
   "organize.tipos": "Types",
-  "organize.os_tipos_organizam_as_parcelas_e_os_mo": "Types organise parcels and transactions. Renaming keeps the links; what is in use can only be archived.",
   "organize.modelos": "Templates",
   "organize.parcelas_e_metas": "Parcels and goals",
   "organize.abrir_parcelas_e_metas": "open Parcels and goals",

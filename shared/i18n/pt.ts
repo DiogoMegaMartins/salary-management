@@ -1019,7 +1019,6 @@ export const pt = {
   "organize.categorias": "Categorias",
   "organize.movimentos": "Movimentos",
   "organize.tipos": "Tipos",
-  "organize.os_tipos_organizam_as_parcelas_e_os_mo": "Os tipos organizam as parcelas e os movimentos. Renomear mantém as ligações; o que está em uso só se pode arquivar.",
   "organize.modelos": "Modelos",
   "organize.parcelas_e_metas": "Parcelas e metas",
   "organize.abrir_parcelas_e_metas": "abrir Parcelas e metas",

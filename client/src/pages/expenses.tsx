@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { usePersisted } from "@/lib/persisted";
 import { ExpenseDialog } from "@/components/expense-dialog";
 import { ExpenseSplitDialog } from "@/components/expense-split-dialog";
-import { ChevronDown, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Search, ChevronDown, Pencil, Plus, Trash2, X } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -146,9 +146,6 @@ export default function ExpensesPage() {
                 <p className="tnum text-xl font-semibold">{fmtEur(view.filteredTotal)}</p>
               </div>
             )}
-            <Button size="sm" className="gap-1.5" onClick={() => setDialog({ edit: null })} data-testid="button-new-expense">
-              <Plus className="h-4 w-4" />{tr("expenses.nova_despesa")}
-            </Button>
           </div>
         </div>
 
@@ -163,12 +160,18 @@ export default function ExpensesPage() {
           </button>
         )}
 
-        <div className="flex gap-2" data-testid="expense-filters">
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("expenses.pesquisar_descricao")} aria-label={tr("expenses.pesquisar_descricao")} className="h-9 min-w-0 flex-1 text-sm sm:w-56 sm:flex-none" data-testid="input-expense-search" />
-          <Button variant="outline" className="h-9 shrink-0 gap-1.5 bg-card px-3 font-semibold pointer-coarse:min-h-11" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog" data-testid="button-expense-filters">
+        <div className="flex flex-wrap gap-2" data-testid="expense-filters">
+          <div className="relative min-w-0 flex-1 basis-56">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("expenses.pesquisar_descricao")} aria-label={tr("expenses.pesquisar_descricao")} className="h-10 pl-9 text-sm" data-testid="input-expense-search" />
+          </div>
+          <Button variant="outline" className="h-10 shrink-0 gap-1.5 bg-card px-3 font-semibold pointer-coarse:min-h-11" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog" data-testid="button-expense-filters">
             {tr("expenses.filtros")}
             {activeFilters.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs text-primary-foreground" data-testid="expense-filters-count">{activeFilters.length}</span>}
             <ChevronDown className="h-4 w-4 opacity-60" aria-hidden="true" />
+          </Button>
+          <Button className="h-10 shrink-0 gap-1.5 pointer-coarse:min-h-11" onClick={() => setDialog({ edit: null })} data-testid="button-new-expense">
+            <Plus className="h-4 w-4" aria-hidden />{tr("expenses.nova_despesa")}
           </Button>
         </div>
         {activeFilters.length > 0 && (

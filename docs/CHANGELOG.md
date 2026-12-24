@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.156.0 | 2026-12-24
+
+Tipos mais limpos e pesquisa das Despesas
+
+- Organizar › Tipos já não tem o texto de explicação no topo.
+- Nas Despesas, a pesquisa ocupa a largura toda, com o botão «Filtros» ao lado, como nos outros menus.
+- O botão «Nova despesa» passou para o lado de «Filtros».
+
 ## 1.155.0 | 2026-12-24
 
 «Aberto» e «Fechado» iguais, e Organizar mais fácil
