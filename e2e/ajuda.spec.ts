@@ -6,8 +6,8 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await entrar(page);
     await page.goto("/#/ajuda");
     await expect(page.getByTestId("help-home")).toBeVisible();
+    await clicar(page.getByTestId("help-task-dividir"));
     await expect(page.getByTestId("help-task-steps")).toContainText("Plano do mês");
-    await clicar(page.getByTestId("help-cat-dados"));
     await clicar(page.getByTestId("help-task-backup"));
     await expect(page.getByTestId("help-task-steps")).toContainText("Exportar JSON");
     await expect(page.getByTestId("help-task-where")).toContainText("Backups e importação");
@@ -37,6 +37,15 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await page.getByTestId("faq-q-3").click();
     await expect(page.getByTestId("faq-a-3")).toContainText("Fechar mês");
     await expect(page.getByTestId("faq-a-0")).toHaveCount(0);
+  });
+
+  test("o assistente aparece uma só vez, no fim da entrada", async ({ page }) => {
+    await entrar(page);
+    await page.goto("/#/ajuda");
+    await expect(page.getByTestId("help-news")).toBeVisible();
+    await expect(page.getByTestId("assistant-fab")).toHaveCount(0);
+    await clicar(page.getByTestId("help-ask-assistant"));
+    await expect(page.getByTestId("assistant-sheet")).toBeVisible();
   });
 
   test("o índice à esquerda leva às tarefas e aos artigos e mostra onde estás", async ({ page }, info) => {

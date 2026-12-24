@@ -1048,6 +1048,8 @@
 [role='tablist'] {
   max-width: 100%;
   overflow-x: auto;
+  /* overflow-x: auto liga também a deslocação vertical: 1px a mais mostrava uma barrinha */
+  overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
 }
 .react-resizable-handle {
