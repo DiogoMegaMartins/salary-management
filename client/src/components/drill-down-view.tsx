@@ -98,7 +98,7 @@ export function DrillDownView({
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl" data-testid="page-drilldown">
+    <div className="w-full" data-testid="page-drilldown">
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
 
         <div className="mt-4 flex items-center justify-between rounded-md border border-border bg-muted/40 px-3 py-2">
