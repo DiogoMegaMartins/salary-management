@@ -2,6 +2,7 @@ import { segButton } from "@/components/ui/segmented";
 import { useMemo, useState, type ReactNode } from "react";
 import { currentLocale, tr } from "@/i18n/core";
 import { BigValue, Chips, parseValue } from "@/components/chips";
+import { CategoryPicker } from "@/components/category-picker";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { SEG_TRACK } from "@/components/ui/segmented";
@@ -321,7 +322,7 @@ export function Recurring() {
         )}
       </section>
 
-      <div className="grid items-start gap-4 @2xl:grid-cols-2">
+      <div className="grid gap-4 @2xl:grid-cols-2">
         <section className={card}>
           <h2 className="text-sm font-semibold">{tr("rec.recorrentes")}</h2>
           {(recs.data ?? []).length === 0 && <p className="mt-2 text-sm text-muted-foreground">{tr("rec.sem_recorrentes")}</p>}
@@ -371,7 +372,7 @@ export function Recurring() {
       </div>
 
       <Dialog open={kind !== null} onOpenChange={(o) => !o && setKind(null)}>
-        <DialogContent className="max-h-[92dvh] w-[calc(100vw-2rem)] max-w-md content-start gap-4 overflow-y-auto" data-testid="recurring-dialog">
+        <DialogContent className="flex h-[min(40rem,92dvh)] w-[calc(100vw-2rem)] max-w-md flex-col gap-4" data-testid="recurring-dialog">
           <DialogHeader>
             <DialogTitle>{kind === "reserva" ? tr("rec.nova_reserva") : tr("rec.nova_recorrente")}</DialogTitle>
             <DialogDescription className="sr-only">{tr("division.desc_recorrencias")}</DialogDescription>
@@ -382,7 +383,8 @@ export function Recurring() {
             ))}
           </div>
           {kind === "recorrente" ? (
-            <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); addRec(); }}>
+            <form className="flex min-h-0 flex-1 flex-col gap-3" onSubmit={(e) => { e.preventDefault(); addRec(); }}>
+              <div className="-mx-1 grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-1 pb-1">
               <Field label={tr("budget.nome")}><Input aria-label={tr("budget.nome")} value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} className="h-10" autoFocus data-testid="input-rec-name" /></Field>
               <BigValue label={tr("expenses.valor_2")} value={r.value} onChange={(value) => setR({ ...r, value })} testId="input-rec-value" />
               <Field label={tr("rec.repete")}><Chips label={tr("rec.repete")} testId="rec-freq" value={freq} onChange={setFreq} options={(["semana", "mes", "ano"] as const).map((f) => ({ value: f, label: tr(`rec.${f}`) }))} /></Field>
@@ -393,21 +395,22 @@ export function Recurring() {
                 {freq !== "semana" && <Field label={tr("closing.dia_do_mes")}><Input aria-label={tr("closing.dia_do_mes")} inputMode="numeric" value={r.day} onChange={(e) => setR({ ...r, day: e.target.value })} className="h-10" /></Field>}
                 <Field wide label={tr("closing.comeca_em")}><MonthInput aria-label={tr("closing.inicio")} value={r.start} onChange={(x) => setR({ ...r, start: x })} className="h-10" data-testid="input-rec-start" /></Field>
                 <Field wide label={tr("closing.acaba_em_opcional")}><MonthInput clearable aria-label={tr("closing.fim_opcional")} value={r.end} onChange={(x) => setR({ ...r, end: x })} className="h-10" /></Field>
-                <Field label={tr("expenses.categoria")}><Input aria-label={tr("expenses.categoria")} list="rec-categories" value={r.category} onChange={(e) => setR({ ...r, category: e.target.value })} className="h-10" /></Field>
-                <datalist id="rec-categories">{data.categories.filter((c) => c.active).map((c) => <option key={c.id} value={c.name} />)}</datalist>
               </div>
+              <CategoryPicker value={r.category} onChange={(category) => setR({ ...r, category })} testId="rec-category" />
               {!!recValue && (
                 <p className="rounded-lg bg-muted/60 px-3 py-2 text-sm" data-testid="rec-preview">
                   {tr(`rec.frase_${freq}`, { valor: fmtEur(recValue), dia: day, total: fmtEur(recValue * (freq === "semana" ? 52 : 12)) })}
                 </p>
               )}
+              </div>
               <DialogFooter className="flex-row justify-end gap-2">
                 <Button type="button" variant="ghost" onClick={() => setKind(null)}>{tr("budget.cancelar")}</Button>
                 <Button type="submit" disabled={busy} data-testid="button-add-rec">{tr("budget.adicionar")}</Button>
               </DialogFooter>
             </form>
           ) : (
-            <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); addRes(); }}>
+            <form className="flex min-h-0 flex-1 flex-col gap-3" onSubmit={(e) => { e.preventDefault(); addRes(); }}>
+              <div className="-mx-1 grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-1 pb-1">
               <Field label={tr("budget.nome")}><Input placeholder={tr("closing.nome_ex_seguro_anual")} aria-label={tr("closing.nome_da_reserva")} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} className="h-10" autoFocus data-testid="input-res-name" /></Field>
               <BigValue label={tr("closing.valor_alvo_2")} value={v.target} onChange={(target) => setV({ ...v, target })} testId="input-res-target" />
               <Field label={tr("rec.preciso_em")}>
@@ -423,6 +426,7 @@ export function Recurring() {
               {resPlan && !resPlan.overdue && resPlan.missing > 0 && (
                 <p className="rounded-lg bg-muted/60 px-3 py-2 text-sm" data-testid="res-preview">{tr("rec.guarda_por_mes", { valor: fmtEur(resPlan.perMonth), meses: tr("unit.meses", { n: resPlan.monthsLeft }) })}</p>
               )}
+              </div>
               <DialogFooter className="flex-row justify-end gap-2">
                 <Button type="button" variant="ghost" onClick={() => setKind(null)}>{tr("budget.cancelar")}</Button>
                 <Button type="submit" disabled={busy} data-testid="button-add-res">{tr("budget.adicionar")}</Button>

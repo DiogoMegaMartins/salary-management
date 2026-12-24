@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.156.0 | 2026-12-24
+
+Plano do mês: escolher e criar sem sair da janela
+
+- No novo lançamento e na nova recorrência, o tipo e a categoria escolhem-se numa lista com pesquisa, com as três usadas mais recentemente no topo. Se não existir, crias ali.
+- O valor fica ao centro e as janelas têm sempre o mesmo tamanho.
+- «Recorrentes» e «Reservas» ficam com a mesma altura.
+- No passo do Rendimento aparece só «Rendimento definido».
+
 ## 1.155.0 | 2026-12-24
 
 «Aberto» e «Fechado» iguais, e Organizar mais fácil

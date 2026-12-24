@@ -11,13 +11,13 @@ import { useToast } from "@/hooks/use-toast";
 import { useAppState, useSave } from "@/lib/app";
 import type { Transaction } from "@shared/schema";
 import { TRANSACTION_TYPES, TX_NATURES } from "@shared/constants";
-import { CreateTypeDialog } from "@/components/catalogs";
+import { CategoryPicker } from "@/components/category-picker";
+import { SearchPicker, recentFirst } from "@/components/search-picker";
 import { categoryKey, fmtEur } from "@shared/calc";
 import { useConfirm } from "@/components/confirm";
-import { Plus, ArrowRightLeft } from "lucide-react";
+import { Plus, ArrowRightLeft, ArrowDownToLine, ArrowUpFromLine, Receipt, Tag } from "lucide-react";
 import { BigValue, Chips, parseValue } from "@/components/chips";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { segButton, SEG_TRACK } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import { comoErro } from "@/lib/erro";
 
@@ -38,7 +38,6 @@ export function TransactionsPanel({
   const [adding, setAdding] = useState(false);
   const [type, setType] = useState<string>("expense");
   const [txTypeId, setTxTypeId] = useState<number | null>(null);
-  const [newTypeOpen, setNewTypeOpen] = useState(false);
   const customTypes = (data?.txTypes ?? []).filter((t) => !t.archived && t.nature !== "ajuste");
   const natureBase = (n: string) => TX_NATURES.find((x) => x.value === n)?.baseType ?? "expense";
   const [valueText, setValue] = useState("");
@@ -47,7 +46,6 @@ export function TransactionsPanel({
   const [parcelId, setParcelId] = useState<number | "">("");
   const [targetParcelId, setTargetParcelId] = useState<number | "">("");
   const [category, setCategory] = useState("");
-  const [customCategory, setCustomCategory] = useState(false);
   const [note, setNote] = useState("");
   // data por omissão: hoje, se cair no mês que se está a editar; senão o dia 1 desse mês
   const [date, setDate] = useState(() => {
@@ -67,7 +65,6 @@ export function TransactionsPanel({
     setParcelId("");
     setTargetParcelId("");
     setCategory("");
-    setCustomCategory(false);
     setNote("");
   };
 
@@ -82,6 +79,34 @@ export function TransactionsPanel({
   const budgetLeft = budget > 0 && value > 0
     ? budget - transactions.filter((t) => t.type === "expense" && categoryKey(t.category) === categoryKey(category)).reduce((a, t) => a + t.value, 0) - value
     : null;
+
+  // tipos: os da app e os criados por ti, num só campo
+  const typeIcons = { expense: Receipt, transfer: ArrowRightLeft, withdrawal: ArrowUpFromLine, contribution: ArrowDownToLine };
+  const typeOptions = [
+    ...TRANSACTION_TYPES.map((t) => ({ value: t.value as string, label: tr(`tx.curto_${t.value}`), Icon: typeIcons[t.value] })),
+    ...customTypes.map((t) => ({ value: `custom-${t.id}`, label: t.name, Icon: Tag })),
+  ];
+  const pickType = (v: string) => {
+    const custom = customTypes.find((t) => `custom-${t.id}` === v);
+    setTxTypeId(custom?.id ?? null);
+    setType(custom ? natureBase(custom.nature) : v);
+  };
+  const createType = (name: string, close: () => void) => (
+    <div className="px-2.5 py-2">
+      <p className="mb-1.5 text-sm font-semibold">{tr("picker.criar_como", { nome: name })}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {TX_NATURES.filter((n) => n.value !== "ajuste").map((n) => (
+          <Button key={n.value} type="button" size="sm" variant="outline" data-testid={`tx-type-create-${n.value}`}
+            onClick={() => save.createTxType.mutate({ name, nature: n.value }, {
+              onSuccess: (t) => { setTxTypeId(t.id); setType(natureBase(t.nature)); close(); },
+              onError: (e: unknown) => toast({ title: tr("catalogs.nao_foi_possivel_criar"), description: comoErro(e).message, variant: "destructive" }),
+            })}>
+            {n.label}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
 
   const submit = () => {
     if (type === "transfer" && (!parcelId || !targetParcelId)) {
@@ -138,17 +163,6 @@ export function TransactionsPanel({
 
   return (
     <div className="space-y-3">
-      {newTypeOpen && (
-        <CreateTypeDialog
-          kind="tx"
-          open
-          onOpenChange={setNewTypeOpen}
-          onCreated={(t) => {
-            setTxTypeId(t.id);
-            setType(natureBase(t.nature));
-          }}
-        />
-      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("transactions_panel.lancamentos_deste_mes")}</p>
         <Button size="sm" className="h-9 gap-1.5" onClick={() => setAdding(true)} data-testid="button-add-transaction">
@@ -158,36 +172,20 @@ export function TransactionsPanel({
       </div>
 
       <Dialog open={adding} onOpenChange={(o) => (o ? setAdding(true) : reset())}>
-        <DialogContent className="max-h-[92dvh] w-[calc(100vw-2rem)] max-w-md content-start gap-4 overflow-y-auto" data-testid="transaction-dialog">
+        <DialogContent className="flex h-[min(40rem,92dvh)] w-[calc(100vw-2rem)] max-w-md flex-col gap-4" data-testid="transaction-dialog">
           <DialogHeader>
             <DialogTitle>{tr("transactions_panel.novo_lancamento")}</DialogTitle>
             <DialogDescription className="sr-only">{tr("transactions_panel.lancamentos_deste_mes")}</DialogDescription>
           </DialogHeader>
-          <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-            <div className={cn(SEG_TRACK, "flex flex-wrap")} role="group" aria-label={tr("transactions_panel.tipo_de_movimento")} data-testid="select-tx-type">
-              {TRANSACTION_TYPES.map((t) => (
-                <button key={t.value} type="button" aria-pressed={!txTypeId && type === t.value} className={segButton(!txTypeId && type === t.value, "flex-auto whitespace-nowrap")} onClick={() => { setTxTypeId(null); setType(t.value); }} data-testid={`tx-type-${t.value}`}>{tr(`tx.curto_${t.value}`)}</button>
-              ))}
-              {customTypes.map((t) => (
-                <button key={t.id} type="button" aria-pressed={txTypeId === t.id} className={segButton(txTypeId === t.id, "flex-auto whitespace-nowrap")} onClick={() => { setTxTypeId(t.id); setType(natureBase(t.nature)); }}>{t.name}</button>
-              ))}
-            </div>
-            <Button type="button" variant="ghost" size="sm" className="justify-self-end" onClick={() => setNewTypeOpen(true)}>{tr("transactions_panel.criar_tipo")}</Button>
+          <form className="flex min-h-0 flex-1 flex-col gap-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+            <div className="-mx-1 grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-1 pb-1">
+            <SearchPicker
+              label={tr("transactions_panel.tipo_de_movimento")} testId="tx-type" placeholder={tr("picker.procurar_tipo")}
+              value={txTypeId ? `custom-${txTypeId}` : type} options={typeOptions} onChange={pickType} create={createType}
+              recent={recentFirst(data?.transactions ?? [], (t) => (t.typeId ? `custom-${t.typeId}` : t.type))}
+            />
             <BigValue label={tr("transactions_panel.valor")} value={valueText} onChange={setValue} testId="input-tx-value" autoFocus />
-            <div className="grid gap-1.5">
-              <Label className="text-xs text-muted-foreground">{tr("yoy.categoria")}</Label>
-              {categories.length > 0 && (
-                <Chips
-                  label={tr("yoy.categoria")} testId="tx-category"
-                  value={customCategory ? "__custom__" : category}
-                  options={[...categories.map((c) => ({ value: c.name, label: c.name })), { value: "__custom__", label: tr("tx.outra") }]}
-                  onChange={(v) => { setCustomCategory(v === "__custom__"); setCategory(v === "__custom__" ? "" : v); }}
-                />
-              )}
-              {(customCategory || categories.length === 0) && (
-                <Input value={category} onChange={(e) => setCategory(e.target.value)} className="h-10" aria-label={tr("yoy.categoria")} placeholder={tr("transactions_panel.ex_mercado")} data-testid="input-tx-category-custom" />
-              )}
-            </div>
+            <CategoryPicker value={category} onChange={setCategory} testId="tx-category" />
             <div className="grid gap-1.5">
               <Label className="text-xs text-muted-foreground">{tr("tx.quando")}</Label>
               {dayChips.length > 0 && (
@@ -235,6 +233,7 @@ export function TransactionsPanel({
                 {budgetLeft < 0 ? tr("tx.passa_orcamento", { categoria: category, valor: fmtEur(-budgetLeft) }) : tr("tx.fica_orcamento", { categoria: category, valor: fmtEur(budgetLeft) })}
               </p>
             )}
+            </div>
             <DialogFooter className="flex-row justify-end gap-2">
               <Button type="button" variant="ghost" onClick={reset}>{tr("platform_distribution.cancelar")}</Button>
               <Button type="submit" data-testid="button-save-transaction">{tr("transactions_panel.adicionar")}</Button>

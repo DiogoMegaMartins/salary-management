@@ -11,7 +11,7 @@ test("dividir: salário feito, falta repartir", () => {
   const s = dividirSteps({ available: 1850, remaining: 380, closed: false });
   assert.deepEqual(estados(s), ["done", "now", "todo"]);
   assert.equal(s.current, "repartir");
-  assert.equal(t(s.steps[0].text), "1 850,00 € definido");
+  assert.equal(t(s.steps[0].text), "Rendimento definido");
   assert.equal(t(s.steps[1].text), "Faltam 380,00 € por distribuir");
 });
 
@@ -55,5 +55,5 @@ test("dividir: o primeiro passo diz quanto foi transportado do mês anterior", (
   const com = dividirSteps({ available: 2100, remaining: 0, closed: false, carryIn: 1219.99 });
   assert.equal(t(com.steps[0].text), "2 100,00 € + 1 219,99 € transportados do mês anterior");
   const sem = dividirSteps({ available: 2100, remaining: 0, closed: false, carryIn: 0 });
-  assert.equal(t(sem.steps[0].text), "2 100,00 € definido");
+  assert.equal(t(sem.steps[0].text), "Rendimento definido");
 });
