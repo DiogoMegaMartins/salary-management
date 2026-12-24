@@ -212,20 +212,18 @@ export function AppShell({
       </aside>
 
       <header className="app-header col-start-1 lg:col-start-2 [@media(min-height:760px)]:sticky top-0 z-20 flex min-w-0 flex-col gap-3 border-b border-card-border bg-accent px-4 py-4 md:px-6">
-        {/* Mesma altura em todas as páginas: título e, ao lado, o filtro ao centro. No telemóvel o filtro fica na linha dos ícones. */}
-        <div className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 md:gap-x-3", filters ? "md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1fr)_auto_auto]")}>
-          <div className="col-span-3 min-w-0 md:col-span-1">
+        {/* Mesma altura em todas as páginas: título e, ao lado, o filtro junto aos ícones. No telemóvel ficam na linha de baixo. */}
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <div className="min-w-0 md:flex-1">
             <h1 className="wrap-break-word text-xl font-semibold tracking-tight md:text-2xl" data-testid="text-page-title">
               {title}
             </h1>
             {subtitle && <div className="truncate text-xs text-muted-foreground md:text-sm" title={typeof subtitle === "string" ? subtitle : undefined}>{subtitle}</div>}
           </div>
-          <div className="col-start-2 row-start-2 flex min-h-11 min-w-0 items-center justify-center md:row-start-1 md:min-h-0" data-testid="header-filters">
-            {filters}
-          </div>
-          <div className="contents md:col-start-3 md:row-start-1 md:flex md:min-w-0 md:items-center md:justify-end md:gap-2">
-            <div className="col-start-1 row-start-2 flex min-w-0 items-center gap-2">{actions}</div>
-            <div className="col-start-3 row-start-2 flex items-center justify-end gap-2" data-testid="header-icons">
+          <div className={cn("flex min-h-11 min-w-0 items-center md:min-h-0 md:justify-end md:gap-2", filters ? "justify-end gap-1" : "gap-2")}>
+            {filters && <div className="flex min-w-0 items-center" data-testid="header-filters">{filters}</div>}
+            <div className="flex min-w-0 items-center gap-2">{actions}</div>
+            <div className={cn("flex items-center justify-end gap-2", !filters && "ml-auto md:ml-0")} data-testid="header-icons">
             <Button variant="ghost" size="icon" onClick={togglePrivacy} data-testid="button-privacy" aria-pressed={hidden} aria-label={hidden ? t("layout.mostrarMontantes") : t("layout.ocultarMontantes")} title={t("layout.ocultarTitle")}>
               {hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>

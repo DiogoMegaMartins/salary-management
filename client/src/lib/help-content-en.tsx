@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.150.0</H3>
+        <UL>
+          <li>The “This year” filter moved to the right of the header, next to the icons. Period movements now use the full width of the screen.</li>
+        </UL>
         <H3>1.149.0</H3>
         <UL>
           <li>Organise › Templates shows one template at a time. The source month is picked from a calendar (month and year) and the buttons are smaller, at the bottom of each card.</li>

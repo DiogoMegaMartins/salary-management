@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.150.0</H3>
+        <UL>
+          <li>O filtro «Este ano» passou para a direita do cabeçalho, junto aos ícones. Os movimentos do período usam a largura toda do ecrã.</li>
+        </UL>
         <H3>1.149.0</H3>
         <UL>
           <li>Organizar › Modelos mostra um modelo de cada vez. O mês de origem escolhe-se num calendário (mês e ano) e os botões ficaram mais pequenos, no fundo de cada cartão.</li>
