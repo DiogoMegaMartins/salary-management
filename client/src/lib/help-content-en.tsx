@@ -772,6 +772,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.152.0</H3>
+        <UL>
+          <li>In the monthly plan, “Open” or “Closed” is as tall as the month button, the Income buttons are smaller and the template buttons sit on the right.</li>
+          <li>Unfinished steps show three dots, the assets window matches the platforms one, and the amount to carry over no longer opens selected.</li>
+        </UL>
         <H3>1.151.0</H3>
         <UL>
           <li>On computers, the “This year” button is a little wider.</li>

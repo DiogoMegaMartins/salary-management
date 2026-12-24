@@ -769,6 +769,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.152.0</H3>
+        <UL>
+          <li>No Plano do mês, «Aberto» ou «Fechado» tem a altura do botão do mês, os botões do Rendimento são mais pequenos e os do modelo ficam à direita.</li>
+          <li>Os passos por concluir mostram três pontos, a janela dos ativos ficou igual à das plataformas e o valor a transportar já não abre selecionado.</li>
+        </UL>
         <H3>1.151.0</H3>
         <UL>
           <li>No computador, o botão «Este ano» ficou um pouco mais largo.</li>

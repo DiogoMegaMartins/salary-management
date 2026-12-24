@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, Ellipsis } from "lucide-react";
 import { tr } from "@/i18n/core";
 import { cn } from "@/lib/utils";
 import type { DividirStep, StepKey } from "@shared/dividir";
@@ -7,7 +7,7 @@ import type { DividirStep, StepKey } from "@shared/dividir";
 export function DividirSteps({ steps, shown, onShow }: { steps: DividirStep[]; shown: string | null; onShow: (k: StepKey) => void }) {
   return (
     <ol className="flex flex-col gap-1" aria-label={tr("dividir_steps.o_teu_mes_em_3_passos")} data-testid="dividir-steps">
-      {steps.map((s, i) => (
+      {steps.map((s) => (
         <li key={s.key}>
           <button
             type="button"
@@ -21,7 +21,7 @@ export function DividirSteps({ steps, shown, onShow }: { steps: DividirStep[]; s
             )}
           >
             <span className={cn("mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold", s.state === "done" ? "bg-success text-background" : "bg-accent text-primary ring-1 ring-primary/20")}>
-              {s.state === "done" ? <Check className="h-3.5 w-3.5" aria-hidden /> : i + 1}
+              {s.state === "done" ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Ellipsis className="h-3.5 w-3.5" aria-hidden />}
             </span>
             <span className="min-w-0">
               <span className="block text-sm font-semibold">{s.label}</span>

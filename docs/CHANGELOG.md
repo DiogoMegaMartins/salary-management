@@ -2,6 +2,17 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.152.0 | 2026-12-24
+
+Plano do mês: botões mais arrumados
+
+- «Aberto» ou «Fechado» passa a ter a altura do botão do mês.
+- Os botões do Rendimento ficaram mais pequenos, à direita.
+- Na Distribuição, «Aplicar modelo» e «Guardar como modelo» ficam à direita.
+- A janela dos ativos tem os botões como a das plataformas.
+- Os passos por concluir mostram três pontos.
+- Ao fechar o mês, o valor a transportar já não abre selecionado.
+
 ## 1.151.0 | 2026-12-24
 
 «Este ano» um pouco mais largo no computador

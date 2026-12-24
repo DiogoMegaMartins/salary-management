@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { fmtEur } from "@shared/calc";
 import type { Month } from "@shared/schema";
 
+/** Botão pequeno, com área de toque maior à volta. */
+const MINI = "relative h-8 min-h-0! gap-1.5 text-[13px]! after:absolute after:inset-x-0 after:-inset-y-1.5 pointer-coarse:h-9";
+
 const nomeMes = (m: { label: string; month: number; year: number }) => `${monthLabelOf(m)} ${m.year}`;
 
 /**
@@ -54,11 +57,11 @@ export function SalaryInfo({ month, income, carryIn, previous, gross, descontos,
         <p className="text-xs text-muted-foreground">
           {veio ? tr("salary_info.sobrou_no_fecho_do_mes_anterior_e_foi_") : tr("salary_info.se_sobrar_dinheiro_no_fecho_do_mes_ant")}
         </p>
-        <div className="grid grid-cols-2 gap-2 border-t border-border/50 pt-4">
-          <Button variant="outline" className="justify-center gap-1.5" asChild data-testid="button-edit-salary">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border/50 pt-4">
+          <Button variant="outline" size="sm" className={MINI} asChild data-testid="button-edit-salary">
             <Link href="/meses"><Pencil className="h-3.5 w-3.5" aria-hidden="true" />{tr("salary_info.alterar_salario")}</Link>
           </Button>
-          <Button className="justify-center gap-1.5" onClick={onDistribute} data-testid="button-go-distribute">
+          <Button size="sm" className={MINI} onClick={onDistribute} data-testid="button-go-distribute">
             {tr("salary_info.distribuir")}<ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>

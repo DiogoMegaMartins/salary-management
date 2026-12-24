@@ -163,6 +163,12 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
                       className={segButton(mode === m, "text-xs")}>{l}</button>
                   ))}
                 </div>
+                <Button variant="outline" size="sm" className="min-h-9 w-full gap-1.5" onClick={equalise} disabled={rows.length < 2}>
+                  <Scale className="h-4 w-4" aria-hidden />{tr("platform_distribution.dividir_igualmente")}
+                </Button>
+                <Button variant="outline" size="sm" className="min-h-9 w-full gap-1.5" onClick={addOthers} disabled={left <= 0} title={tr("assets_editor.poe_o_que_falta_numa_linha_outros")}>
+                  {tr("assets_editor.completar_com_outros")}
+                </Button>
               </div>
 
               <div className="min-w-0 flex-1 space-y-2.5">
@@ -191,8 +197,6 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
 
           <DialogFooter className="flex-row flex-wrap items-center gap-2 border-t border-border bg-background p-4 sm:space-x-0">
             <Button variant="outline" className="min-h-10 gap-1.5" onClick={addRow} data-testid={`button-add-asset-${key}`}><Plus className="h-4 w-4" aria-hidden />{tr("assets_editor.adicionar_ativo")}</Button>
-            <Button variant="ghost" className="min-h-10 gap-1.5" onClick={equalise} disabled={rows.length < 2}><Scale className="h-4 w-4" aria-hidden />{tr("platform_distribution.dividir_igualmente")}</Button>
-            <Button variant="ghost" className="min-h-10" onClick={addOthers} disabled={left <= 0} title={tr("assets_editor.poe_o_que_falta_numa_linha_outros")}>{tr("assets_editor.completar_com_outros")}</Button>
             <span className="flex-1" />
             <Button variant="ghost" className="min-h-10" onClick={() => setOpen(false)}>{tr("platform_distribution.cancelar")}</Button>
             <Button className="min-h-10" disabled={!r.ok || save.setAssets.isPending} onClick={submit} data-testid={`button-save-assets-${key}`}>{tr("assets_editor.guardar_ativos")}</Button>

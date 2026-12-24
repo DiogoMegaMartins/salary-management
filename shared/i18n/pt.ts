@@ -293,6 +293,8 @@ export const pt = {
   "division_panel.restante": "· Restante",
   "division_panel.mes_fechado_reabre_o_em_fecho_e_planea": "Mês fechado. Reabre-o em Plano do mês › Fecho para alterar a distribuição.",
   "division_panel.distribuir_o_que_sobra": "Distribuir o que sobra",
+  "division_panel.aplicar_curto": "Aplicar",
+  "division_panel.guardar_curto": "Guardar modelo",
   "division_panel.aplicar_modelo": "Aplicar modelo",
   "division_panel.guardar_como_modelo": "Guardar como modelo",
   "division_panel.os_valores_sao_guardados_ao_sair_de_ca": "Os valores são guardados ao sair de cada campo ou ao usar − e +. A divisão é planeamento, não cria movimentos.",
