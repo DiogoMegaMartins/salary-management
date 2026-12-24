@@ -24,7 +24,6 @@ import { useAppState, useDerived, useSave } from "@/lib/app";
 import { FilterBar } from "@/components/filter-bar";
 import { EditableSectionGrid, type SectionSpec } from "@/components/editable-section-grid";
 import { usePageLayout } from "@/lib/page-layout";
-import { MonthlyReportDialog } from "@/components/monthly-report-dialog";
 import { CategoryYearOverYear, useYoYEmpty } from "@/components/yoy";
 import {
   budgetVsRealByCategory,
@@ -122,7 +121,6 @@ export default function BudgetPage() {
       title={tr("budget.orcamento")}
       subtitle={tr("budget.orcamento_vs_real_projecao_anual_e_res")}
       filters={<FilterBar d={d} showParcels={false} />}
-      actions={<MonthlyReportDialog d={d} />}
     >
       {(() => {
         const sections: SectionSpec[] = [

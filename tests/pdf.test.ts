@@ -80,7 +80,7 @@ test("o rodapé e o título do PDF seguem o idioma", () => {
 });
 
 test("PDF: um nome com | ou quebra de linha não parte a tabela", async () => {
-  const { mdCell } = await import("../shared/annual-report");
+  const { mdCell } = await import("../shared/report");
   assert.equal(mdCell("A|B"), "A\\|B");
   assert.equal(mdCell("A\nB"), "A B");
   const md = `# T\n\n| Nome | Valor |\n|---|---|\n| ${mdCell("Casa|Carro")} | 10 |\n`;

@@ -150,12 +150,11 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
           the spread of the previous 12 months, at least 1.5 times the average and above €20. A category with no spending in the previous
           months shows as <em>New</em> from €40. At least 3 previous months with data are needed.
         </P>
-        <H3>PDF report</H3>
+        <H3>Reports</H3>
         <P>
-          The <KBD>Report</KBD> button (on Home and in the Budget) creates a PDF snapshot. Under <em>What to include</em> you choose the
-          filtered period (indicators, budget against actual, parcels and the months included) or a <strong>whole year</strong>
-          (summary against the previous year, month by month, parcels, spending by category and portfolio value). The file is created on your
-          device and the <em>Hide net worth values</em> option replaces the amounts with markers.
+          Create them in <KBD>Settings</KBD> › <KBD>Reports</KBD>, in three steps: the report and the period (month, year, range or
+          all), the parts to include and the format (<strong>PDF</strong>, <strong>Excel</strong> or <strong>CSV</strong>). The file is
+          created on your device, nothing is changed, and <em>Hide amounts in euros</em> replaces the amounts with markers.
         </P>
       </>
     ),
@@ -772,6 +771,11 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.153.0</H3>
+        <UL>
+          <li>Reports moved to <KBD>Settings</KBD> › <KBD>Reports</KBD>: choose the report, the period and the data, and export as PDF, Excel or CSV.</li>
+          <li>Home and Budget no longer have the «Report» button, and Help no longer has «Export» and «Print».</li>
+        </UL>
         <H3>1.152.0</H3>
         <UL>
           <li>In the monthly plan, “Open” or “Closed” is as tall as the month button, the Income buttons are smaller and the template buttons sit on the right.</li>

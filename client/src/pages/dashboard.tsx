@@ -30,7 +30,6 @@ import { useAppState, useDerived } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import { GoalsCard } from "@/components/goals-card";
 import { fmtEur, fmtPct, monthLabelShort } from "@shared/calc";
-import { MonthlyReportDialog } from "@/components/monthly-report-dialog";
 import { EditableSectionGrid, type SectionSpec } from "@/components/editable-section-grid";
 import { usePageLayout } from "@/lib/page-layout";
 import { buildDashboardModel } from "@/lib/dashboard-model";
@@ -81,7 +80,6 @@ export default function Dashboard() {
       title={tr("dashboard.inicio")}
       subtitle={detailed ? tr("dashboard.visao_geral_do_rendimento_e_da_divisao") : tr("dashboard.o_teu_mes_de_relance")}
       filters={detailed ? <FilterBar d={d} /> : undefined}
-      actions={detailed ? <MonthlyReportDialog d={d} /> : undefined}
     >
       {/* No Detalhado com meses, o resumo vive na grelha, ao lado dos cartões pequenos. */}
       <Lembretes />

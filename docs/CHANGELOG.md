@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.153.0 | 2026-12-24
+
+Relatórios passam para as Definições
+
+- Em Definições › Relatórios escolhes o relatório, o período e os dados, e exportas em PDF, Excel ou CSV.
+- O Início e o Orçamento deixam de ter o botão «Relatório».
+- A Ajuda deixa de ter os botões «Exportar» e «Imprimir».
+
 ## 1.152.0 | 2026-12-24
 
 Plano do mês: botões mais arrumados

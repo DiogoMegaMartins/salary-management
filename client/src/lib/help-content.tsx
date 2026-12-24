@@ -146,12 +146,11 @@ export const HELP_SECTIONS: HelpSection[] = [
           vezes o desvio dos até 12 meses anteriores, pelo menos 1,5 vezes a média e acima de 20 €. Uma categoria sem gasto nos meses
           anteriores aparece como <em>Novo</em> a partir de 40 €. São precisos pelo menos 3 meses anteriores com dados.
         </P>
-        <H3>Relatório em PDF</H3>
+        <H3>Relatórios</H3>
         <P>
-          O botão <KBD>Relatório</KBD> (no Início e no Orçamento) gera uma fotografia em PDF. Em <em>O que incluir</em> escolhes o
-          período filtrado (indicadores, orçamento contra o real, parcelas e meses incluídos) ou um <strong>ano completo</strong>
-          (resumo contra o ano anterior, mês a mês, parcelas, despesas por categoria e valor da carteira). O ficheiro é criado no teu
-          dispositivo e a opção <em>Ocultar valores de património</em> troca os montantes por marcadores.
+          Criam-se em <KBD>Definições</KBD> › <KBD>Relatórios</KBD>, em três passos: o relatório e de quando (mês, ano, intervalo ou
+          tudo), as partes que entram e o formato (<strong>PDF</strong>, <strong>Excel</strong> ou <strong>CSV</strong>). O ficheiro é
+          criado no teu dispositivo, nada é alterado, e <em>Ocultar os valores em euros</em> troca os montantes por marcadores.
         </P>
       </>
     ),
@@ -769,6 +768,11 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.153.0</H3>
+        <UL>
+          <li>Os relatórios passaram para <KBD>Definições</KBD> › <KBD>Relatórios</KBD>: escolhes o relatório, o período e os dados, e exportas em PDF, Excel ou CSV.</li>
+          <li>O Início e o Orçamento deixam de ter o botão «Relatório» e a Ajuda deixa de ter «Exportar» e «Imprimir».</li>
+        </UL>
         <H3>1.152.0</H3>
         <UL>
           <li>No Plano do mês, «Aberto» ou «Fechado» tem a altura do botão do mês, os botões do Rendimento são mais pequenos e os do modelo ficam à direita.</li>

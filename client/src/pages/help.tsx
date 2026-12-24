@@ -2,13 +2,13 @@ import { AppInfo } from "@/components/data-tools";
 import { tr, currentLanguage, type TKey } from "@/i18n/core";
 import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useLocation } from "wouter";
-import { Search, Printer, Download, Link2, Check, ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
+import { Search, Link2, Check, ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { openAssistant } from "@/components/assistant/assistant-fab";
 import { useFeature } from "@/lib/features";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { HELP_VERSION, HELP_UPDATED_AT, H3, type HelpSection } from "@/lib/help-parts";
+import { HELP_UPDATED_AT, H3, type HelpSection } from "@/lib/help-parts";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function highlightRanges(text: string, query: string): { text: string; match: boolean }[] {
@@ -280,28 +280,6 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
     setCopied(slug);
     setTimeout(() => setCopied(null), 1500);
   };
-  const exportMarkdown = () => {
-    const md: string[] = [`# ${tr("help.export_titulo")}`, "", tr("help.export_versao", { v: HELP_VERSION, data: HELP_UPDATED_AT }), ""];
-    for (const g of groups) {
-      md.push(`## ${g.group}`, "");
-      for (const s of g.items) md.push(`### ${s.title}`, "", s.plainText, "");
-    }
-    const blob = new Blob([md.join("\n")], { type: "text/markdown;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "ajuda-personal-salary-management.md";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const actions = (
-    <div className="flex items-center gap-2">
-      <Button variant="outline" size="sm" className="gap-1.5" onClick={exportMarkdown} data-testid="button-export-help"><Download className="h-3.5 w-3.5" />{tr("help.exportar")}</Button>
-      <Button variant="outline" size="sm" className="gap-1.5" onClick={() => window.print()} data-testid="button-print-help"><Printer className="h-3.5 w-3.5" />{tr("help.imprimir")}</Button>
-    </div>
-  );
-
   const side = <HelpSide groups={groups} activeSlug={active?.slug ?? null} toc={toc} navigate={navigate} />;
   const layout = "w-full lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-6";
 
@@ -310,7 +288,7 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
     const prev = index > 0 ? sectionsWithText[index - 1] : null;
     const next = index < sectionsWithText.length - 1 ? sectionsWithText[index + 1] : null;
     return (
-      <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")} actions={actions}>
+      <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")}>
         <div className={layout}>
         {side}
         <div className="min-w-0" data-testid="help-content">
@@ -347,7 +325,7 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
   const news = latestNews(sectionsWithText.find((s) => s.slug === "notas-de-versao")?.body);
   const heading = "mb-2 text-sm font-semibold";
   return (
-    <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")} actions={actions}>
+    <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")}>
       <div className={layout}>
         {side}
         <div className="min-w-0 space-y-6" data-testid="help-home">
