@@ -26,21 +26,19 @@ test.describe("Despesas: pesquisa em todos os meses", () => {
   test("o botão 'Todos os meses' muda o total e a escolha fica guardada", async ({ page }) => {
     await entrar(page);
     await page.goto("/#/despesas");
-    const total = page.getByTestId("expense-month-total");
-    await expect(total).toContainText("do mês");
     await abrirFiltros(page);
     await clicar(page.getByTestId("button-all-months"));
     await expect(page.getByTestId("button-all-months")).toHaveAttribute("aria-pressed", "true");
     await page.keyboard.press("Escape");
-    await expect(total).toContainText("todos os meses");
+    await expect(page.getByTestId("expense-active-filters")).toContainText(/todos os meses/i);
     await expect(page.getByTestId("expense-active-filters")).toBeVisible();
     await page.reload();
-    await expect(page.getByTestId("expense-month-total")).toContainText("todos os meses");
+    await expect(page.getByTestId("expense-active-filters")).toContainText(/todos os meses/i);
     // deixa tudo como estava para os outros testes
     await abrirFiltros(page);
     await clicar(page.getByTestId("button-all-months"));
     await page.keyboard.press("Escape");
-    await expect(page.getByTestId("expense-month-total")).toContainText("do mês");
+    await expect(page.getByTestId("expense-active-filters")).toHaveCount(0);
   });
 
   test("desfazer a remoção de uma despesa", async ({ page, request }, info) => {

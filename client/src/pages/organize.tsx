@@ -122,7 +122,6 @@ export default function OrganizePage() {
       count: tr("unit.tipos", { n: (data.parcelTypes ?? []).filter((t) => !t.archived).length + (data.txTypes ?? []).filter((t) => !t.archived).length }),
       body: (
         <>
-            <p className="mb-4 max-w-prose text-sm text-muted-foreground">{tr("organize.os_tipos_organizam_as_parcelas_e_os_mo")}</p>
             <TypesSection state={data} />
         </>
       ),

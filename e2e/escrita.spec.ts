@@ -13,8 +13,7 @@ test.describe("Fluxos de escrita", () => {
     try {
       const nota = `Despesa E2E ${sufixo(info.project.name)}`;
       await page.goto("/#/despesas");
-      const total = page.getByTestId("expense-month-total");
-      await expect(total).toBeVisible();
+      await expect(page.getByTestId("select-expense-month")).toBeVisible();
       await page.getByTestId("button-new-expense").click();
       await expect(page.getByTestId("expense-dialog")).toBeVisible();
       await page.getByTestId("register-value").fill("12,34");

@@ -140,15 +140,3 @@ export function OutOfPatternAlert({ d, monthId, active, onToggle }: { d: Derived
   );
 }
 
-/** Quanto o mês vai acima ou abaixo do habitual (soma das categorias), junto ao total de despesas. */
-export function HabitualChip({ d, monthId }: { d: Derived; monthId: number }) {
-  const c = useCategoryComparison(d, monthId);
-  if (!c.hasHistory || c.habitualTotal <= 0) return null;
-  const delta = Math.round((c.rows.reduce((a, r) => a + r.current, 0) - c.habitualTotal) * 100) / 100;
-  if (Math.abs(delta) < 0.005) return null;
-  return (
-    <span className={cn("mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-medium", delta > 0 ? "bg-warning/15 text-warning" : "bg-success/15 text-success")} style={{ whiteSpace: "normal" }} data-testid="expense-vs-habitual">
-      {tr("out_of_pattern.face_ao_habitual", { v: `${delta > 0 ? "+" : "−"} ${fmtEur(Math.abs(delta))}` })}
-    </span>
-  );
-}
