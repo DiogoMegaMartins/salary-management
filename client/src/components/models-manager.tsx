@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 import { SectionCard } from "@/components/kpi";
 import { useConfirm } from "@/components/confirm";
 import { Input } from "@/components/ui/input";
-import { Chips, parseValue } from "@/components/chips";
+import { parseValue } from "@/components/chips";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { NumberField } from "@/components/months/number-field";
 import { useToast } from "@/hooks/use-toast";
 import { Pencil, Save, Trash2 } from "lucide-react";
@@ -196,7 +197,7 @@ function ParcelModels({ state }: { state: AppState }) {
     const patches = changed.map((p) => {
       const d = editing[p.id];
       const value = d.value.trim() === "" ? 0 : parseValue(d.value);
-      if (d.mode === "fora") return { id: p.id, patch: { defaultIncluded: 0 } };
+      if (d.mode === "fora") return { id: p.id, patch: { defaultIncluded: 0, defaultValue: 0 } };
       return value === null || (d.mode === "percentagem" && value > 100) ? null : { id: p.id, patch: { defaultIncluded: 1, defaultMode: d.mode, defaultValue: value } };
     });
     if (patches.includes(null)) return void toast({ title: tr("models_manager.valor_invalido"), variant: "destructive" });
@@ -204,7 +205,7 @@ function ParcelModels({ state }: { state: AppState }) {
   };
 
   return (
-    <SectionCard title={tr("models_manager.divisao_pelas_parcelas")} description={tr("models_manager.como_cada_parcela_entra_quando_se_apli")}>
+    <SectionCard title={tr("models_manager.divisao_pelas_parcelas")} description={tr("models_manager.quanto_vai_para_cada_parcela")}>
       {dialog}
       <div className="space-y-3" data-testid="model-parcels">
         {editing ? (
@@ -215,10 +216,24 @@ function ParcelModels({ state }: { state: AppState }) {
                 const set = (next: Partial<ParcelDraft>) => setEditing({ ...editing, [p.id]: { ...d, ...next } });
                 return (
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 p-3" data-testid={`model-parcel-edit-${p.id}`}>
-                    <p className="min-w-0 basis-full truncate text-sm font-medium sm:basis-0 sm:flex-1">{p.name}</p>
-                    <Chips label={tr("models_manager.como_entra_name", { name: p.name })} value={d.mode} onChange={(mode) => set({ mode })} testId={`model-mode-${p.id}`}
-                      options={[{ value: "fixo", label: "€" }, { value: "percentagem", label: "%" }, { value: "fora", label: tr("models_manager.fica_de_fora") }]} />
-                    <Input inputMode="decimal" className="tnum h-9 w-20" disabled={d.mode === "fora"} value={d.value} onChange={(e) => set({ value: e.target.value })} aria-label={tr("models_manager.valor_name", { name: p.name })} data-testid={`model-value-${p.id}`} />
+                    <p className="min-w-0 basis-full truncate text-sm font-medium sm:basis-40 sm:flex-1">{p.name}</p>
+                    <div className="flex max-w-full items-center gap-2">
+                      <Select value={d.mode} onValueChange={(mode) => set({ mode: mode as ParcelDraft["mode"] })}>
+                        <SelectTrigger className="h-9 w-56 min-w-0 shrink" aria-label={tr("models_manager.como_entra_name", { name: p.name })} data-testid={`model-mode-${p.id}`}><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="fixo">{tr("models_manager.recebe_valor_fixo")}</SelectItem>
+                          <SelectItem value="percentagem">{tr("models_manager.recebe_percentagem")}</SelectItem>
+                          <SelectItem value="fora">{tr("models_manager.nao_recebe_nada")}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <div className="flex w-28 items-center gap-1.5">
+                        <Input inputMode="decimal" className="tnum h-9 w-24 text-right" disabled={d.mode === "fora"} value={d.mode === "fora" ? "0" : d.value} onChange={(e) => set({ value: e.target.value })} aria-label={tr("models_manager.valor_name", { name: p.name })} data-testid={`model-value-${p.id}`} />
+                        <span className="text-sm text-muted-foreground" aria-hidden="true">{d.mode === "percentagem" ? "%" : "€"}</span>
+                      </div>
+                    </div>
+                    <p className="basis-full text-xs text-muted-foreground" data-testid={`model-phrase-${p.id}`}>
+                      {d.mode === "fora" ? tr("models_manager.frase_nada") : tr(d.mode === "fixo" ? "models_manager.frase_fixo" : "models_manager.frase_percentagem", { v: d.value.trim() || "0" })}
+                    </p>
                   </li>
                 );
               })}
@@ -374,6 +389,7 @@ const PAGE_NAMES: Record<string, string> = {
   get "painel-basico"() { return tr("models_manager.pg_painel_basico"); },
   get carteira() { return tr("models_manager.pg_carteira"); },
   get orcamento() { return tr("models_manager.pg_orcamento"); },
+  get parcelas() { return tr("models_manager.pg_parcelas"); },
 };
 
 function LayoutModels({ state }: { state: AppState }) {
@@ -397,17 +413,18 @@ function LayoutModels({ state }: { state: AppState }) {
               {keys.map((k) => (
                 <li key={k} className="flex items-center justify-between gap-2 p-3" data-testid={`model-layout-${k}`}>
                   <p className="text-sm font-medium">{PAGE_NAMES[k] ?? k}</p>
-                  <Button size="sm" variant="outline" className={MINI} disabled={save.settings.isPending} data-testid={`model-layout-reset-${k}`}
+                  <Button size="sm" variant="outline" className={cn(MINI, "w-32")} disabled={save.settings.isPending} data-testid={`model-layout-reset-${k}`}
                     onClick={() => { const { [k]: _, ...rest } = all; store(rest, tr("models_manager.disposicao_original", { pagina: PAGE_NAMES[k] ?? k })); }}>{tr("models_manager.repor_o_original")}</Button>
                 </li>
               ))}
+              <li className="flex items-center justify-between gap-2 p-3">
+                <p className="text-sm text-muted-foreground">{tr("models_manager.todas_as_paginas")}</p>
+                <Button size="sm" variant="outline" className={cn(MINI, "w-32")} disabled={save.settings.isPending} data-testid="model-layouts-reset-all"
+                  onClick={async () => { if (await ask(tr("models_manager.repor_todas_as_paginas"), tr("models_manager.voltam_todas_a_disposicao_original"))) store({}, "Todas as páginas voltaram ao original."); }}>
+                  {tr("models_manager.repor_todas")}
+                </Button>
+              </li>
             </ul>
-            <Actions right={
-              <Button size="sm" variant="outline" className={MINI} disabled={save.settings.isPending} data-testid="model-layouts-reset-all"
-                onClick={async () => { if (await ask(tr("models_manager.repor_todas_as_paginas"), tr("models_manager.voltam_todas_a_disposicao_original"))) store({}, "Todas as páginas voltaram ao original."); }}>
-                {tr("models_manager.repor_todas")}
-              </Button>
-            } />
           </>
         )}
       </div>
