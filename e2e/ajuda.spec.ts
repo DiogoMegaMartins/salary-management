@@ -28,6 +28,7 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
       await expect(page.getByTestId("link-help-comecar-rapidamente")).toBeVisible();
     } else {
       await expect(page.getByTestId("help-side")).toBeVisible();
+      await page.getByTestId("side-all").locator("summary").click();
       await expect(page.getByTestId("side-help-comecar-rapidamente")).toBeVisible();
     }
     // perguntas rápidas: uma de cada vez, com o caminho na app e o botão para o artigo
@@ -48,21 +49,19 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await expect(page.getByTestId("assistant-sheet")).toBeVisible();
   });
 
-  test("o índice à esquerda leva às tarefas e aos artigos e mostra onde estás", async ({ page }, info) => {
+  test("o índice à esquerda leva aos artigos e mostra onde estás", async ({ page }, info) => {
     test.skip(info.project.name === "telemovel", "o índice fixo só existe em ecrãs largos");
     await entrar(page);
     await page.goto("/#/ajuda");
-    await clicar(page.getByTestId("side-task-backup"));
-    await expect(page.getByTestId("help-task-steps")).toContainText("Exportar JSON");
-    await clicar(page.getByTestId("side-help-meses"));
-    await expect(page).toHaveURL(/#\/ajuda\/meses$/);
-    await expect(page.getByTestId("side-help-meses")).toHaveAttribute("aria-current", "page");
+    await clicar(page.getByTestId("side-menu-fecho-e-planeamento"));
+    await expect(page).toHaveURL(/#\/ajuda\/fecho-e-planeamento$/);
+    await expect(page.getByTestId("side-menu-fecho-e-planeamento")).toHaveAttribute("aria-current", "page");
     await expect(page.getByTestId("help-toc")).toBeVisible();
-    await expect(page.getByTestId("side-task-despesa")).toBeHidden(); // as tarefas fecham-se dentro de um artigo
-    await page.getByTestId("side-tasks").locator("summary").click();
-    await clicar(page.getByTestId("side-task-despesa"));
+    await page.getByTestId("side-all").locator("summary").click();
+    await clicar(page.getByTestId("side-help-meses"));
+    await expect(page.getByTestId("side-help-meses")).toHaveAttribute("aria-current", "page");
+    await clicar(page.getByTestId("side-help-home"));
     await expect(page).toHaveURL(/#\/ajuda$/);
-    await expect(page.getByTestId("help-task-steps")).toBeVisible();
   });
 
   test("um artigo é feito de tópicos que se abrem e fecham", async ({ page }) => {

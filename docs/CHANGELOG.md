@@ -2,29 +2,37 @@
 
 Ordem do mais recente para o mais antigo.
 
-## 1.148.0 | 2026-12-24
+## 1.149.0 | 2026-12-24
 
 Modelos: um de cada vez, mês num calendário e botões pequenos
 
 Em Organizar › Modelos escolhes em cima o que queres ver (Recibo, Parcelas, Despesas ou Páginas). O mês de origem escolhe-se num calendário com mês e ano, e já vem no mês mais recente. «Guardar» fica à esquerda, ao lado do mês, e «Editar» e «Remover» à direita.
 
-## 1.147.0 | 2026-12-23
+## 1.148.0 | 2026-12-23
 
 Botões de escolha com o mesmo estilo em toda a app
 
 As escolhas entre duas ou três opções (€ ou %, Gráfico ou Tabela, Calendário ou Lista, subsídios, destino do que sobra, tipo de movimento e repetição) passam a usar o mesmo fundo cinzento, com a opção escolhida em destaque.
 
-## 1.146.0 | 2026-12-23
+## 1.147.0 | 2026-12-23
 
 Cabeçalhos com o mesmo tamanho em todas as páginas
 
 O filtro «Este ano» passa para o lado do título, ao centro, por isso o Início, o Orçamento, a Carteira e os movimentos do período deixam de ter um cabeçalho mais alto. No telemóvel, o filtro fica na linha dos ícones e «Relatório» e «Voltar ao Início» ficam só com o ícone. Na Ajuda, a versão e o estado da cópia de segurança passam para o topo da página.
 
-## 1.145.0 | 2026-12-23
+## 1.146.0 | 2026-12-23
 
 Escolhas sem lista: botões − e + no IRS Jovem e nos dias de aviso
 
 No formulário do mês, o ano do IRS Jovem muda com − e +, tal como a antecedência do aviso das despesas fixas nas Definições. Os botões de modo de utilização, idioma e modo claro ou escuro passam a ter fundo cinzento, com a opção escolhida em destaque.
+
+## 1.145.0 | 2026-12-24
+
+Ajuda como o desenho escolhido
+
+- Menu curto por assunto, seis cartões, cinco perguntas frequentes e novidades, a toda a largura.
+- Todos os artigos continuam no índice, em «Todos os artigos».
+- As novidades da versão 1.144.0 deixam de aparecer com parênteses e plicas.
 
 ## 1.144.0 | 2026-12-23
 
