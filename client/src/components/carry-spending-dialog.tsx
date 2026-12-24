@@ -23,7 +23,11 @@ export function CarrySpendingDialog({ open, left, busy, onCancel, onConfirm }: {
   const snap = (x: number) => (x >= left - 2.5 ? left : Math.min(left, Math.round(x / 5) * 5));
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onCancel()}>
-      <DialogContent className="max-w-sm" data-testid="carry-dialog">
+      <DialogContent
+        className="max-w-sm" data-testid="carry-dialog"
+        // o foco fica na janela e não no campo, para o valor não aparecer selecionado ao abrir
+        onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}
+      >
         <DialogHeader>
           <DialogTitle>{tr("closing.sobraram_dos_gastos", { v: fmtEur(left) })}</DialogTitle>
           <DialogDescription>{tr("closing.quanto_levar")}</DialogDescription>

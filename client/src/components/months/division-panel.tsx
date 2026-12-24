@@ -123,23 +123,27 @@ export function DivisionPanel({ month }: { month: Month }) {
           ))}
         </ul>
         {isClosedMonth && <p role="status" className="text-sm text-muted-foreground">{tr("division_panel.mes_fechado_reabre_o_em_fecho_e_planea")}</p>}
-        <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          <Button size="sm" className="h-9 w-full gap-1.5 sm:w-auto" disabled={isClosedMonth || status !== "livre"} onClick={() => setLeftoverOpen(true)} data-testid="button-distribute-leftover">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" className="h-9 gap-1.5" disabled={isClosedMonth || status !== "livre"} onClick={() => setLeftoverOpen(true)} data-testid="button-distribute-leftover">
             <Scale className="h-4 w-4" aria-hidden />
             {tr("division_panel.distribuir_o_que_sobra")}
           </Button>
-          <Button variant="outline" size="sm" className="h-9 w-full gap-1.5 sm:w-auto" data-testid="button-apply-rules" disabled={isClosedMonth || save.applyRules.isPending} onClick={applyModel}>
+          <div className="ml-auto flex items-center gap-2">
+          <Button variant="outline" size="sm" className="h-9 gap-1.5" data-testid="button-apply-rules" disabled={isClosedMonth || save.applyRules.isPending} onClick={applyModel}>
             <Wand2 className="h-4 w-4" aria-hidden />
-            {tr("division_panel.aplicar_modelo")}
+            <span className="max-sm:hidden">{tr("division_panel.aplicar_modelo")}</span>
+            <span className="sm:hidden">{tr("division_panel.aplicar_curto")}</span>
           </Button>
           <Button
-            variant="outline" size="sm" className="h-9 w-full gap-1.5 sm:w-auto" data-testid="button-save-as-rules"
+            variant="outline" size="sm" className="h-9 gap-1.5" data-testid="button-save-as-rules"
             disabled={isClosedMonth || save.saveAsRules.isPending}
             onClick={() => save.saveAsRules.mutate(month.id, { onSuccess: () => toast({ title: tr("login.card.modelo_guardado"), description: tr("division_panel.esta_divisao_passou_a_ser_o_modelo_das") }) })}
           >
             <Save className="h-4 w-4" aria-hidden />
-            {tr("division_panel.guardar_como_modelo")}
+            <span className="max-sm:hidden">{tr("division_panel.guardar_como_modelo")}</span>
+            <span className="sm:hidden">{tr("division_panel.guardar_curto")}</span>
           </Button>
+          </div>
         </div>
       </section>
 

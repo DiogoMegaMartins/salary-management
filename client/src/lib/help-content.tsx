@@ -461,7 +461,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         <OL>
           <li>Na tabela por parcela, revê rendimentos, despesas e distribuições, e o que acontece ao fechar.</li>
           <li>Se sobrar dinheiro, escolhe o destino do restante num de três botões: <KBD>Transportar para o mês seguinte</KBD> (já vem escolhido; se o mês seguinte ainda não existir, o valor fica guardado e entra quando o criares), <KBD>Reforçar parcela ou meta</KBD> ou <KBD>Manter como não atribuído</KBD>. Sem restante, ou com o mês em défice, fecha-se sem escolher nada.</li>
-          <li>Se quiseres, escreve uma nota, marca <KBD>Confirmo que está tudo certo</KBD> e carrega em <KBD>Fechar mês</KBD>.</li>
+          <li>Se quiseres, escreve uma nota, carrega em <KBD>Confirmo</KBD> e carrega em <KBD>Fechar mês</KBD>.</li>
         </OL>
         <P>Um mês fechado recusa alterações financeiras. Para o alterar, abre o passo Fecho, escreve o motivo e carrega em <KBD>Reabrir mês</KBD>. O transporte aparece no mês seguinte como "Transporte" e nunca conta como rendimento, mas entra no que há por distribuir: o Plano do mês mostra-o e inclui-o no disponível e no "Por distribuir". Também podes fechar o mês com o assistente ("Fechar o mês").</P>
         <H3>Fechar um mês, passo a passo</H3>
@@ -469,13 +469,13 @@ export const HELP_SECTIONS: HelpSection[] = [
           caption="No fim do passo Fecho: o destino do restante, a confirmação e o botão «Fechar mês»."
           steps={[
             <>Escolhe o destino do restante: <KBD>Transportar</KBD>, <KBD>Reforçar</KBD> ou <KBD>Manter</KBD>.</>,
-            <>Marca <KBD>Confirmo que está tudo certo</KBD>.</>,
+            <>Carrega em <KBD>Confirmo</KBD>.</>,
             <>Carrega em <KBD>Fechar mês</KBD>. O botão só fica ativo depois de confirmares.</>,
           ]}
         >
           <ScreenFrame>
             <div className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/40 p-1"><ScreenBtn hot>Transportar</ScreenBtn><ScreenBtn>Reforçar</ScreenBtn><ScreenBtn>Manter</ScreenBtn></div>
-            <ScreenRow><span>☑ Confirmo que está tudo certo</span></ScreenRow>
+            <ScreenRow><span>✓ Confirmo</span></ScreenRow>
             <div className="flex justify-end border-t border-border/60 pt-1.5"><ScreenBtn hot>Fechar mês</ScreenBtn></div>
             <ScreenPin n={1} className="-top-2 -left-2" /><ScreenPin n={3} className="-bottom-2 right-3" />
           </ScreenFrame>
@@ -769,6 +769,16 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.152.0</H3>
+        <UL>
+          <li>No Plano do mês, «Aberto» ou «Fechado» tem a altura do botão do mês, os botões do Rendimento são mais pequenos e os do modelo ficam à direita.</li>
+          <li>Os passos por concluir mostram três pontos, a janela dos ativos ficou igual à das plataformas e o valor a transportar já não abre selecionado.</li>
+          <li>No Fecho, «Confirmo» e «Fechar mês» ficam lado a lado e o bloco fica verde quando confirmas.</li>
+        </UL>
+        <H3>1.151.0</H3>
+        <UL>
+          <li>No computador, o botão «Este ano» ficou um pouco mais largo.</li>
+        </UL>
         <H3>1.150.0</H3>
         <UL>
           <li>O filtro «Este ano» passou para a direita do cabeçalho, junto aos ícones. Os movimentos do período usam a largura toda do ecrã.</li>

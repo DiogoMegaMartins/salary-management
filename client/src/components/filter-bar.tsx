@@ -64,7 +64,7 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
     <Popover>
       <div className="flex min-w-0 max-w-full">
         <PopoverTrigger asChild>
-          <Button variant="outline" className="h-auto min-h-11 min-w-0 max-w-full gap-2 px-3 py-1.5 font-normal md:min-h-9 md:max-w-xs" data-testid="button-filters" aria-label={`${tr("filter_bar.filtros")}: ${summary}`}>
+          <Button variant="outline" className="h-auto min-h-11 min-w-0 max-w-full gap-2 px-3 py-1.5 font-normal md:min-h-9 md:min-w-40 md:max-w-xs md:justify-between" data-testid="button-filters" aria-label={`${tr("filter_bar.filtros")}: ${summary}`}>
             <span className="min-w-0 truncate text-sm font-semibold">{summary}</span>
             <ChevronDown className="h-4 w-4 shrink-0 opacity-60" />
           </Button>
