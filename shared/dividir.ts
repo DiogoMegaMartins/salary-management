@@ -17,7 +17,7 @@ export function dividirSteps(input: { available: number; remaining: number; clos
   const raw: { key: StepKey; label: string; done: boolean; text: string }[] = [
     {
       key: "salario", label: tr("dividir.quanto_entra"), done: hasSalary,
-      text: !hasSalary ? tr("dividir.falta_salario") : (input.carryIn ?? 0) > EPS ? tr("dividir.com_transporte", { valor: fmtEur(input.available), transporte: fmtEur(input.carryIn!) }) : tr("dividir.definido", { valor: fmtEur(input.available) }),
+      text: !hasSalary ? tr("dividir.falta_salario") : (input.carryIn ?? 0) > EPS ? tr("dividir.com_transporte", { valor: fmtEur(input.available), transporte: fmtEur(input.carryIn!) }) : tr("dividir.definido"),
     },
     {
       key: "repartir", label: tr("dividir.para_onde_vai"), done: split,
