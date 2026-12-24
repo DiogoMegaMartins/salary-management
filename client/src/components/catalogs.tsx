@@ -1,15 +1,16 @@
 import type { ParcelType, TxType } from "@shared/schema";
 import { useState } from "react";
 import { tr } from "@/i18n/core";
-import { Archive, ArchiveRestore, Check, ChevronDown, Plus, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, Check, ChevronDown, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useConfirm } from "@/components/confirm";
+import { Chips } from "@/components/chips";
+import { FilterChips, FiltersButton, type ActiveFilter } from "@/components/filters-button";
 import { useToast } from "@/hooks/use-toast";
 import { useSave, type AppState } from "@/lib/app";
 import { KINDS } from "@shared/calc";
@@ -130,12 +131,13 @@ export function PlatformPicker({
 /* ------------------------------------------------------------------ criar tipo (dialog) */
 
 export function CreateTypeDialog({
-  kind,
+  kind: fixed,
   open,
   onOpenChange,
   onCreated,
 }: {
-  kind: "parcel" | "tx";
+  /** Sem `kind`, escolhe-se na própria janela. */
+  kind?: "parcel" | "tx";
   open: boolean;
   onOpenChange: (o: boolean) => void;
   onCreated?: (type: ParcelType & TxType) => void;
@@ -143,7 +145,9 @@ export function CreateTypeDialog({
   const save = useSave();
   const { toast } = useToast();
   const [name, setName] = useState("");
-  const [base, setBase] = useState(kind === "parcel" ? "investimento" : "despesa");
+  const baseFor = (k: "parcel" | "tx") => (k === "parcel" ? "investimento" : "despesa");
+  const [kind, setKind] = useState(fixed ?? "parcel");
+  const [base, setBase] = useState(baseFor(kind));
   const submit = () => {
     const opts = {
       onSuccess: (t: ParcelType | TxType) => {
@@ -162,23 +166,20 @@ export function CreateTypeDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>{kind === "parcel" ? tr("catalogs.novo_tipo_de_parcela_meta") : tr("catalogs.novo_tipo_de_movimento")}</DialogTitle>
+          <DialogTitle>{!fixed ? tr("catalogs.novo_tipo") : kind === "parcel" ? tr("catalogs.novo_tipo_de_parcela_meta") : tr("catalogs.novo_tipo_de_movimento")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
+          {!fixed && (
+            <Chips label={tr("catalogs.tipo_de")} value={kind} testId="new-type-kind" onChange={(k) => { setKind(k); setBase(baseFor(k)); }}
+              options={[{ value: "parcel", label: tr("catalogs.parcela_meta") }, { value: "tx", label: tr("catalogs.movimento") }]} />
+          )}
           <div className="space-y-1.5">
             <Label htmlFor="new-type-name">{tr("budget.nome")}</Label>
             <Input id="new-type-name" value={name} onChange={(e) => setName(e.target.value)} data-testid="input-new-type-name" />
           </div>
           <div className="space-y-1.5">
             <Label>{kind === "parcel" ? tr("catalogs.comportamento_base") : tr("catalogs.natureza")}</Label>
-            <Select value={base} onValueChange={setBase}>
-              <SelectTrigger aria-label={tr("catalogs.tipo_base")} data-testid="select-new-type-base"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {options.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Chips label={tr("catalogs.tipo_base")} value={base} onChange={setBase} options={options} testId="new-type-base" />
           </div>
         </div>
         <DialogFooter>
@@ -193,12 +194,12 @@ export function CreateTypeDialog({
 /* ------------------------------------------------------------------ gestão central (Definições) */
 
 type Row = { id: number; name: string; archived: number; sub: string };
+type TypeState = "ativos" | "arquivados" | "todos";
+type TypeKind = "todos" | "parcel" | "tx";
 
-function CatalogList({
+function TypeGroup({
   title,
   rows,
-  onAdd,
-  addLabel,
   onRename,
   onArchive,
   onDelete,
@@ -206,56 +207,55 @@ function CatalogList({
 }: {
   title: string;
   rows: Row[];
-  onAdd: () => void;
-  addLabel: string;
   onRename: (id: number, name: string) => void;
   onArchive: (id: number, archived: boolean) => void;
   onDelete: (id: number) => void;
   testPrefix: string;
 }) {
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</p>
-        <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={onAdd} data-testid={`button-add-${testPrefix}`}>
-          <Plus className="h-3 w-3" />
-          {addLabel}
-        </Button>
+    <section className="min-w-0 space-y-2" data-testid={`group-${testPrefix}`}>
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <div className="overflow-hidden rounded-2xl border border-card-border bg-card">
+        {rows.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted-foreground">{tr("catalogs.nao_ha_tipos_para_mostrar")}</p>}
+        <ul className="divide-y divide-border">
+          {rows.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center gap-2 px-3 py-2" data-testid={`row-${testPrefix}-${r.id}`}>
+              <Input
+                key={r.name}
+                defaultValue={r.name}
+                aria-label={tr("catalogs.nome_name", { name: r.name })}
+                className={`h-9 min-w-0 flex-1 basis-32 text-sm ${r.archived ? "text-muted-foreground" : ""}`}
+                onBlur={(e) => e.target.value.trim() !== r.name && onRename(r.id, e.target.value)}
+              />
+              <div className="ml-auto flex items-center gap-1">
+                <Badge variant="outline" className="shrink-0 text-[11px]">{r.sub}</Badge>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-9 w-9"
+                  title={r.archived ? tr("parcels.reativar") : tr("catalogs.arquivar")}
+                  aria-label={`${r.archived ? tr("parcels.reativar") : tr("catalogs.arquivar")} ${r.name}`}
+                  onClick={() => onArchive(r.id, !r.archived)}
+                >
+                  {r.archived ? <ArchiveRestore className="h-4 w-4" aria-hidden /> : <Archive className="h-4 w-4" aria-hidden />}
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-9 w-9 text-muted-foreground hover:text-destructive"
+                  title={tr("organize_movements.eliminar")}
+                  aria-label={tr("manage_list.eliminar_name", { name: r.name })}
+                  onClick={() => onDelete(r.id)}
+                  data-testid={`button-delete-${testPrefix}-${r.id}`}
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden />
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
-      {rows.length === 0 && <p className="text-xs text-muted-foreground">{tr("catalogs.ainda_nao_ha_itens")}</p>}
-      {rows.map((r) => (
-        <div key={r.id} className="catalog-row grid items-center gap-1.5" data-testid={`row-${testPrefix}-${r.id}`}>
-          <Input
-            defaultValue={r.name}
-            aria-label={tr("catalogs.nome_name", { name: r.name })}
-            className={`h-8 text-xs ${r.archived ? "text-muted-foreground" : ""}`}
-            onBlur={(e) => e.target.value.trim() !== r.name && onRename(r.id, e.target.value)}
-          />
-          {r.sub && <Badge variant="outline" className="shrink-0 text-[11px]">{r.sub}</Badge>}
-          <Button
-            size="icon"
-            variant="ghost"
-            className="h-8 w-8"
-            title={r.archived ? tr("parcels.reativar") : tr("catalogs.arquivar")}
-            aria-label={r.archived ? tr("parcels.reativar") : tr("catalogs.arquivar")}
-            onClick={() => onArchive(r.id, !r.archived)}
-          >
-            {r.archived ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            className="h-8 w-8 text-muted-foreground hover:text-destructive"
-            title={tr("organize_movements.eliminar")}
-            aria-label={tr("organize_movements.eliminar")}
-            onClick={() => onDelete(r.id)}
-            data-testid={`button-delete-${testPrefix}-${r.id}`}
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
-        </div>
-      ))}
-    </div>
+    </section>
   );
 }
 
@@ -263,40 +263,74 @@ function CatalogList({
 export function TypesSection({ state }: { state: AppState }) {
   const save = useSave();
   const { toast } = useToast();
-  const [newType, setNewType] = useState<null | "parcel" | "tx">(null);
+  const [adding, setAdding] = useState(false);
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<TypeState>("ativos");
+  const [kind, setKind] = useState<TypeKind>("todos");
   const fail = (title: string) => (e: unknown) => toast({ title, description: errMsg(e), variant: "destructive" });
   const { ask, dialog: confirmDialog } = useConfirm();
   const confirmDelete = (what: string, run: () => void) =>
     ask(tr("catalogs.eliminar_what", { what: what }), tr("catalogs.so_e_possivel_se_nao_estiver_em_uso")).then((ok) => ok && run());
   const natureLabel = (n: string) => TX_NATURES.find((x) => x.value === n)?.label ?? n;
   const kindLabel = (k: string) => KINDS.find((x) => x.value === k)?.label ?? k;
+  const q = query.trim().toLocaleLowerCase();
+  const visible = (r: Row) => (status === "todos" || (status === "arquivados") === !!r.archived) && r.name.toLocaleLowerCase().includes(q);
+  const statusLabel = (v: TypeState) => tr(`catalogs.${v}`);
+  const kindName = (v: TypeKind) => (v === "parcel" ? tr("catalogs.parcela_meta") : v === "tx" ? tr("catalogs.movimento") : tr("catalogs.todos"));
+  const active: ActiveFilter[] = [
+    ...(kind === "todos" ? [] : [{ key: "kind", label: kindName(kind), clear: () => setKind("todos") }]),
+    ...(status === "ativos" ? [] : [{ key: "status", label: statusLabel(status), clear: () => setStatus("ativos") }]),
+  ];
+  const noun = tr("catalogs.tipo");
 
   return (
-    <div className="catalog-grid grid gap-6" data-testid="section-types">
+    <div className="space-y-4" data-testid="section-types">
       {confirmDialog}
-      <CatalogList
-        title={tr("catalogs.tipos_de_parcela_meta")}
-        testPrefix="parcel-type"
-        addLabel={tr("catalogs.novo_tipo")}
-        rows={(state.parcelTypes ?? []).map((t) => ({ id: t.id, name: t.name, archived: t.archived, sub: kindLabel(t.baseKind) }))}
-        onAdd={() => setNewType("parcel")}
-        onRename={(id, name) => save.updateParcelType.mutate({ id, patch: { name } }, { onError: fail(tr("fail.renomear")) })}
-        onArchive={(id, archived) => save.updateParcelType.mutate({ id, patch: { archived: archived ? 1 : 0 } })}
-        onDelete={(id) => confirmDelete(tr("ui.este_tipo"), () => save.deleteParcelType.mutate(id, { onError: fail(tr("fail.eliminar")) }))}
-      />
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-0 flex-1 basis-56">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("manage_list.procurar_noun", { noun })} aria-label={tr("manage_list.procurar_noun_2", { noun })} className="h-10 pl-9" data-testid="types-search" />
+        </div>
+        <FiltersButton testPrefix="types" active={active} onClear={() => { setKind("todos"); setStatus("ativos"); }}>
+          <div className="grid gap-1.5">
+            <span className="text-xs text-muted-foreground">{tr("catalogs.tipo_de")}</span>
+            <Chips label={tr("catalogs.tipo_de")} value={kind} onChange={setKind} testId="types-filter-kind" options={(["todos", "parcel", "tx"] as const).map((v) => ({ value: v, label: kindName(v) }))} />
+          </div>
+          <div className="grid gap-1.5">
+            <span className="text-xs text-muted-foreground">{tr("manage_list.estado")}</span>
+            <Chips label={tr("manage_list.estado")} value={status} onChange={setStatus} testId="types-filter-status" options={(["ativos", "arquivados", "todos"] as const).map((v) => ({ value: v, label: statusLabel(v) }))} />
+          </div>
+        </FiltersButton>
+        <Button onClick={() => setAdding(true)} className="min-h-10 gap-1.5" data-testid="types-add">
+          <Plus className="h-4 w-4" aria-hidden /> {tr("catalogs.novo")}
+        </Button>
+      </div>
+      <FilterChips active={active} />
 
-      <CatalogList
-        title={tr("catalogs.tipos_de_movimento")}
-        testPrefix="tx-type"
-        addLabel={tr("catalogs.novo_tipo")}
-        rows={(state.txTypes ?? []).map((t) => ({ id: t.id, name: t.name, archived: t.archived, sub: natureLabel(t.nature) }))}
-        onAdd={() => setNewType("tx")}
-        onRename={(id, name) => save.updateTxType.mutate({ id, patch: { name } }, { onError: fail(tr("fail.renomear")) })}
-        onArchive={(id, archived) => save.updateTxType.mutate({ id, patch: { archived: archived ? 1 : 0 } })}
-        onDelete={(id) => confirmDelete(tr("ui.este_tipo"), () => save.deleteTxType.mutate(id, { onError: fail(tr("fail.eliminar")) }))}
-      />
+      <div className={`grid gap-4 ${kind === "todos" ? "lg:grid-cols-2" : ""}`}>
+        {kind !== "tx" && (
+          <TypeGroup
+            title={tr("catalogs.tipos_de_parcela_meta")}
+            testPrefix="parcel-type"
+            rows={(state.parcelTypes ?? []).map((t) => ({ id: t.id, name: t.name, archived: t.archived, sub: kindLabel(t.baseKind) })).filter(visible)}
+            onRename={(id, name) => save.updateParcelType.mutate({ id, patch: { name } }, { onError: fail(tr("fail.renomear")) })}
+            onArchive={(id, archived) => save.updateParcelType.mutate({ id, patch: { archived: archived ? 1 : 0 } })}
+            onDelete={(id) => confirmDelete(tr("ui.este_tipo"), () => save.deleteParcelType.mutate(id, { onError: fail(tr("fail.eliminar")) }))}
+          />
+        )}
+        {kind !== "parcel" && (
+          <TypeGroup
+            title={tr("catalogs.tipos_de_movimento")}
+            testPrefix="tx-type"
+            rows={(state.txTypes ?? []).map((t) => ({ id: t.id, name: t.name, archived: t.archived, sub: natureLabel(t.nature) })).filter(visible)}
+            onRename={(id, name) => save.updateTxType.mutate({ id, patch: { name } }, { onError: fail(tr("fail.renomear")) })}
+            onArchive={(id, archived) => save.updateTxType.mutate({ id, patch: { archived: archived ? 1 : 0 } })}
+            onDelete={(id) => confirmDelete(tr("ui.este_tipo"), () => save.deleteTxType.mutate(id, { onError: fail(tr("fail.eliminar")) }))}
+          />
+        )}
+      </div>
 
-      {newType && <CreateTypeDialog key={newType} kind={newType} open onOpenChange={(o) => !o && setNewType(null)} />}
+      {adding && <CreateTypeDialog open onOpenChange={setAdding} />}
     </div>
   );
 }

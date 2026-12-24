@@ -9,6 +9,8 @@ import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import { SectionCard } from "@/components/kpi";
 import { useConfirm } from "@/components/confirm";
+import { Input } from "@/components/ui/input";
+import { Chips, parseValue } from "@/components/chips";
 import { NumberField } from "@/components/months/number-field";
 import { useToast } from "@/hooks/use-toast";
 import { Pencil, Save, Trash2 } from "lucide-react";
@@ -36,6 +38,18 @@ const Actions = ({ left, right }: { left?: React.ReactNode; right?: React.ReactN
   <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-4 pt-1">
     <div className="flex items-center gap-1.5">{left}</div>
     <div className="ml-auto flex items-center gap-1.5">{right}</div>
+  </div>
+);
+
+/** «Editar», igual em todos os modelos. */
+const EditButton = ({ onClick, testId, label }: { onClick: () => void; testId: string; label?: string }) => (
+  <Button size="sm" variant="outline" className={cn(MINI, "so-texto")} onClick={onClick} data-testid={testId}><Pencil aria-hidden />{label ?? tr("models_manager.editar")}</Button>
+);
+
+const FormButtons = ({ busy, onSave, onCancel, testId }: { busy: boolean; onSave: () => void; onCancel: () => void; testId: string }) => (
+  <div className="flex gap-2">
+    <Button size="sm" disabled={busy} onClick={onSave} data-testid={testId}>{tr("expenses.guardar")}</Button>
+    <Button size="sm" variant="ghost" onClick={onCancel}>{tr("budget.cancelar")}</Button>
   </div>
 );
 
@@ -133,7 +147,7 @@ function ReciboModel({ state }: { state: AppState }) {
               {state.months.length > 0 && <Button size="sm" className={MINI} disabled={!from || save.settings.isPending} onClick={fromMonth} aria-label={tr("models_manager.guardar_a_partir_deste_mes")} data-testid="model-recibo-from-month"><Save aria-hidden />{tr("expenses.guardar")}</Button>}
             </>}
             right={<>
-              <Button size="sm" variant="outline" className={cn(MINI, "so-texto")} onClick={() => setEditing(template ?? parseMonthTemplate(monthTemplateJson(blankMonth({ ...state.settings, monthTemplate: "" }, 2026, 1))))} data-testid="model-recibo-edit"><Pencil aria-hidden />{template ? tr("models_manager.editar") : tr("models_manager.criar_a_mao")}</Button>
+              <EditButton testId="model-recibo-edit" label={template ? undefined : tr("models_manager.criar_a_mao")} onClick={() => setEditing(template ?? parseMonthTemplate(monthTemplateJson(blankMonth({ ...state.settings, monthTemplate: "" }, 2026, 1))))} />
               {template && (
                 <Button size="sm" variant="outline" className={cn(MINI, "so-texto text-destructive")} disabled={save.settings.isPending} data-testid="model-recibo-remove"
                   onClick={async () => { if (await ask(tr("models_manager.remover_o_modelo"), tr("models_manager.os_meses_novos_voltam_a_comecar_com_os"))) store("", "Modelo removido."); }}>
@@ -149,6 +163,7 @@ function ReciboModel({ state }: { state: AppState }) {
 }
 
 /* ------------------------------------------------------------------ divisão pelas parcelas */
+type ParcelDraft = { mode: "fixo" | "percentagem" | "fora"; value: string };
 function ParcelModels({ state }: { state: AppState }) {
   const save = useSave();
   const qc = useQueryClient();
@@ -157,6 +172,9 @@ function ParcelModels({ state }: { state: AppState }) {
   const [from, setFrom] = useSourceMonth(state);
   const [busy, setBusy] = useState(false);
   const rule = state.rulePlatforms;
+  const editable = state.parcels.filter((p) => !p.archived);
+  const [editing, setEditing] = useState<Record<number, ParcelDraft> | null>(null);
+  const draftOf = (p: AppState["parcels"][number]): ParcelDraft => ({ mode: p.defaultIncluded === 0 ? "fora" : p.defaultMode === "percentagem" ? "percentagem" : "fixo", value: localDecimal(String(p.defaultValue)) });
   const withModel = state.parcels.filter((p) => !p.archived && (p.defaultValue !== 0 || p.defaultIncluded === 0 || (rule ?? []).some((r) => r.parcelId === p.id)));
 
   const run = async (fn: () => Promise<unknown>, done: string) => {
@@ -172,11 +190,42 @@ function ParcelModels({ state }: { state: AppState }) {
     save.saveAsRules.mutate(m.id, { onSuccess: () => toast({ title: tr("login.card.modelo_guardado"), description: tr("models_manager.a_divisao_de_v1_e_agora_o_modelo", { v1: monthName(m) }) }), onError: (e: unknown) => toast({ title: tr("models_manager.nao_foi_possivel"), description: errMsg(e), variant: "destructive" }) });
   };
 
+  const saveEdit = () => {
+    if (!editing) return;
+    const changed = editable.filter((p) => editing[p.id] && (editing[p.id].mode !== draftOf(p).mode || editing[p.id].value !== draftOf(p).value));
+    const patches = changed.map((p) => {
+      const d = editing[p.id];
+      const value = d.value.trim() === "" ? 0 : parseValue(d.value);
+      if (d.mode === "fora") return { id: p.id, patch: { defaultIncluded: 0 } };
+      return value === null || (d.mode === "percentagem" && value > 100) ? null : { id: p.id, patch: { defaultIncluded: 1, defaultMode: d.mode, defaultValue: value } };
+    });
+    if (patches.includes(null)) return void toast({ title: tr("models_manager.valor_invalido"), variant: "destructive" });
+    void run(async () => { for (const x of patches) if (x) await save.parcel.mutateAsync(x); setEditing(null); }, tr("models_manager.modelo_guardado"));
+  };
+
   return (
     <SectionCard title={tr("models_manager.divisao_pelas_parcelas")} description={tr("models_manager.como_cada_parcela_entra_quando_se_apli")}>
       {dialog}
       <div className="space-y-3" data-testid="model-parcels">
-        {withModel.length === 0 ? (
+        {editing ? (
+          <>
+            <ul className="divide-y divide-border rounded-md border border-border" data-testid="model-parcels-form">
+              {editable.map((p) => {
+                const d = editing[p.id] ?? draftOf(p);
+                const set = (next: Partial<ParcelDraft>) => setEditing({ ...editing, [p.id]: { ...d, ...next } });
+                return (
+                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 p-3" data-testid={`model-parcel-edit-${p.id}`}>
+                    <p className="min-w-0 basis-full truncate text-sm font-medium sm:basis-0 sm:flex-1">{p.name}</p>
+                    <Chips label={tr("models_manager.como_entra_name", { name: p.name })} value={d.mode} onChange={(mode) => set({ mode })} testId={`model-mode-${p.id}`}
+                      options={[{ value: "fixo", label: "€" }, { value: "percentagem", label: "%" }, { value: "fora", label: tr("models_manager.fica_de_fora") }]} />
+                    <Input inputMode="decimal" className="tnum h-9 w-20" disabled={d.mode === "fora"} value={d.value} onChange={(e) => set({ value: e.target.value })} aria-label={tr("models_manager.valor_name", { name: p.name })} data-testid={`model-value-${p.id}`} />
+                  </li>
+                );
+              })}
+            </ul>
+            <FormButtons busy={busy} onSave={saveEdit} onCancel={() => setEditing(null)} testId="model-parcels-save" />
+          </>
+        ) : withModel.length === 0 ? (
           <Empty testId="model-parcels-empty">{tr("models_manager.nenhuma_parcela_tem_modelo_guarda_a_di")}</Empty>
         ) : (
           <ul className="divide-y divide-border rounded-md border border-border" data-testid="model-parcels-list">
@@ -198,24 +247,28 @@ function ParcelModels({ state }: { state: AppState }) {
             })}
           </ul>
         )}
-        <Actions
+        {!editing && <Actions
           left={<>
             <SourceMonth state={state} value={from} onChange={setFrom} testId="model-parcels-month" />
             {state.months.length > 0 && <Button size="sm" className={MINI} disabled={!from || busy} onClick={fromMonth} aria-label={tr("models_manager.guardar_a_partir_deste_mes")} data-testid="model-parcels-from-month"><Save aria-hidden />{tr("expenses.guardar")}</Button>}
           </>}
-          right={withModel.length > 0 && (
-            <Button size="sm" variant="outline" className={cn(MINI, "so-texto text-destructive")} disabled={busy} data-testid="model-parcels-clear-all"
-              onClick={async () => { if (await ask(tr("models_manager.limpar_todos_os_modelos_das_parcelas"), tr("models_manager.os_meses_ja_feitos_nao_mudam"))) void run(() => apiRequest("DELETE", "/api/parcel-models"), "Modelos das parcelas removidos."); }}>
-              <Trash2 aria-hidden />{tr("models_manager.limpar_todos")}
-            </Button>
-          )}
-        />
+          right={<>
+            {editable.length > 0 && <EditButton testId="model-parcels-edit" onClick={() => setEditing({})} />}
+            {withModel.length > 0 && (
+              <Button size="sm" variant="outline" className={cn(MINI, "so-texto text-destructive")} disabled={busy} data-testid="model-parcels-clear-all"
+                onClick={async () => { if (await ask(tr("models_manager.limpar_todos_os_modelos_das_parcelas"), tr("models_manager.os_meses_ja_feitos_nao_mudam"))) void run(() => apiRequest("DELETE", "/api/parcel-models"), "Modelos das parcelas removidos."); }}>
+                <Trash2 aria-hidden />{tr("models_manager.limpar_todos")}
+              </Button>
+            )}
+          </>}
+        />}
       </div>
     </SectionCard>
   );
 }
 
 /* ------------------------------------------------------------------ despesas recorrentes */
+type RecurringDraft = { name: string; value: string; day: string; category: string };
 type Recurring = { id: number; name: string; value: number; category: string; parcelId: number | null; dayOfMonth: number; startMonth: string; endMonth: string | null; active: boolean; frequency?: string; intervalN?: number; weekdays?: string; startDate?: string; endAfter?: number | null };
 
 function RecurringModels() {
@@ -231,15 +284,60 @@ function RecurringModels() {
     catch (e) { toast({ title: tr("models_manager.nao_foi_possivel"), description: errMsg(e), variant: "destructive" }); }
     finally { setBusy(false); }
   };
+  const patch = (r: Recurring, change: Partial<Recurring>) => {
+    const n = { ...r, ...change };
+    return apiRequest("PATCH", `/api/recurring/${r.id}`, { name: n.name, value: n.value, category: n.category, parcelId: n.parcelId, dayOfMonth: n.dayOfMonth, startMonth: n.startMonth, endMonth: n.endMonth, active: n.active, frequency: n.frequency ?? "mes", intervalN: n.intervalN ?? 1, weekdays: n.weekdays ?? "", ...(n.startDate ? { startDate: n.startDate } : {}), endAfter: n.endAfter ?? null });
+  };
   const toggle = (r: Recurring) =>
-    run(() => apiRequest("PATCH", `/api/recurring/${r.id}`, { name: r.name, value: r.value, category: r.category, parcelId: r.parcelId, dayOfMonth: r.dayOfMonth, startMonth: r.startMonth, endMonth: r.endMonth, active: !r.active, frequency: r.frequency ?? "mes", intervalN: r.intervalN ?? 1, weekdays: r.weekdays ?? "", ...(r.startDate ? { startDate: r.startDate } : {}), endAfter: r.endAfter ?? null }), r.active ? tr("models_manager.despesa_pausada") : tr("models_manager.despesa_ativada"));
+    run(() => patch(r, { active: !r.active }), r.active ? tr("models_manager.despesa_pausada") : tr("models_manager.despesa_ativada"));
+
+  const [editing, setEditing] = useState<Record<number, RecurringDraft> | null>(null);
+  const draftOf = (r: Recurring): RecurringDraft => ({ name: r.name, value: localDecimal(String(r.value)), day: String(r.dayOfMonth), category: r.category });
+  const saveEdit = () => {
+    if (!editing) return;
+    const changes = (list.data ?? []).filter((r) => editing[r.id] && JSON.stringify(editing[r.id]) !== JSON.stringify(draftOf(r))).map((r) => {
+      const d = editing[r.id];
+      const value = parseValue(d.value);
+      const day = Number(d.day);
+      return !d.name.trim() || !value || !Number.isInteger(day) || day < 1 || day > 31 ? null : { r, change: { name: d.name.trim(), value, dayOfMonth: day, category: d.category.trim() } };
+    });
+    if (changes.includes(null)) return void toast({ title: tr("models_manager.valor_invalido"), variant: "destructive" });
+    void run(async () => { for (const x of changes) if (x) await patch(x.r, x.change); setEditing(null); }, tr("models_manager.modelo_guardado"));
+  };
+  const clearAll = async () => {
+    if (!(await ask(tr("models_manager.limpar_todas_as_despesas_que_se_repetem"), tr("models_manager.deixa_de_gerar_despesas_as_que_ja_conf")))) return;
+    void run(async () => { try { for (const r of list.data ?? []) await apiRequest("DELETE", `/api/recurring/${r.id}`); } finally { await refresh(); } }, tr("models_manager.despesas_que_se_repetem_removidas"));
+  };
 
   return (
     <SectionCard title={tr("models_manager.despesas_que_se_repetem")} description={tr("models_manager.cada_uma_gera_uma_despesa_por_mes_para")}>
       {dialog}
       <div className="space-y-3" data-testid="model-recurring">
         {list.isSuccess && list.data.length === 0 && <Empty testId="model-recurring-empty">{tr("models_manager.ainda_nao_ha_despesas_que_se_repetem_c")}</Empty>}
-        {list.isSuccess && list.data.length > 0 && (
+        {editing && (
+          <>
+            <ul className="divide-y divide-border rounded-md border border-border" data-testid="model-recurring-form">
+              {(list.data ?? []).map((r) => {
+                const d = editing[r.id] ?? draftOf(r);
+                const field = (key: keyof RecurringDraft, label: string, mode?: "decimal" | "numeric") => (
+                  <label className="grid min-w-0 gap-1 text-xs text-muted-foreground">{label}
+                    <Input className="h-9 text-sm text-foreground" inputMode={mode} value={d[key]} onChange={(e) => setEditing({ ...editing, [r.id]: { ...d, [key]: e.target.value } })} data-testid={`model-recurring-${key}-${r.id}`} />
+                  </label>
+                );
+                return (
+                  <li key={r.id} className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-4">
+                    {field("name", tr("budget.nome"))}
+                    {field("value", tr("models_manager.valor"), "decimal")}
+                    {(r.frequency ?? "mes") === "mes" && field("day", tr("models_manager.dia_do_mes"), "numeric")}
+                    {field("category", tr("models_manager.categoria"))}
+                  </li>
+                );
+              })}
+            </ul>
+            <FormButtons busy={busy} onSave={saveEdit} onCancel={() => setEditing(null)} testId="model-recurring-save" />
+          </>
+        )}
+        {!editing && list.isSuccess && list.data.length > 0 && (
           <ul className="divide-y divide-border rounded-md border border-border" data-testid="model-recurring-list">
             {list.data.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3" data-testid={`model-recurring-${r.id}`}>
@@ -256,6 +354,14 @@ function RecurringModels() {
               </li>
             ))}
           </ul>
+        )}
+        {!editing && list.isSuccess && list.data.length > 0 && (
+          <Actions right={<>
+            <EditButton testId="model-recurring-edit" onClick={() => setEditing({})} />
+            <Button size="sm" variant="outline" className={cn(MINI, "so-texto text-destructive")} disabled={busy} onClick={clearAll} data-testid="model-recurring-clear-all">
+              <Trash2 aria-hidden />{tr("models_manager.limpar_todos")}
+            </Button>
+          </>} />
         )}
       </div>
     </SectionCard>

@@ -63,8 +63,20 @@ test("modelos: parcelas (limpar um modelo) e despesas que se repetem (pausar, el
       await page.getByTestId(`model-parcel-clear-${p.id}`).click();
       await expect(page.getByTestId(`model-parcel-${p.id}`)).toHaveCount(0);
     }
+    // editar ali mesmo, como no recibo
+    const alvo = antes.parcels.find((p: any) => !p.archived);
+    await page.getByTestId("model-parcels-edit").click();
+    await page.getByTestId(`model-mode-${alvo.id}-fixo`).click();
+    await page.getByTestId(`model-value-${alvo.id}`).fill("123,45");
+    await page.getByTestId("model-parcels-save").click();
+    await expect(page.getByTestId(`model-parcel-${alvo.id}`)).toContainText(/123,45/);
+    await request.patch(`/api/parcels/${alvo.id}`, { headers: H, data: { defaultMode: alvo.defaultMode, defaultValue: alvo.defaultValue, defaultIncluded: alvo.defaultIncluded } });
     // recorrentes
     await page.getByTestId("models-tab-despesas").click();
+    await page.getByTestId("model-recurring-edit").click();
+    await page.getByTestId(`model-recurring-value-${criada.id}`).fill("42");
+    await page.getByTestId("model-recurring-save").click();
+    await expect(page.getByTestId(`model-recurring-${criada.id}`)).toContainText(/42,00/);
     const linha = page.getByTestId(`model-recurring-${criada.id}`);
     await expect(linha).toContainText("Ginásio teste");
     await page.getByTestId(`model-recurring-toggle-${criada.id}`).click();

@@ -198,12 +198,13 @@ test("organizar: tipos de parcela e de movimento criam-se e arquivam-se aqui (j√
   await page.goto("/#/organizar");
   await clicar(page.getByTestId("organizar-tipos"));
   await expect(page.getByTestId("section-types")).toBeVisible();
-  await clicar(page.getByTestId("button-add-tx-type"));
+  await clicar(page.getByTestId("types-add"));
+  await clicar(page.getByTestId("new-type-kind-tx"));
   await page.getByTestId("input-new-type-name").fill(nome);
   await clicar(page.getByTestId("button-create-type"));
   const linha = page.locator('[data-testid^="row-tx-type-"]').filter({ has: page.getByLabel(`Nome: ${nome}`, { exact: true }) });
   await expect(linha).toBeVisible();
-  await clicar(linha.getByRole("button", { name: "Eliminar" }));
+  await clicar(linha.getByRole("button", { name: `Eliminar ${nome}` }));
   await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
   await expect(linha).toHaveCount(0);
 });
