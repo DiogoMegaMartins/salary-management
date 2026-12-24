@@ -12,6 +12,7 @@ Plano do mês: botões mais arrumados
 - A janela dos ativos tem os botões como a das plataformas.
 - Os passos por concluir mostram três pontos.
 - Ao fechar o mês, o valor a transportar já não abre selecionado.
+- «Confirmo» e «Fechar mês» ficam lado a lado, com a mesma altura, e o bloco fica verde quando confirmas.
 
 ## 1.151.0 | 2026-12-24
 

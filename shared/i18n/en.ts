@@ -1454,7 +1454,7 @@ export const en: Record<keyof typeof pt, string> = {
   "closing.acontece_manter": "The remainder of {v} stays unassigned.",
   "closing.acontece_sem_restante": "There is no remainder to distribute: the month closes without choosing a destination.",
   "closing.acontece_defice": "The month is {v} in deficit: it closes without carrying anything over.",
-  "closing.confirmo_tudo_certo": "I confirm everything is right",
+  "closing.confirmo": "I confirm",
   "closing.mes_fechado": "Month closed",
   "closing.fechar_mes": "Close month",
   "closing.sobraram_dos_gastos": "{v} left from spending",

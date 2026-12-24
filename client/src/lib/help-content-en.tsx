@@ -464,7 +464,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
         <OL>
           <li>In the table by parcel, review income, expenses and distributions, and what happens when you close.</li>
           <li>If money is left over, choose where the remainder goes with one of three buttons: <KBD>Carry over to the next month</KBD> (already chosen; if the next month does not exist yet, the amount is kept and goes in when you create it), <KBD>Top up parcel/goal</KBD> or <KBD>Keep as unassigned</KBD>. With no remainder, or with the month in deficit, it closes without choosing anything.</li>
-          <li>If you like, write a note, tick <KBD>I confirm everything is right</KBD> and press <KBD>Close month</KBD>.</li>
+          <li>If you like, write a note, press <KBD>I confirm</KBD> and press <KBD>Close month</KBD>.</li>
         </OL>
         <P>A closed month refuses financial changes. To change it, open the Closing step, write the reason and press <KBD>Reopen month</KBD>. The carry-over shows up in the next month as "Carry-over" and never counts as income, but it is part of what is left to distribute: the Monthly plan shows it and includes it in the available amount and in "Left to split". You can also close the month with the assistant ("Close the month").</P>
         <H3>Close a month, step by step</H3>
@@ -472,13 +472,13 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
           caption="At the end of the Closing step: where the remainder goes, the confirmation and the «Close month» button."
           steps={[
             <>Choose where the remainder goes: <KBD>Carry over</KBD>, <KBD>Top up</KBD> or <KBD>Keep</KBD>.</>,
-            <>Tick <KBD>I confirm everything is right</KBD>.</>,
+            <>Press <KBD>I confirm</KBD>.</>,
             <>Press <KBD>Close month</KBD>. The button only becomes active once you confirm.</>,
           ]}
         >
           <ScreenFrame>
             <div className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/40 p-1"><ScreenBtn hot>Carry over</ScreenBtn><ScreenBtn>Top up</ScreenBtn><ScreenBtn>Keep</ScreenBtn></div>
-            <ScreenRow><span>☑ I confirm everything is right</span></ScreenRow>
+            <ScreenRow><span>✓ I confirm</span></ScreenRow>
             <div className="flex justify-end border-t border-border/60 pt-1.5"><ScreenBtn hot>Close month</ScreenBtn></div>
             <ScreenPin n={1} className="-top-2 -left-2" /><ScreenPin n={3} className="-bottom-2 right-3" />
           </ScreenFrame>
@@ -776,6 +776,7 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
         <UL>
           <li>In the monthly plan, “Open” or “Closed” is as tall as the month button, the Income buttons are smaller and the template buttons sit on the right.</li>
           <li>Unfinished steps show three dots, the assets window matches the platforms one, and the amount to carry over no longer opens selected.</li>
+          <li>In Close, “I confirm” and “Close month” sit side by side and the box turns green once you confirm.</li>
         </UL>
         <H3>1.151.0</H3>
         <UL>

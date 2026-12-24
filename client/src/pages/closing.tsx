@@ -2,11 +2,12 @@ import { segButton } from "@/components/ui/segmented";
 import { useMemo, useState, type ReactNode } from "react";
 import { tr } from "@/i18n/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { cn } from "@/lib/utils";
+import { Check, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MonthInput } from "@/components/month-input";
 import { recurrenceSummary } from "@/components/recurrence-field";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -192,12 +193,13 @@ export function MonthClosing({ monthId }: { monthId: number }) {
               <Label className="text-xs text-muted-foreground">{tr("closing.nota_opcional")}</Label>
               <Input value={note} onChange={(e) => setNote(e.target.value)} className="h-9 text-sm" aria-label={tr("closing.nota_do_fecho")} />
             </div>
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11">
-              <Checkbox checked={sure} onCheckedChange={(v) => setSure(v === true)} data-testid="closing-confirm" />
-              {tr("closing.confirmo_tudo_certo")}
-            </label>
-            <div className="flex justify-end border-t border-border/50 pt-3">
-              <Button disabled={busy || !sure || !plan || (dest === "reforcar" && target === NONE)} onClick={() => (askSpending ? setAsking(true) : void close())} data-testid="button-close-month">{busy ? tr("closing.a_fechar") : tr("closing.fechar_mes")}</Button>
+            {/* confirmar e fechar lado a lado, com a mesma altura; o bloco fica verde quando está confirmado */}
+            <div className={cn("flex flex-wrap items-center gap-2 rounded-xl border p-3 transition-colors", sure ? "border-success bg-success/10" : "border-border/60")}>
+              <Button type="button" variant="outline" className={cn("h-10 gap-2 pointer-coarse:h-11", sure && "border-success text-success")} aria-pressed={sure} onClick={() => setSure(!sure)} data-testid="closing-confirm">
+                <span className={cn("flex h-4 w-4 items-center justify-center rounded-full border", sure ? "border-success bg-success text-background" : "border-muted-foreground")} aria-hidden>{sure && <Check className="h-3 w-3" />}</span>
+                {tr("closing.confirmo")}
+              </Button>
+              <Button className="h-10 gap-1.5 pointer-coarse:h-11" disabled={busy || !sure || !plan || (dest === "reforcar" && target === NONE)} onClick={() => (askSpending ? setAsking(true) : void close())} data-testid="button-close-month"><Lock className="h-4 w-4" aria-hidden />{busy ? tr("closing.a_fechar") : tr("closing.fechar_mes")}</Button>
             </div>
           </>
         ) : (

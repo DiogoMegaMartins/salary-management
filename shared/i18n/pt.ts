@@ -1452,7 +1452,7 @@ export const pt = {
   "closing.acontece_manter": "O restante de {v} fica como não atribuído.",
   "closing.acontece_sem_restante": "Não há restante por distribuir: o mês fecha sem escolher destino.",
   "closing.acontece_defice": "O mês está em défice de {v}: fecha-se sem transportar.",
-  "closing.confirmo_tudo_certo": "Confirmo que está tudo certo",
+  "closing.confirmo": "Confirmo",
   "closing.mes_fechado": "Mês fechado",
   "closing.fechar_mes": "Fechar mês",
   "closing.sobraram_dos_gastos": "Sobraram {v} dos gastos",
