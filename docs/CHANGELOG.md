@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.158.0 | 2026-12-24
+
+Modelos mais claros
+
+- Ao editar a divisão pelas parcelas, escolhes numa lista como cada uma recebe e lês por baixo o que vai acontecer.
+- Em Modelos › Páginas, «Repor todas» é a última linha da lista, e «parcelas» aparece com maiúscula.
+
 ## 1.157.0 | 2026-12-24
 
 Tipos mais limpos e pesquisa das Despesas
