@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.151.0 | 2026-12-24
+
+«Este ano» um pouco mais largo no computador
+
+O botão do período no cabeçalho ficou mais largo no computador, para ser mais fácil de ver e de carregar.
+
 ## 1.150.0 | 2026-12-24
 
 «Este ano» junto aos ícones e Movimentos a toda a largura

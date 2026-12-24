@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.151.0</H3>
+        <UL>
+          <li>On computers, the “This year” button is a little wider.</li>
+        </UL>
         <H3>1.150.0</H3>
         <UL>
           <li>The “This year” filter moved to the right of the header, next to the icons. Period movements now use the full width of the screen.</li>

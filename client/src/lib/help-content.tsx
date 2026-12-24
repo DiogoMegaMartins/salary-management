@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.151.0</H3>
+        <UL>
+          <li>No computador, o botão «Este ano» ficou um pouco mais largo.</li>
+        </UL>
         <H3>1.150.0</H3>
         <UL>
           <li>O filtro «Este ano» passou para a direita do cabeçalho, junto aos ícones. Os movimentos do período usam a largura toda do ecrã.</li>
