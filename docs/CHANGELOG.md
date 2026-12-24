@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.157.0 | 2026-12-24
+
+Reserva de emergência e Ajuda mais simples
+
+- Em Definições › Cálculo, as parcelas da reserva de emergência escolhem-se num só botão, com pesquisa.
+- A Ajuda tem só os pontos do menu, reescritos e curtos, com o que a app faz hoje. «Todos os artigos» saiu.
+
 ## 1.156.0 | 2026-12-24
 
 Plano do mês: escolher e criar sem sair da janela

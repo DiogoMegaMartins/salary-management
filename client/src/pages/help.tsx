@@ -55,9 +55,6 @@ function extractText(node: ReactNode): string {
 
 /** Ícones simples e reconhecíveis, iguais no índice e nos cartões. */
 const emoji = (e: string) => <span className="inline-block w-5 shrink-0 text-center leading-none" aria-hidden>{e}</span>;
-const GROUP_ICON: Record<string, string> = { "Introdução": "🚀", "Áreas da aplicação": "🗂️", "Telemóvel e offline": "📱", "Referência": "📚" };
-const groupMeta = (): Record<string, { icon: ReactNode }> => Object.fromEntries(Object.entries(GROUP_ICON).map(([g, e]) => [g, { icon: emoji(e) }]));
-
 type Task = { key: string; icon: string; title: string; text: string; steps: string[]; where: string; tip: string; related: string[] };
 /** As seis tarefas do início: nome curto no cartão, passos ao tocar. */
 const tasks = (): Task[] => {
@@ -65,12 +62,12 @@ const tasks = (): Task[] => {
     ({ key, icon, related, steps, where, tip, title: tr(`help.tile.${key}` as TKey), text: tr(`help.tile.${key}_texto` as TKey) });
   const k = (n: string) => tr(n as TKey);
   return [
-    t("registar", "🧾", ["meses", "rendimentos-e-descontos"], [k("help.nt.registar.p0"), k("help.nt.registar.p1"), k("help.nt.registar.p2")], k("help.nt.registar.onde"), k("help.nt.registar.dica")),
-    t("dividir", "✂️", ["fecho-e-planeamento", "parcelas-e-metas", "formulas-e-calculos"], [tr("help.t0"), tr("help.t0b"), tr("help.t0c")], tr("help.ot.dividir.onde"), tr("help.ot.dividir.dica")),
-    t("fechar", "🔒", ["fecho-e-planeamento", "meses"], [k("help.nt.fechar.p0"), k("help.nt.fechar.p1"), k("help.nt.fechar.p2")], k("help.nt.fechar.onde"), k("help.nt.fechar.dica")),
-    t("despesa", "💳", ["despesas-e-categorias", "orcamento-e-alertas"], [tr("help.t1"), tr("help.t1b"), tr("help.t1c")], tr("help.ot.despesa.onde"), tr("help.ot.despesa.dica")),
-    t("meta", "🚩", ["plataformas-e-metas-avancadas", "parcelas-e-metas"], [tr("help.t2"), tr("help.t2b"), tr("help.t2c")], tr("help.ot.meta.onde"), tr("help.ot.meta.dica")),
-    t("backup", "💾", ["dados-e-backups", "perguntas-frequentes"], [tr("help.t3"), tr("help.t3b"), tr("help.t3c")], tr("help.ot.backup.onde"), tr("help.ot.backup.dica")),
+    t("registar", "🧾", ["rendimentos-e-descontos"], [k("help.nt.registar.p0"), k("help.nt.registar.p1"), k("help.nt.registar.p2")], k("help.nt.registar.onde"), k("help.nt.registar.dica")),
+    t("dividir", "✂️", ["parcelas-e-metas", "formulas-e-calculos"], [tr("help.t0"), tr("help.t0b"), tr("help.t0c")], tr("help.ot.dividir.onde"), tr("help.ot.dividir.dica")),
+    t("fechar", "🔒", ["fecho-e-planeamento"], [k("help.nt.fechar.p0"), k("help.nt.fechar.p1"), k("help.nt.fechar.p2")], k("help.nt.fechar.onde"), k("help.nt.fechar.dica")),
+    t("despesa", "💳", ["despesas-e-categorias"], [tr("help.t1"), tr("help.t1b"), tr("help.t1c")], tr("help.ot.despesa.onde"), tr("help.ot.despesa.dica")),
+    t("meta", "🚩", ["plataformas-e-metas-avancadas"], [tr("help.t2"), tr("help.t2b"), tr("help.t2c")], tr("help.ot.meta.onde"), tr("help.ot.meta.dica")),
+    t("backup", "💾", ["dados-e-backups"], [tr("help.t3"), tr("help.t3b"), tr("help.t3c")], tr("help.ot.backup.onde"), tr("help.ot.backup.dica")),
   ];
 };
 /** Perguntas rápidas do início da Ajuda: n é o número das chaves help.faq.q/a/w; `slug` é o artigo completo (se houver). */
@@ -79,12 +76,8 @@ const QUICK: { n: number; slug?: string }[] = [
   { n: 3, slug: "fecho-e-planeamento" },
   { n: 0, slug: "fecho-e-planeamento" },
   { n: 5, slug: "dados-e-backups" },
-  { n: 8, slug: "privacidade-e-seguranca" },
+  { n: 8, slug: "dados-e-backups" },
 ];
-
-const GROUP_KEYS: Record<string, TKey> = { "Introdução": "help.grupo.introducao", "Áreas da aplicação": "help.grupo.areas", "Telemóvel e offline": "help.grupo.telemovel", "Referência": "help.grupo.referencia" };
-/** Os grupos dos artigos vêm escritos em português; no ecrã seguem o idioma. */
-const groupLabel = (g: string) => (GROUP_KEYS[g] ? tr(GROUP_KEYS[g]) : g);
 
 function slugify(t: string) {
   return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 60);
@@ -146,9 +139,7 @@ export default function HelpPage() {
   return <HelpView sections={sections} />;
 }
 
-type SideSection = { slug: string; title: string; group: string };
 type SideProps = {
-  groups: { group: string; items: SideSection[] }[];
   activeSlug: string | null;
   toc: { id: string; text: string }[];
   navigate: (to: string) => void;
@@ -159,13 +150,8 @@ const MENU: { title: TKey; items: [string, TKey, string][] }[] = [
   { title: "help.menu.dinheiro", items: [["💳", "help.menu.despesas", "despesas-e-categorias"], ["🚩", "help.menu.metas", "plataformas-e-metas-avancadas"]] },
   { title: "help.menu.app", items: [["💾", "help.menu.dados", "dados-e-backups"], ["📱", "help.menu.telemovel", "usar-no-telemovel"], ["📚", "help.menu.referencia", "formulas-e-calculos"]] },
 ];
-const MENU_SLUGS = MENU.flatMap((g) => g.items.map((i) => i[2]));
-/** Índice fixo à esquerda (só em ecrãs largos): o menu curto e, por baixo, todos os artigos. */
-function HelpSide({ groups, activeSlug, toc, navigate }: SideProps) {
-  const [filter, setFilter] = useState("");
-  const f = filter.trim().toLowerCase();
-  const item = "flex min-h-9 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-muted";
-  const on = "bg-primary/10 font-semibold text-primary";
+/** Índice fixo à esquerda (só em ecrãs largos). */
+function HelpSide({ activeSlug, toc, navigate }: SideProps) {
   const tocList = toc.length > 1 && (
     <ul className="mb-1 ml-4 space-y-0.5 border-l border-border pl-2 text-sm" data-testid="help-toc">
       {toc.map((t) => (
@@ -173,41 +159,34 @@ function HelpSide({ groups, activeSlug, toc, navigate }: SideProps) {
       ))}
     </ul>
   );
-  const inMenu = !!activeSlug && MENU_SLUGS.includes(activeSlug);
   return (
     <nav aria-label={tr("help.indice")} tabIndex={0} className="hidden max-h-[calc(100vh-1rem)] self-start overflow-y-auto rounded-xl border border-card-border bg-card p-3 lg:sticky lg:top-2 lg:block print:hidden" data-testid="help-side">
-      <button type="button" onClick={() => navigate("/ajuda")} className={`${item} font-semibold ${!activeSlug ? on : ""}`} data-testid="side-help-home">{emoji("🏠")}{tr("help.inicio_da_ajuda")}</button>
+      <button type="button" onClick={() => navigate("/ajuda")} className={`${ITEM} font-semibold ${!activeSlug ? ON : ""}`} data-testid="side-help-home">{emoji("🏠")}{tr("help.inicio_da_ajuda")}</button>
+      <MenuList activeSlug={activeSlug} navigate={navigate} testId="side-menu" tocList={tocList} />
+    </nav>
+  );
+}
+
+/** O nome do grupo de um artigo, no idioma do ecrã. */
+const groupOf = (slug: string) => { const g = MENU.find((m) => m.items.some((i) => i[2] === slug)); return g ? tr(g.title) : ""; };
+const ITEM = "flex min-h-9 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-muted pointer-coarse:min-h-11";
+const ON = "bg-primary/10 font-semibold text-primary";
+/** Os pontos do menu, por grupos: no índice à esquerda e, no telemóvel, no início da Ajuda. */
+function MenuList({ activeSlug, navigate, testId, tocList }: { activeSlug: string | null; navigate: (to: string) => void; testId: string; tocList?: ReactNode }) {
+  return (
+    <>
       {MENU.map((g) => (
-        <div key={g.title} className="mt-3">
+        <div key={g.title} className="mt-3 first:mt-0">
           <p className="px-2.5 pb-1 text-xs font-semibold text-muted-foreground">{tr(g.title)}</p>
           {g.items.map(([icon, label, slug]) => (
             <div key={slug}>
-              <button type="button" onClick={() => navigate(`/ajuda/${slug}`)} aria-current={activeSlug === slug ? "page" : undefined} className={`${item} ${activeSlug === slug ? on : ""}`} data-testid={`side-menu-${slug}`}>{emoji(icon)}{tr(label)}</button>
+              <button type="button" onClick={() => navigate(`/ajuda/${slug}`)} aria-current={activeSlug === slug ? "page" : undefined} className={`${ITEM} ${activeSlug === slug ? ON : ""}`} data-testid={`${testId}-${slug}`}>{emoji(icon)}{tr(label)}</button>
               {activeSlug === slug && tocList}
             </div>
           ))}
         </div>
       ))}
-      <details key={activeSlug && !inMenu ? "aberto" : "fechado"} open={!!activeSlug && !inMenu} className="group mt-4 border-t border-border pt-2" data-testid="side-all">
-        <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-2 px-2.5 text-xs font-semibold text-muted-foreground [&::-webkit-details-marker]:hidden">{tr("help.todos_os_artigos")}<ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden /></summary>
-        <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={tr("help.filtrar_artigos")} aria-label={tr("help.filtrar_artigos")} className="my-1 h-9 text-sm" data-testid="input-help-side-filter" />
-        {groups.map((g) => {
-          const items = g.items.filter((s) => !f || s.title.toLowerCase().includes(f));
-          if (!items.length) return null;
-          return (
-            <div key={g.group} className="mt-2">
-              <p className="flex items-center gap-2 px-2.5 text-xs font-semibold text-muted-foreground">{groupMeta()[g.group]?.icon}{groupLabel(g.group)}</p>
-              {items.map((s) => (
-                <div key={s.slug}>
-                  <button type="button" onClick={() => navigate(`/ajuda/${s.slug}`)} aria-current={activeSlug === s.slug ? "page" : undefined} className={`${item} ${activeSlug === s.slug ? on : ""}`} data-testid={`side-help-${s.slug}`}>{s.title}</button>
-                  {activeSlug === s.slug && !inMenu && tocList}
-                </div>
-              ))}
-            </div>
-          );
-        })}
-      </details>
-    </nav>
+    </>
   );
 }
 
@@ -223,16 +202,6 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
   const sectionsWithText = useMemo(() => sections.map((s) => ({ ...s, plainText: extractText(s.body) })), [sections]);
   const index = sectionsWithText.findIndex((s) => s.slug === params.slug);
   const active = index >= 0 ? sectionsWithText[index] : null;
-
-  const groups = useMemo(() => {
-    const order: string[] = [];
-    const byGroup = new Map<string, typeof sectionsWithText>();
-    for (const s of sectionsWithText) {
-      if (!byGroup.has(s.group)) { byGroup.set(s.group, []); order.push(s.group); }
-      byGroup.get(s.group)!.push(s);
-    }
-    return order.map((g) => ({ group: g, items: byGroup.get(g)! }));
-  }, [sectionsWithText]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -263,7 +232,7 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
     setCopied(slug);
     setTimeout(() => setCopied(null), 1500);
   };
-  const side = <HelpSide groups={groups} activeSlug={active?.slug ?? null} toc={toc} navigate={navigate} />;
+  const side = <HelpSide activeSlug={active?.slug ?? null} toc={toc} navigate={navigate} />;
   const layout = "w-full lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-6";
 
   // ---------- artigo ----------
@@ -277,7 +246,7 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
         <div className="min-w-0" data-testid="help-content">
           <nav aria-label={tr("help.caminho")} className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground print:hidden">
             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate("/ajuda")} data-testid="button-help-back"><ArrowLeft className="h-3.5 w-3.5" />{tr("help.ajuda")}</Button>
-            <span aria-hidden>›</span><span>{groupLabel(active.group)}</span><span aria-hidden>›</span><span className="text-foreground">{active.title}</span>
+            <span aria-hidden>›</span><span>{groupOf(active.slug)}</span><span aria-hidden>›</span><span className="text-foreground">{active.title}</span>
           </nav>
           <div>
             <div className="min-w-0">
@@ -326,28 +295,16 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
               {results.map((s) => (
                 <button key={s.slug} type="button" onClick={() => navigate(`/ajuda/${s.slug}`)} className="rounded-xl border border-card-border bg-card p-3 text-left hover:border-primary" data-testid={`link-help-${s.slug}`}>
                   <span className="block text-sm font-semibold"><Highlight text={s.title} query={query} /></span>
-                  <span className="block text-xs text-muted-foreground">{groupLabel(s.group)}</span>
+                  <span className="block text-xs text-muted-foreground">{groupOf(s.slug)}</span>
                 </button>
               ))}
             </div>
           </section>
         ) : (
           <>
-            <details className="rounded-xl border border-card-border bg-card px-4 py-2 lg:hidden" data-testid="help-all">
-              <summary className="min-h-8 cursor-pointer text-sm font-semibold text-primary">{tr("help.todos", { n: sectionsWithText.length })}</summary>
-              <div className="space-y-4 pb-2 pt-3">
-                {groups.map((g) => (
-                  <section key={g.group} aria-label={groupLabel(g.group)}>
-                    <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{groupMeta()[g.group]?.icon}{groupLabel(g.group)}</h2>
-                    <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-2">
-                      {g.items.map((s) => (
-                        <button key={s.slug} type="button" onClick={() => navigate(`/ajuda/${s.slug}`)} className="rounded-lg border border-card-border bg-background p-2.5 text-left text-sm font-medium transition-colors hover:border-primary" data-testid={`link-help-${s.slug}`}>{s.title}</button>
-                      ))}
-                    </div>
-                  </section>
-                ))}
-              </div>
-            </details>
+            <nav aria-label={tr("help.indice")} className="rounded-xl border border-card-border bg-card p-3 lg:hidden" data-testid="help-menu">
+              <MenuList activeSlug={null} navigate={navigate} testId="link-help" />
+            </nav>
 
             <section aria-label={tr("help.o_que_queres_fazer")} data-testid="help-tasks">
               <h2 className={heading}>{tr("help.o_que_queres_fazer")}</h2>

@@ -32,6 +32,7 @@ import { fmtEur } from "@shared/calc";
 import { VerifyData, ChangeHistory, CsvImport } from "@/components/data-tools";
 import { FeaturesSettings } from "@/components/features-settings";
 import { AppearanceSettings } from "@/components/appearance-settings";
+import { EmergencyParcels } from "@/components/emergency-parcels";
 import { parseUiMode, visibleSettingsTabs } from "@shared/ui-mode";
 import { ReportsSettings } from "@/components/reports-settings";
 import { AiSettings } from "@/components/ai-settings";
@@ -222,39 +223,7 @@ export default function DataPage() {
               onSave={(v) => save.settings.mutate({ annualSavingsGoal: v })}
             />
 
-            <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">{tr("data.parcelas_usadas_como_reserva_de_emerge")}</Label>
-              <div className="flex flex-wrap gap-2">
-                {d?.allParcels.map((p) => {
-                  const ids = (s.emergencyParcelIds || "")
-                    .split(",")
-                    .map((x) => x.trim())
-                    .filter(Boolean);
-                  const active = ids.includes(String(p.id));
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => {
-                        const next = active ? ids.filter((x) => x !== String(p.id)) : [...ids, String(p.id)];
-                        save.settings.mutate({ emergencyParcelIds: next.join(",") });
-                      }}
-                      className={`rounded-full border px-3 py-1.5 text-xs transition-colors min-h-8 ${
-                        active
-                          ? "border-primary bg-primary/15 text-primary"
-                          : "border-border text-muted-foreground hover:bg-muted/50"
-                      }`}
-                      data-testid={`button-emergency-parcel-${p.id}`}
-                    >
-                      {p.name}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {tr("data.seleciona_uma_ou_mais_parcelas_ex_fund")}
-              </p>
-            </div>
+            <EmergencyParcels parcels={d?.allParcels ?? []} value={s.emergencyParcelIds || ""} onChange={(emergencyParcelIds) => save.settings.mutate({ emergencyParcelIds })} />
 
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{tr("data.janela_do_runway_por_omissao")}</Label>
