@@ -1,6 +1,6 @@
 import { tr } from "./i18n/core";
 /** Regras puras do menu Organizar: linhas das listas, pesquisa, nomes válidos e uso de cada item. */
-export type ManageRow = { id: number; name: string; archived: boolean; uses: number };
+export type ManageRow = { id: number; name: string; archived: boolean; uses: number; goal?: boolean };
 
 const norm = (s: string) => s.trim().replace(/\s+/g, " ");
 const same = (a: string, b: string) => norm(a).toLowerCase() === norm(b).toLowerCase();
@@ -26,7 +26,7 @@ export function platformRows(
  * É o mesmo critério do servidor para recusar eliminar uma parcela.
  */
 export function parcelRows(
-  parcels: { id: number; name: string; archived: number }[],
+  parcels: { id: number; name: string; archived: number; targetAmount?: number | null }[],
   transactions: { parcelId?: number | null; targetParcelId?: number | null }[],
   recurring: { parcelId?: number | null }[] = [],
   reserves: { parcelId?: number | null }[] = [],
@@ -35,6 +35,7 @@ export function parcelRows(
     id: p.id,
     name: p.name,
     archived: p.archived === 1,
+    ...((p.targetAmount ?? 0) > 0 && { goal: true }),
     uses:
       transactions.filter((t) => t.parcelId === p.id || t.targetParcelId === p.id).length +
       recurring.filter((r) => r.parcelId === p.id).length +
