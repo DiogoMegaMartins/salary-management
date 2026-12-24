@@ -2,13 +2,23 @@
 
 Ordem do mais recente para o mais antigo.
 
-## 1.156.0 | 2026-12-24
+## 1.157.0 | 2026-12-24
 
 Tipos mais limpos e pesquisa das Despesas
 
 - Organizar › Tipos já não tem o texto de explicação no topo.
 - Nas Despesas, a pesquisa ocupa a largura toda, com o botão «Filtros» ao lado, como nos outros menus.
 - O botão «Nova despesa» passou para o lado de «Filtros».
+- O mês das Despesas escolhe-se no cabeçalho e o cartão com o total saiu.
+
+## 1.156.0 | 2026-12-24
+
+Plano do mês: escolher e criar sem sair da janela
+
+- No novo lançamento e na nova recorrência, o tipo e a categoria escolhem-se numa lista com pesquisa, com as três usadas mais recentemente no topo. Se não existir, crias ali.
+- O valor fica ao centro e as janelas têm sempre o mesmo tamanho.
+- «Recorrentes» e «Reservas» ficam com a mesma altura.
+- No passo do Rendimento aparece só «Rendimento definido».
 
 ## 1.155.0 | 2026-12-24
 
