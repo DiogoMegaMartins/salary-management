@@ -1661,8 +1661,6 @@ export const en: Record<keyof typeof pt, string> = {
   "data.calculo_catalogos_backups_seguranca_e_": "Calculation, catalogues, backups, security and history",
   "catalogs.novo_tipo": "New type",
   "expenses.filtrado_n": "Filtered ({n})",
-  "expenses.nota_total": "Includes expenses and withdrawals (as in Months). {transf}contributions are not counted in the total. Refunds are not offset automatically: record them as an adjustment in the month if needed.",
-  "expenses.transferencias_e": "{n} transfer(s) and ",
   "expenses.sem_categoria_n": "{n} expense(s) with no category ({valor}): see",
   "expenses.contra_habitual": "{mes} against the usual of each category",
   "budget.estimativa_nota": "Estimate based on {n} completed month(s). The current month is excluded by default. Adjust the annual goal in Settings, Calculation tab.",

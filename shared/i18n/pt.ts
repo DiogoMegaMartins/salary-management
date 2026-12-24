@@ -1659,8 +1659,6 @@ export const pt = {
   "data.calculo_catalogos_backups_seguranca_e_": "Cálculo, catálogos, backups, segurança e histórico",
   "catalogs.novo_tipo": "Novo tipo",
   "expenses.filtrado_n": "Filtrado ({n})",
-  "expenses.nota_total": "Inclui despesas e retiradas (como nos Meses). {transf}aportes não entram no total. Reembolsos não são compensados automaticamente: regista-os como ajuste no mês, se necessário.",
-  "expenses.transferencias_e": "{n} transferência(s) e ",
   "expenses.sem_categoria_n": "{n} despesa(s) sem categoria ({valor}): ver",
   "expenses.contra_habitual": "{mes} contra o habitual de cada categoria",
   "budget.estimativa_nota": "Estimativa baseada em {n} mês(es) concluído(s). O mês corrente é excluído por defeito. Ajusta a meta anual em Definições, separador Cálculo.",

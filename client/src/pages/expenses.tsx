@@ -133,9 +133,6 @@ export default function ExpensesPage() {
         <ExpenseSplitDialog tx={splitting} open={splitting != null} onOpenChange={(o) => !o && setSplitting(null)} />
         {detailed && derived && !allMonths && <OutOfPatternAlert d={derived} monthId={month.id} active={cat === ALL ? null : cat} onToggle={(c) => setCat(c ?? ALL)} />}
 
-        <p className="text-xs text-muted-foreground">
-          {tr("expenses.nota_total", { transf: view.excludedTransfers > 0 ? tr("expenses.transferencias_e", { n: view.excludedTransfers }) : "" })}
-        </p>
         {view.unclassifiedCount > 0 && (
           <button type="button" className="text-xs text-warning underline" onClick={() => setCat(UNCLASSIFIED)} data-testid="button-show-unclassified">
             {tr("expenses.sem_categoria_n", { n: view.unclassifiedCount, valor: fmtEur(view.unclassifiedTotal) })}
