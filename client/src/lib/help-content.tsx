@@ -769,9 +769,14 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.145.0</H3>
+        <UL>
+          <li>A Ajuda fica como o desenho escolhido: menu curto por assunto, seis cartões, perguntas frequentes e novidades, a toda a largura.</li>
+        </UL>
         <H3>1.144.0</H3>
         <UL>
-          <li>['A entrada da Ajuda mostra as tarefas em cartões, com as perguntas rápidas e as novidades por baixo.', 'O assistente passou para o fim da Ajuda, num só botão.']</li>
+          <li>A entrada da Ajuda mostra as tarefas em cartões, com as perguntas rápidas e as novidades por baixo.</li>
+          <li>O assistente passou para o fim da Ajuda, num só botão.</li>
         </UL>
         <H3>1.143.0</H3>
         <UL>

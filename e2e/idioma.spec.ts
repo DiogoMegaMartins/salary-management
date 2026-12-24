@@ -109,6 +109,7 @@ test("idioma: em inglês os meses e os valores seguem o formato inglês, e a Aju
       await page.getByTestId("help-all").locator("summary").click();
       await page.getByTestId("link-help-comecar-rapidamente").click();
     } else {
+      await page.getByTestId("side-all").locator("summary").click();
       await page.getByTestId("side-help-comecar-rapidamente").click();
     }
     await expect(page.getByText("Introduction").locator("visible=true").first()).toBeVisible();

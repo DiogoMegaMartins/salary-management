@@ -2,6 +2,14 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.145.0 | 2026-12-24
+
+Ajuda como o desenho escolhido
+
+- Menu curto por assunto, seis cartões, cinco perguntas frequentes e novidades, a toda a largura.
+- Todos os artigos continuam no índice, em «Todos os artigos».
+- As novidades da versão 1.144.0 deixam de aparecer com parênteses e plicas.
+
 ## 1.144.0 | 2026-12-23
 
 Ajuda nova: cartões, novidades e assistente no fim
