@@ -3,7 +3,8 @@ import { tr } from "@/i18n/core";
 import { Archive, ArchiveRestore, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FilterChips, FiltersButton, type ActiveFilter } from "@/components/filters-button";
 import { cn } from "@/lib/utils";
 import { checkName, filterRows, type ManageRow } from "@shared/organizar";
 
@@ -12,33 +13,46 @@ import { checkName, filterRows, type ManageRow } from "@shared/organizar";
  * Só se elimina o que não está em uso; o resto arquiva-se (deixa de aparecer nas escolhas, mas o histórico mantém-se).
  */
 export function ManageList({
-  testPrefix, noun, rows, usesLabel, placeholderNew, onCreate, onRename, onArchive, onDelete,
+  testPrefix, noun, newTitle, colors, rows, usesLabel, placeholderNew, onCreate, onRename, onArchive, onDelete,
 }: {
   testPrefix: string;
   noun: string;
+  newTitle: string;
+  /** Com cores, a janela «Nova» pede também a cor e a meta (parcelas), e os filtros ganham «Com meta». */
+  colors?: string[];
   rows: ManageRow[];
   usesLabel: (uses: number) => string;
   placeholderNew: string;
-  onCreate: (name: string) => void;
+  onCreate: (name: string, extra?: { color: string; targetAmount: number | null }) => void;
   onRename: (id: number, name: string) => void;
   onArchive: (id: number, archived: boolean) => void;
   onDelete: (id: number) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [showArchived, setShowArchived] = useState(false);
+  const [state, setState] = useState<"ativas" | "arquivadas" | "todas">("ativas");
+  const [use, setUse] = useState<"todas" | "em_uso" | "sem_uso" | "com_meta">("todas");
+  const [color, setColor] = useState(colors?.[0] ?? "");
+  const [goal, setGoal] = useState("");
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [editing, setEditing] = useState<number | null>(null);
   const [editName, setEditName] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const shown = filterRows(rows, query, showArchived);
-  const archivedCount = rows.filter((r) => r.archived).length;
+  const shown = filterRows(rows, query, state !== "ativas").filter((r) =>
+    (state !== "arquivadas" || r.archived) &&
+    (use === "todas" || (use === "com_meta" ? r.goal : use === "em_uso" ? r.uses > 0 : r.uses === 0)));
+  const active: ActiveFilter[] = [
+    ...(state === "ativas" ? [] : [{ key: "state", label: tr(`manage_list.${state}`), clear: () => setState("ativas") }]),
+    ...(use === "todas" ? [] : [{ key: "use", label: tr(`manage_list.${use}`), clear: () => setUse("todas") }]),
+  ];
+  const closeNew = () => { setAdding(false); setNewName(""); setGoal(""); setError(null); };
 
   const create = () => {
     const c = checkName(newName, rows);
     if (!c.ok) return setError(c.error);
-    onCreate(c.name);
-    setNewName(""); setAdding(false); setError(null);
+    const target = Number(goal.replace(/\s/g, "").replace(",", "."));
+    onCreate(c.name, colors ? { color, targetAmount: target > 0 ? target : null } : undefined);
+    closeNew();
   };
   const rename = (id: number) => {
     const c = checkName(editName, rows, id);
@@ -54,27 +68,56 @@ export function ManageList({
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("manage_list.procurar_noun", { noun: noun })} aria-label={tr("manage_list.procurar_noun_2", { noun: noun })} className="h-10 pl-9" data-testid={`${testPrefix}-search`} />
         </div>
+        <FiltersButton testPrefix={testPrefix} active={active} onClear={() => { setState("ativas"); setUse("todas"); }}>
+          <Choice label={tr("manage_list.estado")} value={state} onChange={setState} options={["ativas", "arquivadas", "todas"] as const} testPrefix={testPrefix} />
+          <Choice label={tr("manage_list.uso")} value={use} onChange={setUse} options={colors ? (["todas", "em_uso", "sem_uso", "com_meta"] as const) : (["todas", "em_uso", "sem_uso"] as const)} testPrefix={testPrefix} />
+        </FiltersButton>
         <Button onClick={() => { setAdding(true); setError(null); }} className="min-h-10 gap-1.5" data-testid={`${testPrefix}-add`}>
           <Plus className="h-4 w-4" aria-hidden /> {tr("manage_list.nova")}
         </Button>
       </div>
+      <FilterChips active={active} />
 
-      {adding && (
-        <div className="rounded-2xl border border-card-border bg-card p-4" data-testid={`${testPrefix}-new`}>
-          <label htmlFor={`${testPrefix}-new-name`} className="text-sm font-medium">{tr("budget.nome")}</label>
-          <div className="mt-1.5 flex flex-wrap gap-2">
+      <Dialog open={adding} onOpenChange={(o) => (o ? setAdding(true) : closeNew())}>
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-md content-start gap-4" data-testid={`${testPrefix}-new`}>
+          <DialogHeader>
+            <DialogTitle>{newTitle}</DialogTitle>
+            <DialogDescription className="sr-only">{newTitle}</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-1.5">
+            <label htmlFor={`${testPrefix}-new-name`} className="text-sm font-medium">{tr("budget.nome")}</label>
             <Input
-              id={`${testPrefix}-new-name`} autoFocus value={newName} maxLength={80} placeholder={placeholderNew} className="h-10 min-w-0 flex-1 basis-48"
+              id={`${testPrefix}-new-name`} autoFocus value={newName} maxLength={80} placeholder={placeholderNew} className="h-10"
               onChange={(e) => { setNewName(e.target.value); setError(null); }}
-              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); create(); } if (e.key === "Escape") { setAdding(false); setError(null); } }}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); create(); } }}
               data-testid={`${testPrefix}-new-input`}
             />
-            <Button onClick={create} className="min-h-10" data-testid={`${testPrefix}-new-save`}>{tr("expenses.criar")}</Button>
-            <Button variant="ghost" onClick={() => { setAdding(false); setError(null); }} className="min-h-10">{tr("budget.cancelar")}</Button>
+            {error && <p role="alert" className="text-sm text-destructive" data-testid={`${testPrefix}-error`}>{error}</p>}
           </div>
-        </div>
-      )}
-      {error && <p role="alert" className="text-sm text-destructive" data-testid={`${testPrefix}-error`}>{error}</p>}
+          {colors && (
+            <>
+              <div className="grid gap-1.5">
+                <span className="text-sm font-medium" id={`${testPrefix}-color`}>{tr("parcels.cor")}</span>
+                <div className="flex flex-wrap gap-2" role="group" aria-labelledby={`${testPrefix}-color`}>
+                  {colors.map((c) => (
+                    <button key={c} type="button" onClick={() => setColor(c)} aria-pressed={color === c} aria-label={`${tr("parcels.cor")} ${c}`} className="h-9! w-9! min-h-0! min-w-0! rounded-full ring-offset-2 ring-offset-background aria-pressed:ring-2 aria-pressed:ring-foreground" style={{ background: c }} />
+                  ))}
+                </div>
+              </div>
+              <div className="grid gap-1.5">
+                <label htmlFor={`${testPrefix}-goal`} className="text-sm font-medium">{tr("manage_list.meta_opcional")}</label>
+                <Input id={`${testPrefix}-goal`} inputMode="decimal" value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="0,00 €" className="tnum h-10" />
+              </div>
+            </>
+          )}
+          <DialogFooter className="flex-row justify-end gap-2">
+            <Button variant="ghost" onClick={closeNew}>{tr("budget.cancelar")}</Button>
+            <Button onClick={create} data-testid={`${testPrefix}-new-save`}>{tr("expenses.criar")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {error && !adding && <p role="alert" className="text-sm text-destructive" data-testid={`${testPrefix}-error`}>{error}</p>}
 
       <div className="overflow-hidden rounded-2xl border border-card-border bg-card">
         {shown.length === 0 ? (
@@ -125,12 +168,20 @@ export function ManageList({
         )}
       </div>
 
-      {archivedCount > 0 && (
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Switch checked={showArchived} onCheckedChange={setShowArchived} aria-label={tr("manage_list.mostrar_arquivadas")} data-testid={`${testPrefix}-show-archived`} />
-          Mostrar arquivadas ({archivedCount})
-        </label>
-      )}
+    </div>
+  );
+}
+
+/** Um grupo de escolha dentro dos Filtros. */
+function Choice<T extends string>({ label, value, onChange, options, testPrefix }: { label: string; value: T; onChange: (v: T) => void; options: readonly T[]; testPrefix: string }) {
+  return (
+    <div className="grid gap-1.5">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
+        {options.map((o) => (
+          <Button key={o} type="button" variant={value === o ? "default" : "outline"} className="h-9 px-3 pointer-coarse:min-h-11" aria-pressed={value === o} onClick={() => onChange(o)} data-testid={`${testPrefix}-filter-${o}`}>{tr(`manage_list.${o}` as "manage_list.todas")}</Button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -36,7 +36,9 @@ import { ParcelDetail, parcelFigures, type ParcelTab } from "@/components/parcel
 import { comoErro } from "@/lib/erro";
 
 const NEW_PARCEL = { name: "", kind: "investimento", color: "#2f9e8f", typeId: null as number | null, mode: "percentagem" as "fixo" | "percentagem", value: "", goal: false, target: "", deadline: "", emergency: false };
-const PALETTE = ["#2f9e8f", "#3b7dd8", "#7a5cd0", "#c9a227", "#d97757", "#c2477f", "#2aa7c0", "#4b9c5c"];
+/** Lista e detalhe das parcelas: mesma altura; o que não couber desliza dentro do cartão. */
+const PANE = "h-[min(38rem,75dvh)] overflow-y-auto";
+export const PALETTE = ["#2f9e8f", "#3b7dd8", "#7a5cd0", "#c9a227", "#d97757", "#c2477f", "#2aa7c0", "#4b9c5c"];
 
 /** Parcelas e metas, para usar dentro de Dividir. */
 export function ParcelsPanel() {
@@ -111,8 +113,9 @@ export function ParcelsPanel() {
           {tr("parcels.a_soma_das_percentagens_passa_dos_100_")}
         </p>
       )}
-      <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]">
-        <div className="min-w-0 overflow-hidden rounded-lg border border-card-border bg-card" data-testid="parcels-list">
+      <div className="@container">
+      <div className="grid gap-4 @2xl:grid-cols-2">
+        <div className={cn("@container min-w-0 rounded-2xl border border-card-border bg-card", isMobile ? "overflow-hidden" : PANE)} data-testid="parcels-list" {...(!isMobile && { tabIndex: 0 })}>
           {active.length === 0 ? (
             <p className="p-6 text-center text-sm text-muted-foreground">{tr("parcels.ainda_nao_ha_parcelas_cria_a_primeira_")}</p>
           ) : (
@@ -131,7 +134,7 @@ export function ParcelsPanel() {
                       onClick={() => setSelected(p.id)}
                       aria-pressed={on}
                       className={cn(
-                        "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 border-l-[3px] px-4 py-3 text-left transition-colors sm:grid-cols-[minmax(0,1fr)_auto_8.5rem]",
+                        "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 border-l-[3px] px-4 py-3 text-left transition-colors @md:grid-cols-[minmax(0,1fr)_auto_8.5rem]",
                         on ? "border-l-primary bg-primary/6" : "border-l-transparent hover:bg-muted/50",
                       )}
                       data-testid={`card-parcel-${p.id}`}
@@ -145,9 +148,9 @@ export function ParcelsPanel() {
                       </span>
                       <span className="tnum flex items-center justify-end gap-1 text-right text-sm font-medium" data-testid={`text-acc-${p.id}`}>
                         {p.kind === "gastos" && !f.target ? "—" : fmtEur(f.br.total)}
-                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground sm:hidden" aria-hidden="true" />
+                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground @md:hidden" aria-hidden="true" />
                       </span>
-                      <span className="col-span-2 min-w-0 sm:col-span-1">
+                      <span className="col-span-2 min-w-0 @md:col-span-1">
                         {f.target > 0 ? (
                           <>
                             <Progress value={f.pct * 100} className="h-1.5" aria-label={tr("dashboard_subgoals.progresso_de_name", { name: p.name })} />
@@ -156,7 +159,7 @@ export function ParcelsPanel() {
                             </span>
                           </>
                         ) : (
-                          <span className="hidden text-xs text-muted-foreground sm:block">{tr("parcels.sem_meta")}</span>
+                          <span className="hidden text-xs text-muted-foreground @md:block">{tr("parcels.sem_meta")}</span>
                         )}
                       </span>
                     </button>
@@ -185,11 +188,12 @@ export function ParcelsPanel() {
         </div>
 
         {!isMobile && sel && (
-          <section className="min-w-0 self-start rounded-2xl border border-card-border bg-card p-4 sm:p-5 2xl:sticky 2xl:top-0" aria-label={tr("goals_card.detalhe_de_name", { name: sel.name })}>
+          <section tabIndex={0} className={cn("@container min-w-0 rounded-2xl border border-card-border bg-card p-4 sm:p-5", PANE)} aria-label={tr("goals_card.detalhe_de_name", { name: sel.name })}>
             {header(sel)}
             <div className="mt-3">{detail}</div>
           </section>
         )}
+      </div>
       </div>
 
       {isMobile && (

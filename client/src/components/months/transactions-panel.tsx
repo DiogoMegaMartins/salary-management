@@ -12,10 +12,13 @@ import { useAppState, useSave } from "@/lib/app";
 import type { Transaction } from "@shared/schema";
 import { TRANSACTION_TYPES, TX_NATURES } from "@shared/constants";
 import { CreateTypeDialog } from "@/components/catalogs";
-import { fmtEur } from "@shared/calc";
+import { categoryKey, fmtEur } from "@shared/calc";
 import { useConfirm } from "@/components/confirm";
 import { Plus, ArrowRightLeft } from "lucide-react";
-import { NumberField } from "@/components/months/number-field";
+import { BigValue, Chips, parseValue } from "@/components/chips";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { segButton, SEG_TRACK } from "@/components/ui/segmented";
+import { cn } from "@/lib/utils";
 import { comoErro } from "@/lib/erro";
 
 export function TransactionsPanel({
@@ -38,7 +41,9 @@ export function TransactionsPanel({
   const [newTypeOpen, setNewTypeOpen] = useState(false);
   const customTypes = (data?.txTypes ?? []).filter((t) => !t.archived && t.nature !== "ajuste");
   const natureBase = (n: string) => TX_NATURES.find((x) => x.value === n)?.baseType ?? "expense";
-  const [value, setValue] = useState(0);
+  const [valueText, setValue] = useState("");
+  const value = parseValue(valueText) ?? 0;
+  const [otherDay, setOtherDay] = useState(false);
   const [parcelId, setParcelId] = useState<number | "">("");
   const [targetParcelId, setTargetParcelId] = useState<number | "">("");
   const [category, setCategory] = useState("");
@@ -57,13 +62,26 @@ export function TransactionsPanel({
     setAdding(false);
     setType("expense");
     setTxTypeId(null);
-    setValue(0);
+    setValue("");
+    setOtherDay(false);
     setParcelId("");
     setTargetParcelId("");
     setCategory("");
     setCustomCategory(false);
     setNote("");
   };
+
+  // «Hoje» e «Ontem» só aparecem se caírem no mês que se está a ver
+  const ofMonth = data?.months.find((x) => x.id === monthId);
+  const prefix = ofMonth ? `${ofMonth.year}-${String(ofMonth.month).padStart(2, "0")}` : "";
+  const dayChips = [0, 1]
+    .map((back) => ({ value: localToday(new Date(Date.now() - back * 86_400_000)), label: tr(back ? "tx.ontem" : "tx.hoje") }))
+    .filter((c) => c.value.startsWith(prefix));
+  // o que sobra do orçamento da categoria depois desta despesa
+  const budget = type === "expense" ? categories.find((c) => categoryKey(c.name) === categoryKey(category))?.monthlyBudget ?? 0 : 0;
+  const budgetLeft = budget > 0 && value > 0
+    ? budget - transactions.filter((t) => t.type === "expense" && categoryKey(t.category) === categoryKey(category)).reduce((a, t) => a + t.value, 0) - value
+    : null;
 
   const submit = () => {
     if (type === "transfer" && (!parcelId || !targetParcelId)) {
@@ -133,134 +151,97 @@ export function TransactionsPanel({
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("transactions_panel.lancamentos_deste_mes")}</p>
-        {!adding && (
-          <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" onClick={() => setAdding(true)} data-testid="button-add-transaction">
-            <Plus className="h-3.5 w-3.5" />
-            {tr("transactions_panel.novo_lancamento")}
-          </Button>
-        )}
+        <Button size="sm" className="h-9 gap-1.5" onClick={() => setAdding(true)} data-testid="button-add-transaction">
+          <Plus className="h-3.5 w-3.5" />
+          {tr("transactions_panel.novo_lancamento")}
+        </Button>
       </div>
 
-      {adding && (
-        <div className="space-y-2 rounded-lg border border-border bg-card p-3">
-          <div className="grid gap-2 sm:grid-cols-4">
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">{tr("transactions_panel.tipo")}</Label>
-              <Select
-                value={txTypeId ? `t:${txTypeId}` : type}
-                onValueChange={(v) => {
-                  if (v === "__new__") return setNewTypeOpen(true);
-                  if (v.startsWith("t:")) {
-                    const t = customTypes.find((x) => x.id === Number(v.slice(2)));
-                    setTxTypeId(Number(v.slice(2)));
-                    if (t) setType(natureBase(t.nature));
-                  } else {
-                    setTxTypeId(null);
-                    setType(v);
-                  }
-                }}
-              >
-                <SelectTrigger aria-label={tr("transactions_panel.tipo_de_movimento")} className="h-9 text-xs" data-testid="select-tx-type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {TRANSACTION_TYPES.map((t) => (
-                    <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
-                  ))}
-                  {customTypes.map((t) => (
-                    <SelectItem key={t.id} value={`t:${t.id}`}>{t.name}</SelectItem>
-                  ))}
-                  <SelectItem value="__new__">{tr("transactions_panel.criar_tipo")}</SelectItem>
-                </SelectContent>
-              </Select>
+      <Dialog open={adding} onOpenChange={(o) => (o ? setAdding(true) : reset())}>
+        <DialogContent className="max-h-[92dvh] w-[calc(100vw-2rem)] max-w-md content-start gap-4 overflow-y-auto" data-testid="transaction-dialog">
+          <DialogHeader>
+            <DialogTitle>{tr("transactions_panel.novo_lancamento")}</DialogTitle>
+            <DialogDescription className="sr-only">{tr("transactions_panel.lancamentos_deste_mes")}</DialogDescription>
+          </DialogHeader>
+          <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+            <div className={cn(SEG_TRACK, "flex flex-wrap")} role="group" aria-label={tr("transactions_panel.tipo_de_movimento")} data-testid="select-tx-type">
+              {TRANSACTION_TYPES.map((t) => (
+                <button key={t.value} type="button" aria-pressed={!txTypeId && type === t.value} className={segButton(!txTypeId && type === t.value, "flex-auto whitespace-nowrap")} onClick={() => { setTxTypeId(null); setType(t.value); }} data-testid={`tx-type-${t.value}`}>{tr(`tx.curto_${t.value}`)}</button>
+              ))}
+              {customTypes.map((t) => (
+                <button key={t.id} type="button" aria-pressed={txTypeId === t.id} className={segButton(txTypeId === t.id, "flex-auto whitespace-nowrap")} onClick={() => { setTxTypeId(t.id); setType(natureBase(t.nature)); }}>{t.name}</button>
+              ))}
             </div>
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">{tr("transactions_panel.data")}</Label>
-              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-9 text-sm" />
-            </div>
-            <NumberField label={tr("transactions_panel.valor")} value={value} onChange={setValue} testId="input-tx-value" />
-            <div className="space-y-1">
+            <Button type="button" variant="ghost" size="sm" className="justify-self-end" onClick={() => setNewTypeOpen(true)}>{tr("transactions_panel.criar_tipo")}</Button>
+            <BigValue label={tr("transactions_panel.valor")} value={valueText} onChange={setValue} testId="input-tx-value" autoFocus />
+            <div className="grid gap-1.5">
               <Label className="text-xs text-muted-foreground">{tr("yoy.categoria")}</Label>
-              {customCategory || categories.length === 0 ? (
-                <Input
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="h-9 text-sm"
-                  placeholder={tr("transactions_panel.ex_mercado")}
-                  data-testid="input-tx-category-custom"
+              {categories.length > 0 && (
+                <Chips
+                  label={tr("yoy.categoria")} testId="tx-category"
+                  value={customCategory ? "__custom__" : category}
+                  options={[...categories.map((c) => ({ value: c.name, label: c.name })), { value: "__custom__", label: tr("tx.outra") }]}
+                  onChange={(v) => { setCustomCategory(v === "__custom__"); setCategory(v === "__custom__" ? "" : v); }}
                 />
-              ) : (
-                <Select
-                  value={category}
-                  onValueChange={(v) => (v === "__custom__" ? setCustomCategory(true) : setCategory(v))}
-                >
-                  <SelectTrigger aria-label={tr("yoy.categoria")} className="h-9 text-xs" data-testid="select-tx-category">
-                    <SelectValue placeholder={tr("transactions_panel.seleciona_ou_escreve")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((c) => (
-                      <SelectItem key={c.id} value={c.name}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
-                    <SelectItem value="__custom__">{tr("transactions_panel.escrever_outra")}</SelectItem>
-                  </SelectContent>
-                </Select>
               )}
-              {customCategory && categories.length > 0 && (
-                <button
-                  type="button"
-                  className="text-xs text-muted-foreground underline-offset-2 hover:underline"
-                  onClick={() => {
-                    setCustomCategory(false);
-                    setCategory("");
-                  }}
-                >
-                  {tr("transactions_panel.escolher_da_lista")}
-                </button>
+              {(customCategory || categories.length === 0) && (
+                <Input value={category} onChange={(e) => setCategory(e.target.value)} className="h-10" aria-label={tr("yoy.categoria")} placeholder={tr("transactions_panel.ex_mercado")} data-testid="input-tx-category-custom" />
               )}
             </div>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-3">
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">{type === "transfer" ? tr("transactions_panel.origem") : tr("dashboard.parcela")}</Label>
-              <Select value={String(parcelId)} onValueChange={(v) => setParcelId(Number(v))}>
-                <SelectTrigger aria-label={tr("dashboard.parcela")} className="h-9 text-xs" data-testid="select-tx-parcel">
-                  <SelectValue placeholder={tr("transactions_panel.seleciona")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {parcels.map((p) => (
-                    <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="grid gap-1.5">
+              <Label className="text-xs text-muted-foreground">{tr("tx.quando")}</Label>
+              {dayChips.length > 0 && (
+                <Chips
+                  label={tr("tx.quando")} testId="tx-day"
+                  value={otherDay ? "outro" : date}
+                  options={[...dayChips, { value: "outro", label: tr("tx.outro_dia") }]}
+                  onChange={(v) => { setOtherDay(v === "outro"); if (v !== "outro") setDate(v); }}
+                />
+              )}
+              {(otherDay || dayChips.length === 0) && <Input type="date" aria-label={tr("transactions_panel.data")} value={date} onChange={(e) => setDate(e.target.value)} className="h-10" data-testid="input-tx-date" />}
             </div>
-            {type === "transfer" && (
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">{tr("transactions_panel.destino")}</Label>
-                <Select value={String(targetParcelId)} onValueChange={(v) => setTargetParcelId(Number(v))}>
-                  <SelectTrigger aria-label={tr("distribute_leftover_dialog.parcela_de_destino")} className="h-9 text-xs" data-testid="select-tx-target">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid content-start gap-1.5">
+                <Label className="text-xs text-muted-foreground">{type === "transfer" ? tr("transactions_panel.origem") : tr("dashboard.parcela")}</Label>
+                <Select value={String(parcelId)} onValueChange={(v) => setParcelId(Number(v))}>
+                  <SelectTrigger aria-label={tr("dashboard.parcela")} className="h-10" data-testid="select-tx-parcel">
                     <SelectValue placeholder={tr("transactions_panel.seleciona")} />
                   </SelectTrigger>
                   <SelectContent>
-                    {parcels.map((p) => (
-                      <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>
-                    ))}
+                    {parcels.map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
-            )}
-            <div className="space-y-1 sm:col-span-2">
-              <Label className="text-xs text-muted-foreground">{tr("reconciliation_panel.nota")}</Label>
-              <Input value={note} onChange={(e) => setNote(e.target.value)} className="h-9 text-sm" placeholder={tr("reconciliation_panel.opcional")} />
+              {type === "transfer" && (
+                <div className="grid content-start gap-1.5">
+                  <Label className="text-xs text-muted-foreground">{tr("transactions_panel.destino")}</Label>
+                  <Select value={String(targetParcelId)} onValueChange={(v) => setTargetParcelId(Number(v))}>
+                    <SelectTrigger aria-label={tr("distribute_leftover_dialog.parcela_de_destino")} className="h-10" data-testid="select-tx-target">
+                      <SelectValue placeholder={tr("transactions_panel.seleciona")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {parcels.map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              <div className={cn("grid content-start gap-1.5", type === "transfer" && "sm:col-span-2")}>
+                <Label className="text-xs text-muted-foreground">{tr("reconciliation_panel.nota")}</Label>
+                <Input value={note} onChange={(e) => setNote(e.target.value)} className="h-10" aria-label={tr("reconciliation_panel.nota")} placeholder={tr("reconciliation_panel.opcional")} />
+              </div>
             </div>
-          </div>
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" size="sm" onClick={reset}>{tr("platform_distribution.cancelar")}</Button>
-            <Button size="sm" onClick={submit} data-testid="button-save-transaction">{tr("transactions_panel.adicionar")}</Button>
-          </div>
-        </div>
-      )}
+            {budgetLeft !== null && (
+              <p className={cn("rounded-lg bg-muted/60 px-3 py-2 text-sm", budgetLeft < 0 && "text-warning")} data-testid="tx-budget">
+                {budgetLeft < 0 ? tr("tx.passa_orcamento", { categoria: category, valor: fmtEur(-budgetLeft) }) : tr("tx.fica_orcamento", { categoria: category, valor: fmtEur(budgetLeft) })}
+              </p>
+            )}
+            <DialogFooter className="flex-row justify-end gap-2">
+              <Button type="button" variant="ghost" onClick={reset}>{tr("platform_distribution.cancelar")}</Button>
+              <Button type="submit" data-testid="button-save-transaction">{tr("transactions_panel.adicionar")}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {transactions.length === 0 ? (
         <p className="text-xs text-muted-foreground">{tr("transactions_panel.sem_lancamentos_individuais_neste_mes")}</p>

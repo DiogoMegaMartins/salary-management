@@ -772,6 +772,14 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.153.0</H3>
+        <UL>
+          <li>New entry, recurring expense and reserve open in a window, with a large amount and one-tap choices.</li>
+          <li>The payment calendar shows what is still to go out and the amount on each day; the goal simulator tells you the month you reach the goal.</li>
+          <li>In Organise, filters and “New” open in a window, in Transactions too.</li>
+          <li>Portions and goals show the list and the details at the same size; in Months, statuses and buttons match too.</li>
+          <li>“Closed” now shows in red in the monthly plan, and the app colour is picked with the same buttons as the other settings.</li>
+        </UL>
         <H3>1.152.0</H3>
         <UL>
           <li>In the monthly plan, “Open” or “Closed” is as tall as the month button, the Income buttons are smaller and the template buttons sit on the right.</li>

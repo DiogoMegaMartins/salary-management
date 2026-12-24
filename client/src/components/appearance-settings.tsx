@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { SectionCard } from "@/components/kpi";
 import { SEG_ITEM, SEG_TRACK } from "@/components/ui/segmented";
 import { useAppearance } from "@/lib/appearance";
@@ -55,17 +56,15 @@ export function AppearanceSettings() {
             <p id="ap-cor" className="text-sm font-medium">{t("ap.cor.titulo")}</p>
             <p className="text-xs text-muted-foreground">{t("ap.cor.texto")}</p>
           </div>
-          <div role="radiogroup" aria-labelledby="ap-cor" className="flex flex-wrap gap-2">
+          <div role="radiogroup" aria-labelledby="ap-cor" className={cn(SEG_TRACK, "grid w-full grid-cols-3 sm:inline-flex sm:w-auto")}>
             {PALETTES.map((p) => {
               const nome = t(`ap.pal.${p}.nome` as const);
-              const [fundo, , destaque] = SWATCH[p];
+              const destaque = SWATCH[p][2];
               return (
-                <label key={p} className="relative flex cursor-pointer items-center gap-2 rounded-full border bg-card py-1 pl-1 pr-3 text-sm hover:bg-muted has-checked:border-primary has-checked:ring-2 has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-ring pointer-coarse:py-1.5" data-testid={`palette-${p}`} title={t(`ap.pal.${p}.desc` as const)}>
+                <label key={p} className={cn(SEG_ITEM, "flex items-center justify-center gap-2 px-2.5")} data-testid={`palette-${p}`} title={t(`ap.pal.${p}.desc` as const)}>
                   <input type="radio" name="palette" value={p} className="sr-only" checked={palette === p} onChange={() => setPalette(p)} aria-label={nome} aria-describedby={`palette-${p}-desc`} />
                   <span id={`palette-${p}-desc`} className="sr-only">{t(`ap.pal.${p}.desc` as const)}</span>
-                  <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full" style={{ background: fundo, boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.12)" }}>
-                    <span className="h-3 w-3 rounded-full" style={{ background: destaque }} />
-                  </span>
+                  <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: destaque }} />
                   {nome}
                 </label>
               );

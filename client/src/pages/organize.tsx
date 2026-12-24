@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronRight, FolderTree, Landmark, LayoutTemplate, PiggyBan
 import { AppShell } from "@/components/layout";
 import { ManageList } from "@/components/manage-list";
 import { MovementsManager } from "@/pages/organize-movements";
+import { PALETTE } from "@/pages/parcels";
 import { ModelsManager } from "@/components/models-manager";
 import { Skeleton } from "@/components/ui/skeleton";
 import { errMsg, TypesSection } from "@/components/catalogs";
@@ -61,9 +62,9 @@ export default function OrganizePage() {
       body: (
         <>
             <ManageList
-              testPrefix="parc" noun={tr("organize.parcelas")} rows={parcs} placeholderNew={tr("organize.exemplo_parcela")}
+              testPrefix="parc" noun={tr("organize.parcelas")} newTitle={tr("organize.nova_parcela")} colors={PALETTE} rows={parcs} placeholderNew={tr("organize.exemplo_parcela")}
               usesLabel={(n) => usesText(n, tr("organize.mov_res_um"), tr("organize.mov_res_varios"))}
-              onCreate={(name) => save.createParcel.mutate({ name }, { onError: fail(tr("fail.criar_parcela")) })}
+              onCreate={(name, extra) => save.createParcel.mutate({ name, ...extra }, { onError: fail(tr("fail.criar_parcela")) })}
               onRename={(id, name) => save.parcel.mutate({ id, patch: { name } }, { onError: fail(tr("fail.renomear")) })}
               onArchive={(id, archived) => save.parcel.mutate({ id, patch: { archived: archived ? 1 : 0 } }, { onError: fail(tr("fail.alterar")) })}
               onDelete={async (id) => {
@@ -84,7 +85,7 @@ export default function OrganizePage() {
       body: (
         <>
             <ManageList
-              testPrefix="cat" noun={tr("organize.categorias")} rows={cats} placeholderNew={tr("organize.exemplo_categoria")}
+              testPrefix="cat" noun={tr("organize.categorias")} newTitle={tr("organize.nova_categoria")} rows={cats} placeholderNew={tr("organize.exemplo_categoria")}
               usesLabel={(n) => usesText(n, tr("organize.mov_um"), tr("organize.mov_varios"))}
               onCreate={(name) => save.createCategory.mutate({ name }, { onError: fail(tr("fail.criar_categoria")) })}
               onRename={(id, name) => save.updateCategory.mutate({ id, patch: { name } }, { onError: fail(tr("fail.renomear")) })}
@@ -103,7 +104,7 @@ export default function OrganizePage() {
       body: (
         <>
             <ManageList
-              testPrefix="plat" noun={tr("organize.plataformas")} rows={plats} placeholderNew={tr("organize.exemplo_plataforma")}
+              testPrefix="plat" noun={tr("organize.plataformas")} newTitle={tr("organize.nova_plataforma")} rows={plats} placeholderNew={tr("organize.exemplo_plataforma")}
               usesLabel={(n) => usesText(n, tr("organize.parc_um"), tr("organize.parc_varios"))}
               onCreate={(name) => save.createPlatform.mutate({ name }, { onError: fail(tr("fail.criar_plataforma")) })}
               onRename={(id, name) => save.updatePlatform.mutate({ id, patch: { name } }, { onError: fail(tr("fail.renomear")) })}
