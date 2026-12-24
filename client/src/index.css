@@ -978,26 +978,6 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-.catalog-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-}
-.catalog-grid > * {
-  min-width: 0;
-}
-.catalog-row {
-  grid-template-columns: minmax(0, 1fr) 44px 44px;
-}
-.catalog-row > input {
-  grid-column: 1 / -1;
-}
-.catalog-row > button:nth-last-child(2) {
-  grid-column: 2;
-  grid-row: 2;
-}
-.catalog-row > button:last-child {
-  grid-column: 3;
-  grid-row: 2;
-}
 @container parcel-card (max-width: 26rem) {
   .parcel-heading {
     display: grid;

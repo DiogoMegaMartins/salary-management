@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.155.0 | 2026-12-24
+
+«Aberto» e «Fechado» iguais, e Organizar mais fácil
+
+- O estado «Aberto» aparece a verde cheio, como o «Fechado» a vermelho, e no Plano do mês os dois têm o mesmo tamanho.
+- Organizar › Tipos tem pesquisa, «Filtros» e um só botão «Novo»; os dois grupos ficam lado a lado no computador.
+- Organizar › Movimentos: a pesquisa ocupa a largura toda.
+- Organizar › Modelos: a divisão pelas parcelas e as despesas que se repetem têm «Editar» e «Limpar todos».
+
 ## 1.154.0 | 2026-12-24
 
 Relatórios passam para as Definições

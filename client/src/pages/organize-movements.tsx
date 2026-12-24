@@ -97,7 +97,7 @@ export function MovementsManager() {
     <div className="space-y-4" data-testid="mov-manage">
       {dialog}
       <div className="flex items-center gap-2">
-        <div className="relative min-w-0 flex-1 sm:max-w-sm">
+        <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input value={search} onChange={(e) => { setSearch(e.target.value); reset(); }} placeholder={tr("organize_movements.procurar_por_nota_categoria_ou_valor")} aria-label={tr("organize_movements.procurar_movimentos")} className="h-10 pl-9" data-testid="mov-search" />
         </div>

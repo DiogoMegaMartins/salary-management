@@ -129,8 +129,8 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
   const statusBadge = isDraft
     ? <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground" data-testid="month-editor-status">{tr("month_editor.novo")}</span>
     : ro
-      ? <span className="inline-flex items-center gap-1 rounded-full bg-destructive px-2.5 py-0.5 text-xs font-semibold text-white" data-testid="month-editor-status"><Lock className="h-3 w-3" aria-hidden="true" />{tr("months.fechado")}</span>
-      : <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2.5 py-0.5 text-xs font-semibold text-success" data-testid="month-editor-status"><CircleCheck className="h-3 w-3" aria-hidden="true" />{tr("months.aberto")}</span>;
+      ? <span className="inline-flex w-22 items-center justify-center gap-1 rounded-full bg-destructive py-0.5 text-xs font-semibold text-white" data-testid="month-editor-status"><Lock className="h-3 w-3" aria-hidden="true" />{tr("months.fechado")}</span>
+      : <span className="inline-flex w-22 items-center justify-center gap-1 rounded-full bg-success text-white dark:bg-emerald-700 py-0.5 text-xs font-semibold" data-testid="month-editor-status"><CircleCheck className="h-3 w-3" aria-hidden="true" />{tr("months.aberto")}</span>;
   const TABS = [["venc", tr("month_editor.vencimento")], ["rend", tr("month_editor.outros_rendimentos")], ["desc", tr("month_editor.descontos")], ["notas", tr("month_editor.notas")]] as const;
 
   return (
