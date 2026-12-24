@@ -69,7 +69,7 @@ export default function Months() {
 
   const StatusChip = ({ m }: { m: Month }) => m.status === "fechado"
     ? <span className="inline-flex w-22 items-center justify-center gap-1 rounded-full bg-destructive py-0.5 text-xs font-semibold text-white" data-testid={`month-status-${m.id}`}><Lock className="h-3 w-3" aria-hidden="true" />{tr("months.fechado")}</span>
-    : <span className="inline-flex w-22 items-center justify-center gap-1 rounded-full bg-success/15 py-0.5 text-xs font-semibold text-success" data-testid={`month-status-${m.id}`}><CircleCheck className="h-3 w-3" aria-hidden="true" />{tr("months.aberto")}</span>;
+    : <span className="inline-flex w-22 items-center justify-center gap-1 rounded-full bg-success text-white dark:bg-emerald-700 py-0.5 text-xs font-semibold" data-testid={`month-status-${m.id}`}><CircleCheck className="h-3 w-3" aria-hidden="true" />{tr("months.aberto")}</span>;
 
   /** Botão principal: «Distribuir» (cheio) num mês aberto, «Rever» (azul suave) num mês fechado. */
   const MainButton = ({ m, mobile }: { m: Month; mobile?: boolean }) => {

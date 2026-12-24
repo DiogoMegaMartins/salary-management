@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.154.0 | 2026-12-24
+
+«Aberto» e «Fechado» iguais
+
+- O estado «Aberto» aparece a verde cheio, como o «Fechado» a vermelho, e no Plano do mês os dois têm o mesmo tamanho.
+
 ## 1.153.0 | 2026-12-24
 
 Cartões, filtros e botões mais claros

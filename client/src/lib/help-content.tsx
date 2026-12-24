@@ -769,6 +769,10 @@ runwayMeses = saldoReservaElegivel / mediaDespesasEssenciais`}</CODE>
     keywords: ["changelog", "versão", "novidades"],
     body: (
       <>
+        <H3>1.154.0</H3>
+        <UL>
+          <li>O estado «Aberto» aparece a verde cheio, como o «Fechado» a vermelho, e no Plano do mês os dois têm o mesmo tamanho.</li>
+        </UL>
         <H3>1.153.0</H3>
         <UL>
           <li>Novo lançamento, despesa recorrente e reserva abrem numa janela, com o valor em grande e escolhas em botões.</li>

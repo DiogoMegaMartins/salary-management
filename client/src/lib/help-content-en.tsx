@@ -772,6 +772,10 @@ runwayMonths = eligibleReserveBalance / averageEssentialSpending`}</CODE>
     keywords: ["changelog", "version", "news"],
     body: (
       <>
+        <H3>1.154.0</H3>
+        <UL>
+          <li>“Open” now shows in solid green, like “Closed” in red, and in the monthly plan both are the same size.</li>
+        </UL>
         <H3>1.153.0</H3>
         <UL>
           <li>New entry, recurring expense and reserve open in a window, with a large amount and one-tap choices.</li>
