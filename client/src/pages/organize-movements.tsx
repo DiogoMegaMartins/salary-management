@@ -79,7 +79,7 @@ export function MovementsManager() {
     });
   };
   const remove = async () => {
-    if (!(await ask(tr("organize_movements.eliminar_length_v2", { mov: tr("unit.movimentos", { n: chosen.length }) }), tr("organize_movements.esta_acao_nao_se_desfaz_se_algum_estiv")))) return;
+    if (!(await ask(tr("organize_movements.eliminar_length_v2", { mov: tr("unit.movimentos", { n: chosen.length }) }), tr("organize_movements.esta_acao_nao_se_desfaz_se_algum_estiv"), tr("organize_movements.eliminar")))) return;
     save.bulkTransactions.mutate({ ids: chosen, action: "delete" }, { ...done(tr("bulk.eliminados")), onError: fail(tr("fail.eliminar")) });
   };
   const open = (kind: "category" | "parcel") => { setChoice(kind === "category" ? (categoryNames[0] ?? NO_CATEGORY) : String(parcels[0]?.id ?? "")); setChange(kind); };

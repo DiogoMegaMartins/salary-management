@@ -1285,6 +1285,7 @@ export const en: Record<keyof typeof pt, string> = {
   "models_manager.divisao_pelas_parcelas": "Split across parcels",
   "models_manager.nenhuma_parcela_tem_modelo_guarda_a_di": "No parcel has a template. Save a month's split as a template, or use \"Save as template\" in the month's split.",
   "models_manager.limpar": "Clear",
+  "models_manager.limpar_o_modelo_de_name": "Clear the template for {name}?",
   "models_manager.limpar_todos": "Clear all",
   "models_manager.despesas_que_se_repetem": "Recurring expenses",
   "models_manager.cada_uma_gera_uma_despesa_por_mes_para": "Each one creates one expense per month, for you to confirm in the Monthly plan",

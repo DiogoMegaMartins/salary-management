@@ -28,7 +28,7 @@ test.describe("Carteira: valor atual e rentabilidade", () => {
     await expect(page.getByTestId("valuations-total")).toBeVisible();
 
     await clicar(linha.getByRole("button", { name: /Remover o valor/ }));
-    await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Remover" }).click();
     await expect(historico.locator("li").filter({ hasText: nota })).toHaveCount(0);
   });
 

@@ -276,12 +276,12 @@ export function TransactionsPanel({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                    className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
                     aria-label={tr("transactions_panel.eliminar_label_de_v2", { label: label, v2: fmtEur(t.value) })}
-                    onClick={() => ask(tr("transactions_panel.eliminar_label_de_v2_2", { label: label, v2: fmtEur(t.value) }), tr("transactions_panel.esta_acao_nao_se_pode_desfazer")).then((ok) => ok && save.deleteTransaction.mutate(t.id))}
+                    onClick={() => ask(tr("transactions_panel.eliminar_label_de_v2_2", { label: label, v2: fmtEur(t.value) }), tr("transactions_panel.esta_acao_nao_se_pode_desfazer"), tr("organize_movements.eliminar")).then((ok) => ok && save.deleteTransaction.mutate(t.id))}
                     data-testid={`button-delete-transaction-${t.id}`}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               </div>

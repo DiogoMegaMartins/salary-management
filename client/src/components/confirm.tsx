@@ -9,14 +9,15 @@ import {
  * Confirmação dentro da aplicação. `window.confirm` é bloqueado em iframes (pré-visualização) e
  * devolve false em silêncio, o que fazia os botões de remover parecerem não funcionar.
  */
-export function useConfirm(): { ask: (title: string, description?: string) => Promise<boolean>; dialog: ReactNode } {
-  const [state, setState] = useState<{ title: string; description?: string } | null>(null);
+/** `apagar`: texto do botão quando a ação apaga dados («Eliminar», «Remover», «Limpar»). O botão fica a vermelho. */
+export function useConfirm(): { ask: (title: string, description?: string, apagar?: string) => Promise<boolean>; dialog: ReactNode } {
+  const [state, setState] = useState<{ title: string; description?: string; apagar?: string } | null>(null);
   const resolver = useRef<((v: boolean) => void) | null>(null);
   const ask = useCallback(
-    (title: string, description?: string) =>
+    (title: string, description?: string, apagar?: string) =>
       new Promise<boolean>((resolve) => {
         resolver.current = resolve;
-        setState({ title, description });
+        setState({ title, description, apagar });
       }),
     [],
   );
@@ -34,7 +35,7 @@ export function useConfirm(): { ask: (title: string, description?: string) => Pr
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel data-testid="button-confirm-cancel">{tr("platform_distribution.cancelar")}</AlertDialogCancel>
-          <AlertDialogAction onClick={() => close(true)} data-testid="button-confirm-ok">{tr("confirm.confirmar")}</AlertDialogAction>
+          <AlertDialogAction onClick={() => close(true)} data-testid="button-confirm-ok" className={state?.apagar ? "border-destructive-border bg-destructive text-destructive-foreground" : undefined}>{state?.apagar ?? tr("confirm.confirmar")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

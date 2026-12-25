@@ -253,16 +253,16 @@ export function ParcelDetail({
                     <ArrowLeftRight className="h-3 w-3" />{tr("parcel_detail.entrada_saida")}
                   </Button>
                   <Button size="sm" variant="ghost" className="h-8 gap-1 text-xs pointer-coarse:h-11" onClick={() => setSubDialog({ editing: full })} data-testid={`button-edit-subgoal-${s.sub.id}`}>
-                    <Pencil className="h-3 w-3" />{tr("parcel_detail.editar")}
+                    <Pencil className="h-4 w-4" />{tr("parcel_detail.editar")}
                   </Button>
                   <Button
                     size="sm"
                     variant="ghost"
                     className="h-8 gap-1 text-xs text-muted-foreground hover:text-destructive pointer-coarse:h-11"
                     data-testid={`button-delete-subgoal-${s.sub.id}`}
-                    onClick={() => ask(tr("parcel_detail.eliminar_a_submeta_name", { name: s.sub.name }), tr("parcel_detail.so_e_possivel_se_nao_tiver_entradas_sa")).then((ok) => ok && save.deleteSubgoal.mutate(s.sub.id, { onError: fail("Não foi possível eliminar") }))}
+                    onClick={() => ask(tr("parcel_detail.eliminar_a_submeta_name", { name: s.sub.name }), tr("parcel_detail.so_e_possivel_se_nao_tiver_entradas_sa"), tr("organize_movements.eliminar")).then((ok) => ok && save.deleteSubgoal.mutate(s.sub.id, { onError: fail("Não foi possível eliminar") }))}
                   >
-                    <Trash2 className="h-3 w-3" />{tr("parcel_detail.eliminar")}
+                    <Trash2 className="h-4 w-4" />{tr("parcel_detail.eliminar")}
                   </Button>
                 </div>
               </div>
@@ -354,7 +354,7 @@ export function ParcelDetail({
               <Archive className="h-3.5 w-3.5" />{tr("parcel_detail.arquivar")}
             </Button>
             <Button size="sm" variant="outline" className="gap-1.5 text-destructive hover:text-destructive" onClick={onDelete} data-testid={`button-delete-parcel-${p.id}`}>
-              <Trash2 className="h-3.5 w-3.5" />{tr("parcel_detail.eliminar")}
+              <Trash2 className="h-4 w-4" />{tr("parcel_detail.eliminar")}
             </Button>
           </div>
           <p className="text-[11px] text-muted-foreground">{tr("parcel_detail.arquivar_mantem_o_historico_e_tira_a_p")}</p>
@@ -416,7 +416,7 @@ function RateLine({ state, from, to, rate, testid }: { state: AppState; from: st
 }
 
 /** Saldo inicial da parcela: o que já lá tinhas antes de usares a app. */
-function OpeningBalance({ parcelId, cur, opening, ask }: { parcelId: number; cur: string; opening: { id: number; amount: number; date: string } | null; ask: (t: string, d?: string) => Promise<boolean> }) {
+function OpeningBalance({ parcelId, cur, opening, ask }: { parcelId: number; cur: string; opening: { id: number; amount: number; date: string } | null; ask: (t: string, d?: string, apagar?: string) => Promise<boolean> }) {
   const save = useSave();
   const { toast } = useToast();
   const [v, setV] = useState(opening ? String(opening.amount).replace(".", ",") : "");
@@ -448,7 +448,7 @@ function OpeningBalance({ parcelId, cur, opening, ask }: { parcelId: number; cur
           {tr("parcel_detail.guardar")}
         </Button>
         {opening && (
-          <Button size="sm" variant="ghost" className="h-9 text-muted-foreground hover:text-destructive" onClick={() => ask(tr("parcel_detail.remover_o_saldo_inicial"), tr("parcel_detail.o_acumulado_volta_a_contar_todas_as_al")).then((ok) => ok && save.deleteGoalEntry.mutate(opening.id))}>
+          <Button size="sm" variant="ghost" className="h-9 text-muted-foreground hover:text-destructive" onClick={() => ask(tr("parcel_detail.remover_o_saldo_inicial"), tr("parcel_detail.o_acumulado_volta_a_contar_todas_as_al"), tr("expenses.remover")).then((ok) => ok && save.deleteGoalEntry.mutate(opening.id))}>
             {tr("parcel_detail.remover")}
           </Button>
         )}
@@ -458,7 +458,7 @@ function OpeningBalance({ parcelId, cur, opening, ask }: { parcelId: number; cur
 }
 
 /** Entradas, saídas, saldos iniciais e valores de mercado desta parcela, do mais recente para o mais antigo. */
-function History({ state, parcelId, cur, subName, ask }: { state: AppState; parcelId: number; cur: string; subName: (id: number | null) => string; ask: (t: string, d?: string) => Promise<boolean> }) {
+function History({ state, parcelId, cur, subName, ask }: { state: AppState; parcelId: number; cur: string; subName: (id: number | null) => string; ask: (t: string, d?: string, apagar?: string) => Promise<boolean> }) {
   const save = useSave();
   const { toast } = useToast();
   const [editing, setEditing] = useState<number | null>(null);
@@ -510,18 +510,18 @@ function History({ state, parcelId, cur, subName, ask }: { state: AppState; parc
                     setEe({ amount: String(Math.abs(e.amount)).replace(".", ","), out: e.amount < 0, date: e.date, note: e.note ?? "" });
                     setEditing(e.id);
                   }}>
-                  <Pencil className="h-3.5 w-3.5" />
+                  <Pencil className="h-4 w-4" />
                 </Button>
               )}
               <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive pointer-coarse:h-11 pointer-coarse:w-11" aria-label={tr("parcel_detail.remover_registo")}
                 onClick={() =>
-                  ask(tr("parcel_detail.remover_este_registo")).then((ok) => {
+                  ask(tr("parcel_detail.remover_este_registo"), undefined, tr("expenses.remover")).then((ok) => {
                     if (!ok) return;
                     if (it.entryId != null) save.deleteGoalEntry.mutate(it.entryId);
                     else if (it.valuationId != null) save.deleteValuation.mutate(it.valuationId);
                   })
                 }>
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash2 className="h-4 w-4" />
               </Button>
             </div>
           </div>
@@ -576,7 +576,7 @@ function AssignContributions({ state, parcelId, cur, subs }: { state: AppState; 
               {links.map((l) => (
                 <div key={l.id} className="flex items-center gap-2 pl-3 text-muted-foreground">
                   <span className="min-w-0 flex-1">{subName(l.subgoalId)}: {formatGoalMoney(l.amount, cur)}</span>
-                  <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={tr("parcel_detail.remover_atribuicao")} onClick={() => save.deleteLink.mutate(l.id)}><Trash2 className="h-3 w-3" /></Button>
+                  <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-muted-foreground" aria-label={tr("parcel_detail.remover_atribuicao")} onClick={() => save.deleteLink.mutate(l.id)}><Trash2 className="h-4 w-4" /></Button>
                 </div>
               ))}
               <div className="flex gap-1.5 pl-3">

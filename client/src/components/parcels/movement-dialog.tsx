@@ -164,7 +164,7 @@ export function MovementDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{tr("parcel_detail.cancelar")}</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>{tr("parcel_detail.cancelar")}</Button>
           <Button disabled={!valid || save.createGoalEntry.isPending} onClick={submit} data-testid="button-save-movement">{tr("parcel_detail.guardar")}</Button>
         </DialogFooter>
       </DialogContent>

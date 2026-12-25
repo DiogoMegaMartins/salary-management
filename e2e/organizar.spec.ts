@@ -41,7 +41,7 @@ test("organizar: criar, renomear, arquivar e eliminar uma parcela", async ({ pag
   const renomeada = page.locator('[data-testid^="parc-row-"]', { hasText: novo });
   await expect(renomeada).toBeVisible();
   await clicar(renomeada.getByRole("button", { name: /Eliminar/ }));
-  await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Eliminar" }).click();
   await expect(page.locator('[data-testid^="parc-row-"]', { hasText: novo })).toHaveCount(0);
 });
 
@@ -183,7 +183,7 @@ test("organizar: procurar movimentos, escolher v√°rios, mudar a categoria e elim
     await clicar(page.getByTestId(`mov-check-${ids[1]}`));
     await expect(page.getByTestId("mov-bar")).toContainText("2 escolhidos");
     await clicar(page.getByTestId("mov-delete"));
-    await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Eliminar" }).click();
     await expect.poll(async () => (await estado(request)).transactions.filter((t: any) => ids.includes(t.id)).length).toBe(1);
     await expect(page.getByTestId(`mov-row-${ids[2]}`)).toBeVisible();
   } finally {
@@ -205,6 +205,6 @@ test("organizar: tipos de parcela e de movimento criam-se e arquivam-se aqui (j√
   const linha = page.locator('[data-testid^="row-tx-type-"]').filter({ has: page.getByLabel(`Nome: ${nome}`, { exact: true }) });
   await expect(linha).toBeVisible();
   await clicar(linha.getByRole("button", { name: `Eliminar ${nome}` }));
-  await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Eliminar" }).click();
   await expect(linha).toHaveCount(0);
 });

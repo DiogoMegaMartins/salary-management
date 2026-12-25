@@ -103,7 +103,7 @@ export function ParcelsPanel() {
           ? tr("parcels.nenhuma_parcela_tem_regra_de_divisao")
           : tr("parcels.regras_v1_do_disponivel_v2_fixos", { v1: fmtPct(percentSum / 100, 1), v2: fmtEur(fixedSum) })}
         </p>
-        <Button size="sm" className="gap-1.5" onClick={() => setAdding(true)} data-testid="button-new-parcel">
+        <Button className="gap-1.5" onClick={() => setAdding(true)} data-testid="button-new-parcel">
           <Plus className="h-4 w-4" />
           {tr("parcels.nova_parcela")}
         </Button>
@@ -176,8 +176,8 @@ export function ParcelsPanel() {
                   <li key={p.id} className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1 text-xs">
                     <span className="h-2 w-2 rounded-full" style={{ background: p.color }} />
                     {p.name}
-                    <Button variant="ghost" size="icon" className="h-7 w-7" title={tr("parcels.reativar")} aria-label={tr("parcels.reativar_name", { name: p.name })} onClick={() => save.parcel.mutate({ id: p.id, patch: { archived: 0 } })}>
-                      <ArchiveRestore className="h-3.5 w-3.5" />
+                    <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-muted-foreground" title={tr("parcels.reativar")} aria-label={tr("parcels.reativar_name", { name: p.name })} onClick={() => save.parcel.mutate({ id: p.id, patch: { archived: 0 } })}>
+                      <ArchiveRestore className="h-4 w-4" />
                     </Button>
                   </li>
                 ))}

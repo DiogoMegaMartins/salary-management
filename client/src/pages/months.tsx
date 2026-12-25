@@ -113,7 +113,6 @@ export default function Months() {
       subtitle={tr("months.subtitulo")}
       actions={
         <Button
-          size="sm"
           className="gap-1.5"
           data-testid="button-new-month"
           onClick={() => {

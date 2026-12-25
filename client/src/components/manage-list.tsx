@@ -146,14 +146,14 @@ export function ManageList({
                       <p className="text-xs text-muted-foreground">{r.archived ? tr("manage_list.arquivada") : ""}{usesLabel(r.uses)}</p>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="icon" className="h-10 w-10" aria-label={tr("manage_list.renomear_name", { name: r.name })} title={tr("manage_list.renomear")} onClick={() => { setEditing(r.id); setEditName(r.name); setError(null); }} data-testid={`${testPrefix}-rename-${r.id}`}>
+                      <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-muted-foreground" aria-label={tr("manage_list.renomear_name", { name: r.name })} title={tr("manage_list.renomear")} onClick={() => { setEditing(r.id); setEditName(r.name); setError(null); }} data-testid={`${testPrefix}-rename-${r.id}`}>
                         <Pencil className="h-4 w-4" aria-hidden />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-10 w-10" aria-label={`${r.archived ? tr("manage_list.restaurar") : tr("catalogs.arquivar")} ${r.name}`} title={r.archived ? tr("manage_list.restaurar") : tr("catalogs.arquivar")} onClick={() => onArchive(r.id, !r.archived)} data-testid={`${testPrefix}-archive-${r.id}`}>
+                      <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-muted-foreground" aria-label={`${r.archived ? tr("manage_list.restaurar") : tr("catalogs.arquivar")} ${r.name}`} title={r.archived ? tr("manage_list.restaurar") : tr("catalogs.arquivar")} onClick={() => onArchive(r.id, !r.archived)} data-testid={`${testPrefix}-archive-${r.id}`}>
                         {r.archived ? <ArchiveRestore className="h-4 w-4" aria-hidden /> : <Archive className="h-4 w-4" aria-hidden />}
                       </Button>
                       <Button
-                        variant="ghost" size="icon" className="h-10 w-10 text-destructive hover:text-destructive" disabled={r.uses > 0}
+                        variant="ghost" size="icon" className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive" disabled={r.uses > 0}
                         aria-label={tr("manage_list.eliminar_name", { name: r.name })} title={r.uses > 0 ? tr("manage_list.esta_em_uso_arquiva_em_vez_de_eliminar") : tr("organize_movements.eliminar")}
                         onClick={() => onDelete(r.id)} data-testid={`${testPrefix}-delete-${r.id}`}
                       >

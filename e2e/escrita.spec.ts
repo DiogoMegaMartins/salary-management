@@ -27,7 +27,7 @@ test.describe("Fluxos de escrita", () => {
       await expect(linha).toBeVisible();
 
       await clicar(linha.getByRole("button", { name: "Remover" }));
-      await page.getByRole("alertdialog").getByRole("button", { name: "Confirmar" }).click();
+      await page.getByRole("alertdialog").getByRole("button", { name: "Remover" }).click();
       await expect(linha).toHaveCount(0);
     } finally {
       await limpar();
