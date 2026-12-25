@@ -120,7 +120,7 @@ export default function ExpensesPage() {
   return (
     <AppShell title={tr("expenses.despesas")} subtitle={tr("expenses.os_mesmos_movimentos_dos_meses_agrupad")} filters={
       <MonthPicker
-        variant="setas"
+        variant="estado"
         triggerTestId="select-expense-month"
         months={data.months.map((m) => ({ id: m.id, year: m.year, month: m.month, label: m.label, status: m.status, remaining: derived?.allComputed.find((c) => c.month.id === m.id)?.remaining ?? 0 }))}
         value={month.id}

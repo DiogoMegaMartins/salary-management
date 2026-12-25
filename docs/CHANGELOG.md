@@ -11,6 +11,7 @@ Botões iguais em toda a app
 - Os botões de editar, arquivar e apagar nas listas têm o mesmo tamanho e o mesmo aspeto.
 - «Novo mês», «Nova parcela» e «Nova» (despesas que se repetem) têm a altura dos outros botões do topo.
 - «Cancelar» tem o mesmo aspeto em todos os formulários.
+- Nas Despesas, o mês escolhe-se como no Plano do mês, sem as setas ao lado.
 
 ## 1.159.0 | 2026-12-24
 

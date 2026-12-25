@@ -2,23 +2,19 @@ import { expect, test } from "@playwright/test";
 import { abrirFiltros, cabecalhosApi, clicar, entrar, sufixo } from "./helpers";
 
 test.describe("Despesas: seletor de mês", () => {
-  test("as setas e o calendário mudam o mês, com o estado ao lado", async ({ page, request }) => {
+  test("o calendário muda o mês, com o estado ao lado e sem setas", async ({ page, request }) => {
     const estado = await (await request.get("/api/state", { headers: cabecalhosApi() })).json();
     test.skip(estado.months.length < 2, "precisa de dois meses");
     await entrar(page);
     await page.goto("/#/despesas");
     const seletor = page.getByTestId("select-expense-month");
     await expect(page.getByTestId("month-picker-status")).toBeVisible();
-    await expect(page.getByTestId("month-next")).toBeDisabled(); // abre no mês mais recente
+    await expect(page.getByTestId("month-prev")).toHaveCount(0);
+    await expect(page.getByTestId("month-next")).toHaveCount(0);
     const antes = await seletor.textContent();
-    await clicar(page.getByTestId("month-prev"));
-    await expect(seletor).not.toHaveText(antes!);
-    await expect(page.getByTestId("month-next")).toBeEnabled();
     await seletor.click();
     await page.locator('[data-testid^="month-pick-"][aria-pressed="false"]').first().click();
     await expect(seletor).not.toHaveText(antes!);
-    // deixa tudo como estava para os outros testes
-    await clicar(page.getByTestId("month-next"));
   });
 });
 
