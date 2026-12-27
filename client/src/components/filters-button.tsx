@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { tr } from "@/i18n/core";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,10 +11,11 @@ export function FiltersButton({ active, onClear, children, testPrefix }: { activ
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="outline" className="h-10 shrink-0 gap-1.5 bg-card px-3 font-semibold pointer-coarse:min-h-11" onClick={() => setOpen(true)} aria-haspopup="dialog" data-testid={`${testPrefix}-filters`}>
-        {tr("expenses.filtros")}
+      <Button variant="outline" className="h-10 shrink-0 gap-1.5 bg-card px-3 font-semibold pointer-coarse:min-h-11 max-md:w-11 max-md:px-0" onClick={() => setOpen(true)} aria-haspopup="dialog" data-testid={`${testPrefix}-filters`}>
+        <SlidersHorizontal className="h-4 w-4 md:hidden" aria-hidden />
+        <span className="max-md:sr-only">{tr("expenses.filtros")}</span>
         {active.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs text-primary-foreground">{active.length}</span>}
-        <ChevronDown className="h-4 w-4 opacity-60" aria-hidden="true" />
+        <ChevronDown className="h-4 w-4 opacity-60 max-md:hidden" aria-hidden="true" />
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="w-[calc(100vw-2rem)] max-w-md content-start gap-4" data-testid={`${testPrefix}-filters-dialog`}>

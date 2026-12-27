@@ -286,10 +286,10 @@ export function TypesSection({ state }: { state: AppState }) {
   return (
     <div className="space-y-4" data-testid="section-types">
       {confirmDialog}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-0 flex-1 basis-56">
+      <div className="flex flex-wrap items-center gap-3 max-md:gap-2">
+        <div className="relative min-w-0 flex-1 basis-56 max-md:basis-0">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("manage_list.procurar_noun", { noun })} aria-label={tr("manage_list.procurar_noun_2", { noun })} className="h-10 pl-9" data-testid="types-search" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("manage_list.procurar_noun", { noun })} aria-label={tr("manage_list.procurar_noun_2", { noun })} className="h-10 pl-9 max-md:h-11" data-testid="types-search" />
         </div>
         <FiltersButton testPrefix="types" active={active} onClear={() => { setKind("todos"); setStatus("ativos"); }}>
           <div className="grid gap-1.5">
@@ -301,8 +301,8 @@ export function TypesSection({ state }: { state: AppState }) {
             <Chips label={tr("manage_list.estado")} value={status} onChange={setStatus} testId="types-filter-status" options={(["ativos", "arquivados", "todos"] as const).map((v) => ({ value: v, label: statusLabel(v) }))} />
           </div>
         </FiltersButton>
-        <Button onClick={() => setAdding(true)} className="min-h-10 gap-1.5" data-testid="types-add">
-          <Plus className="h-4 w-4" aria-hidden /> {tr("catalogs.novo")}
+        <Button onClick={() => setAdding(true)} className="min-h-10 gap-1.5 max-md:w-11 max-md:px-0" data-testid="types-add">
+          <Plus className="h-4 w-4 max-md:h-5 max-md:w-5" aria-hidden /> <span className="max-md:sr-only">{tr("catalogs.novo")}</span>
         </Button>
       </div>
       <FilterChips active={active} />

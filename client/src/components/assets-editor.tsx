@@ -207,16 +207,19 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
                     <Input value={x.note} onChange={(e) => patch(i, { note: e.target.value })} placeholder={tr("register_expense.nota_opcional")} aria-label={tr("assets_editor.nota_de_v1", { v1: x.name || "ativo" })} className="h-8 text-xs" />
                   </div>
                 ))}
+                {mobile && <Button variant="outline" className="min-h-11 w-full gap-1.5 border-[1.5px] border-dashed border-primary font-semibold text-primary" onClick={addRow} data-testid={`button-add-asset-${key}`}><Plus className="h-4 w-4" aria-hidden />{tr("assets_editor.adicionar_ativo")}</Button>}
                 {!r.ok && <p className="text-sm font-medium text-destructive" role="alert" data-testid={`error-assets-${key}`}>{r.error}</p>}
               </div>
             </div>
           </div>
 
           <DialogFooter className="flex-row flex-wrap items-center gap-2 border-t border-border bg-background p-4 sm:space-x-0">
-            <Button variant="outline" className="min-h-10 gap-1.5" onClick={addRow} data-testid={`button-add-asset-${key}`}><Plus className="h-4 w-4" aria-hidden />{tr("assets_editor.adicionar_ativo")}</Button>
-            <span className="flex-1" />
-            <Button variant="ghost" className="min-h-10" onClick={() => setOpen(false)}>{tr("platform_distribution.cancelar")}</Button>
-            <Button className="min-h-10" disabled={!r.ok || save.setAssets.isPending} onClick={submit} data-testid={`button-save-assets-${key}`}>{tr("assets_editor.guardar_ativos")}</Button>
+            {!mobile && <>
+              <Button variant="outline" className="min-h-10 gap-1.5" onClick={addRow} data-testid={`button-add-asset-${key}`}><Plus className="h-4 w-4" aria-hidden />{tr("assets_editor.adicionar_ativo")}</Button>
+              <span className="flex-1" />
+            </>}
+            <Button variant={mobile ? "outline" : "ghost"} className="min-h-10 max-md:min-h-11 max-md:flex-1" onClick={() => setOpen(false)}>{tr("platform_distribution.cancelar")}</Button>
+            <Button className="min-h-10 max-md:min-h-11 max-md:flex-1" disabled={!r.ok || save.setAssets.isPending} onClick={submit} data-testid={`button-save-assets-${key}`}>{tr("assets_editor.guardar_ativos")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

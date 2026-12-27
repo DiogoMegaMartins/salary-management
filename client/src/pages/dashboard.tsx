@@ -60,10 +60,16 @@ export default function Dashboard() {
   const model = useMemo(() => buildDashboardModel(d, data, new Date(), closures.data), [d, data, closures.data]);
 
   const cmpNet = useCompare(model?.series ?? [], (r) => Number(r.liquido) || 0, isMobile);
-  const dtNet = useTouchDetail(isMobile, 3);
-  const dtParcels = useTouchDetail(isMobile, (data?.parcels.length ?? 6) + 1);
-  const dtGross = useTouchDetail(isMobile, 2);
-  const dtKinds = useTouchDetail(isMobile, 4);
+  const dtNet = useTouchDetail(isMobile);
+  // «por dentro» do mês no telemóvel: quanto foi para cada parcela e o que ficou por distribuir
+  const monthParts = (row: Record<string, unknown>) => {
+    const parts = (data?.parcels ?? []).map((p) => ({ name: p.name, value: Number(row[`p${p.id}`]) || 0, color: p.color }));
+    const rest = (Number(row.disponivel) || 0) - parts.reduce((a, p) => a + p.value, 0);
+    return [...parts, { name: tr("division_panel.por_distribuir"), value: rest, color: "hsl(var(--muted-foreground))" }].filter((p) => p.value > 0.005);
+  };
+  const dtParcels = useTouchDetail(isMobile);
+  const dtGross = useTouchDetail(isMobile);
+  const dtKinds = useTouchDetail(isMobile);
 
   const openParcelDrill = (parcel: { id: number; name: string }) => navigate(`/movimentos/parcela-${parcel.id}`);
 
@@ -229,8 +235,8 @@ export default function Dashboard() {
             >
             <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
               {cmpNet.readout}
-              {dtNet.box}
-              <div {...dtNet.touch} className="h-[300px] touch-pan-y in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
+              <div {...dtNet.touch} className="relative h-[300px] touch-pan-y in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
+                {dtNet.box}
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...hlNet.handlers} {...cmpNet.handlers}>
                     <defs>
@@ -240,7 +246,7 @@ export default function Dashboard() {
                       </linearGradient>
                     </defs>
                     <CartesianGrid {...gridProps} />
-                    <XAxis dataKey="name" {...axisProps} />
+                    <XAxis dataKey="name" {...axisProps} {...dtNet.axis} />
                     <YAxis {...axisProps} tickFormatter={eurAxis} width={44} />
                     <YAxis
                       yAxisId="pct"
@@ -250,7 +256,7 @@ export default function Dashboard() {
                       width={40}
                       domain={[0, 1]}
                     />
-                    <Tooltip {...dtNet.tooltip} content={<ChartTooltip />} cursor={cursorProps} />
+                    <Tooltip {...dtNet.tooltip} content={<ChartTooltip {...dtNet.content} inside={monthParts} />} cursor={cursorProps} />
                     {cmpNet.area}
                     <Area
                       type="linear"
@@ -383,14 +389,14 @@ export default function Dashboard() {
             description={tr("dashboard.como_cada_mes_foi_repartido_com_o_valo")}
           >
           <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
-            {dtParcels.box}
-            <div {...dtParcels.touch} className="h-[320px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
+            <div {...dtParcels.touch} className="relative h-[320px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
+              {dtParcels.box}
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...hlParcels.handlers}>
                   <CartesianGrid {...gridProps} />
-                  <XAxis dataKey="name" {...axisProps} />
+                  <XAxis dataKey="name" {...axisProps} {...dtParcels.axis} />
                   <YAxis {...axisProps} tickFormatter={eurAxis} width={44} />
-                  <Tooltip {...dtParcels.tooltip} content={<ChartTooltip total />} cursor={barCursorProps} />
+                  <Tooltip {...dtParcels.tooltip} content={<ChartTooltip total {...dtParcels.content} />} cursor={barCursorProps} />
                   {d.parcels.map((p, i) => (
                     <Bar
                       key={p.id}
@@ -512,14 +518,14 @@ export default function Dashboard() {
               node: (
             <SectionCard title={tr("dashboard.bruto_vs_descontos")} description={tr("dashboard.quanto_do_rendimento_bruto_fica_retido")}>
             <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
-              {dtGross.box}
-              <div {...dtGross.touch} className="h-[240px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
+              <div {...dtGross.touch} className="relative h-[240px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
+                {dtGross.box}
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...hlGross.handlers}>
                     <CartesianGrid {...gridProps} />
-                    <XAxis dataKey="name" {...axisProps} />
+                    <XAxis dataKey="name" {...axisProps} {...dtGross.axis} />
                     <YAxis {...axisProps} tickFormatter={eurAxis} width={44} />
-                    <Tooltip {...dtGross.tooltip} content={<ChartTooltip />} />
+                    <Tooltip {...dtGross.tooltip} content={<ChartTooltip {...dtGross.content} />} />
                     <Bar dataKey="liquido" activeBar={false} shape={hlGross.bar()} name={tr("chart.liquido")} hide={legend.isHidden("bruto", tr("chart.liquido"))} stackId="b" fill="hsl(var(--chart-1))" />
                     <Bar dataKey="descontos" activeBar={false} shape={hlGross.bar()} name={tr("chart.descontos")} hide={legend.isHidden("bruto", tr("chart.descontos"))} stackId="b" fill="hsl(var(--chart-5))" radius={[3, 3, 0, 0]} />
                   </ComposedChart>
@@ -546,14 +552,14 @@ export default function Dashboard() {
               node: (
             <SectionCard title={tr("dashboard.gastos_poupanca_e_investimento")} description={tr("dashboard.divisao_por_tipo_de_parcela")}>
             <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
-              {dtKinds.box}
-              <div {...dtKinds.touch} className="h-[240px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
+              <div {...dtKinds.touch} className="relative h-[240px] in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
+                {dtKinds.box}
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...hlKinds.handlers}>
                     <CartesianGrid {...gridProps} />
-                    <XAxis dataKey="name" {...axisProps} />
+                    <XAxis dataKey="name" {...axisProps} {...dtKinds.axis} />
                     <YAxis {...axisProps} tickFormatter={eurAxis} width={44} />
-                    <Tooltip {...dtKinds.tooltip} content={<ChartTooltip total />} />
+                    <Tooltip {...dtKinds.tooltip} content={<ChartTooltip total {...dtKinds.content} />} />
                     <Bar dataKey="gastos" activeBar={false} shape={hlKinds.bar()} name={tr("chart.gastos")} hide={legend.isHidden("tipos", tr("chart.gastos"))} stackId="c" fill="hsl(var(--chart-5))" />
                     <Bar dataKey="poupanca" activeBar={false} shape={hlKinds.bar()} name={tr("chart.poupanca")} hide={legend.isHidden("tipos", tr("chart.poupanca"))} stackId="c" fill="hsl(var(--chart-2))" />
                     <Bar dataKey="investimento" activeBar={false} shape={hlKinds.bar()} name={tr("chart.investimento")} hide={legend.isHidden("tipos", tr("chart.investimento"))} stackId="c" fill="hsl(var(--chart-1))" radius={[3, 3, 0, 0]} />

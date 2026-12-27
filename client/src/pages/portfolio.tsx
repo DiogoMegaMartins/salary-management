@@ -82,7 +82,7 @@ export default function Portfolio() {
   }, [d, data]);
 
   const cmpTotal = useCompare((model?.series ?? []), (r) => Object.entries(r).reduce((a, [k, v]) => (/^p\d+$/.test(k) ? a + (Number(v) || 0) : a), 0), isMobile);
-  const dtTotal = useTouchDetail(isMobile, (data?.parcels.length ?? 6) + 1);
+  const dtTotal = useTouchDetail(isMobile);
 
   if (isLoading || !d || !model) {
     return (
@@ -143,14 +143,14 @@ export default function Portfolio() {
                 >
                 <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
                   {cmpTotal.readout}
-                  {dtTotal.box}
-                  <div {...dtTotal.touch} className="h-[320px] touch-pan-y in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
+                  <div {...dtTotal.touch} className="relative h-[320px] touch-pan-y in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
+                    {dtTotal.box}
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...cmpTotal.handlers}>
                         <CartesianGrid {...gridProps} />
-                        <XAxis dataKey="name" {...axisProps} />
+                        <XAxis dataKey="name" {...axisProps} {...dtTotal.axis} />
                         <YAxis {...axisProps} tickFormatter={eurAxis} width={48} />
-                        <Tooltip {...dtTotal.tooltip} content={<ChartTooltip total />} cursor={cursorProps} />
+                        <Tooltip {...dtTotal.tooltip} content={<ChartTooltip total {...dtTotal.content} />} cursor={cursorProps} />
                         {cmpTotal.area}
                         {d.parcels.map((p) => (
                           <Area
