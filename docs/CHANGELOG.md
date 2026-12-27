@@ -2,6 +2,18 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.161.0 | 2026-12-27
+
+Telemóvel mais fácil de usar
+
+Só no telemóvel:
+
+- «Este ano» fica à esquerda, e as páginas de movimentos já não têm o botão de voltar.
+- Nos gráficos, ao passar o dedo vês os detalhes por cima. Para comparar dois pontos, toca em «Comparar».
+- Na Distribuição, cada parcela tem a sua linha, «Aplicar» e «Guardar» estão no botão «Modelo», e a percentagem fica ao lado do − e do +.
+- As plataformas aparecem em linhas com barra. Ao detalhar plataformas e ativos, cada um abre e fecha e tem − e +.
+- A Ajuda deixa de mostrar o artigo «Referência».
+
 ## 1.160.0 | 2026-12-24
 
 Botões iguais em toda a app

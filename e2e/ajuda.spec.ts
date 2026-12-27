@@ -23,7 +23,7 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await entrar(page);
     await page.goto("/#/ajuda");
     const menu = info.project.name === "telemovel" ? page.getByTestId("help-menu").getByRole("button") : page.getByTestId("help-side").locator('[data-testid^="side-menu-"]');
-    await expect(menu).toHaveCount(8);
+    await expect(menu).toHaveCount(info.project.name === "telemovel" ? 7 : 8); // no telemóvel não há «Referência»
     // perguntas rápidas: uma de cada vez, com o caminho na app e o botão para o artigo
     await page.getByTestId("faq-q-0").click();
     await expect(page.getByTestId("faq-a-0")).toContainText("Foi gasto ou alocado mais");
@@ -54,7 +54,8 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await expect(page).toHaveURL(/#\/ajuda$/);
   });
 
-  test("um artigo é feito de tópicos que se abrem e fecham", async ({ page }) => {
+  test("um artigo é feito de tópicos que se abrem e fecham", async ({ page }, info) => {
+    test.skip(info.project.name === "telemovel", "no telemóvel não há o artigo «Referência»");
     await entrar(page);
     await page.goto("/#/ajuda/formulas-e-calculos");
     const topicos = page.getByTestId("help-topic");
@@ -82,7 +83,8 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await expect(page).toHaveURL(/#\/ajuda\/fecho-e-planeamento$/);
   });
 
-  test("as ligações antigas para um artigo continuam a funcionar", async ({ page }) => {
+  test("as ligações antigas para um artigo continuam a funcionar", async ({ page }, info) => {
+    test.skip(info.project.name === "telemovel", "no telemóvel não há o artigo «Referência»");
     await entrar(page);
     await page.goto("/#/ajuda/formulas-e-calculos");
     await expect(page.getByTestId("help-content")).toBeVisible();

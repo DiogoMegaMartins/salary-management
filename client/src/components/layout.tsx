@@ -220,10 +220,10 @@ export function AppShell({
             </h1>
             {subtitle && <div className="truncate text-xs text-muted-foreground md:text-sm" title={typeof subtitle === "string" ? subtitle : undefined}>{subtitle}</div>}
           </div>
-          <div className={cn("flex min-h-11 min-w-0 items-center md:min-h-0 md:justify-end md:gap-2", filters ? "justify-end gap-1" : "gap-2")}>
+          <div className={cn("flex min-h-11 min-w-0 items-center md:min-h-0 md:justify-end md:gap-2", filters ? "justify-between gap-1 md:justify-end" : "gap-2")}>
             {filters && <div className="flex min-w-0 items-center" data-testid="header-filters">{filters}</div>}
             <div className="flex min-w-0 items-center gap-2">{actions}</div>
-            <div className={cn("flex items-center justify-end gap-2", !filters && "ml-auto md:ml-0")} data-testid="header-icons">
+            <div className={cn("flex items-center justify-end gap-2", !filters ? "ml-auto md:ml-0" : "max-md:ml-auto")} data-testid="header-icons">
             <Button variant="ghost" size="icon" onClick={togglePrivacy} data-testid="button-privacy" aria-pressed={hidden} aria-label={hidden ? t("layout.mostrarMontantes") : t("layout.ocultarMontantes")} title={t("layout.ocultarTitle")}>
               {hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>

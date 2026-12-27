@@ -1,7 +1,11 @@
+import { localDecimal } from "@/i18n/core";
+import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useMemo, useState } from "react";
 import { tr } from "@/i18n/core";
-import { Minus, Plus, Save, Wand2, Scale } from "lucide-react";
+import { Minus, Plus, Save, Wand2, Scale, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -26,6 +30,7 @@ export function DivisionPanel({ month }: { month: Month }) {
   const save = useSave();
   const { toast } = useToast();
   const { ask, dialog: confirmDialog } = useConfirm();
+  const mobile = useIsMobile();
   const [leftoverOpen, setLeftoverOpen] = useState(false);
   const parcels = useMemo(
     () => (data?.parcels ?? []).filter((p) => !p.archived).sort((a, b) => a.sortOrder - b.sortOrder),
@@ -90,6 +95,7 @@ export function DivisionPanel({ month }: { month: Month }) {
     });
   };
 
+  const saveModel = () => save.saveAsRules.mutate(month.id, { onSuccess: () => toast({ title: tr("login.card.modelo_guardado"), description: tr("division_panel.esta_divisao_passou_a_ser_o_modelo_das") }) });
   const counted = rows.filter((r) => r.included && r.amount > 0);
   return (
     <div className="space-y-4" data-testid="division-panel">
@@ -117,33 +123,60 @@ export function DivisionPanel({ month }: { month: Month }) {
             <span key={r.p.id} style={{ width: `${Math.min(100, (r.amount / total) * 100)}%`, background: r.p.color }} />
           ))}
         </div>
+        {mobile ? (
+          <ul className="space-y-2" data-testid="division-rows">
+            {counted.map((r) => (
+              <li key={r.p.id} className="space-y-1">
+                <div className="flex items-baseline justify-between gap-2 text-sm"><span className="min-w-0 wrap-break-word">{r.p.name}</span><span className="tnum font-semibold">{fmtEur(r.amount)}</span></div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden><div className="h-full" style={{ width: `${total > 0 ? Math.min(100, (r.amount / total) * 100) : 0}%`, background: r.p.color }} /></div>
+              </li>
+            ))}
+          </ul>
+        ) : (
         <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
           {counted.map((r) => (
             <li key={r.p.id} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: r.p.color }} aria-hidden />{r.p.name} <span className="tnum">{fmtEur(r.amount)}</span></li>
           ))}
         </ul>
+        )}
         {isClosedMonth && <p role="status" className="text-sm text-muted-foreground">{tr("division_panel.mes_fechado_reabre_o_em_fecho_e_planea")}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" className="h-9 gap-1.5" disabled={isClosedMonth || status !== "livre"} onClick={() => setLeftoverOpen(true)} data-testid="button-distribute-leftover">
             <Scale className="h-4 w-4" aria-hidden />
             {tr("division_panel.distribuir_o_que_sobra")}
           </Button>
+          {mobile ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="ml-auto h-9 gap-1.5" disabled={isClosedMonth} data-testid="button-model-menu">
+                  {tr("division_panel.modelo")}<ChevronDown className="h-4 w-4 opacity-60" aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem data-testid="button-apply-rules" disabled={save.applyRules.isPending} onSelect={() => void applyModel()}>
+                  <Wand2 className="h-4 w-4" aria-hidden />{tr("division_panel.aplicar_modelo")}
+                </DropdownMenuItem>
+                <DropdownMenuItem data-testid="button-save-as-rules" disabled={save.saveAsRules.isPending} onSelect={saveModel}>
+                  <Save className="h-4 w-4" aria-hidden />{tr("division_panel.guardar_como_modelo")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
           <div className="ml-auto flex items-center gap-2">
           <Button variant="outline" size="sm" className="h-9 gap-1.5" data-testid="button-apply-rules" disabled={isClosedMonth || save.applyRules.isPending} onClick={applyModel}>
             <Wand2 className="h-4 w-4" aria-hidden />
-            <span className="max-sm:hidden">{tr("division_panel.aplicar_modelo")}</span>
-            <span className="sm:hidden">{tr("division_panel.aplicar_curto")}</span>
+            {tr("division_panel.aplicar_modelo")}
           </Button>
           <Button
             variant="outline" size="sm" className="h-9 gap-1.5" data-testid="button-save-as-rules"
             disabled={isClosedMonth || save.saveAsRules.isPending}
-            onClick={() => save.saveAsRules.mutate(month.id, { onSuccess: () => toast({ title: tr("login.card.modelo_guardado"), description: tr("division_panel.esta_divisao_passou_a_ser_o_modelo_das") }) })}
+            onClick={saveModel}
           >
             <Save className="h-4 w-4" aria-hidden />
-            <span className="max-sm:hidden">{tr("division_panel.guardar_como_modelo")}</span>
-            <span className="sm:hidden">{tr("division_panel.guardar_curto")}</span>
+            {tr("division_panel.guardar_como_modelo")}
           </Button>
           </div>
+          )}
         </div>
       </section>
 
@@ -155,7 +188,7 @@ export function DivisionPanel({ month }: { month: Month }) {
           <fieldset
             key={r.p.id}
             disabled={isClosedMonth}
-            className={`min-w-0 space-y-3.5 rounded-2xl border p-4 ${r.included ? "border-card-border bg-card" : "border-dashed border-border bg-transparent"}`}
+            className={`min-w-0 space-y-3.5 rounded-2xl border p-3 sm:p-4 ${r.included ? "border-card-border bg-card" : "border-dashed border-border bg-transparent"}`}
             data-testid={`allocation-card-${r.p.id}`}
           >
             <div className="flex items-center gap-2">
@@ -172,14 +205,14 @@ export function DivisionPanel({ month }: { month: Month }) {
             </div>
             {r.included && (
               <>
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className={SEG_TRACK} role="radiogroup" aria-label={tr("division_panel.modo_de_name", { name: r.p.name })}>
+                <div className="flex items-center gap-1 sm:flex-wrap sm:gap-2">
+                  <div className={cn(SEG_TRACK, "shrink-0")} role="radiogroup" aria-label={tr("division_panel.modo_de_name", { name: r.p.name })}>
                     {(["fixo", "percentagem"] as const).map((m) => (
                       <button
                         key={m} type="button" role="radio" aria-checked={r.mode === m} disabled={isClosedMonth}
                         data-testid={`mode-${r.p.id}-${m}`}
                         onClick={() => setMode(r, m)}
-                        className={segButton(r.mode === m, "min-w-9 text-xs")}
+                        className={segButton(r.mode === m, "min-w-7 px-2 text-xs sm:min-w-9 sm:px-3")}
                       >{m === "fixo" ? "€" : "%"}</button>
                     ))}
                   </div>
@@ -202,12 +235,13 @@ export function DivisionPanel({ month }: { month: Month }) {
                       // só se grava o que mudou no texto: sair do campo não arredonda um valor com mais casas
                       if (formatNumberForInput(v, casas) !== formatNumberForInput(r.value, casas)) write(r, { value: v });
                     }}
-                    className="tnum h-9 min-w-0 flex-1 text-center text-sm pointer-coarse:h-11"
+                    className="tnum h-9 min-w-0 flex-1 px-1 text-center text-sm pointer-coarse:h-11 sm:px-3"
                     data-testid={`input-alloc-${r.p.id}`}
                   />
                   <Button type="button" variant="outline" size="icon" className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11" aria-label={tr("division_panel.aumentar_name", { name: r.p.name })} data-testid={`alloc-plus-${r.p.id}`} onClick={() => nudge(r, 1)}><Plus className="h-4 w-4" /></Button>
+                  {mobile && <span className="tnum min-w-11 shrink-0 text-right text-xs font-semibold text-primary" data-testid={`share-alloc-${r.p.id}`}>{r.mode === "fixo" ? `${localDecimal(String(shareOf(r.amount, total)))} %` : fmtEur(r.amount)}</span>}
                 </div>
-                <div className="flex items-baseline justify-between text-sm">
+                <div className={mobile ? "sr-only" : "flex items-baseline justify-between text-sm"}>
                   <span className="text-xs text-muted-foreground">{r.mode === "fixo" ? tr("division_panel.v1_do_disponivel", { v1: shareOf(r.amount, total) }) : tr("division_panel.valor_calculado")}</span>
                   <span className="tnum font-medium" data-testid={`text-alloc-${r.p.id}`}>{fmtEur(r.amount)}</span>
                 </div>
