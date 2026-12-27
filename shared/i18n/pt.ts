@@ -284,8 +284,6 @@ export const pt = {
   "division.desc_recorrencias": "Gastos que se repetem todos os meses",
   "division.desc_simulador": "Quanto falta e em quanto tempo",
   "division.desc_composicao": "De onde vêm os valores dos totais",
-  "charts.comparar": "Comparar",
-  "charts.passa_o_dedo": "Passa o dedo no gráfico para ver os detalhes.",
   "division_panel.modelo": "Modelo",
   "division_panel.resumo_da_divisao": "Resumo da divisão",
   "division_panel.disponivel_este_mes": "Disponível este mês",

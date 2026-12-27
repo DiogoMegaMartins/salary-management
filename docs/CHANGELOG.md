@@ -2,6 +2,17 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.162.0 | 2026-12-27
+
+Gráficos e botões no telemóvel
+
+Só no telemóvel:
+
+- Nos gráficos, ao tocar aparece uma caixa escura por cima, do lado contrário ao dedo, e o mês tocado fica marcado em baixo. Em «Rendimento e poupança» mostra também quanto foi para cada parcela. O botão «Comparar» saiu.
+- Ao detalhar plataformas e ativos, «Adicionar» fica no fim da lista e em baixo ficam «Cancelar» e «Guardar».
+- Em Organizar e nas Despesas, o botão «+» fica na linha da pesquisa.
+- As Despesas já não mostram o estado do mês.
+
 ## 1.161.0 | 2026-12-27
 
 Telemóvel mais fácil de usar

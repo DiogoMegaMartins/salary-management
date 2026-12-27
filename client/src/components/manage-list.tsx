@@ -63,17 +63,17 @@ export function ManageList({
 
   return (
     <div className="space-y-4" data-testid={`${testPrefix}-manage`}>
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-0 flex-1 basis-56">
+      <div className="flex flex-wrap items-center gap-3 max-md:gap-2">
+        <div className="relative min-w-0 flex-1 basis-56 max-md:basis-0">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("manage_list.procurar_noun", { noun: noun })} aria-label={tr("manage_list.procurar_noun_2", { noun: noun })} className="h-10 pl-9" data-testid={`${testPrefix}-search`} />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("manage_list.procurar_noun", { noun: noun })} aria-label={tr("manage_list.procurar_noun_2", { noun: noun })} className="h-10 pl-9 max-md:h-11" data-testid={`${testPrefix}-search`} />
         </div>
         <FiltersButton testPrefix={testPrefix} active={active} onClear={() => { setState("ativas"); setUse("todas"); }}>
           <Choice label={tr("manage_list.estado")} value={state} onChange={setState} options={["ativas", "arquivadas", "todas"] as const} testPrefix={testPrefix} />
           <Choice label={tr("manage_list.uso")} value={use} onChange={setUse} options={colors ? (["todas", "em_uso", "sem_uso", "com_meta"] as const) : (["todas", "em_uso", "sem_uso"] as const)} testPrefix={testPrefix} />
         </FiltersButton>
-        <Button onClick={() => { setAdding(true); setError(null); }} className="min-h-10 gap-1.5" data-testid={`${testPrefix}-add`}>
-          <Plus className="h-4 w-4" aria-hidden /> {tr("manage_list.nova")}
+        <Button onClick={() => { setAdding(true); setError(null); }} className="min-h-10 gap-1.5 max-md:w-11 max-md:px-0" data-testid={`${testPrefix}-add`}>
+          <Plus className="h-4 w-4 max-md:h-5 max-md:w-5" aria-hidden /> <span className="max-md:sr-only">{tr("manage_list.nova")}</span>
         </Button>
       </div>
       <FilterChips active={active} />

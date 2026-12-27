@@ -2,13 +2,13 @@ import { expect, test } from "@playwright/test";
 import { abrirFiltros, cabecalhosApi, clicar, entrar, sufixo } from "./helpers";
 
 test.describe("Despesas: seletor de mês", () => {
-  test("o calendário muda o mês, com o estado ao lado e sem setas", async ({ page, request }) => {
+  test("o calendário muda o mês, sem setas e com o estado só no computador", async ({ page, request }, info) => {
     const estado = await (await request.get("/api/state", { headers: cabecalhosApi() })).json();
     test.skip(estado.months.length < 2, "precisa de dois meses");
     await entrar(page);
     await page.goto("/#/despesas");
     const seletor = page.getByTestId("select-expense-month");
-    await expect(page.getByTestId("month-picker-status")).toBeVisible();
+    await expect(page.getByTestId("month-picker-status")).toHaveCount(info.project.name === "telemovel" ? 0 : 1);
     await expect(page.getByTestId("month-prev")).toHaveCount(0);
     await expect(page.getByTestId("month-next")).toHaveCount(0);
     const antes = await seletor.textContent();

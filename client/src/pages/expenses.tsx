@@ -1,3 +1,4 @@
+import { useIsMobile } from "@/hooks/use-mobile";
 import { localToday } from "@/lib/utils";
 import { storedText } from "@shared/i18n/stored";
 import { monthLabelOf } from "@shared/calc";
@@ -7,7 +8,7 @@ import { useMemo, useState } from "react";
 import { usePersisted } from "@/lib/persisted";
 import { ExpenseDialog } from "@/components/expense-dialog";
 import { ExpenseSplitDialog } from "@/components/expense-split-dialog";
-import { Search, ChevronDown, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Search, ChevronDown, Pencil, Plus, Trash2, X, SlidersHorizontal } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,6 +55,7 @@ export default function ExpensesPage() {
   const [outMode, setOutMode] = usePersisted<OutMode>("sm.exp.out", "graf"); // gráfico, tabela ou ambos em «Despesas fora do padrão»
   const [splitting, setSplitting] = useState<Transaction | null>(null); // despesa a dividir por categorias
   const [filtersOpen, setFiltersOpen] = useState(false); // janela «Filtros» (ao centro do ecrã)
+  const isMobile = useIsMobile();
   const [dialog, setDialog] = useState<{ edit: Transaction | null } | null>(null); // formulário de despesa (nova ou a editar)
 
   const month = sorted.find((m) => String(m.id) === monthSel) ?? sorted[0];
@@ -121,6 +123,7 @@ export default function ExpensesPage() {
     <AppShell title={tr("expenses.despesas")} subtitle={tr("expenses.os_mesmos_movimentos_dos_meses_agrupad")} filters={
       <MonthPicker
         variant="estado"
+        semEstado={isMobile}
         triggerTestId="select-expense-month"
         months={data.months.map((m) => ({ id: m.id, year: m.year, month: m.month, label: m.label, status: m.status, remaining: derived?.allComputed.find((c) => c.month.id === m.id)?.remaining ?? 0 }))}
         value={month.id}
@@ -144,17 +147,18 @@ export default function ExpensesPage() {
         )}
 
         <div className="flex flex-wrap gap-2" data-testid="expense-filters">
-          <div className="relative min-w-0 flex-1 basis-56">
+          <div className="relative min-w-0 flex-1 basis-56 max-md:basis-0">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("expenses.pesquisar_descricao")} aria-label={tr("expenses.pesquisar_descricao")} className="h-10 pl-9 text-sm" data-testid="input-expense-search" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("expenses.pesquisar_descricao")} aria-label={tr("expenses.pesquisar_descricao")} className="h-10 pl-9 text-sm max-md:h-11" data-testid="input-expense-search" />
           </div>
-          <Button variant="outline" className="h-10 shrink-0 gap-1.5 bg-card px-3 font-semibold pointer-coarse:min-h-11" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog" data-testid="button-expense-filters">
-            {tr("expenses.filtros")}
+          <Button variant="outline" className="h-10 shrink-0 gap-1.5 bg-card px-3 font-semibold pointer-coarse:min-h-11 max-md:min-w-11 max-md:px-2" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog" data-testid="button-expense-filters">
+            <SlidersHorizontal className="h-4 w-4 md:hidden" aria-hidden />
+            <span className="max-md:sr-only">{tr("expenses.filtros")}</span>
             {activeFilters.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs text-primary-foreground" data-testid="expense-filters-count">{activeFilters.length}</span>}
-            <ChevronDown className="h-4 w-4 opacity-60" aria-hidden="true" />
+            <ChevronDown className="h-4 w-4 opacity-60 max-md:hidden" aria-hidden="true" />
           </Button>
-          <Button className="h-10 shrink-0 gap-1.5 pointer-coarse:min-h-11" onClick={() => setDialog({ edit: null })} data-testid="button-new-expense">
-            <Plus className="h-4 w-4" aria-hidden />{tr("expenses.nova_despesa")}
+          <Button className="h-10 shrink-0 gap-1.5 pointer-coarse:min-h-11 max-md:w-11 max-md:px-0" onClick={() => setDialog({ edit: null })} data-testid="button-new-expense">
+            <Plus className="h-4 w-4 max-md:h-5 max-md:w-5" aria-hidden /><span className="max-md:sr-only">{tr("expenses.nova_despesa")}</span>
           </Button>
         </div>
         {activeFilters.length > 0 && (

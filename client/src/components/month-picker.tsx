@@ -16,7 +16,7 @@ const stateText = (s: State) => (s === "fechado" ? tr("months.fechado") : s === 
  * Escolha do mês no topo: o nome do mês abre um calendário de 12 meses com setas de ano. Cada mês traz uma bolinha
  * (verde: distribuído, amarelo: falta distribuir, cinzento: fechado); os meses que não existem ficam desligados.
  */
-export function MonthPicker({ months, value, onChange, variant = "plano", triggerTestId = "select-division-month" }: { months: PickerMonth[]; value: number; onChange: (id: number) => void; variant?: "plano" | "estado" | "etiqueta" | "origem"; triggerTestId?: string }) {
+export function MonthPicker({ months, value, onChange, variant = "plano", triggerTestId = "select-division-month", semEstado = false }: { months: PickerMonth[]; value: number; onChange: (id: number) => void; variant?: "plano" | "estado" | "etiqueta" | "origem"; triggerTestId?: string; /** Sem a etiqueta de estado ao lado. */ semEstado?: boolean }) {
   const current = months.find((m) => m.id === value) ?? months[0];
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(current.year);
@@ -76,6 +76,7 @@ export function MonthPicker({ months, value, onChange, variant = "plano", trigge
           </p>}
         </PopoverContent>
       </Popover>
+      {!semEstado && (<>
       {titulo ? null : comEstado ? (
         <span
           className={cn("inline-flex items-center gap-1.5 whitespace-nowrap h-9 rounded-md px-3.5 text-[13px] font-semibold pointer-coarse:h-11", cur === "fechado" ? "bg-destructive text-white" : cur === "falta" ? "bg-warning/15 text-warning" : "bg-success/15 text-success")}
@@ -93,6 +94,7 @@ export function MonthPicker({ months, value, onChange, variant = "plano", trigge
         {cur === "fechado" ? tr("months.fechado") : tr("months.aberto")}
       </span>
       )}
+      </>)}
     </div>
   );
 }

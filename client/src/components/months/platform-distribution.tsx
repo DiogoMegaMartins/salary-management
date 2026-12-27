@@ -261,15 +261,18 @@ export function PlatformDistribution({
                     </section>
                   );
                 })}
+                {mobile && <Button variant="outline" className="min-h-11 w-full gap-1.5 border-[1.5px] border-dashed border-primary font-semibold text-primary" onClick={addLine} data-testid={`button-add-dist-line-${parcelId}`}><Plus className="h-4 w-4" aria-hidden />{tr("platform_distribution.adicionar_plataforma")}</Button>}
               </div>
             </div>
           </div>
 
           <DialogFooter className="flex-row flex-wrap items-center gap-2 border-t border-border bg-background p-4 sm:space-x-0">
-            <Button variant="outline" className="min-h-10 gap-1.5" onClick={addLine} data-testid={`button-add-dist-line-${parcelId}`}><Plus className="h-4 w-4" aria-hidden />{tr("platform_distribution.adicionar_plataforma")}</Button>
-            <span className="flex-1" />
-            <Button variant="ghost" className="min-h-10" onClick={() => setOpen(false)}>{tr("platform_distribution.cancelar")}</Button>
-            <Button className="min-h-10" disabled={!r.ok || save.setDistribution.isPending} onClick={() => submit()} data-testid={`button-save-dist-${parcelId}`}>{tr("platform_distribution.guardar_detalhe")}</Button>
+            {!mobile && <>
+              <Button variant="outline" className="min-h-10 gap-1.5" onClick={addLine} data-testid={`button-add-dist-line-${parcelId}`}><Plus className="h-4 w-4" aria-hidden />{tr("platform_distribution.adicionar_plataforma")}</Button>
+              <span className="flex-1" />
+            </>}
+            <Button variant={mobile ? "outline" : "ghost"} className="min-h-10 max-md:min-h-11 max-md:flex-1" onClick={() => setOpen(false)}>{tr("platform_distribution.cancelar")}</Button>
+            <Button className="min-h-10 max-md:min-h-11 max-md:flex-1" disabled={!r.ok || save.setDistribution.isPending} onClick={() => submit()} data-testid={`button-save-dist-${parcelId}`}>{tr("platform_distribution.guardar_detalhe")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
