@@ -193,6 +193,7 @@ test.describe("Divisão renovada", () => {
     const m = await mesDeTeste(request, info.project.name === "telemovel" ? 9 : 10);
     mesId = m.mesId;
     await abrirMes(page, m.mesId);
+    if (info.project.name === "telemovel") await page.getByTestId("button-model-menu").click();
     await page.getByTestId("button-apply-rules").click();
     await expect(page.getByTestId("dialog-confirm")).toBeVisible();
     await page.getByRole("alertdialog").getByRole("button", { name: "Cancelar" }).click();
@@ -232,11 +233,20 @@ test.describe("Detalhe por plataforma (opcional)", () => {
     await campo.fill("100");
     await campo.blur();
     // arrastar até ao limite não muda a largura do cursor (se mudasse, o valor saltava debaixo do dedo)
-    const cursor = page.getByTestId(`dist-line-${m.a}-0`).locator('input[type="range"]');
-    const largura = (await cursor.boundingBox())!.width;
-    await cursor.fill("300");
-    await expect(campo).toHaveValue("300");
-    expect((await cursor.boundingBox())!.width).toBeCloseTo(largura, 0);
+    if (info.project.name === "telemovel") {
+      // no telemóvel não há cursor: há − e +, e a linha fecha e volta a abrir
+      await page.getByTestId(`dist-line-${m.a}-0`).getByRole("button", { name: /Aumentar/ }).click();
+      await expect(campo).toHaveValue("110");
+      await page.getByTestId(`dist-line-${m.a}-0-toggle`).click();
+      await expect(campo).toHaveCount(0);
+      await page.getByTestId(`dist-line-${m.a}-0-toggle`).click();
+    } else {
+      const cursor = page.getByTestId(`dist-line-${m.a}-0`).locator('input[type="range"]');
+      const largura = (await cursor.boundingBox())!.width;
+      await cursor.fill("300");
+      await expect(campo).toHaveValue("300");
+      expect((await cursor.boundingBox())!.width).toBeCloseTo(largura, 0);
+    }
     await campo.fill("100");
     await campo.blur();
     await page.getByTestId(`button-save-dist-${m.a}`).click();
@@ -257,18 +267,20 @@ test.describe("Detalhe por plataforma (opcional)", () => {
 
     // dividir igualmente por valor
     await page.getByTestId(`button-equalise-${id}`).click();
-    const v0 = page.getByTestId(`input-dist-value-${id}-0`);
-    const v1 = page.getByTestId(`input-dist-value-${id}-1`);
-    await expect(v0).toHaveValue("150");
-    await expect(v1).toHaveValue("150");
+    // no telemóvel só está aberta uma linha de cada vez
+    const telemovel = info.project.name === "telemovel";
+    const abrirLinha = async (n: number) => { if (telemovel && (await page.getByTestId(`input-dist-value-${id}-${n}`).count()) === 0) await page.getByTestId(`dist-line-${id}-${n}-toggle`).click(); };
+    const valorDe = async (n: number, v: string) => { await abrirLinha(n); await expect(page.getByTestId(`input-dist-value-${id}-${n}`)).toHaveValue(v); };
+    await valorDe(0, "150");
+    await valorDe(1, "150");
     await expect(page.getByTestId(`summary-dist-${id}`)).toContainText("Restante");
 
     // passar a percentagem: as linhas convertem-se (50 % + 50 %)
     await page.getByTestId(`mode-dist-${id}-percentagem`).click();
-    await expect(v0).toHaveValue("50");
-    await expect(v1).toHaveValue("50");
+    await valorDe(0, "50");
+    await valorDe(1, "50");
     await page.getByTestId(`mode-dist-${id}-fixo`).click();
-    await expect(v0).toHaveValue("150");
+    await valorDe(0, "150");
 
     // os ativos abrem noutra janela (guarda o detalhe primeiro)
     const botaoAtivos = page.locator(`[data-testid^="button-assets-${id}-"]`).first();
@@ -283,9 +295,12 @@ test.describe("Detalhe por plataforma (opcional)", () => {
     await val.blur();
     await page.getByTestId(`button-add-asset-${chave}`).click();
     await page.getByTestId(`input-asset-name-${chave}-1`).fill("Ação A");
+    const abrirAtivo = async (n: number) => { if (telemovel && (await page.getByTestId(`input-asset-pct-${chave}-${n}`).count()) === 0) await page.getByTestId(`asset-row-${chave}-${n}-toggle`).click(); };
     // em valor: faltam 60 € de 150 €; «Completar» não aplica (há linha sem valor), por isso passa a percentagem
     await page.getByTestId(`mode-assets-${chave}-percentagem`).click();
+    await abrirAtivo(0);
     await expect(val).toHaveValue("60");
+    await abrirAtivo(1);
     const val1 = page.getByTestId(`input-asset-pct-${chave}-1`);
     await val1.fill("40");
     await val1.blur();

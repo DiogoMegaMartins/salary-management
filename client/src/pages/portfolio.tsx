@@ -6,7 +6,7 @@ import { FilterBar } from "@/components/filter-bar";
 import { Kpi, SectionCard } from "@/components/kpi";
 import { useUiMode } from "@/lib/ui-mode";
 import { visibleSections } from "@shared/ui-mode";
-import { ChartTooltip, LegendDots, axisProps, cursorProps, useCompare, eurAxis, gridProps, useLegendFilter } from "@/components/charts";
+import { ChartTooltip, LegendDots, axisProps, cursorProps, useCompare, useTouchDetail, eurAxis, gridProps, useLegendFilter } from "@/components/charts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppState, useDerived } from "@/lib/app";
 import { goalTotalOf } from "@/components/goal-panel";
@@ -81,7 +81,8 @@ export default function Portfolio() {
     return { series, byYear, totals, base, grandTotal, invested, spent, platformRows };
   }, [d, data]);
 
-  const cmpTotal = useCompare((model?.series ?? []), (r) => Object.entries(r).reduce((a, [k, v]) => (/^p\d+$/.test(k) ? a + (Number(v) || 0) : a), 0));
+  const cmpTotal = useCompare((model?.series ?? []), (r) => Object.entries(r).reduce((a, [k, v]) => (/^p\d+$/.test(k) ? a + (Number(v) || 0) : a), 0), isMobile);
+  const dtTotal = useTouchDetail(isMobile, (data?.parcels.length ?? 6) + 1);
 
   if (isLoading || !d || !model) {
     return (
@@ -142,13 +143,14 @@ export default function Portfolio() {
                 >
                 <div className="in-[.grid-widget]:flex in-[.grid-widget]:h-full in-[.grid-widget]:flex-col">
                   {cmpTotal.readout}
-                  <div className="h-[320px] touch-pan-y in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
+                  {dtTotal.box}
+                  <div {...dtTotal.touch} className="h-[320px] touch-pan-y in-[.grid-widget]:h-auto in-[.grid-widget]:min-h-0 in-[.grid-widget]:flex-1">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={model.series} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} {...cmpTotal.handlers}>
                         <CartesianGrid {...gridProps} />
                         <XAxis dataKey="name" {...axisProps} />
                         <YAxis {...axisProps} tickFormatter={eurAxis} width={48} />
-                        <Tooltip trigger={isMobile ? "click" : "hover"} content={<ChartTooltip total />} cursor={cursorProps} />
+                        <Tooltip {...dtTotal.tooltip} content={<ChartTooltip total />} cursor={cursorProps} />
                         {cmpTotal.area}
                         {d.parcels.map((p) => (
                           <Area

@@ -1,3 +1,5 @@
+import { useIsMobile } from "@/hooks/use-mobile";
+import { MobileLine, MobileStepper } from "@/components/mobile-line";
 import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useEffect, useMemo, useState } from "react";
 import { tr, localDecimal } from "@/i18n/core";
@@ -68,13 +70,15 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
   );
   const savedR = distributeAssets(amount, saved.map((x) => ({ name: x.name, percent: x.percent })));
   const [open, setOpen] = useState(false);
+  const mobile = useIsMobile();
+  const [openRow, setOpenRow] = useState<number | null>(0);
   const [mode, setMode] = useState<Mode>("valor");
   const [rows, setRows] = useState<Row[]>([]);
   const [rev, setRev] = useState(0);
   const key = `${parcelId}-${platformId}`;
   const total = Math.round(amount * 100) / 100;
 
-  const begin = () => setOpen(true);
+  const begin = () => { setOpenRow(0); setOpen(true); };
   // as linhas arrancam do que está guardado quando a janela abre (com os dados já atualizados)
   useEffect(() => {
     if (!open) return;
@@ -102,7 +106,7 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
   };
   const step = mode === "valor" ? (total >= 1000 ? 5 : total >= 100 ? 1 : 0.5) : 0.5;
   const round = (v: number) => (mode === "valor" ? Math.round(v * 100) / 100 : r4(v));
-  const addRow = () => setRows([...rows, { name: "", value: 0, note: "" }]);
+  const addRow = () => { setRows([...rows, { name: "", value: 0, note: "" }]); setOpenRow(rows.length); };
   const addOthers = () => {
     if (left <= 0) return;
     const i = rows.findIndex((x) => x.name.trim().toLowerCase() === "outros");
@@ -173,7 +177,20 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
 
               <div className="min-w-0 flex-1 space-y-2.5">
                 {rows.length === 0 && <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">{tr("assets_editor.sem_ativos_o_montante_fica_todo_na_pla")}</p>}
-                {rows.map((x, i) => (
+                {rows.map((x, i) => mobile ? (
+                  <MobileLine key={`${i}-${rev}`} testId={`asset-row-${key}-${i}`} open={openRow === i} onToggle={() => setOpenRow(openRow === i ? null : i)}
+                    color={color(i)} name={x.name || tr("assets_editor.ativo_ou_classe")} amount={euros[i] || 0} share={`${localDecimal((percents[i] || 0).toFixed(1))} %`}>
+                    <MobileStepper value={x.value} step={mode === "valor" ? 10 : 1} decimals={mode === "valor" ? 2 : 4} onChange={(v) => patch(i, { value: round(v) })} name={x.name || "ativo"}
+                      label={`${mode === "valor" ? tr("platform_distribution.valor_em_euros") : tr("platform_distribution.percentagem")} de ${x.name || "ativo"}`} testId={`input-asset-pct-${key}-${i}`}
+                      aside={mode === "valor" ? `${localDecimal((percents[i] || 0).toFixed(1))} %` : "%"} />
+                    <div className="flex items-center gap-2">
+                      <Input value={x.name} onChange={(e) => patch(i, { name: e.target.value })} placeholder={tr("assets_editor.ativo_ou_classe")} aria-label={tr("assets_editor.nome_do_ativo")} className="h-11 min-w-0 flex-1" data-testid={`input-asset-name-${key}-${i}`} />
+                      <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-muted-foreground hover:text-destructive" aria-label={tr("platform_distribution.remover_v1", { v1: x.name || "ativo" })} onClick={() => { setRows(rows.filter((_, k) => k !== i)); setOpenRow(null); setRev((n) => n + 1); }}><Trash2 className="h-4 w-4" aria-hidden /></Button>
+                    </div>
+                    <Input value={x.note} onChange={(e) => patch(i, { note: e.target.value })} placeholder={tr("register_expense.nota_opcional")} aria-label={tr("assets_editor.nota_de_v1", { v1: x.name || "ativo" })} className="text-sm" />
+                    {left > 0 && <div className="flex justify-end"><button type="button" onClick={() => { patch(i, { value: round(x.value + left) }); setRev((n) => n + 1); }} className="text-xs font-medium text-primary" data-testid={`button-rest-asset-${key}-${i}`}>{tr("platform_distribution.restante")}</button></div>}
+                  </MobileLine>
+                ) : (
                   <div key={`${i}-${rev}`} className="space-y-1.5 rounded-xl border border-card-border bg-card p-3" data-testid={`asset-row-${key}-${i}`}>
                     <div className="flex items-center gap-2">
                       <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: color(i) }} aria-hidden />

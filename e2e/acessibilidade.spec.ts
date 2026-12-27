@@ -116,7 +116,8 @@ for (const paleta of ["pessego", "lavanda", "mare", "salvia"]) {
   });
 }
 
-test("acessibilidade: um artigo da Ajuda com tópicos e blocos de código (sem violações, nos dois temas)", async ({ page }) => {
+test("acessibilidade: um artigo da Ajuda com tópicos e blocos de código (sem violações, nos dois temas)", async ({ page }, info) => {
+  test.skip(info.project.name === "telemovel", "no telemóvel não há o artigo «Referência»");
   await entrar(page);
   for (const tema of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: tema });

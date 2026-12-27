@@ -1,3 +1,5 @@
+import { useIsMobile } from "@/hooks/use-mobile";
+import { MobileLine, MobileStepper } from "@/components/mobile-line";
 import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useMemo, useState } from "react";
 import { tr, localDecimal } from "@/i18n/core";
@@ -42,6 +44,8 @@ export function PlatformDistribution({
   const saved = useMemo(() => (data?.allocationPlatforms ?? []).filter((l) => l.allocationId === allocationId).sort((a, b) => b.value - a.value), [data, allocationId]); // do maior para o menor
   const savedLines: DistLine[] = saved.map((l) => ({ platformId: l.platformId, mode: l.mode as DistLine["mode"], value: l.value }));
   const [open, setOpen] = useState(false);
+  const mobile = useIsMobile();
+  const [openLine, setOpenLine] = useState<number | null>(null);
   const [lines, setLines] = useState<DistLine[]>([]);
   const platforms = data?.platforms ?? [];
   const nameOf = (id: number) => platforms.find((x) => x.id === id)?.name ?? "—";
@@ -52,12 +56,13 @@ export function PlatformDistribution({
   const pctOf = (cents: number) => (cents / totalCents) * 100;
   const assetCount = (platformId: number) => (data?.allocationAssets ?? []).filter((x) => x.allocationId === allocationId && x.platformId === platformId).length;
 
-  const begin = () => { setLines(savedLines.map((l) => ({ ...l }))); setOpen(true); };
+  const begin = () => { setLines(savedLines.map((l) => ({ ...l }))); setOpenLine(savedLines.length ? 0 : null); setOpen(true); };
   const usable = (current: number) => platforms.filter((x) => (!x.archived || x.id === current) && (x.id === current || !lines.some((l) => l.platformId === x.id)));
   const addLine = () => {
     const free = platforms.find((x) => !x.archived && !lines.some((l) => l.platformId === x.id));
     if (!free) { toast({ title: tr("platform_distribution.sem_plataformas_disponiveis"), description: tr("platform_distribution.cria_plataformas_em_organizar_platafor"), variant: "destructive" }); return; }
     setLines([...lines, { platformId: free.id, mode, value: 0 }]);
+    setOpenLine(lines.length);
   };
   const patchLine = (i: number, patch: Partial<DistLine>) => setLines(lines.map((l, k) => (k === i ? { ...l, ...patch } : l)));
   const switchMode = (m: "fixo" | "percentagem") => { if (m !== mode) setLines(convertLines(total, lines, m)); };
@@ -113,7 +118,24 @@ export function PlatformDistribution({
         </div>
         {saved.length > 0 && savedResult.ok && (
           <>
-            <SplitBar parts={savedParts} total={total} />
+            {!mobile && <SplitBar parts={savedParts} total={total} />}
+            {mobile ? (
+              <ul className="space-y-2" data-testid={`detail-rows-${parcelId}`}>
+                {saved.map((l, i) => {
+                  const cents = savedResult.amountsCents[i] ?? 0;
+                  return (
+                    <li key={l.platformId} className="space-y-1">
+                      <div className="flex items-baseline gap-2 text-sm">
+                        <span className="min-w-0 flex-1 wrap-break-word">{nameOf(l.platformId)}{assetCount(l.platformId) > 0 && <span className="text-xs text-muted-foreground"> · {assetCount(l.platformId)} {assetCount(l.platformId) === 1 ? "ativo" : "ativos"}</span>}</span>
+                        <span className="tnum font-semibold">{fmtEur(cents / 100)}</span>
+                        <span className="tnum text-xs text-muted-foreground">{localDecimal(pctOf(cents).toFixed(1))} %</span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden><div className="h-full" style={{ width: `${Math.min(100, pctOf(cents))}%`, background: colorOf(i) }} /></div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
             <ul className="flex flex-wrap gap-1.5 text-[11px]">
               {saved.map((l, i) => (
                 <li key={l.platformId} className="flex items-center gap-1.5 rounded-full border border-border bg-background px-2 py-0.5">
@@ -123,6 +145,7 @@ export function PlatformDistribution({
                 </li>
               ))}
             </ul>
+            )}
           </>
         )}
       </div>
@@ -174,6 +197,36 @@ export function PlatformDistribution({
                 {lines.map((l, i) => {
                   const savedIdx = savedResult.ok ? saved.findIndex((s) => s.platformId === l.platformId) : -1;
                   const amount = r.ok ? (r.amountsCents[i] ?? 0) / 100 : 0;
+                  if (mobile) return (
+                    <MobileLine key={`${l.platformId}-${i}`} testId={`dist-line-${parcelId}-${i}`} open={openLine === i} onToggle={() => setOpenLine(openLine === i ? null : i)}
+                      color={colorOf(i)} name={nameOf(l.platformId)} amount={amount} share={`${localDecimal(pctOf(r.amountsCents[i] ?? 0).toFixed(1))} %`}>
+                      <MobileStepper value={l.value} step={mode === "fixo" ? 10 : 1} decimals={mode === "fixo" ? 2 : 4} onChange={(v) => patchLine(i, { value: v })} name={nameOf(l.platformId)}
+                        label={`${mode === "fixo" ? tr("platform_distribution.valor_em_euros") : tr("platform_distribution.percentagem")} de ${nameOf(l.platformId)}`} testId={`input-dist-value-${parcelId}-${i}`}
+                        aside={mode === "fixo" ? `${localDecimal(pctOf(r.amountsCents[i] ?? 0).toFixed(1))} %` : "%"} />
+                      <div className="flex items-center gap-2">
+                        <Select value={String(l.platformId)} onValueChange={(v) => patchLine(i, { platformId: Number(v) })}>
+                          <SelectTrigger className="h-11 min-w-0 flex-1 text-sm" aria-label={tr("platform_distribution.plataforma")} data-testid={`select-dist-platform-${parcelId}-${i}`}><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {usable(l.platformId).map((x) => <SelectItem key={x.id} value={String(x.id)}>{x.name}{x.archived ? " (arquivada)" : ""}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-muted-foreground hover:text-destructive" aria-label={tr("platform_distribution.remover_v1", { v1: nameOf(l.platformId) })} onClick={() => { setLines(lines.filter((_, k) => k !== i)); setOpenLine(null); }}>
+                          <Trash2 className="h-4 w-4" aria-hidden />
+                        </Button>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        {allocationId != null && (
+                          <AssetsEditor
+                            monthId={monthId} parcelId={parcelId} allocationId={allocationId} platformId={l.platformId} platformName={nameOf(l.platformId)}
+                            amount={savedIdx >= 0 && savedResult.ok ? (savedResult.amountsCents[savedIdx] ?? 0) / 100 : amount}
+                            disabledReason={amount <= 0 ? tr("platform_distribution.indica_primeiro_um_valor_para_esta_pla") : null}
+                            beforeOpen={withAssets(l)}
+                          />
+                        )}
+                        {r.remainingCents > 0 && <button type="button" onClick={() => fillRest(i)} className="ml-auto text-xs font-medium text-primary">{tr("platform_distribution.restante")}</button>}
+                      </div>
+                    </MobileLine>
+                  );
                   return (
                     <section key={`${l.platformId}-${i}`} className="space-y-1.5 rounded-xl border border-card-border bg-card p-3" aria-label={nameOf(l.platformId)} data-testid={`dist-line-${parcelId}-${i}`}>
                       <div className="flex flex-wrap items-center gap-2">

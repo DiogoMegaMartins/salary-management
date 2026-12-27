@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import type React from "react";
+import { Button } from "@/components/ui/button";
+import { useEffect, useState, useRef } from "react";
 import { tr, localDecimal } from "@/i18n/core";
 import { fmtEur, fmtPct } from "@shared/calc";
 import { focusSeries, legendAction, legendActionText } from "@shared/legend-filter";
@@ -150,7 +152,7 @@ export function useMonthHighlight() {
     const i = s?.activeTooltipIndex;
     setMonth(i == null || !Number.isFinite(Number(i)) ? null : Number(i));
   };
-  const handlers = { onMouseMove: pick, onClick: pick, onMouseLeave: () => setMonth(null) };
+  const handlers = { onMouseMove: pick, onTouchStart: pick, onTouchMove: pick, onClick: pick, onMouseLeave: () => setMonth(null) };
   const bar = (opacity = 1) => function MonthBar(props: RectangleProps & { index?: number }) {
     const fillOpacity = month == null ? opacity : props.index === month ? 1 : opacity * 0.35;
     return <Rectangle {...props} fillOpacity={fillOpacity} style={{ transition: "fill-opacity .15s" }} />;
@@ -162,17 +164,27 @@ export function useMonthHighlight() {
  * Comparar dois pontos de um gráfico de linhas: arrasta-se o dedo de um ponto a outro (só por toque).
  * `valueOf` dá o valor de cada ponto; os rótulos vêm de `name`.
  */
-export function useCompare<T extends { name: string }>(data: T[], valueOf: (row: T) => number) {
+export function useCompare<T extends { name: string }>(data: T[], valueOf: (row: T) => number, mobile = false) {
   const [range, setRange] = useState<[number, number | null] | null>(null);
+  // no telemóvel arrastar mostra os detalhes; comparar dois pontos liga-se no botão «Comparar»
+  const [comparing, setComparing] = useState(false);
   const idx = (s: { activeTooltipIndex?: number | string | null } | undefined) => { const n = Number(s?.activeTooltipIndex); return Number.isFinite(n) && n >= 0 && n < data.length ? n : null; };
-  const handlers = {
+  const handlers = mobile && !comparing ? {} : {
     onTouchStart: (s: { activeTooltipIndex?: number | string | null }) => { const i = idx(s); if (i != null) setRange([i, null]); },
     onTouchMove: (s: { activeTooltipIndex?: number | string | null }) => { const i = idx(s); if (i != null) setRange((r) => (r ? [r[0], i] : r)); },
   };
   const lo = range && range[1] != null ? Math.min(range[0], range[1]) : -1;
   const hi = range && range[1] != null ? Math.max(range[0], range[1]) : -1;
   const area = lo >= 0 && hi > lo ? <ReferenceArea x1={data[lo].name} x2={data[hi].name} fill="hsl(var(--primary))" fillOpacity={0.14} /> : null;
+  const toggle = mobile ? (
+    <div className="flex justify-end">
+      <Button type="button" size="sm" variant={comparing ? "default" : "outline"} className="h-9" aria-pressed={comparing} data-testid="button-compare"
+        onClick={() => { setComparing(!comparing); setRange(null); }}>{tr("charts.comparar")}</Button>
+    </div>
+  ) : null;
   const readout = (
+    <>
+    {toggle}
     <p className="min-h-5 text-xs text-muted-foreground" data-testid="compare-readout" aria-live="polite">
       {lo >= 0 && hi > lo ? (() => {
         const a = valueOf(data[lo]), b = valueOf(data[hi]), d = b - a;
@@ -184,8 +196,40 @@ export function useCompare<T extends { name: string }>(data: T[], valueOf: (row:
             {" "}<button type="button" className="underline" onClick={() => setRange(null)}>{tr("charts.limpar_comparacao")}</button>
           </>
         );
-      })() : <span className="hidden pointer-coarse:inline">{tr("charts.comparar_dica")}</span>}
+      })() : <span className={cn("hidden", (!mobile || comparing) && "pointer-coarse:inline")}>{tr("charts.comparar_dica")}</span>}
     </p>
+    </>
   );
   return { handlers, area, readout };
+}
+
+/**
+ * Telemóvel: os detalhes do ponto sob o dedo aparecem numa caixa fixa por cima do gráfico (não o tapam).
+ * `box` vai antes do gráfico; `tooltip` vai no `<Tooltip>`.
+ */
+export function useTouchDetail(mobile: boolean, rows: number) {
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const box = mobile ? (
+    <div className="mb-2" style={{ minHeight: 48 + rows * 20 }} data-testid="chart-detail">
+      <div ref={setEl} className="peer [&_.recharts-tooltip-wrapper]:static! [&_.recharts-tooltip-wrapper]:transform-none!" />
+      <p className="text-xs text-muted-foreground peer-has-[.recharts-tooltip-wrapper>*]:hidden">{tr("charts.passa_o_dedo")}</p>
+    </div>
+  ) : null;
+  const tooltip = mobile ? { trigger: "hover" as const, portal: el, isAnimationActive: false } : {};
+  // um toque sem arrastar também mostra os detalhes. O gráfico só reage ao movimento do dedo (e no Android o rato
+  // simulado a seguir ao toque limpa-os), por isso no fim do toque repete-se a última posição como movimento.
+  const last = useRef<Touch[]>([]);
+  const remember = (e: React.TouchEvent) => { last.current = Array.from(e.nativeEvent.touches); };
+  const touch = mobile ? {
+    style: { touchAction: "pan-y" },
+    onTouchStart: remember,
+    onTouchMove: remember,
+    onClick: (e: React.MouseEvent) => {
+      const target = e.target, touches = last.current;
+      if (!touches.length) return;
+      const replay = () => target.dispatchEvent(new TouchEvent("touchmove", { bubbles: true, touches, targetTouches: touches, changedTouches: touches }));
+      setTimeout(replay, 50);
+    },
+  } : {};
+  return { box, tooltip, touch };
 }

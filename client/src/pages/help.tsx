@@ -1,3 +1,4 @@
+import { useIsMobile } from "@/hooks/use-mobile";
 import { tr, currentLanguage, type TKey } from "@/i18n/core";
 import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useLocation } from "wouter";
@@ -117,6 +118,7 @@ function ArticleBody({ body }: { body: ReactNode }) {
 
 /** Só se descarregam os artigos do idioma em uso: o outro não vai para o navegador. */
 export default function HelpPage() {
+  const mobile = useIsMobile();
   const [sections, setSections] = useState<HelpSection[] | null>(null);
   useEffect(() => {
     let cancelado = false;
@@ -136,7 +138,7 @@ export default function HelpPage() {
       </AppShell>
     );
   }
-  return <HelpView sections={sections} />;
+  return <HelpView sections={mobile ? sections.filter((s) => s.slug !== SO_COMPUTADOR) : sections} />;
 }
 
 type SideProps = {
@@ -172,13 +174,16 @@ const groupOf = (slug: string) => { const g = MENU.find((m) => m.items.some((i) 
 const ITEM = "flex min-h-9 w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-muted pointer-coarse:min-h-11";
 const ON = "bg-primary/10 font-semibold text-primary";
 /** Os pontos do menu, por grupos: no índice à esquerda e, no telemóvel, no início da Ajuda. */
+/** No telemóvel o artigo «Referência» (fórmulas) não aparece. */
+const SO_COMPUTADOR = "formulas-e-calculos";
 function MenuList({ activeSlug, navigate, testId, tocList }: { activeSlug: string | null; navigate: (to: string) => void; testId: string; tocList?: ReactNode }) {
+  const mobile = useIsMobile();
   return (
     <>
       {MENU.map((g) => (
         <div key={g.title} className="mt-3 first:mt-0">
           <p className="px-2.5 pb-1 text-xs font-semibold text-muted-foreground">{tr(g.title)}</p>
-          {g.items.map(([icon, label, slug]) => (
+          {g.items.filter((i) => !(mobile && i[2] === SO_COMPUTADOR)).map(([icon, label, slug]) => (
             <div key={slug}>
               <button type="button" onClick={() => navigate(`/ajuda/${slug}`)} aria-current={activeSlug === slug ? "page" : undefined} className={`${ITEM} ${activeSlug === slug ? ON : ""}`} data-testid={`${testId}-${slug}`}>{emoji(icon)}{tr(label)}</button>
               {activeSlug === slug && tocList}
