@@ -2,10 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
-## 1.163.1 | 2026-12-28
+## 1.164.0 | 2026-12-28
 
-Menu de baixo no iPhone e faixa do topo
+Gráficos circulares e correções no telemóvel
 
+- Na janela de um mês saiu o botão «Fechar»: o X já fecha.
+- Na Distribuição, o resumo passou a um anel com o total distribuído ao meio e, por baixo, a lista das parcelas.
+- Ao detalhar plataformas, o anel aparece no início também no telemóvel.
+- Nos ativos, os botões estão alinhados como nas plataformas. «Completar com «Outros»» saiu.
+- A caixa do número nos cartões das parcelas está mais larga.
 - No iPhone, depois de escrever um valor, o menu de baixo já não fica a meio do ecrã.
 - No telemóvel, ao abrir um menu em Organizar, a faixa do topo já não fica mais alta.
 

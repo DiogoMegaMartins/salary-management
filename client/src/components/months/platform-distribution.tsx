@@ -166,10 +166,9 @@ export function PlatformDistribution({
             <div className="flex flex-col gap-5 md:flex-row">
               {/* resumo sempre à vista */}
               <div className="flex shrink-0 flex-col items-stretch gap-3 md:w-56" data-testid={`summary-dist-${parcelId}`}>
-                <div className="hidden justify-center md:flex">
-                  <Donut size={170} parts={donutParts} center={fmtEur(r.distributedCents / 100)} sub={tr("platform_distribution.sub_distribuido")} />
+                <div className="flex justify-center">
+                  <Donut size={mobile ? 150 : 170} parts={donutParts} center={fmtEur(r.distributedCents / 100)} sub={tr("platform_distribution.sub_distribuido")} />
                 </div>
-                <div className="md:hidden"><SplitBar parts={lines.map((l, i) => ({ cents: r.ok ? r.amountsCents[i] ?? 0 : 0, color: colorOf(i), label: nameOf(l.platformId) }))} total={total} /></div>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm md:flex-col md:items-center md:gap-0.5">
                   <span>{tr("platform_distribution.distribuido")} <b className="tnum">{fmtEur(r.distributedCents / 100)}</b></span>
                   <span>{tr("division_glance.restante")} <b className={`tnum ${r.remainingCents < 0 ? "text-destructive" : r.remainingCents === 0 && lines.length > 0 ? "text-success" : ""}`}>{fmtEur(r.remainingCents / 100)}</b></span>

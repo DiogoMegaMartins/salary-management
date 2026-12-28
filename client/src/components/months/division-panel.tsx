@@ -18,6 +18,7 @@ import { errMsg } from "@/components/catalogs";
 import { allocationAmount, allocatedTotal, availableOf, fmtEur } from "@shared/calc";
 import { divisionStatus, shareOf } from "@shared/division";
 import { isValidDecimalDraft, parseDecimalDraft, isValidEuroDraft, parseEuroDraft, formatNumberForInput } from "@/components/months/number-field";
+import { Donut } from "@/components/assets-editor";
 import { PlatformDistribution } from "@/components/months/platform-distribution";
 import { DistributeLeftoverDialog, type LeftoverChange } from "@/components/months/distribute-leftover-dialog";
 
@@ -118,27 +119,20 @@ export function DivisionPanel({ month }: { month: Month }) {
             <p className="text-xs text-muted-foreground">{tr("division_panel.alocado")} <span className="tnum">{fmtEur(allocated)}</span> {tr("division_panel.restante")} <span className="tnum" data-testid="badge-remaining">{fmtEur(remaining)}</span></p>
           </div>
         </div>
-        <div className="flex h-4 overflow-hidden rounded-full bg-muted" role="img" aria-label={tr("division_panel.divisao_v1", { v1: counted.map((r) => `${r.p.name} ${fmtEur(r.amount)}`).join(", ") || "sem valores" })} data-testid="division-bar">
-          {total > 0 && counted.map((r) => (
-            <span key={r.p.id} style={{ width: `${Math.min(100, (r.amount / total) * 100)}%`, background: r.p.color }} />
-          ))}
+        {/* anel com o total ao meio e, por baixo, a lista: percentagem antes do valor */}
+        <div className="flex justify-center" role="img" aria-label={tr("division_panel.divisao_v1", { v1: counted.map((r) => `${r.p.name} ${fmtEur(r.amount)}`).join(", ") || "sem valores" })} data-testid="division-bar">
+          <Donut size={176} parts={counted.map((r) => ({ pct: total > 0 ? (r.amount / total) * 100 : 0, color: r.p.color }))} center={fmtEur(allocated)} sub={tr("platform_distribution.sub_distribuido")} />
         </div>
-        {mobile ? (
-          <ul className="space-y-2" data-testid="division-rows">
-            {counted.map((r) => (
-              <li key={r.p.id} className="space-y-1">
-                <div className="flex items-baseline justify-between gap-2 text-sm"><span className="min-w-0 wrap-break-word">{r.p.name}</span><span className="flex shrink-0 items-center gap-2"><span className="tnum border-r border-border pr-2 text-xs text-muted-foreground" data-testid={`share-row-${r.p.id}`}>{localDecimal(String(shareOf(r.amount, total)))} %</span><span className="tnum font-semibold">{fmtEur(r.amount)}</span></span></div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden><div className="h-full" style={{ width: `${total > 0 ? Math.min(100, (r.amount / total) * 100) : 0}%`, background: r.p.color }} /></div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+        <ul className="mx-auto w-full max-w-md space-y-2" data-testid="division-rows">
           {counted.map((r) => (
-            <li key={r.p.id} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: r.p.color }} aria-hidden />{r.p.name} <span className="tnum border-r border-border pr-1.5" data-testid={`share-row-${r.p.id}`}>{localDecimal(String(shareOf(r.amount, total)))} %</span><span className="tnum">{fmtEur(r.amount)}</span></li>
+            <li key={r.p.id} className="flex items-baseline gap-2 text-sm">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: r.p.color }} aria-hidden />
+              <span className="min-w-0 flex-1 wrap-break-word">{r.p.name}</span>
+              <span className="tnum border-r border-border pr-2 text-xs text-muted-foreground" data-testid={`share-row-${r.p.id}`}>{localDecimal(String(shareOf(r.amount, total)))} %</span>
+              <span className="tnum font-semibold">{fmtEur(r.amount)}</span>
+            </li>
           ))}
         </ul>
-        )}
         {isClosedMonth && <p role="status" className="text-sm text-muted-foreground">{tr("division_panel.mes_fechado_reabre_o_em_fecho_e_planea")}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" className="h-9 gap-1.5" disabled={isClosedMonth || status !== "livre"} onClick={() => setLeftoverOpen(true)} data-testid="button-distribute-leftover">
@@ -235,7 +229,7 @@ export function DivisionPanel({ month }: { month: Month }) {
                       // só se grava o que mudou no texto: sair do campo não arredonda um valor com mais casas
                       if (formatNumberForInput(v, casas) !== formatNumberForInput(r.value, casas)) write(r, { value: v });
                     }}
-                    className="tnum h-9 w-[5.25rem] shrink-0 px-1 text-center text-sm pointer-coarse:h-11"
+                    className="tnum h-9 w-28 shrink-0 px-1 text-center text-sm pointer-coarse:h-11"
                     data-testid={`input-alloc-${r.p.id}`}
                   />
                   <Button type="button" variant="outline" size="icon" className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11" aria-label={tr("division_panel.aumentar_name", { name: r.p.name })} data-testid={`alloc-plus-${r.p.id}`} onClick={() => nudge(r, 1)}><Plus className="h-4 w-4" /></Button>
