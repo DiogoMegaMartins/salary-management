@@ -22,7 +22,7 @@ export function RegisterBar() {
   const [open, setOpen] = useState(false);
   const [typing, setTyping] = useState(false);
   useEffect(() => {
-    const editable = (el: EventTarget | null) => el instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !["checkbox", "radio", "button", "submit"].includes((el as HTMLInputElement).type);
+    const editable = (el: EventTarget | null) => el instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !["checkbox", "radio", "button", "submit", "range"].includes((el as HTMLInputElement).type);
     const onIn = (e: FocusEvent) => setTyping(editable(e.target));
     const onOut = () => setTyping(false);
     document.addEventListener("focusin", onIn);

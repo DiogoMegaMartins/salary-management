@@ -1,8 +1,12 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { Plus, Wallet } from "lucide-react";
+import { tr } from "@/i18n/core";
+import { Button } from "@/components/ui/button";
+import { ToolSummary } from "@/components/tool-summary";
 import { useSave, useAppState } from "@/lib/app";
 import { useFeatures } from "@/lib/features";
 import type { Month } from "@shared/schema";
-import { allocationAmount, availableOf, reconcileMonth } from "@shared/calc";
+import { allocationAmount, availableOf, fmtEur, reconcileMonth } from "@shared/calc";
 import { ReconciliationPanel } from "@/components/months/reconciliation-panel";
 import { TransactionsPanel } from "@/components/months/transactions-panel";
 
@@ -11,6 +15,7 @@ export function MovementsPanel({ month }: { month: Month }) {
   const { data } = useAppState();
   const features = useFeatures();
   const save = useSave();
+  const [adding, setAdding] = useState(false);
   const parcels = useMemo(
     () => (data?.parcels ?? []).filter((p) => !p.archived).sort((a, b) => a.sortOrder - b.sortOrder),
     [data?.parcels],
@@ -27,6 +32,20 @@ export function MovementsPanel({ month }: { month: Month }) {
   const form = month;
   return (
     <div className="space-y-4" data-testid="movements-panel">
+      <ToolSummary
+        icon={Wallet}
+        title={tr("division.gastos_do_mes")}
+        action={<Button size="sm" className="h-9 gap-1.5" onClick={() => setAdding(true)} data-testid="button-add-transaction"><Plus className="h-3.5 w-3.5" aria-hidden="true" />{tr("transactions_panel.novo_lancamento")}</Button>}
+        {...(features.reconciliacao
+          ? {
+              label: tr("tool.por_alocar"), value: fmtEur(rec.porAlocar), valueTestId: "badge-por-alocar", valueClass: rec.estado === "defice" ? "text-destructive" : undefined,
+              stats: [{ label: tr("reconciliation_panel.disponivel"), value: fmtEur(rec.available) }, { label: tr("reconciliation_panel.despesas"), value: fmtEur(rec.despesas) }, { label: tr("reconciliation_panel.alocacoes"), value: fmtEur(rec.alocacoes) }],
+            }
+          : {
+              label: tr("reconciliation_panel.despesas"), value: fmtEur(rec.despesas),
+              stats: [{ label: tr("tool.lancamentos"), value: String(transactions.length) }, { label: tr("reconciliation_panel.disponivel"), value: fmtEur(rec.available) }, { label: tr("reconciliation_panel.alocacoes"), value: fmtEur(rec.alocacoes) }],
+            })}
+      />
             {features.reconciliacao && (
             <ReconciliationPanel
               rec={rec}
@@ -37,7 +56,7 @@ export function MovementsPanel({ month }: { month: Month }) {
               }
             />
             )}
-            <TransactionsPanel monthId={month.id} parcels={parcels} transactions={transactions} />
+            <TransactionsPanel monthId={month.id} parcels={parcels} transactions={transactions} adding={adding} onAdding={setAdding} />
               </div>
   );
 }

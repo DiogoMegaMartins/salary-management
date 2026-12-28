@@ -2,6 +2,17 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.163.0 | 2026-12-28
+
+Menus, filtros e botões arrumados
+
+- No Plano do mês, as seis ferramentas começam agora da mesma forma: um topo azul claro com o nome, o valor principal, três números e, quando faz sentido, o botão para acrescentar.
+- Na Distribuição, o resumo mostra a percentagem antes de cada valor. Nos cartões das parcelas saiu o valor repetido e o número fica numa caixa mais estreita, à direita.
+- Em Organizar, no telemóvel, «← Organizar» passou para a faixa do topo.
+- Em Modelos, o mês fica à vista no topo do cartão e as outras ações estão no botão «⋯».
+- A janela de «Este ano» abre centrada, logo por baixo do botão.
+- Em Meses, o período e a ordenação estão no botão «Filtros», ao lado da pesquisa, e aplicam-se logo.
+
 ## 1.162.0 | 2026-12-27
 
 Gráficos e botões no telemóvel

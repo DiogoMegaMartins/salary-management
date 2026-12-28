@@ -127,7 +127,7 @@ export function DivisionPanel({ month }: { month: Month }) {
           <ul className="space-y-2" data-testid="division-rows">
             {counted.map((r) => (
               <li key={r.p.id} className="space-y-1">
-                <div className="flex items-baseline justify-between gap-2 text-sm"><span className="min-w-0 wrap-break-word">{r.p.name}</span><span className="tnum font-semibold">{fmtEur(r.amount)}</span></div>
+                <div className="flex items-baseline justify-between gap-2 text-sm"><span className="min-w-0 wrap-break-word">{r.p.name}</span><span className="flex shrink-0 items-center gap-2"><span className="tnum border-r border-border pr-2 text-xs text-muted-foreground" data-testid={`share-row-${r.p.id}`}>{localDecimal(String(shareOf(r.amount, total)))} %</span><span className="tnum font-semibold">{fmtEur(r.amount)}</span></span></div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden><div className="h-full" style={{ width: `${total > 0 ? Math.min(100, (r.amount / total) * 100) : 0}%`, background: r.p.color }} /></div>
               </li>
             ))}
@@ -135,7 +135,7 @@ export function DivisionPanel({ month }: { month: Month }) {
         ) : (
         <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
           {counted.map((r) => (
-            <li key={r.p.id} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: r.p.color }} aria-hidden />{r.p.name} <span className="tnum">{fmtEur(r.amount)}</span></li>
+            <li key={r.p.id} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: r.p.color }} aria-hidden />{r.p.name} <span className="tnum border-r border-border pr-1.5" data-testid={`share-row-${r.p.id}`}>{localDecimal(String(shareOf(r.amount, total)))} %</span><span className="tnum">{fmtEur(r.amount)}</span></li>
           ))}
         </ul>
         )}
@@ -205,8 +205,8 @@ export function DivisionPanel({ month }: { month: Month }) {
             </div>
             {r.included && (
               <>
-                <div className="flex items-center gap-1 sm:flex-wrap sm:gap-2">
-                  <div className={cn(SEG_TRACK, "shrink-0")} role="radiogroup" aria-label={tr("division_panel.modo_de_name", { name: r.p.name })}>
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <div className={cn(SEG_TRACK, "mr-auto shrink-0")} role="radiogroup" aria-label={tr("division_panel.modo_de_name", { name: r.p.name })}>
                     {(["fixo", "percentagem"] as const).map((m) => (
                       <button
                         key={m} type="button" role="radio" aria-checked={r.mode === m} disabled={isClosedMonth}
@@ -235,16 +235,13 @@ export function DivisionPanel({ month }: { month: Month }) {
                       // só se grava o que mudou no texto: sair do campo não arredonda um valor com mais casas
                       if (formatNumberForInput(v, casas) !== formatNumberForInput(r.value, casas)) write(r, { value: v });
                     }}
-                    className="tnum h-9 min-w-0 flex-1 px-1 text-center text-sm pointer-coarse:h-11 sm:px-3"
+                    className="tnum h-9 w-[5.25rem] shrink-0 px-1 text-center text-sm pointer-coarse:h-11"
                     data-testid={`input-alloc-${r.p.id}`}
                   />
                   <Button type="button" variant="outline" size="icon" className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11" aria-label={tr("division_panel.aumentar_name", { name: r.p.name })} data-testid={`alloc-plus-${r.p.id}`} onClick={() => nudge(r, 1)}><Plus className="h-4 w-4" /></Button>
-                  {mobile && <span className="tnum min-w-11 shrink-0 text-right text-xs font-semibold text-primary" data-testid={`share-alloc-${r.p.id}`}>{r.mode === "fixo" ? `${localDecimal(String(shareOf(r.amount, total)))} %` : fmtEur(r.amount)}</span>}
                 </div>
-                <div className={mobile ? "sr-only" : "flex items-baseline justify-between text-sm"}>
-                  <span className="text-xs text-muted-foreground">{r.mode === "fixo" ? tr("division_panel.v1_do_disponivel", { v1: shareOf(r.amount, total) }) : tr("division_panel.valor_calculado")}</span>
-                  <span className="tnum font-medium" data-testid={`text-alloc-${r.p.id}`}>{fmtEur(r.amount)}</span>
-                </div>
+                {/* em € o número já está na caixa; em % mostra-se o montante a que corresponde */}
+                <p className={r.mode === "percentagem" ? "tnum text-right text-sm text-muted-foreground" : "sr-only"} data-testid={`text-alloc-${r.p.id}`}>= {fmtEur(r.amount)}</p>
                 <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
                   <div className="h-full" style={{ width: `${total > 0 ? Math.min(100, (r.amount / total) * 100) : 0}%`, background: r.p.color }} />
                 </div>

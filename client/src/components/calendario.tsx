@@ -1,3 +1,5 @@
+import { ToolSummary } from "@/components/tool-summary";
+import { CalendarDays } from "lucide-react";
 import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +10,6 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { refresh } from "@/pages/closing";
 import { tr, currentLocale } from "@/i18n/core";
-import { SectionCard } from "@/components/kpi";
 import { useAppState } from "@/lib/app";
 import { cn } from "@/lib/utils";
 import { fmtEur } from "@shared/calc";
@@ -66,6 +67,7 @@ export function Calendario({ year, month }: { year: number; month: number }) {
   const porSair = pagamentos.filter((p) => p.status !== "pago");
   const total = porSair.reduce((a, p) => a + p.value, 0);
   const pago = pagamentos.filter((p) => p.status === "pago").reduce((a, p) => a + p.value, 0);
+  const proximo = [...porSair].sort((x, y) => x.day - y.day)[0];
   const dias = new Date(year, month, 0).getDate();
   const vazias = (new Date(year, month - 1, 1).getDay() + 6) % 7; // semana começa à segunda
   const agora = hoje();
@@ -75,13 +77,16 @@ export function Calendario({ year, month }: { year: number; month: number }) {
 
   return (
     <div data-testid="calendario">
-      <SectionCard className="h-auto min-h-0" title={tr("calendario.titulo")} description={tr("calendario.ainda_vao_sair", { valor: fmtEur(total), n: porSair.length })}>
+      <ToolSummary
+        icon={CalendarDays}
+        title={tr("calendario.titulo")}
+        label={tr("cal.falta_sair")}
+        value={fmtEur(total)}
+        stats={[{ label: tr("cal.ja_pago"), value: fmtEur(pago) }, { label: tr("tool.pagamentos"), value: String(pagamentos.length) }, { label: tr("tool.proximo"), value: proximo ? tr("calendario.dia_titulo", { dia: proximo.day }) : "—" }]}
+      />
+      <section className="mt-4 rounded-2xl border border-card-border bg-card p-4 sm:p-5">
         <div className="@container space-y-3">
-          <div className="space-y-2" data-testid="calendario-resumo">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <p><span className="block text-xs text-muted-foreground">{tr("cal.falta_sair")}</span><span className="tnum text-2xl font-bold">{fmtEur(total)}</span></p>
-              <p className="text-right"><span className="block text-xs text-muted-foreground">{tr("cal.ja_pago")}</span><span className="tnum font-semibold text-success">{fmtEur(pago)}</span></p>
-            </div>
+          <div data-testid="calendario-resumo">
             <Progress value={total + pago > 0 ? (pago / (total + pago)) * 100 : 0} className="h-2" aria-label={tr("cal.ja_pago")} />
           </div>
           <div className={cn(SEG_TRACK, "flex-wrap")}>
@@ -116,7 +121,7 @@ export function Calendario({ year, month }: { year: number; month: number }) {
             </>
           )}
         </div>
-      </SectionCard>
+      </section>
     </div>
   );
 }

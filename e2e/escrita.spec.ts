@@ -84,18 +84,15 @@ test.describe("Fluxos de escrita", () => {
     await clicar(page.getByTestId("months-clear"));
     await expect(page.getByTestId("months-count")).toHaveText(total);
 
-    // período: só se aplica ao carregar «Aplicar»
-    await clicar(page.getByTestId("months-period"));
+    // período e ordenação ficam no botão «Filtros», ao lado da pesquisa, e aplicam-se logo
+    await clicar(page.getByTestId("months-more-filters"));
     await page.getByTestId("period-year-2026").click();
-    await expect(page.getByTestId("months-count")).toHaveText(total);
-    await page.getByTestId("period-apply").click();
-    await expect(page.getByTestId("months-period")).toContainText("2026");
-    await clicar(page.getByTestId("months-clear"));
-
-    // ordenação
     await page.getByTestId("months-sort").click();
     await page.getByRole("option", { name: "Mais antigos" }).click();
-    await expect(page.getByTestId("months-sort")).toContainText("Mais antigos");
+    await page.getByTestId("months-more-filters-done").click();
+    await expect(page.getByTestId("active-filters")).toContainText("2026");
+    await expect(page.getByTestId("active-filters")).toContainText("Mais antigos");
+    await clicar(page.getByTestId("months-clear"));
   });
 
   test("formulário do mês: líquido em destaque, só o essencial à vista e «Ajustar tudo» para o resto", async ({ page }) => {

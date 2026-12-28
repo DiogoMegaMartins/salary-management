@@ -1,3 +1,4 @@
+import { ToolSummary } from "@/components/tool-summary";
 import { segButton } from "@/components/ui/segmented";
 import { useMemo, useState, type ReactNode } from "react";
 import { currentLocale, tr } from "@/i18n/core";
@@ -8,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { SEG_TRACK } from "@/components/ui/segmented";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
-import { Check, Lock, Plus, Trash2 } from "lucide-react";
+import { Check, Lock, Plus, Trash2, PieChart, Repeat } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MonthInput } from "@/components/month-input";
 import { recurrenceSummary } from "@/components/recurrence-field";
@@ -287,9 +288,14 @@ export function Recurring() {
   return (
     <div className="@container space-y-4" data-testid="recurring">
       {dialog}
-      <div className="flex justify-end">
-        <Button className="gap-1.5" onClick={() => setKind("recorrente")} data-testid="button-new-recurring"><Plus className="h-4 w-4" aria-hidden="true" />{tr("rec.nova")}</Button>
-      </div>
+      <ToolSummary
+        icon={Repeat}
+        title={tr("division.recorrencias_e_reservas")}
+        action={<Button size="sm" className="h-9 gap-1.5" onClick={() => setKind("recorrente")} data-testid="button-new-recurring"><Plus className="h-4 w-4" aria-hidden="true" />{tr("rec.nova")}</Button>}
+        label={tr("rec.por_confirmar")}
+        value={fmtEur(pending.reduce((a, p) => a + p.value, 0))}
+        stats={[{ label: tr("rec.recorrentes"), value: String((recs.data ?? []).length) }, { label: tr("rec.reservas"), value: String((res.data ?? []).length) }, { label: tr("tool.ja_reservado"), value: fmtEur((res.data ?? []).reduce((a, x) => a + x.reserved, 0)) }]}
+      />
       <section className={card}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -522,6 +528,29 @@ export function Simulator() {
 }
 
 /* ------------------------------------------------------------------ composição */
+function CompositionSummary() {
+  const { data } = useAppState();
+  const d = useDerived(data);
+  if (!data || !d) return null;
+  const periodLabels = new Set(d.computed.map((c) => `${String(c.month.month).padStart(2, "0")}/${c.month.year}`));
+  const rows = d.allParcels.filter((p) => !p.archived).map((p) => {
+    const monthly = d.allComputed.map((x) => ({ key: monthKeyOf(x.month.year, x.month.month), amount: x.byParcel[p.id] ?? 0 }));
+    const labels = d.allComputed.map((x) => ({ label: `${String(x.month.month).padStart(2, "0")}/${x.month.year}`, amount: x.byParcel[p.id] ?? 0 }));
+    const c = composeTotal(goalBreakdown(goalCtx(data, p, monthly), p.id), labels, periodLabels, (data.goalEntries ?? []).filter((e) => e.parcelId === p.id));
+    return { name: p.name, ...c };
+  });
+  const biggest = [...rows].sort((a, b) => b.accumulated - a.accumulated)[0];
+  return (
+    <ToolSummary
+      icon={PieChart}
+      title={tr("division.composicao_dos_totais")}
+      label={tr("portfolio.acumulado")}
+      value={fmtEur(rows.reduce((a, r) => a + r.accumulated, 0))}
+      stats={[{ label: tr("tool.no_periodo"), value: fmtEur(rows.reduce((a, r) => a + r.periodFlow, 0)) }, { label: tr("parcels.parcelas"), value: String(rows.length) }, { label: tr("tool.maior"), value: biggest?.name ?? "—" }]}
+    />
+  );
+}
+
 export function Composition() {
   const { data } = useAppState();
   const d = useDerived(data);
@@ -530,6 +559,7 @@ export function Composition() {
   const periodLabels = new Set(d.computed.map((c) => `${String(c.month.month).padStart(2, "0")}/${c.month.year}`));
   return (
     <div className="space-y-3" data-testid="composition">
+      <CompositionSummary />
       <p className="text-xs text-muted-foreground">{tr("closing.nota_acumulado", { periodo: d.periodLabel })}</p>
       {d.allParcels.filter((p) => !p.archived).map((p) => {
         const monthly = d.allComputed.map((x) => ({ key: monthKeyOf(x.month.year, x.month.month), amount: x.byParcel[p.id] ?? 0 }));

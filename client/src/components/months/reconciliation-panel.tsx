@@ -83,40 +83,18 @@ export function ReconciliationPanel({
     setSuggestion(failed.length ? failed : null);
   }
 
-  const chipClass =
-    rec.estado === "defice"
-      ? "bg-destructive/15 text-destructive"
-      : rec.estado === "excedente"
-        ? "bg-primary/15 text-primary"
-        : "bg-muted text-muted-foreground";
-
   return (
-    <div className="space-y-3 rounded-lg border border-border bg-muted/20 p-3">
+    <div className={carryIn > 0 || isClosedMonth || showSuggestButton || suggestion || rec.estado === "defice" ? "space-y-3 rounded-lg border border-border bg-muted/20 p-3" : "hidden"}>
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("reconciliation_panel.reconciliacao_do_mes")}</p>
-      <div className="grid grid-cols-1 gap-1.5 text-sm sm:flex sm:flex-wrap sm:items-center sm:gap-2">
-        <span className="tnum flex justify-between gap-3 rounded-md border border-border bg-card px-2.5 py-1.5">
-          {tr("reconciliation_panel.disponivel")} <b>{fmtEur(rec.available)}</b>
-        </span>
-        <span className="hidden text-muted-foreground sm:inline">−</span>
-        <span className="tnum flex justify-between gap-3 rounded-md border border-border bg-card px-2.5 py-1.5">
-          {tr("reconciliation_panel.despesas")} <b>{fmtEur(rec.despesas)}</b>
-        </span>
-        <span className="hidden text-muted-foreground sm:inline">−</span>
-        <span className="tnum flex justify-between gap-3 rounded-md border border-border bg-card px-2.5 py-1.5">
-          {tr("reconciliation_panel.alocacoes")} <b>{fmtEur(rec.alocacoes)}</b>
-        </span>
+      <div className="flex flex-wrap items-center gap-2 text-sm empty:hidden">
         {carryIn > 0 && (
-          <span className="tnum flex justify-between gap-3 rounded-md border border-border bg-card px-2.5 py-1.5" data-testid="badge-carry-in">
+          <span className="tnum rounded-md border border-border bg-card px-2.5 py-1.5" data-testid="badge-carry-in">
             {tr("reconciliation_panel.transporte")} <b>+{fmtEur(carryIn)}</b>
           </span>
         )}
         {isClosedMonth && (
           <Badge variant="outline" data-testid="badge-month-closed">{tr("reconciliation_panel.mes_fechado_reabre_em_fecho_e_planeame")}</Badge>
         )}
-        <span className="hidden text-muted-foreground sm:inline">=</span>
-        <Badge className={`${chipClass} w-fit`} data-testid="badge-por-alocar">
-          <span className="tnum">{tr("reconciliation_panel.por_alocar_valor", { valor: fmtEur(rec.porAlocar) })}</span>
-        </Badge>
         {showSuggestButton && !suggestion && (
           <Button size="sm" variant="outline" className="h-8 w-full text-xs sm:w-auto" onClick={computeSuggestion} data-testid="button-suggest-surplus">
             {tr("reconciliation_panel.sugerir_distribuicao_do_excedente")}

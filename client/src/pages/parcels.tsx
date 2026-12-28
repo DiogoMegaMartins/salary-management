@@ -1,7 +1,8 @@
+import { ToolSummary } from "@/components/tool-summary";
 import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useState } from "react";
 import { tr } from "@/i18n/core";
-import { ArchiveRestore, ArrowLeft, ChevronRight, Plus } from "lucide-react";
+import { ArchiveRestore, ArrowLeft, ChevronRight, Plus, PiggyBank } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -76,6 +77,7 @@ export function ParcelsPanel() {
   const previewText = `${kindLabel} · ${draftValue == null ? "—" : draft.mode === "percentagem" ? tr("parcel_form.do_liquido", { v: fmtPct((draftValue ?? 0) / 100, 1) }) : tr("parcel_form.por_mes", { v: fmtEur(draftValue ?? 0) })}`;
   const sel = active.find((p) => p.id === selected) ?? (isMobile ? null : active[0] ?? null);
   const figures = (p: Parcel) => parcelFigures(data, d, p);
+  const totals = active.reduce((t, p) => { const x = figures(p); return { saved: t.saved + x.br.total, goals: t.goals + (x.target > 0 ? 1 : 0), missing: t.missing + x.missing }; }, { saved: 0, goals: 0, missing: 0 });
   const detail = sel && (
     <ParcelDetail
       fill={isMobile}
@@ -97,16 +99,22 @@ export function ParcelsPanel() {
 
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3">
+        <ToolSummary
+          icon={PiggyBank}
+          title={tr("login.win.parcelas_e_metas")}
+          action={<Button size="sm" className="h-9 gap-1.5" onClick={() => setAdding(true)} data-testid="button-new-parcel"><Plus className="h-4 w-4" aria-hidden="true" />{tr("parcels.nova_parcela")}</Button>}
+          label={tr("portfolio.acumulado")}
+          value={fmtEur(totals.saved)}
+          stats={[{ label: tr("parcels.parcelas"), value: String(active.length) }, { label: tr("tool.com_meta"), value: String(totals.goals) }, { label: tr("tool.falta_metas"), value: fmtEur(totals.missing) }]}
+        />
+      </div>
+      <div className="mb-3">
         <p className="text-sm text-muted-foreground" data-testid="parcels-rules-summary">
           {percentSum === 0 && fixedSum === 0
           ? tr("parcels.nenhuma_parcela_tem_regra_de_divisao")
           : tr("parcels.regras_v1_do_disponivel_v2_fixos", { v1: fmtPct(percentSum / 100, 1), v2: fmtEur(fixedSum) })}
         </p>
-        <Button className="gap-1.5" onClick={() => setAdding(true)} data-testid="button-new-parcel">
-          <Plus className="h-4 w-4" />
-          {tr("parcels.nova_parcela")}
-        </Button>
       </div>
       {percentSum > 100 && (
         <p className="mb-3 rounded-md border border-destructive/40 px-3 py-2 text-sm text-destructive" data-testid="rules-over">

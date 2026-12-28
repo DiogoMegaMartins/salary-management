@@ -1,3 +1,5 @@
+import { Target } from "lucide-react";
+import { ToolSummary } from "@/components/tool-summary";
 import { cn } from "@/lib/utils";
 import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useState } from "react";
@@ -14,6 +16,7 @@ export function SimuladorComESe({ monthId }: { monthId: number }) {
   const [vista, setVista] = useState<"metas" | "ese">("metas");
   return (
     <div className="space-y-4">
+      <SimuladorSummary monthId={monthId} />
       <div className={cn(SEG_TRACK, "flex-wrap")}>
         {(["metas", "ese"] as const).map((v) => (
           <button key={v} type="button" className={segButton(vista === v)} aria-pressed={vista === v} onClick={() => setVista(v)} data-testid={`simulador-vista-${v}`}>{tr(`ese.vista_${v}`)}</button>
@@ -21,6 +24,28 @@ export function SimuladorComESe({ monthId }: { monthId: number }) {
       </div>
       {vista === "metas" ? <Simulator /> : <ESe monthId={monthId} />}
     </div>
+  );
+}
+
+function SimuladorSummary({ monthId }: { monthId: number }) {
+  const { data } = useAppState();
+  const d = useDerived(data);
+  if (!data || !d) return null;
+  const mes = d.allComputed.find((x) => x.month.id === monthId);
+  const metas = d.allParcels.filter((p) => !p.archived && (p.targetAmount ?? 0) > 0).map((p) => {
+    const monthly = d.allComputed.map((x) => ({ key: monthKeyOf(x.month.year, x.month.month), amount: x.byParcel[p.id] ?? 0 }));
+    const current = goalBreakdown(goalCtx(data, p, monthly), p.id).total;
+    return { current, missing: Math.max(0, (p.targetAmount ?? 0) - current), monthly: mes?.byParcel[p.id] ?? 0 };
+  });
+  const sum = (k: "current" | "missing" | "monthly") => fmtEur(metas.reduce((a, m) => a + m[k], 0));
+  return (
+    <ToolSummary
+      icon={Target}
+      title={tr("division.simulador_de_metas")}
+      label={tr("tool.ja_tens_metas")}
+      value={sum("current")}
+      stats={[{ label: tr("tool.falta_metas"), value: sum("missing") }, { label: tr("tool.por_mes"), value: sum("monthly") }, { label: tr("tool.metas"), value: String(metas.length) }]}
+    />
   );
 }
 

@@ -14,7 +14,8 @@ import { parseValue } from "@/components/chips";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { NumberField } from "@/components/months/number-field";
 import { useToast } from "@/hooks/use-toast";
-import { Pencil, Save, Trash2 } from "lucide-react";
+import { Ellipsis, Pencil, Save, Trash2 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAppState, useSave, type AppState } from "@/lib/app";
 import { apiRequest } from "@/lib/queryClient";
 import { recurrenceSummary } from "@/components/recurrence-field";
@@ -32,19 +33,29 @@ const sortedMonths = (s: AppState) => [...s.months].sort((a, b) => b.year - a.ye
 const monthName = (m: { label: string; month: number; year: number }) => `${monthLabelOf(m)} ${m.year}`;
 
 /** Botão pequeno: visual baixo, com área de toque maior à volta. */
-const MINI = "relative h-7 min-h-0! gap-1 rounded-[7px] px-2 text-xs! after:absolute after:inset-x-0 after:-inset-y-2 [&_svg]:size-3.5 max-sm:[&.so-texto_svg]:hidden";
+const MINI = "relative h-7 min-h-0! gap-1 rounded-[7px] px-2 text-xs! after:absolute after:inset-x-0 after:-inset-y-2 [&_svg]:size-3.5";
 
-/** Fundo do cartão: à esquerda o mês de origem e «Guardar», à direita o resto. */
-const Actions = ({ left, right }: { left?: React.ReactNode; right?: React.ReactNode }) => (
-  <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-4 pt-1">
-    <div className="flex items-center gap-1.5">{left}</div>
-    <div className="ml-auto flex items-center gap-1.5">{right}</div>
+type MenuItem = { label: string; icon: typeof Save; testId: string; onSelect: () => void; destructive?: boolean; disabled?: boolean };
+
+/** Topo do cartão: o mês de origem à vista e as ações em «⋯». */
+const TopBar = ({ month, items, testId }: { month?: React.ReactNode; items: MenuItem[]; testId: string }) => (
+  <div className="flex items-center gap-2">
+    <div className="min-w-0 flex-1">{month}</div>
+    {items.length > 0 && (
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="icon" className="h-10 w-10 shrink-0 pointer-coarse:h-11 pointer-coarse:w-11" aria-label={tr("models_manager.mais_opcoes")} data-testid={testId}><Ellipsis className="h-4 w-4" aria-hidden /></Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {items.map((i) => (
+            <DropdownMenuItem key={i.testId} data-testid={i.testId} disabled={i.disabled} onSelect={i.onSelect} className={cn("gap-2 pointer-coarse:min-h-11", i.destructive && "text-destructive focus:text-destructive")}>
+              <i.icon className="h-4 w-4" aria-hidden />{i.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    )}
   </div>
-);
-
-/** «Editar», igual em todos os modelos. */
-const EditButton = ({ onClick, testId, label }: { onClick: () => void; testId: string; label?: string }) => (
-  <Button size="sm" variant="outline" className={cn(MINI, "so-texto")} onClick={onClick} data-testid={testId}><Pencil aria-hidden />{label ?? tr("models_manager.editar")}</Button>
 );
 
 const FormButtons = ({ busy, onSave, onCancel, testId }: { busy: boolean; onSave: () => void; onCancel: () => void; testId: string }) => (
@@ -111,6 +122,17 @@ function ReciboModel({ state }: { state: AppState }) {
     <SectionCard title={tr("models_manager.recibo_dos_meses_novos")} description={tr("models_manager.os_valores_com_que_um_mes_novo_ja_vem_")}>
       {dialog}
       <div className="space-y-3" data-testid="model-recibo">
+        {!editing && (
+          <TopBar
+            testId="model-recibo-menu"
+            month={<SourceMonth state={state} value={from} onChange={setFrom} testId="model-recibo-month" />}
+            items={[
+              ...(state.months.length > 0 ? [{ label: tr("models_manager.guardar_a_partir_deste_mes"), icon: Save, testId: "model-recibo-from-month", disabled: !from || save.settings.isPending, onSelect: () => void fromMonth() }] : []),
+              { label: template ? tr("models_manager.editar") : tr("models_manager.criar_a_mao"), icon: Pencil, testId: "model-recibo-edit", onSelect: () => setEditing(template ?? parseMonthTemplate(monthTemplateJson(blankMonth({ ...state.settings, monthTemplate: "" }, 2026, 1)))) },
+              ...(template ? [{ label: tr("expenses.remover"), icon: Trash2, testId: "model-recibo-remove", destructive: true, disabled: save.settings.isPending, onSelect: async () => { if (await ask(tr("models_manager.remover_o_modelo"), tr("models_manager.os_meses_novos_voltam_a_comecar_com_os"), tr("expenses.remover"))) store("", "Modelo removido."); } }] : []),
+            ]}
+          />
+        )}
         {template && !editing ? (
           <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2" data-testid="model-recibo-values">
             {RECIBO_ROWS.filter((r) => template[r.key] !== undefined).map((r) => (
@@ -141,23 +163,6 @@ function ReciboModel({ state }: { state: AppState }) {
           </div>
         )}
 
-        {!editing && (
-          <Actions
-            left={<>
-              <SourceMonth state={state} value={from} onChange={setFrom} testId="model-recibo-month" />
-              {state.months.length > 0 && <Button size="sm" className={MINI} disabled={!from || save.settings.isPending} onClick={fromMonth} aria-label={tr("models_manager.guardar_a_partir_deste_mes")} data-testid="model-recibo-from-month"><Save aria-hidden />{tr("expenses.guardar")}</Button>}
-            </>}
-            right={<>
-              <EditButton testId="model-recibo-edit" label={template ? undefined : tr("models_manager.criar_a_mao")} onClick={() => setEditing(template ?? parseMonthTemplate(monthTemplateJson(blankMonth({ ...state.settings, monthTemplate: "" }, 2026, 1))))} />
-              {template && (
-                <Button size="sm" variant="outline" className={cn(MINI, "so-texto text-destructive")} disabled={save.settings.isPending} data-testid="model-recibo-remove"
-                  onClick={async () => { if (await ask(tr("models_manager.remover_o_modelo"), tr("models_manager.os_meses_novos_voltam_a_comecar_com_os"), tr("expenses.remover"))) store("", "Modelo removido."); }}>
-                  <Trash2 aria-hidden />{tr("expenses.remover")}
-                </Button>
-              )}
-            </>}
-          />
-        )}
       </div>
     </SectionCard>
   );
@@ -208,6 +213,17 @@ function ParcelModels({ state }: { state: AppState }) {
     <SectionCard title={tr("models_manager.divisao_pelas_parcelas")} description={tr("models_manager.quanto_vai_para_cada_parcela")}>
       {dialog}
       <div className="space-y-3" data-testid="model-parcels">
+        {!editing && (
+          <TopBar
+            testId="model-parcels-menu"
+            month={<SourceMonth state={state} value={from} onChange={setFrom} testId="model-parcels-month" />}
+            items={[
+              ...(state.months.length > 0 ? [{ label: tr("models_manager.guardar_a_partir_deste_mes"), icon: Save, testId: "model-parcels-from-month", disabled: !from || busy, onSelect: () => void fromMonth() }] : []),
+              ...(editable.length > 0 ? [{ label: tr("models_manager.editar"), icon: Pencil, testId: "model-parcels-edit", onSelect: () => setEditing({}) }] : []),
+              ...(withModel.length > 0 ? [{ label: tr("models_manager.limpar_todos"), icon: Trash2, testId: "model-parcels-clear-all", destructive: true, disabled: busy, onSelect: async () => { if (await ask(tr("models_manager.limpar_todos_os_modelos_das_parcelas"), tr("models_manager.os_meses_ja_feitos_nao_mudam"), tr("models_manager.limpar"))) void run(() => apiRequest("DELETE", "/api/parcel-models"), "Modelos das parcelas removidos."); } }] : []),
+            ]}
+          />
+        )}
         {editing ? (
           <>
             <ul className="divide-y divide-border rounded-md border border-border" data-testid="model-parcels-form">
@@ -262,21 +278,6 @@ function ParcelModels({ state }: { state: AppState }) {
             })}
           </ul>
         )}
-        {!editing && <Actions
-          left={<>
-            <SourceMonth state={state} value={from} onChange={setFrom} testId="model-parcels-month" />
-            {state.months.length > 0 && <Button size="sm" className={MINI} disabled={!from || busy} onClick={fromMonth} aria-label={tr("models_manager.guardar_a_partir_deste_mes")} data-testid="model-parcels-from-month"><Save aria-hidden />{tr("expenses.guardar")}</Button>}
-          </>}
-          right={<>
-            {editable.length > 0 && <EditButton testId="model-parcels-edit" onClick={() => setEditing({})} />}
-            {withModel.length > 0 && (
-              <Button size="sm" variant="outline" className={cn(MINI, "so-texto text-destructive")} disabled={busy} data-testid="model-parcels-clear-all"
-                onClick={async () => { if (await ask(tr("models_manager.limpar_todos_os_modelos_das_parcelas"), tr("models_manager.os_meses_ja_feitos_nao_mudam"), tr("models_manager.limpar"))) void run(() => apiRequest("DELETE", "/api/parcel-models"), "Modelos das parcelas removidos."); }}>
-                <Trash2 aria-hidden />{tr("models_manager.limpar_todos")}
-              </Button>
-            )}
-          </>}
-        />}
       </div>
     </SectionCard>
   );
@@ -328,6 +329,12 @@ function RecurringModels() {
     <SectionCard title={tr("models_manager.despesas_que_se_repetem")} description={tr("models_manager.cada_uma_gera_uma_despesa_por_mes_para")}>
       {dialog}
       <div className="space-y-3" data-testid="model-recurring">
+        {!editing && list.isSuccess && list.data.length > 0 && (
+          <TopBar testId="model-recurring-menu" items={[
+            { label: tr("models_manager.editar"), icon: Pencil, testId: "model-recurring-edit", onSelect: () => setEditing({}) },
+            { label: tr("models_manager.limpar_todos"), icon: Trash2, testId: "model-recurring-clear-all", destructive: true, disabled: busy, onSelect: () => void clearAll() },
+          ]} />
+        )}
         {list.isSuccess && list.data.length === 0 && <Empty testId="model-recurring-empty">{tr("models_manager.ainda_nao_ha_despesas_que_se_repetem_c")}</Empty>}
         {editing && (
           <>
@@ -369,14 +376,6 @@ function RecurringModels() {
               </li>
             ))}
           </ul>
-        )}
-        {!editing && list.isSuccess && list.data.length > 0 && (
-          <Actions right={<>
-            <EditButton testId="model-recurring-edit" onClick={() => setEditing({})} />
-            <Button size="sm" variant="outline" className={cn(MINI, "so-texto text-destructive")} disabled={busy} onClick={clearAll} data-testid="model-recurring-clear-all">
-              <Trash2 aria-hidden />{tr("models_manager.limpar_todos")}
-            </Button>
-          </>} />
         )}
       </div>
     </SectionCard>
