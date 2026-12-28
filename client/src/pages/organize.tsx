@@ -43,7 +43,7 @@ export default function OrganizePage() {
   const plats = platformRows(data.platforms ?? [], data.parcelPlatforms ?? []);
   const parcs = parcelRows(data.parcels, data.transactions, data.recurringExpenses ?? [], data.reserves ?? []);
   const back = (
-    <Link href="/organizar" className="mb-4 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline" data-testid="organizar-voltar">
+    <Link href="/organizar" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline" data-testid="organizar-voltar">
       <ArrowLeft className="h-4 w-4" aria-hidden /> {tr("organize.organizar")}
     </Link>
   );

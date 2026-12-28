@@ -46,3 +46,15 @@ test("telemóvel: a página nunca é mais alta que o ecrã, para o menu de baixo
   await expect(page.getByTestId("division-panel")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
 });
+
+test("telemóvel: a faixa do topo tem a mesma altura em Organizar e dentro de um menu", async ({ page }, info) => {
+  test.skip(info.project.name !== "telemovel", "só no telemóvel");
+  await entrar(page);
+  await page.goto("/#/organizar");
+  const faixa = page.locator(".app-header");
+  await expect(page.getByTestId("organizar-lista")).toBeVisible();
+  const altura = (await faixa.boundingBox())!.height;
+  await page.getByTestId("organizar-modelos").click();
+  await expect(page.getByTestId("organizar-voltar")).toBeVisible();
+  expect((await faixa.boundingBox())!.height).toBeLessThanOrEqual(altura);
+});

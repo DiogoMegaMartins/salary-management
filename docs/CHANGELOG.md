@@ -4,9 +4,10 @@ Ordem do mais recente para o mais antigo.
 
 ## 1.163.1 | 2026-12-28
 
-Menu de baixo no iPhone
+Menu de baixo no iPhone e faixa do topo
 
 - No iPhone, depois de escrever um valor, o menu de baixo já não fica a meio do ecrã.
+- No telemóvel, ao abrir um menu em Organizar, a faixa do topo já não fica mais alta.
 
 ## 1.163.0 | 2026-12-28
 
