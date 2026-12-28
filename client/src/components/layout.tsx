@@ -107,7 +107,7 @@ function BottomNav() {
   const [typing, setTyping] = useState(false);
   const [alert, setAlert] = useState(() => offlineInfo().count > 0 || offlineInfo().conflict);
   useEffect(() => {
-    const editable = (el: EventTarget | null) => el instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !["checkbox", "radio", "button", "submit"].includes((el as HTMLInputElement).type);
+    const editable = (el: EventTarget | null) => el instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !["checkbox", "radio", "button", "submit", "range"].includes((el as HTMLInputElement).type);
     const onIn = (e: FocusEvent) => setTyping(editable(e.target));
     const onOut = () => setTyping(false);
     const update = () => { const i = offlineInfo(); setAlert(i.count > 0 || !!i.conflict); };
