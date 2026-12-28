@@ -304,6 +304,7 @@ export const pt = {
   "division_panel.guardar_como_modelo": "Guardar como modelo",
   "division_panel.os_valores_sao_guardados_ao_sair_de_ca": "Os valores são guardados ao sair de cada campo ou ao usar − e +. A divisão é planeamento, não cria movimentos.",
   "division_panel.fora_deste_mes": "fora deste mês",
+  "division_panel.entra_neste_mes": "Entra neste mês",
   "division_panel.a_guardar_divisao": "A guardar divisão…",
   "division_glance.ainda_nada_distribuido": "Ainda nada distribuído",
   "division_glance.rever_distribuicao": "Rever distribuição",
