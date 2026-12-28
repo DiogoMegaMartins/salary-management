@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.167.0 | 2026-12-28
+
+Meses: pesquisa e filtros alinhados
+
+- Na página Meses, a caixa de pesquisa e o botão «Filtros» têm a mesma altura.
+
 ## 1.164.0 | 2026-12-28
 
 Gráficos circulares e correções no telemóvel
