@@ -243,8 +243,6 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
 
   // ---------- artigo ----------
   if (active) {
-    const prev = index > 0 ? sectionsWithText[index - 1] : null;
-    const next = index < sectionsWithText.length - 1 ? sectionsWithText[index + 1] : null;
     return (
       <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")} actions={<BackButton label={tr("help.ajuda")} onClick={() => navigate("/ajuda")} testId="button-help-back" className="print:hidden" />}>
         <div className={layout}>
@@ -262,10 +260,6 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
                 </Button>
               </div>
               <article ref={articleRef} className="min-w-0 max-w-3xl wrap-anywhere"><ArticleBody body={active.body} /></article>
-              <div className="mt-8 grid max-w-2xl gap-3 print:hidden sm:grid-cols-2">
-                {prev ? <button type="button" onClick={() => navigate(`/ajuda/${prev.slug}`)} className="rounded-lg border border-card-border bg-card p-3 text-left hover:border-primary" data-testid="button-help-prev"><span className="block text-xs text-muted-foreground">{tr("help.anterior")}</span><span className="text-sm font-medium">{prev.title}</span></button> : <span />}
-                {next ? <button type="button" onClick={() => navigate(`/ajuda/${next.slug}`)} className="rounded-lg border border-card-border bg-card p-3 text-left hover:border-primary sm:text-right" data-testid="button-help-next"><span className="block text-xs text-muted-foreground">{tr("help.seguinte")}</span><span className="text-sm font-medium">{next.title}</span></button> : <span />}
-              </div>
             </div>
           </div>
         </div>
