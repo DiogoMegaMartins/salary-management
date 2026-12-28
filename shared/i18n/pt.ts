@@ -420,7 +420,6 @@ export const pt = {
   "months.duplicar_para_o_mes_seguinte": "Duplicar",
   "months.eliminar": "Eliminar",
   "months.o_mes_e_as_respetivas_alocacoes_sao_re": "O mês e as respetivas alocações são removidos. Esta ação não pode ser desfeita.",
-  "movimentos_periodo.voltar_ao_inicio": "Voltar ao Início",
   "movimentos_periodo.movimentos_do_periodo": "Movimentos do período",
   "drill_down_view.exportar_csv_deste_subconjunto": "Exportar CSV deste subconjunto",
   "drill_down_view.sem_lancamentos_individuais_para_este_": "Sem lançamentos individuais para este valor. Pode tratar-se de meses históricos, cujos dados existem apenas como alocação agregada por parcela (sem detalhe de movimentos).",

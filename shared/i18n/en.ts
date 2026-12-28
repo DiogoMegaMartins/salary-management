@@ -422,7 +422,6 @@ export const en: Record<keyof typeof pt, string> = {
   "months.duplicar_para_o_mes_seguinte": "Duplicate",
   "months.eliminar": "Delete",
   "months.o_mes_e_as_respetivas_alocacoes_sao_re": "The month and its allocations are removed. This cannot be undone.",
-  "movimentos_periodo.voltar_ao_inicio": "Back to Home",
   "movimentos_periodo.movimentos_do_periodo": "Transactions for the period",
   "drill_down_view.exportar_csv_deste_subconjunto": "Export CSV of this subset",
   "drill_down_view.sem_lancamentos_individuais_para_este_": "No individual entries for this amount. They may be historical months, whose data exists only as an aggregated allocation per parcel (without transaction detail).",

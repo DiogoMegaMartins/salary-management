@@ -2,9 +2,8 @@ import type { Transaction } from "@shared/schema";
 import { useMemo } from "react";
 import { tr } from "@/i18n/core";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft } from "lucide-react";
 import { AppShell } from "@/components/layout";
-import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/back-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DrillDownView } from "@/components/drill-down-view";
 import { FilterBar } from "@/components/filter-bar";
@@ -47,12 +46,7 @@ export default function PeriodMovementsPage() {
     };
   }, [d, tipo]);
 
-  const back = (
-    <Button variant="outline" size="sm" className="gap-1.5 max-md:hidden" onClick={() => navigate("/")} data-testid="button-drilldown-back">
-      <ArrowLeft className="h-4 w-4" />
-      {tr("movimentos_periodo.voltar_ao_inicio")}
-    </Button>
-  );
+  const back = <BackButton label={tr("nav.inicio")} onClick={() => navigate("/")} testId="button-drilldown-back" />;
 
   if (isLoading || !d || !view) {
     return (

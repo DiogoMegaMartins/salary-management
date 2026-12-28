@@ -1,8 +1,9 @@
 import { Link, useLocation, useRoute } from "wouter";
 import { monthLabelOf } from "@shared/calc";
 import { tr } from "@/i18n/core";
-import { ArrowLeft, ChevronRight, FolderTree, Landmark, LayoutTemplate, PiggyBank, Receipt, Shapes } from "lucide-react";
+import { ChevronRight, FolderTree, Landmark, LayoutTemplate, PiggyBank, Receipt, Shapes } from "lucide-react";
 import { AppShell } from "@/components/layout";
+import { BackButton } from "@/components/back-button";
 import { ManageList } from "@/components/manage-list";
 import { MovementsManager } from "@/pages/organize-movements";
 import { PALETTE } from "@/pages/parcels";
@@ -42,11 +43,6 @@ export default function OrganizePage() {
   const cats = categoryRows(data.categories, data.transactions);
   const plats = platformRows(data.platforms ?? [], data.parcelPlatforms ?? []);
   const parcs = parcelRows(data.parcels, data.transactions, data.recurringExpenses ?? [], data.reserves ?? []);
-  const back = (
-    <Link href="/organizar" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline" data-testid="organizar-voltar">
-      <ArrowLeft className="h-4 w-4" aria-hidden /> {tr("organize.organizar")}
-    </Link>
-  );
 
   const activeCats = cats.filter((c) => !c.archived);
   const activePlats = plats.filter((p) => !p.archived);
@@ -152,7 +148,7 @@ export default function OrganizePage() {
   const shown = active ?? visible[0];
 
   return (
-    <AppShell title={active ? active.title : tr("organize.organizar")} subtitle={active ? active.subtitle : tr("organize.tudo_o_que_a_app_usa_num_so_sitio")} actions={active && <div className="lg:hidden">{back}</div>}>
+    <AppShell title={active ? active.title : tr("organize.organizar")} subtitle={active ? active.subtitle : tr("organize.tudo_o_que_a_app_usa_num_so_sitio")} actions={active && <BackButton label={tr("organize.organizar")} onClick={() => navigate("/organizar")} testId="organizar-voltar" className="lg:hidden" />}>
       {dialog}
       <div className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start" data-testid="page-organizar">
         <nav className={cn("rounded-2xl border border-card-border bg-card p-1.5", active && "max-lg:hidden")} aria-label={tr("organize.organizar")} data-testid="organizar-lista">
