@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.168.0 | 2026-12-28
+
+Simulador de metas: um só botão
+
+- No simulador de metas, a meta escolhe-se num só botão, que abre a lista, em vez de um botão por meta.
+
 ## 1.164.0 | 2026-12-28
 
 Gráficos circulares e correções no telemóvel
