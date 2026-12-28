@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.166.0 | 2026-12-28
+
+Passos do mês numerados
+
+- No Plano do mês, Rendimento, Distribuição e Fecho mostram 1, 2 e 3. Um passo feito mostra um visto.
+
 ## 1.164.0 | 2026-12-28
 
 Gráficos circulares e correções no telemóvel
