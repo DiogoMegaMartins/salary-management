@@ -2,6 +2,20 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.164.0 | 2026-12-28
+
+Gráficos circulares e correções no telemóvel
+
+- Na janela de um mês saiu o botão «Fechar»: o X já fecha.
+- No Início, cada aviso tem um X. Com mais do que um, ficam num sino no topo, com «Fechar todos». Um aviso fechado só volta quando mudar.
+- O botão de voltar fica sempre na faixa do topo, redondo, com o nome da página (Definições, Ajuda, Organizar e despesas do período).
+- Na Distribuição, o resumo passou a um anel com o total distribuído ao meio e, por baixo, a lista das parcelas.
+- Ao detalhar plataformas, o anel aparece no início também no telemóvel.
+- Nos ativos, os botões estão alinhados como nas plataformas. «Completar com «Outros»» saiu.
+- A caixa do número nos cartões das parcelas está mais larga.
+- No iPhone, depois de escrever um valor, o menu de baixo já não fica a meio do ecrã.
+- No telemóvel, ao abrir um menu em Organizar, a faixa do topo já não fica mais alta.
+
 ## 1.163.0 | 2026-12-28
 
 Menus, filtros e botões arrumados

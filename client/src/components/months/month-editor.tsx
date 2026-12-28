@@ -314,9 +314,6 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          <Button variant="ghost" onClick={requestClose} data-testid="button-close-month-editor">
-            {tr("month_editor.fechar")}
-          </Button>
           <Button onClick={persist} disabled={isClosedMonth || save.month.isPending || save.createMonth.isPending || save.allocation.isPending} data-testid="button-save-month">
             {save.month.isPending || save.createMonth.isPending ? tr("month_editor.a_guardar") : isDraft || Object.keys(editableMonthPatch(form, month)).length ? tr("month_editor.guardar_vencimento") : tr("month_editor.concluir")}
           </Button>

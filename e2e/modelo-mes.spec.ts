@@ -6,7 +6,7 @@ test("modelo do mês: guardar, usar num mês novo e remover", async ({ page }) =
   await entrar(page);
   await page.goto("/#/meses");
   const fechar = async () => {
-    await page.getByTestId("button-close-month-editor").click();
+    await page.getByTestId("month-editor").getByRole("button", { name: "Fechar janela" }).click();
     // com valores por guardar pede para descartar (o botão aparece um instante depois)
     const confirmar = page.getByTestId("button-confirm-ok");
     if (await confirmar.waitFor({ state: "visible", timeout: 1500 }).then(() => true, () => false)) await confirmar.click();

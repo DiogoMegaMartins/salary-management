@@ -29,7 +29,7 @@ test("modelos: recibo dos meses novos (criar à mão, editar, guardar de um mês
     await page.goto("/#/meses");
     await page.getByTestId("button-new-month").click();
     await expect(page.getByTestId("input-base")).toHaveValue("2000");
-    await page.getByTestId("button-close-month-editor").click();
+    await page.getByTestId("month-editor").getByRole("button", { name: "Fechar janela" }).click();
     const ok = page.getByTestId("button-confirm-ok");
     if (await ok.waitFor({ state: "visible", timeout: 1500 }).then(() => true, () => false)) await ok.click();
 

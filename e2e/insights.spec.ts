@@ -27,7 +27,18 @@ test.describe("Leituras sobre o histórico", () => {
       expect(r.ok()).toBe(true);
       await page.goto("/#/");
       await page.reload(); // os dados foram alterados pela API: recarrega o estado
-      await expect(page.getByTestId("goals-off-pace")).toBeVisible();
+      // com vários avisos ficam no sino da faixa do topo; com um só, à vista
+      const sino = page.getByTestId("button-avisos");
+      const aviso = page.getByTestId("goals-off-pace");
+      await expect(sino.or(aviso)).toBeVisible();
+      if (await sino.isVisible()) await clicar(sino);
+      await expect(aviso).toBeVisible();
+      // fechado, não volta ao recarregar
+      await clicar(aviso.getByTestId("button-close-aviso"));
+      await expect(aviso).toHaveCount(0);
+      await page.reload();
+      await expect(page.getByTestId(`dashboard-goal-${meta.id}`)).toBeVisible();
+      await expect(aviso).toHaveCount(0);
       await expect(page.getByTestId(`dashboard-goal-${meta.id}`).getByTestId("goal-chip")).toHaveText("Prazo passado"); // a meta que mais precisa de atenção fica em destaque, com a etiqueta do estado
       await clicar(page.getByTestId(`dashboard-goal-${meta.id}`));
       const linha = page.getByTestId(`dashboard-goal-pace-${meta.id}`);

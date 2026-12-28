@@ -3,6 +3,7 @@ import { useId, useRef, useState } from "react";
 import { tr, currentLocale } from "@/i18n/core";
 import { Calculator, ChevronRight, Download, FileSpreadsheet, FileText, HardDriveDownload, History, Lock, Palette, ShieldCheck, SlidersHorizontal, Upload } from "lucide-react";
 import { AppShell } from "@/components/layout";
+import { BackButton } from "@/components/back-button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SectionCard } from "@/components/kpi";
 import { AccountCard } from "@/components/account-card";
@@ -115,8 +116,13 @@ export default function DataPage() {
     }
   };
 
+  const aberta = screen === "detalhe" ? SETTINGS_GROUPS.flatMap((g): (typeof SETTINGS_GROUPS)[number]["itens"][number][] => [...g.itens]).find((i) => i.id === activeTab) : undefined;
   return (
-    <AppShell title={tr("data.definicoes")} subtitle={tr("data.calculo_catalogos_backups_seguranca_e_")}>
+    <AppShell
+      title={aberta ? tr(aberta.nome) : tr("data.definicoes")}
+      subtitle={aberta ? tr(aberta.desc) : tr("data.calculo_catalogos_backups_seguranca_e_")}
+      actions={screen === "detalhe" && <BackButton label={tr("data.definicoes")} onClick={() => setScreen("lista")} testId="settings-voltar" className="lg:hidden" />}
+    >
       <Tabs value={activeTab} onValueChange={setTab} orientation="vertical" className="grid gap-4 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start" data-testid="settings-tabs">
         <TabsList className={cn("h-auto flex-col items-stretch gap-4 overflow-visible bg-transparent p-0 shadow-none lg:sticky lg:top-0", screen === "detalhe" && "hidden lg:flex")} data-testid="settings-tablist">
           {SETTINGS_GROUPS.map((g) => {
@@ -142,9 +148,6 @@ export default function DataPage() {
           })}
         </TabsList>
         <div className={cn("min-w-0 space-y-4 lg:pt-[1.375rem]", screen === "lista" && "hidden lg:block")} data-testid="settings-painel">
-          <Button type="button" variant="ghost" size="sm" className="min-h-0! px-1 lg:hidden" onClick={() => setScreen("lista")} data-testid="settings-voltar">
-            <ChevronRight className="size-4 rotate-180" aria-hidden="true" />{tr("data.definicoes")}
-          </Button>
         <TabsContent value="relatorios" className="mt-0">{d && <ReportsSettings d={d} />}</TabsContent>
         <TabsContent value="calculo" className="mt-0"><div className="grid gap-4 xl:grid-cols-2">
         <SubsidiosSettings />

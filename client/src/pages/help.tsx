@@ -2,8 +2,9 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { tr, currentLanguage, type TKey } from "@/i18n/core";
 import { Children, Fragment, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useParams, useLocation } from "wouter";
-import { Search, Link2, Check, ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
+import { Search, Link2, Check, ArrowRight, ChevronDown } from "lucide-react";
 import { AppShell } from "@/components/layout";
+import { BackButton } from "@/components/back-button";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { H3, type HelpSection } from "@/lib/help-parts";
@@ -245,13 +246,12 @@ function HelpView({ sections }: { sections: HelpSection[] }) {
     const prev = index > 0 ? sectionsWithText[index - 1] : null;
     const next = index < sectionsWithText.length - 1 ? sectionsWithText[index + 1] : null;
     return (
-      <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")}>
+      <AppShell title={tr("help.ajuda_e_documentacao")} subtitle={tr("help.subtitulo")} actions={<BackButton label={tr("help.ajuda")} onClick={() => navigate("/ajuda")} testId="button-help-back" className="print:hidden" />}>
         <div className={layout}>
         {side}
         <div className="min-w-0" data-testid="help-content">
           <nav aria-label={tr("help.caminho")} className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground print:hidden">
-            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => navigate("/ajuda")} data-testid="button-help-back"><ArrowLeft className="h-3.5 w-3.5" />{tr("help.ajuda")}</Button>
-            <span aria-hidden>›</span><span>{groupOf(active.slug)}</span><span aria-hidden>›</span><span className="text-foreground">{active.title}</span>
+            <span>{groupOf(active.slug)}</span><span aria-hidden>›</span><span className="text-foreground">{active.title}</span>
           </nav>
           <div>
             <div className="min-w-0">

@@ -24,7 +24,7 @@ test.describe("Interface: erros visíveis, confirmações e teclado", () => {
     await alerta.getByRole("button", { name: "Cancelar" }).click();
     await expect(page.getByTestId("month-editor")).toBeVisible(); // continua aberto, nada se perdeu
     await expect(page.getByTestId("input-base")).toHaveValue(/1234|1 234/);
-    await page.getByTestId("button-close-month-editor").click();
+    await page.getByTestId("month-editor").getByRole("button", { name: "Fechar janela" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: /Confirmar|Descartar/ }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });

@@ -118,7 +118,7 @@ test.describe("Fluxos de escrita", () => {
     await expect(page.getByTestId("select-descontos-mode")).toBeVisible();
     await page.getByTestId("button-edit-identity").click();
     await expect(page.getByTestId("input-label")).toBeVisible();
-    await page.getByTestId("button-close-month-editor").click();
+    await page.getByTestId("month-editor").getByRole("button", { name: "Fechar janela" }).click();
     // fechar com alterações por guardar pede confirmação; descarta
     await page.getByRole("alertdialog").getByRole("button").last().click().catch(() => {});
   });

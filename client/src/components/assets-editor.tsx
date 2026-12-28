@@ -107,13 +107,6 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
   const step = mode === "valor" ? (total >= 1000 ? 5 : total >= 100 ? 1 : 0.5) : 0.5;
   const round = (v: number) => (mode === "valor" ? Math.round(v * 100) / 100 : r4(v));
   const addRow = () => { setRows([...rows, { name: "", value: 0, note: "" }]); setOpenRow(rows.length); };
-  const addOthers = () => {
-    if (left <= 0) return;
-    const i = rows.findIndex((x) => x.name.trim().toLowerCase() === "outros");
-    if (i >= 0) patch(i, { value: round(rows[i].value + left) });
-    else setRows([...rows, { name: "Outros", value: round(left), note: "" }]);
-    setRev((n) => n + 1);
-  };
   const equalise = () => {
     if (rows.length === 0) return;
     setRows(rows.map((x, i) => ({ ...x, value: equalParts(mode === "valor" ? total : 100, rows.length, mode === "valor" ? 2 : 4)[i] })));
@@ -154,24 +147,21 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
 
           <div className="min-h-0 flex-1 overflow-y-auto p-5">
             <div className="flex flex-col gap-5 sm:flex-row">
-              <div className="flex shrink-0 flex-col items-center gap-3 sm:w-44" data-testid={`summary-assets-${key}`}>
-                <Donut size={132} parts={rows.map((_, i) => ({ pct: percents[i] || 0, color: color(i) }))} center={`${localDecimal((pctSum || 0).toFixed(pctSum % 1 ? 1 : 0))} %`} sub="distribuído" />
-                <p className="text-center text-xs text-muted-foreground">
-                  {r.ok
-                    ? <>{tr("platform_distribution.distribuido")} <b className="tnum text-foreground">{fmtEur(r.distributedCents / 100)}</b><br />{tr("division_panel.por_distribuir")} <b className={`tnum ${r.remainingCents === 0 ? "text-success" : "text-foreground"}`}>{fmtEur(r.remainingCents / 100)}</b></>
-                    : "—"}
-                </p>
+              <div className="flex shrink-0 flex-col items-stretch gap-3 sm:w-48" data-testid={`summary-assets-${key}`}>
+                <div className="flex justify-center"><Donut size={mobile ? 150 : 140} parts={rows.map((_, i) => ({ pct: percents[i] || 0, color: color(i) }))} center={`${localDecimal((pctSum || 0).toFixed(pctSum % 1 ? 1 : 0))} %`} sub="distribuído" /></div>
+                {/* como no menu das plataformas: distribuído e restante nas pontas, botões à largura toda */}
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm sm:flex-col sm:items-center sm:gap-0.5">
+                  <span>{tr("platform_distribution.distribuido")} <b className="tnum">{r.ok ? fmtEur(r.distributedCents / 100) : "—"}</b></span>
+                  <span>{tr("division_glance.restante")} <b className={`tnum ${r.ok && r.remainingCents === 0 && rows.length > 0 ? "text-success" : ""}`}>{r.ok ? fmtEur(r.remainingCents / 100) : "—"}</b></span>
+                </div>
                 <div className={SEG_TRACK} role="radiogroup" aria-label={tr("platform_distribution.repartir_por")}>
                   {([["valor", "Valor (€)"], ["percentagem", "Percentagem"]] as const).map(([m, l]) => (
                     <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => switchMode(m)} data-testid={`mode-assets-${key}-${m}`}
-                      className={segButton(mode === m, "text-xs")}>{l}</button>
+                      className={segButton(mode === m, "flex-1 text-xs")}>{l}</button>
                   ))}
                 </div>
                 <Button variant="outline" size="sm" className="min-h-9 w-full gap-1.5" onClick={equalise} disabled={rows.length < 2}>
                   <Scale className="h-4 w-4" aria-hidden />{tr("platform_distribution.dividir_igualmente")}
-                </Button>
-                <Button variant="outline" size="sm" className="min-h-9 w-full gap-1.5" onClick={addOthers} disabled={left <= 0} title={tr("assets_editor.poe_o_que_falta_numa_linha_outros")}>
-                  {tr("assets_editor.completar_com_outros")}
                 </Button>
               </div>
 

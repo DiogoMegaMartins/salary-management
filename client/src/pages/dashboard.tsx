@@ -18,7 +18,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { AlertTriangle, TrendingUp } from "lucide-react";
+import { TrendingUp } from "lucide-react";
 import { AppShell } from "@/components/layout";
 import { FilterBar } from "@/components/filter-bar";
 import { Kpi, SectionCard } from "@/components/kpi";
@@ -36,7 +36,8 @@ import { buildDashboardModel } from "@/lib/dashboard-model";
 import { YearOverYearCard, useYoYEmpty } from "@/components/yoy";
 import { InicioSummary } from "@/components/inicio-summary";
 import { InicioBasico } from "@/components/inicio-basico";
-import { Lembretes } from "@/components/lembretes";
+import { useLembretes } from "@/components/lembretes";
+import { AvisoUnico, SinoAvisos, useAvisos, type Aviso } from "@/components/avisos";
 import { ProximosPagamentos } from "@/components/calendario";
 import { parseUiMode } from "@shared/ui-mode";
 
@@ -71,6 +72,18 @@ export default function Dashboard() {
   const dtGross = useTouchDetail(isMobile);
   const dtKinds = useTouchDetail(isMobile);
 
+  // avisos do topo: lembretes e, no Detalhado, meses acima do disponível e metas fora do ritmo
+  const lembretes = useLembretes();
+  const extra: Aviso[] = [];
+  if (model && data && d?.months.length && parseUiMode(data.settings.uiMode) === "detalhado") {
+    const acima = model.alerts.map((x) => `${monthLabelShort(x.month)} (${fmtEur(x.remaining)})`).join(", ");
+    if (model.alerts.length > 0) extra.push({ key: `acima:${acima}`, testId: "months-over", tom: "erro", texto: `${tr("dashboard.alertas_divisao", { n: model.alerts.length })} ${acima}` });
+    const fora = model.goals.filter((g) => !g.incomplete && ["atrasada", "sem_ritmo", "prazo_passado"].includes(g.paceInfo.status));
+    const nomes = fora.map((g) => g.parcel.name).join(", ");
+    if (fora.length > 0) extra.push({ key: `metas:${nomes}`, testId: "goals-off-pace", tom: "aviso", texto: `${tr("dashboard.metas_fora_ritmo", { n: fora.length })} ${nomes}` });
+  }
+  const avisos = useAvisos([...lembretes, ...extra]);
+
   const openParcelDrill = (parcel: { id: number; name: string }) => navigate(`/movimentos/parcela-${parcel.id}`);
 
   if (isLoading || !d || !model) {
@@ -94,9 +107,10 @@ export default function Dashboard() {
       title={tr("dashboard.inicio")}
       subtitle={detailed ? tr("dashboard.visao_geral_do_rendimento_e_da_divisao") : tr("dashboard.o_teu_mes_de_relance")}
       filters={detailed ? <FilterBar d={d} /> : undefined}
+      actions={avisos.visiveis.length > 1 && <SinoAvisos {...avisos} />}
     >
       {/* No Detalhado com meses, o resumo vive na grelha, ao lado dos cartões pequenos. */}
-      <Lembretes />
+      {avisos.visiveis.length === 1 && <AvisoUnico aviso={avisos.visiveis[0]} fechar={avisos.fechar} />}
       {!detailed && <InicioBasico state={data!} />}
       {detailed && empty && <InicioSummary state={data!} detailed />}
       {!detailed ? null : empty ? (
@@ -109,32 +123,6 @@ export default function Dashboard() {
         </div>
       ) : (
         <div className="space-y-4">
-          {model.alerts.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm">
-              <AlertTriangle className="h-4 w-4 text-destructive" />
-              <span className="font-medium">
-                {tr("dashboard.alertas_divisao", { n: model.alerts.length })}
-              </span>
-              <span className="text-muted-foreground">
-                {model.alerts.map((a) => `${monthLabelShort(a.month)} (${fmtEur(a.remaining)})`).join(", ")}
-              </span>
-            </div>
-          )}
-
-          {(() => {
-            const offPace = model.goals.filter((g) => !g.incomplete && ["atrasada", "sem_ritmo", "prazo_passado"].includes(g.paceInfo.status));
-            if (offPace.length === 0) return null;
-            return (
-              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm" data-testid="goals-off-pace">
-                <AlertTriangle className="h-4 w-4 text-warning" />
-                <span className="font-medium">
-                  {tr("dashboard.metas_fora_ritmo", { n: offPace.length })}
-                </span>
-                <span className="text-muted-foreground">{offPace.map((g) => g.parcel.name).join(", ")}</span>
-              </div>
-            );
-          })()}
-
           {(() => {
             const kpiNodes: { id: string; title: string; node: React.ReactNode }[] = [
   { id: "kpi-net", title: tr("dashboard.liquido_total"), node: (
