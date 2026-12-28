@@ -7,6 +7,7 @@ Ordem do mais recente para o mais antigo.
 Passos do mês numerados
 
 - No Plano do mês, Rendimento, Distribuição e Fecho mostram 1, 2 e 3. Um passo feito mostra um visto.
+- No topo, o estado do mês tem a mesma altura que o botão da data, também em ecrãs tocáveis e janelas estreitas.
 
 ## 1.164.0 | 2026-12-28
 
