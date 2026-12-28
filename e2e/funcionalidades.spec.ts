@@ -97,7 +97,7 @@ test.describe("Editor do mês", () => {
     const semDeslocacao = await page.getByRole("tablist").evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
     expect(semDeslocacao, "os separadores cabem na largura, sem deslocação").toBe(true);
     await expect(page.getByTestId("division-glance")).toBeVisible();
-    await page.getByTestId("button-close-month-editor").click();
+    await page.getByTestId("month-editor").getByRole("button", { name: "Fechar janela" }).click();
 
     await desligar(request, "movimentos", "divisao");
     await page.reload();
@@ -113,7 +113,7 @@ test.describe("Editor do mês", () => {
     await expect(page.getByTestId("month-editor")).toBeVisible();
     await page.getByTestId("month-tab-rend").click();
     await expect(page.getByTestId("stepper-irs-jovem")).toHaveCount(0);
-    await page.getByTestId("button-close-month-editor").click();
+    await page.getByTestId("month-editor").getByRole("button", { name: "Fechar janela" }).click();
 
     await ligarTudo(request);
     await page.reload();
