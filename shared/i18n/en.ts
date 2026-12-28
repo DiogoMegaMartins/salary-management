@@ -3,6 +3,10 @@ import type { pt } from "./pt";
 /** Textos da app em inglês. O tipo obriga a ter exatamente as mesmas chaves do português. */
 export const en: Record<keyof typeof pt, string> = {
   "nav.inicio": "Home",
+  "avisos.titulo": "Notices",
+  "avisos.n": "{n} notices",
+  "avisos.fechar": "Close notice",
+  "avisos.fechar_todos": "Close all",
   "nav.plano": "Monthly plan",
   "nav.meses": "Months",
   "nav.organizar": "Organise",

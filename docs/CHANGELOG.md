@@ -7,6 +7,7 @@ Ordem do mais recente para o mais antigo.
 Gráficos circulares e correções no telemóvel
 
 - Na janela de um mês saiu o botão «Fechar»: o X já fecha.
+- No Início, cada aviso tem um X. Com mais do que um, ficam num sino no topo, com «Fechar todos». Um aviso fechado só volta quando mudar.
 - O botão de voltar fica sempre na faixa do topo, redondo, com o nome da página (Definições, Ajuda, Organizar e despesas do período).
 - Na Distribuição, o resumo passou a um anel com o total distribuído ao meio e, por baixo, a lista das parcelas.
 - Ao detalhar plataformas, o anel aparece no início também no telemóvel.

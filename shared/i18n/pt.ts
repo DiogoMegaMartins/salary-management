@@ -1,6 +1,10 @@
 /** Textos da app em português (Portugal). É a fonte: as chaves daqui obrigam o inglês a ter as mesmas. */
 export const pt = {
   "nav.inicio": "Início",
+  "avisos.titulo": "Avisos",
+  "avisos.n": "{n} avisos",
+  "avisos.fechar": "Fechar aviso",
+  "avisos.fechar_todos": "Fechar todos",
   "nav.plano": "Plano do mês",
   "nav.meses": "Meses",
   "nav.organizar": "Organizar",
