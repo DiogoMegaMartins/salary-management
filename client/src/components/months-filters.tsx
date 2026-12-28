@@ -1,9 +1,9 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { CalendarDays, ChevronDown, ChevronUp, Search, X } from "lucide-react";
+import { useId, useMemo, useRef, useState } from "react";
+import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
 import { tr } from "@/i18n/core";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { FilterChips, FiltersButton, type ActiveFilter } from "@/components/filters-button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { monthName } from "@shared/calc";
 import { SORT_KEYS, emptyFilter, isFiltered, sameTag, suggest, type MonthFilter, type Situation, type SortKey, type Tag } from "@shared/months-filter";
@@ -12,25 +12,12 @@ const sitLabel = (s: Situation) => (s === "aberto" ? tr("months.aberto") : s ===
 const sortLabel = (k: SortKey) => tr(`months.ord_${k}` as "months.ord_recente");
 const tagText = (t: Tag) => (t.k === "m" ? monthName(t.v) : t.k === "y" ? String(t.v) : sitLabel(t.v));
 
-/** Resumo do período no botão: «2026», «2 anos · 3 meses», ou só «Período». */
-function periodLabel(ys: number[], ms: number[]): string {
-  if (!ys.length && !ms.length) return tr("months.periodo");
-  const a = ys.length === 1 ? String(ys[0]) : ys.length > 1 ? tr("months.n_anos", { n: ys.length }) : "";
-  const b = ms.length === 1 ? monthName(ms[0]) : ms.length > 1 ? tr("months.n_meses", { n: ms.length }) : "";
-  return [a, b].filter(Boolean).join(" · ");
-}
-
 const toggle = <T,>(list: T[], v: T): T[] => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-/** Botão único de período: anos e meses em listas de caixas; só se aplica ao carregar «Aplicar». */
-function PeriodButton({ years, ys, ms, onApply }: { years: number[]; ys: number[]; ms: number[]; onApply: (ys: number[], ms: number[]) => void }) {
-  const [open, setOpen] = useState(false);
-  const [dy, setDy] = useState<number[]>(ys);
-  const [dm, setDm] = useState<number[]>(ms);
+/** Período (anos e meses em caixas), dentro da janela «Filtros»; aplica-se logo. */
+function PeriodFields({ years, ys, ms, onChange }: { years: number[]; ys: number[]; ms: number[]; onChange: (ys: number[], ms: number[]) => void }) {
   const [sec, setSec] = useState<"ys" | "ms" | "">("ys");
-  useEffect(() => { if (open) { setDy(ys); setDm(ms); } }, [open, ys, ms]);
-  const active = ys.length > 0 || ms.length > 0;
-  const Section = ({ k, title, count, children }: { k: "ys" | "ms"; title: string; count: number; children: React.ReactNode }) => (
+  const section = (k: "ys" | "ms", title: string, count: number, children: React.ReactNode) => (
     <div className="rounded-lg border border-border">
       <button type="button" aria-expanded={sec === k} onClick={() => setSec(sec === k ? "" : k)} className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm pointer-coarse:min-h-11" data-testid={`period-section-${k}`}>
         <span className="font-semibold">{title}</span>
@@ -39,40 +26,25 @@ function PeriodButton({ years, ys, ms, onApply }: { years: number[]; ys: number[
       {sec === k && <div className="px-2 pb-2">{children}</div>}
     </div>
   );
-  const Row = ({ id, label, checked, onChange, testId }: { id: string; label: string; checked: boolean; onChange: () => void; testId: string }) => (
-    <label htmlFor={id} className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 text-sm hover:bg-muted pointer-coarse:min-h-11">
-      <Checkbox id={id} checked={checked} onCheckedChange={onChange} data-testid={testId} />
+  const row = (id: string, label: string, checked: boolean, change: () => void, testId: string) => (
+    <label key={id} htmlFor={id} className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 text-sm hover:bg-muted pointer-coarse:min-h-11">
+      <Checkbox id={id} checked={checked} onCheckedChange={change} data-testid={testId} />
       {label}
     </label>
   );
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button variant="outline" className={`h-9 w-full justify-between gap-2 md:w-auto md:justify-center ${active ? "border-primary text-primary" : ""}`} data-testid="months-period" aria-expanded={open}>
-          <CalendarDays className="h-4 w-4" aria-hidden="true" />
-          {periodLabel(ys, ms)}
-          <ChevronDown className="h-4 w-4" aria-hidden="true" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" collisionPadding={12} className="w-[min(22rem,calc(100vw-2rem))] space-y-2 p-3" data-testid="months-period-panel">
-        <Section k="ys" title={tr("months.periodo_anos")} count={dy.length}>
-          {years.map((y) => <Row key={y} id={`py-${y}`} label={String(y)} checked={dy.includes(y)} onChange={() => setDy(toggle(dy, y))} testId={`period-year-${y}`} />)}
-        </Section>
-        <Section k="ms" title={tr("months.periodo_meses")} count={dm.length}>
-          <div className="grid max-h-56 grid-cols-2 gap-x-2 overflow-auto">
-            {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => <Row key={n} id={`pm-${n}`} label={monthName(n)} checked={dm.includes(n)} onChange={() => setDm(toggle(dm, n))} testId={`period-month-${n}`} />)}
-          </div>
-        </Section>
-        <div className="flex items-center justify-between gap-2 pt-1">
-          <Button variant="ghost" size="sm" onClick={() => setOpen(false)} data-testid="period-cancel">{tr("platform_distribution.cancelar")}</Button>
-          <Button size="sm" onClick={() => { onApply(dy, dm); setOpen(false); }} data-testid="period-apply">{tr("months.aplicar")}</Button>
+    <>
+      {section("ys", tr("months.periodo_anos"), ys.length, years.map((y) => row(`py-${y}`, String(y), ys.includes(y), () => onChange(toggle(ys, y), ms), `period-year-${y}`)))}
+      {section("ms", tr("months.periodo_meses"), ms.length, (
+        <div className="grid max-h-56 grid-cols-2 gap-x-2 overflow-auto" tabIndex={0}>
+          {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => row(`pm-${n}`, monthName(n), ms.includes(n), () => onChange(ys, toggle(ms, n)), `period-month-${n}`))}
         </div>
-      </PopoverContent>
-    </Popover>
+      ))}
+    </>
   );
 }
 
-/** Pesquisa com etiquetas (mês, ano, situação), botão de período e ordenação. */
+/** Pesquisa com etiquetas (mês, ano, situação) e, ao lado, o botão «Filtros» com o período e a ordenação. */
 export function MonthFilters({ filter, onChange, years, shown, total }: { filter: MonthFilter; onChange: (f: MonthFilter) => void; years: number[]; shown: number; total: number }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
@@ -80,10 +52,16 @@ export function MonthFilters({ filter, onChange, years, shown, total }: { filter
   const sugg = useMemo(() => suggest(filter.text, years, monthName, sitLabel).filter((s) => !filter.tags.some((t) => sameTag(t, s.tag))), [filter.text, filter.tags, years]);
   const add = (tag: Tag) => { onChange({ ...filter, tags: [...filter.tags, tag], text: "" }); inputRef.current?.focus(); };
   const remove = (i: number) => onChange({ ...filter, tags: filter.tags.filter((_, k) => k !== i) });
+  const defaultSort = emptyFilter().sort;
+  const active: ActiveFilter[] = [
+    ...filter.ys.map((y) => ({ key: `y${y}`, label: String(y), clear: () => onChange({ ...filter, ys: filter.ys.filter((v) => v !== y) }) })),
+    ...filter.ms.map((m) => ({ key: `m${m}`, label: monthName(m), clear: () => onChange({ ...filter, ms: filter.ms.filter((v) => v !== m) }) })),
+    ...(filter.sort !== defaultSort ? [{ key: "sort", label: sortLabel(filter.sort), clear: () => onChange({ ...filter, sort: defaultSort }) }] : []),
+  ];
   return (
     <div className="space-y-2" data-testid="months-filters">
-      <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-start">
-        <div className="relative col-span-2 md:min-w-[12rem] md:flex-1">
+      <div className="flex items-start gap-2">
+        <div className="relative min-w-0 flex-1">
           <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1 focus-within:ring-1 focus-within:ring-ring">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             {filter.tags.map((t, i) => (
@@ -117,12 +95,17 @@ export function MonthFilters({ filter, onChange, years, shown, total }: { filter
             </ul>
           )}
         </div>
-        <PeriodButton years={years} ys={filter.ys} ms={filter.ms} onApply={(ys, ms) => onChange({ ...filter, ys, ms })} />
-        <Select value={filter.sort} onValueChange={(v) => onChange({ ...filter, sort: v as SortKey })}>
-          <SelectTrigger aria-label={tr("months.ordenar")} className="h-9 w-full text-sm md:w-[11.5rem]" data-testid="months-sort"><SelectValue /></SelectTrigger>
-          <SelectContent>{SORT_KEYS.map((k) => <SelectItem key={k} value={k}>{sortLabel(k)}</SelectItem>)}</SelectContent>
-        </Select>
+        <FiltersButton testPrefix="months-more" active={active} onClear={() => onChange({ ...filter, ys: [], ms: [], sort: defaultSort })}>
+          <p className="text-sm font-semibold">{tr("months.periodo")}</p>
+          <PeriodFields years={years} ys={filter.ys} ms={filter.ms} onChange={(ys, ms) => onChange({ ...filter, ys, ms })} />
+          <p className="text-sm font-semibold">{tr("months.ordenar")}</p>
+          <Select value={filter.sort} onValueChange={(v) => onChange({ ...filter, sort: v as SortKey })}>
+            <SelectTrigger aria-label={tr("months.ordenar")} className="h-10 w-full text-sm" data-testid="months-sort"><SelectValue /></SelectTrigger>
+            <SelectContent>{SORT_KEYS.map((k) => <SelectItem key={k} value={k}>{sortLabel(k)}</SelectItem>)}</SelectContent>
+          </Select>
+        </FiltersButton>
       </div>
+      <FilterChips active={active} />
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span data-testid="months-count" aria-live="polite">{tr("months.n_de_m", { n: shown, m: total })}</span>
         {isFiltered(filter) && <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={() => onChange({ ...emptyFilter(), sort: filter.sort })} data-testid="months-clear">{tr("months.limpar")}</Button>}

@@ -152,9 +152,8 @@ export default function OrganizePage() {
   const shown = active ?? visible[0];
 
   return (
-    <AppShell title={active ? active.title : tr("organize.organizar")} subtitle={active ? active.subtitle : tr("organize.tudo_o_que_a_app_usa_num_so_sitio")}>
+    <AppShell title={active ? active.title : tr("organize.organizar")} subtitle={active ? active.subtitle : tr("organize.tudo_o_que_a_app_usa_num_so_sitio")} actions={active && <div className="lg:hidden">{back}</div>}>
       {dialog}
-      {active && <div className="lg:hidden">{back}</div>}
       <div className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start" data-testid="page-organizar">
         <nav className={cn("rounded-2xl border border-card-border bg-card p-1.5", active && "max-lg:hidden")} aria-label={tr("organize.organizar")} data-testid="organizar-lista">
           {visible.map((x) => (

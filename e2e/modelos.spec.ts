@@ -18,6 +18,7 @@ test("modelos: recibo dos meses novos (criar à mão, editar, guardar de um mês
   try {
     await abrir(page);
     await expect(page.getByTestId("model-recibo-empty")).toBeVisible();
+    await page.getByTestId("model-recibo-menu").click();
     await page.getByTestId("model-recibo-edit").click();
     await page.getByTestId("model-input-base").fill("2000");
     await page.getByTestId("model-recibo-save").click();
@@ -36,9 +37,12 @@ test("modelos: recibo dos meses novos (criar à mão, editar, guardar de um mês
     await page.goto("/#/organizar/modelos");
     await page.getByTestId("model-recibo-month").click();
     await page.getByTestId("month-picker-panel").locator('[data-testid^="month-pick-"]').first().click();
+    await page.getByTestId("model-recibo-menu").click();
     await page.getByTestId("model-recibo-from-month").click();
     await page.getByTestId("button-confirm-ok").click();
     await expect(page.getByTestId("model-recibo-values")).not.toContainText(/2\s000,00/);
+
+    await page.getByTestId("model-recibo-menu").click();
 
     await page.getByTestId("model-recibo-remove").click();
     await page.getByTestId("button-confirm-ok").click();
@@ -66,6 +70,7 @@ test("modelos: parcelas (limpar um modelo) e despesas que se repetem (pausar, el
     }
     // editar ali mesmo, como no recibo
     const alvo = antes.parcels.find((p: any) => !p.archived);
+    await page.getByTestId("model-parcels-menu").click();
     await page.getByTestId("model-parcels-edit").click();
     await page.getByTestId(`model-mode-${alvo.id}`).click();
     await page.getByRole("option", { name: "Recebe um valor fixo" }).click();
@@ -76,6 +81,7 @@ test("modelos: parcelas (limpar um modelo) e despesas que se repetem (pausar, el
     await request.patch(`/api/parcels/${alvo.id}`, { headers: H, data: { defaultMode: alvo.defaultMode, defaultValue: alvo.defaultValue, defaultIncluded: alvo.defaultIncluded } });
     // recorrentes
     await page.getByTestId("models-tab-despesas").click();
+    await page.getByTestId("model-recurring-menu").click();
     await page.getByTestId("model-recurring-edit").click();
     await page.getByTestId(`model-recurring-value-${criada.id}`).fill("42");
     await page.getByTestId("model-recurring-save").click();

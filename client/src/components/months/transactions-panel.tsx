@@ -15,7 +15,7 @@ import { CategoryPicker } from "@/components/category-picker";
 import { SearchPicker, recentFirst } from "@/components/search-picker";
 import { categoryKey, fmtEur } from "@shared/calc";
 import { useConfirm } from "@/components/confirm";
-import { Plus, ArrowRightLeft, ArrowDownToLine, ArrowUpFromLine, Receipt, Tag } from "lucide-react";
+import { ArrowRightLeft, ArrowDownToLine, ArrowUpFromLine, Receipt, Tag } from "lucide-react";
 import { BigValue, Chips, parseValue } from "@/components/chips";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -24,8 +24,9 @@ import { comoErro } from "@/lib/erro";
 export function TransactionsPanel({
   monthId,
   parcels,
-  transactions,
-}: {
+  transactions, adding, onAdding: setAdding }: {
+  adding: boolean;
+  onAdding: (open: boolean) => void;
   monthId: number;
   parcels: { id: number; name: string }[];
   transactions: Transaction[];
@@ -35,7 +36,6 @@ export function TransactionsPanel({
   const { data } = useAppState();
   const { ask, dialog: confirmDialog } = useConfirm();
   const categories = (data?.categories ?? []).filter((c) => c.active);
-  const [adding, setAdding] = useState(false);
   const [type, setType] = useState<string>("expense");
   const [txTypeId, setTxTypeId] = useState<number | null>(null);
   const customTypes = (data?.txTypes ?? []).filter((t) => !t.archived && t.nature !== "ajuste");
@@ -165,10 +165,6 @@ export function TransactionsPanel({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("transactions_panel.lancamentos_deste_mes")}</p>
-        <Button size="sm" className="h-9 gap-1.5" onClick={() => setAdding(true)} data-testid="button-add-transaction">
-          <Plus className="h-3.5 w-3.5" />
-          {tr("transactions_panel.novo_lancamento")}
-        </Button>
       </div>
 
       <Dialog open={adding} onOpenChange={(o) => (o ? setAdding(true) : reset())}>

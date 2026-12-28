@@ -1,0 +1,36 @@
+import type { LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+/** Topo azul claro, igual em todas as ferramentas do Plano do mês: nome, ação, valor principal e três números. */
+export function ToolSummary({ icon: Icon, title, action, label, value, valueClass, valueTestId, stats }: {
+  icon: LucideIcon;
+  title: string;
+  action?: React.ReactNode;
+  label: string;
+  value: string;
+  valueClass?: string;
+  valueTestId?: string;
+  stats: { label: string; value: string }[];
+}) {
+  return (
+    <section className="rounded-2xl border border-primary/20 bg-accent p-3.5 sm:p-4" data-testid="tool-summary">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex min-w-0 items-center gap-2 text-base font-bold">
+          <Icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+          <span className="min-w-0 wrap-break-word">{title}</span>
+        </h2>
+        {action}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">{label}</p>
+      <p className={cn("tnum text-3xl font-bold", valueClass)} data-testid={valueTestId}>{value}</p>
+      <dl className="mt-2 grid grid-cols-3 gap-2">
+        {stats.map((s) => (
+          <div key={s.label} className="min-w-0 rounded-xl bg-card px-2.5 py-2">
+            <dt className="text-xs leading-snug text-muted-foreground">{s.label}</dt>
+            <dd className="tnum wrap-break-word text-[13px] font-bold" style={{ whiteSpace: "normal" }}>{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

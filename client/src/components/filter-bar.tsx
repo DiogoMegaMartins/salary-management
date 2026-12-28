@@ -5,7 +5,7 @@ import { monthNames, KINDS } from "@shared/calc";
 import { focusSelection } from "@shared/legend-filter";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Check, ChevronDown, RotateCcw } from "lucide-react";
 
 type Section = "periodo" | "tipo" | "parcelas";
@@ -41,6 +41,8 @@ function CheckItem({ checked, onClick, children }: { checked: boolean; onClick: 
 export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?: boolean }) {
   const f = useFilters();
   const [section, setSection] = useState<Section | null>("periodo");
+  const [open, setOpen] = useState(false);
+  const [top, setTop] = useState(120);
   const toggle = (s: Section) => setSection((cur) => (cur === s ? null : s));
   const thisYear = new Date().getFullYear();
   const activeParcels = d.allParcels.filter((p) => !p.archived);
@@ -61,16 +63,19 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
   ];
 
   return (
-    <Popover>
+    <Dialog open={open} onOpenChange={setOpen}>
       <div className="flex min-w-0 max-w-full">
-        <PopoverTrigger asChild>
+        <DialogTrigger asChild onClick={(e) => setTop(Math.min(e.currentTarget.getBoundingClientRect().bottom + 8, window.innerHeight * 0.35))}>
           <Button variant="outline" className="h-auto min-h-11 min-w-0 max-w-full gap-2 px-3 py-1.5 font-normal md:min-h-9 md:min-w-40 md:max-w-xs md:justify-between" data-testid="button-filters" aria-label={`${tr("filter_bar.filtros")}: ${summary}`}>
             <span className="min-w-0 truncate text-sm font-semibold">{summary}</span>
             <ChevronDown className="h-4 w-4 shrink-0 opacity-60" />
           </Button>
-        </PopoverTrigger>
+        </DialogTrigger>
       </div>
-      <PopoverContent align="center" className="w-[min(26rem,calc(100vw-2rem))] max-h-[min(36rem,calc(100dvh-8rem))] space-y-1 overflow-y-auto p-1.5">
+      {/* janela centrada, logo por baixo do botão que a abre */}
+      <DialogContent className="block w-[min(26rem,calc(100vw-2rem))] translate-y-0 space-y-1 overflow-y-auto rounded-lg p-1.5 pt-12 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2" style={{ top, maxHeight: `calc(100dvh - ${top}px - 1rem)` }} data-testid="filters-dialog">
+        <DialogTitle className="absolute left-4 top-3.5 text-sm font-semibold">{tr("filter_bar.filtros")}</DialogTitle>
+        <DialogDescription className="sr-only">{tr("filter_bar.periodo")}</DialogDescription>
         <div>
           <SectionHeader label={tr("filter_bar.periodo")} value={periodFull} active={!wholeYear} open={section === "periodo"} onClick={() => toggle("periodo")} testId="button-filter-period" />
           {section === "periodo" && (
@@ -145,7 +150,7 @@ export function FilterBar({ d, showParcels = true }: { d: Derived; showParcels?:
             </Button>
           </div>
         )}
-      </PopoverContent>
-    </Popover>
+      </DialogContent>
+    </Dialog>
   );
 }
