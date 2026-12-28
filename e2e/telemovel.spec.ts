@@ -37,3 +37,12 @@ test("telemóvel: período à esquerda, detalhes do gráfico por cima e sem «Re
   await expect(page.getByTestId("input-help-search")).toBeVisible();
   await expect(page.getByText("Referência", { exact: true })).toHaveCount(0);
 });
+
+test("telemóvel: a página nunca é mais alta que o ecrã, para o menu de baixo não ficar a meio", async ({ page }, info) => {
+  test.skip(info.project.name !== "telemovel", "só no telemóvel");
+  await entrar(page);
+  await page.goto("/#/divisao");
+  await page.getByTestId("step-repartir").click();
+  await expect(page.getByTestId("division-panel")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
+});

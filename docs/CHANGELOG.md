@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.163.1 | 2026-12-28
+
+Menu de baixo no iPhone
+
+- No iPhone, depois de escrever um valor, o menu de baixo já não fica a meio do ecrã.
+
 ## 1.163.0 | 2026-12-28
 
 Menus, filtros e botões arrumados
