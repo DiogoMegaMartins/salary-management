@@ -1783,8 +1783,6 @@ export const en: Record<keyof typeof pt, string> = {
   "help.caminho": "Path",
   "help.ajuda": "Help",
   "help.copiar_hiperligacao_para_esta_seccao": "Copy link to this section",
-  "help.anterior": "Previous",
-  "help.seguinte": "Next",
   "help.nesta_pagina": "On this page",
   "help.como_podemos_ajudar": "How can we help?",
   "help.tile.registar": "Record the month",

@@ -69,7 +69,7 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await expect(topicos.first()).not.toHaveAttribute("open", "");
   });
 
-  test("a pesquisa mostra resultados e um artigo tem Anterior e Seguinte", async ({ page }) => {
+  test("a pesquisa mostra resultados e um artigo não tem Anterior nem Seguinte", async ({ page }) => {
     await entrar(page);
     await page.goto("/#/ajuda");
     await page.getByTestId("input-help-search").fill("backup");
@@ -78,9 +78,9 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     await page.getByTestId("input-help-search").fill("zzzz-nao-existe");
     await expect(page.getByTestId("help-results")).toContainText("Sem resultados");
     await page.goto("/#/ajuda/parcelas-e-metas");
-    await expect(page.getByTestId("button-help-prev")).toBeVisible();
-    await clicar(page.getByTestId("button-help-next"));
-    await expect(page).toHaveURL(/#\/ajuda\/fecho-e-planeamento$/);
+    await expect(page.getByTestId("help-content")).toBeVisible();
+    await expect(page.getByTestId("button-help-prev")).toHaveCount(0);
+    await expect(page.getByTestId("button-help-next")).toHaveCount(0);
   });
 
   test("as ligações antigas para um artigo continuam a funcionar", async ({ page }, info) => {

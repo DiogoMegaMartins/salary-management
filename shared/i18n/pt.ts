@@ -1781,8 +1781,6 @@ export const pt = {
   "help.caminho": "Caminho",
   "help.ajuda": "Ajuda",
   "help.copiar_hiperligacao_para_esta_seccao": "Copiar hiperligação para esta secção",
-  "help.anterior": "Anterior",
-  "help.seguinte": "Seguinte",
   "help.nesta_pagina": "Nesta página",
   "help.como_podemos_ajudar": "Como podemos ajudar?",
   "help.tile.registar": "Registar o mês",

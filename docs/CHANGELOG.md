@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.169.0 | 2026-12-28
+
+Ajuda mais limpa
+
+- No fim de cada artigo da Ajuda saíram os botões «Anterior» e «Seguinte».
+
 ## 1.168.0 | 2026-12-28
 
 Simulador de metas: um só botão
