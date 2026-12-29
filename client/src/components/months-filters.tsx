@@ -62,7 +62,7 @@ export function MonthFilters({ filter, onChange, years, shown, total }: { filter
     <div className="space-y-2" data-testid="months-filters">
       <div className="flex items-start gap-2">
         <div className="relative min-w-0 flex-1">
-          <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1 focus-within:ring-1 focus-within:ring-ring">
+          <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-2.5 focus-within:ring-1 focus-within:ring-ring max-lg:min-h-11 pointer-coarse:min-h-11">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             {filter.tags.map((t, i) => (
               <span key={`${t.k}-${t.v}`} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium" data-testid={`months-tag-${t.k}-${t.v}`}>
@@ -80,7 +80,7 @@ export function MonthFilters({ filter, onChange, years, shown, total }: { filter
                 else if (e.key === "Backspace" && !filter.text && filter.tags.length) remove(filter.tags.length - 1);
                 else if (e.key === "Escape") onChange({ ...filter, text: "" });
               }}
-              className="min-w-[6rem] flex-1 bg-transparent py-1 text-sm outline-hidden" data-testid="months-search"
+              className="min-h-0! min-w-[6rem] flex-1 self-stretch bg-transparent text-sm outline-hidden" data-testid="months-search"
             />
           </div>
           {focus && sugg.length > 0 && (
