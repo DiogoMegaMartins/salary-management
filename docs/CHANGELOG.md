@@ -8,6 +8,26 @@ Simulador de metas: um só botão
 
 - No simulador de metas, a meta escolhe-se num só botão, que abre a lista, em vez de um botão por meta.
 
+## 1.167.0 | 2026-12-28
+
+Meses: pesquisa e filtros alinhados
+
+- Na página Meses, a caixa de pesquisa e o botão «Filtros» têm a mesma altura.
+
+## 1.166.0 | 2026-12-28
+
+Passos do mês numerados
+
+- No Plano do mês, Rendimento, Distribuição e Fecho mostram 1, 2 e 3. Um passo feito mostra um visto.
+- No topo, o estado do mês tem a mesma altura que o botão da data, também em ecrãs tocáveis e janelas estreitas.
+
+## 1.165.0 | 2026-12-28
+
+Distribuição alinhada e cartões que abrem e fecham
+
+- No resumo da Distribuição, os traços e os valores ficam alinhados em colunas.
+- Os cartões das parcelas abrem e fecham. Fechados mostram o nome, o valor, a percentagem e uma barra. Dentro está o resto, incluindo «Entra neste mês».
+
 ## 1.164.0 | 2026-12-28
 
 Gráficos circulares e correções no telemóvel

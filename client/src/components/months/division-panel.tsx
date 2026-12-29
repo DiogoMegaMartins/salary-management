@@ -33,6 +33,7 @@ export function DivisionPanel({ month }: { month: Month }) {
   const { ask, dialog: confirmDialog } = useConfirm();
   const mobile = useIsMobile();
   const [leftoverOpen, setLeftoverOpen] = useState(false);
+  const [openId, setOpenId] = useState<number | null>(null); // um cartão de parcela aberto de cada vez
   const parcels = useMemo(
     () => (data?.parcels ?? []).filter((p) => !p.archived).sort((a, b) => a.sortOrder - b.sortOrder),
     [data?.parcels],
@@ -123,13 +124,13 @@ export function DivisionPanel({ month }: { month: Month }) {
         <div className="flex justify-center" role="img" aria-label={tr("division_panel.divisao_v1", { v1: counted.map((r) => `${r.p.name} ${fmtEur(r.amount)}`).join(", ") || "sem valores" })} data-testid="division-bar">
           <Donut size={176} parts={counted.map((r) => ({ pct: total > 0 ? (r.amount / total) * 100 : 0, color: r.p.color }))} center={fmtEur(allocated)} sub={tr("platform_distribution.sub_distribuido")} />
         </div>
-        <ul className="mx-auto w-full max-w-md space-y-2" data-testid="division-rows">
+        <ul className="mx-auto grid w-full max-w-md grid-cols-[auto_minmax(0,1fr)_auto_auto] gap-x-2 gap-y-2" data-testid="division-rows">
           {counted.map((r) => (
-            <li key={r.p.id} className="flex items-baseline gap-2 text-sm">
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: r.p.color }} aria-hidden />
-              <span className="min-w-0 flex-1 wrap-break-word">{r.p.name}</span>
-              <span className="tnum border-r border-border pr-2 text-xs text-muted-foreground" data-testid={`share-row-${r.p.id}`}>{localDecimal(String(shareOf(r.amount, total)))} %</span>
-              <span className="tnum font-semibold">{fmtEur(r.amount)}</span>
+            <li key={r.p.id} className="col-span-4 grid grid-cols-subgrid items-baseline text-sm">
+              <span className="h-2.5 w-2.5 rounded-full" style={{ background: r.p.color }} aria-hidden />
+              <span className="min-w-0 wrap-break-word">{r.p.name}</span>
+              <span className="tnum border-r border-border pr-2 text-right text-xs text-muted-foreground" data-testid={`share-row-${r.p.id}`}>{localDecimal(String(shareOf(r.amount, total)))} %</span>
+              <span className="tnum text-right font-semibold">{fmtEur(r.amount)}</span>
             </li>
           ))}
         </ul>
@@ -176,76 +177,101 @@ export function DivisionPanel({ month }: { month: Month }) {
 
       <p className="text-xs leading-relaxed text-muted-foreground">{tr("division_panel.os_valores_sao_guardados_ao_sair_de_ca")}</p>
 
-      {/* parcelas */}
-      <div className="grid gap-3 lg:auto-rows-fr lg:grid-cols-2">
-        {rows.map((r) => (
-          <fieldset
-            key={r.p.id}
-            disabled={isClosedMonth}
-            className={`min-w-0 space-y-3.5 rounded-2xl border p-3 sm:p-4 ${r.included ? "border-card-border bg-card" : "border-dashed border-border bg-transparent"}`}
-            data-testid={`allocation-card-${r.p.id}`}
-          >
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: r.p.color }} aria-hidden />
-              <span className={`min-w-0 flex-1 wrap-break-word text-sm font-medium ${r.included ? "" : "text-muted-foreground"}`}>{r.p.name}</span>
-              {!r.included && <span className="text-xs text-muted-foreground">{tr("division_panel.fora_deste_mes")}</span>}
-              <Switch
-                checked={r.included}
-                disabled={isClosedMonth}
-                aria-label={tr("division_panel.name_entra_neste_mes", { name: r.p.name })}
-                data-testid={`switch-include-${r.p.id}`}
-                onCheckedChange={(v) => write(r, { included: v })}
-              />
-            </div>
-            {r.included && (
-              <>
-                <div className="flex items-center gap-1 sm:gap-2">
-                  <div className={cn(SEG_TRACK, "mr-auto shrink-0")} role="radiogroup" aria-label={tr("division_panel.modo_de_name", { name: r.p.name })}>
-                    {(["fixo", "percentagem"] as const).map((m) => (
-                      <button
-                        key={m} type="button" role="radio" aria-checked={r.mode === m} disabled={isClosedMonth}
-                        data-testid={`mode-${r.p.id}-${m}`}
-                        onClick={() => setMode(r, m)}
-                        className={segButton(r.mode === m, "min-w-7 px-2 text-xs sm:min-w-9 sm:px-3")}
-                      >{m === "fixo" ? "€" : "%"}</button>
-                    ))}
-                  </div>
-                  <Button type="button" variant="outline" size="icon" className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11" aria-label={tr("division_panel.diminuir_name", { name: r.p.name })} data-testid={`alloc-minus-${r.p.id}`} onClick={() => nudge(r, -1)}><Minus className="h-4 w-4" /></Button>
-                  <Input
-                    type="text"
-                    inputMode="decimal"
-                    aria-label={tr("division_panel.valor_de_name", { name: r.p.name })}
-                    defaultValue={formatNumberForInput(r.value, r.mode === "percentagem" ? 4 : 2)}
-                    key={`${r.p.id}-${r.mode}-${r.value}`}
-                    onChange={(e) => {
-                      if (!(r.mode === "percentagem" ? isValidDecimalDraft(e.target.value) : isValidEuroDraft(e.target.value))) e.target.value = e.target.value.slice(0, -1);
-                    }}
-                    onBlur={(e) => {
-                      const raw = e.target.value;
-                      const casas = r.mode === "percentagem" ? 4 : 2;
-                      const parsed = raw === "" ? 0 : r.mode === "percentagem" ? parseDecimalDraft(raw) : parseEuroDraft(raw);
-                      const v = parsed === null ? r.value : Math.max(0, parsed);
-                      e.target.value = formatNumberForInput(v, casas);
-                      // só se grava o que mudou no texto: sair do campo não arredonda um valor com mais casas
-                      if (formatNumberForInput(v, casas) !== formatNumberForInput(r.value, casas)) write(r, { value: v });
-                    }}
-                    className="tnum h-9 w-28 shrink-0 px-1 text-center text-sm pointer-coarse:h-11"
-                    data-testid={`input-alloc-${r.p.id}`}
-                  />
-                  <Button type="button" variant="outline" size="icon" className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11" aria-label={tr("division_panel.aumentar_name", { name: r.p.name })} data-testid={`alloc-plus-${r.p.id}`} onClick={() => nudge(r, 1)}><Plus className="h-4 w-4" /></Button>
-                </div>
-                {/* em € o número já está na caixa; em % mostra-se o montante a que corresponde */}
-                <p className={r.mode === "percentagem" ? "tnum text-right text-sm text-muted-foreground" : "sr-only"} data-testid={`text-alloc-${r.p.id}`}>= {fmtEur(r.amount)}</p>
-                <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
-                  <div className="h-full" style={{ width: `${total > 0 ? Math.min(100, (r.amount / total) * 100) : 0}%`, background: r.p.color }} />
-                </div>
-                {features.plataformas && (
-                  <PlatformDistribution monthId={month.id} parcelId={r.p.id} parcelName={r.p.name} allocationId={r.a?.id ?? null} total={r.amount} />
+      {/* parcelas: cada cartão abre e fecha, como as linhas das plataformas e dos ativos */}
+      <div className="grid items-start gap-3 lg:grid-cols-2">
+        {rows.map((r) => {
+          const open = openId === r.p.id;
+          const barWidth = `${total > 0 ? Math.min(100, (r.amount / total) * 100) : 0}%`;
+          return (
+            <section
+              key={r.p.id}
+              className={`min-w-0 rounded-2xl border ${r.included ? "border-card-border bg-card" : "border-dashed border-border bg-transparent"}`}
+              data-testid={`allocation-card-${r.p.id}`}
+            >
+              <button type="button" onClick={() => setOpenId(open ? null : r.p.id)} aria-expanded={open} className="block w-full rounded-2xl px-3 py-3 text-left sm:px-4" data-testid={`allocation-toggle-${r.p.id}`}>
+                <span className="flex items-center gap-2">
+                  <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: r.p.color }} aria-hidden />
+                  <span className={`min-w-0 flex-1 wrap-break-word text-sm font-medium ${r.included ? "" : "text-muted-foreground"}`}>{r.p.name}</span>
+                  {r.included ? (
+                    <>
+                      <span className="tnum text-sm font-semibold">{fmtEur(r.amount)}</span>
+                      <span className="tnum min-w-14 text-right text-xs text-muted-foreground">{localDecimal(String(shareOf(r.amount, total)))} %</span>
+                    </>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">{tr("division_panel.fora_deste_mes")}</span>
+                  )}
+                  <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
+                </span>
+                {!open && r.included && (
+                  <span className="mt-2 block h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+                    <span className="block h-full" style={{ width: barWidth, background: r.p.color }} />
+                  </span>
                 )}
-              </>
-            )}
-          </fieldset>
-        ))}
+              </button>
+              {open && (
+                <fieldset disabled={isClosedMonth} className="min-w-0 space-y-3.5 px-3 pb-3 sm:px-4 sm:pb-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-muted-foreground">{tr("division_panel.entra_neste_mes")}</span>
+                    <Switch
+                      checked={r.included}
+                      disabled={isClosedMonth}
+                      aria-label={tr("division_panel.name_entra_neste_mes", { name: r.p.name })}
+                      data-testid={`switch-include-${r.p.id}`}
+                      onCheckedChange={(v) => write(r, { included: v })}
+                    />
+                  </div>
+                  {r.included && (
+                    <>
+                  <div className="flex items-center gap-1 sm:gap-2">
+                    <div className={cn(SEG_TRACK, "mr-auto shrink-0")} role="radiogroup" aria-label={tr("division_panel.modo_de_name", { name: r.p.name })}>
+                      {(["fixo", "percentagem"] as const).map((m) => (
+                        <button
+                          key={m} type="button" role="radio" aria-checked={r.mode === m} disabled={isClosedMonth}
+                          data-testid={`mode-${r.p.id}-${m}`}
+                          onClick={() => setMode(r, m)}
+                          className={segButton(r.mode === m, "min-w-7 px-2 text-xs sm:min-w-9 sm:px-3")}
+                        >{m === "fixo" ? "€" : "%"}</button>
+                      ))}
+                    </div>
+                    <Button type="button" variant="outline" size="icon" className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11" aria-label={tr("division_panel.diminuir_name", { name: r.p.name })} data-testid={`alloc-minus-${r.p.id}`} onClick={() => nudge(r, -1)}><Minus className="h-4 w-4" /></Button>
+                    <Input
+                      type="text"
+                      inputMode="decimal"
+                      aria-label={tr("division_panel.valor_de_name", { name: r.p.name })}
+                      defaultValue={formatNumberForInput(r.value, r.mode === "percentagem" ? 4 : 2)}
+                      key={`${r.p.id}-${r.mode}-${r.value}`}
+                      onChange={(e) => {
+                        if (!(r.mode === "percentagem" ? isValidDecimalDraft(e.target.value) : isValidEuroDraft(e.target.value))) e.target.value = e.target.value.slice(0, -1);
+                      }}
+                      onBlur={(e) => {
+                        const raw = e.target.value;
+                        const casas = r.mode === "percentagem" ? 4 : 2;
+                        const parsed = raw === "" ? 0 : r.mode === "percentagem" ? parseDecimalDraft(raw) : parseEuroDraft(raw);
+                        const v = parsed === null ? r.value : Math.max(0, parsed);
+                        e.target.value = formatNumberForInput(v, casas);
+                        // só se grava o que mudou no texto: sair do campo não arredonda um valor com mais casas
+                        if (formatNumberForInput(v, casas) !== formatNumberForInput(r.value, casas)) write(r, { value: v });
+                      }}
+                      className="tnum h-9 w-28 shrink-0 px-1 text-center text-sm pointer-coarse:h-11"
+                      data-testid={`input-alloc-${r.p.id}`}
+                    />
+                    <Button type="button" variant="outline" size="icon" className="h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11" aria-label={tr("division_panel.aumentar_name", { name: r.p.name })} data-testid={`alloc-plus-${r.p.id}`} onClick={() => nudge(r, 1)}><Plus className="h-4 w-4" /></Button>
+                  </div>
+                  {/* o montante já está no cabeçalho do cartão; aqui fica só para leitores de ecrã */}
+                  <p className="sr-only" data-testid={`text-alloc-${r.p.id}`}>= {fmtEur(r.amount)}</p>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+                    <div className="h-full" style={{ width: barWidth, background: r.p.color }} />
+                  </div>
+                  {features.plataformas && (
+                    <PlatformDistribution monthId={month.id} parcelId={r.p.id} parcelName={r.p.name} allocationId={r.a?.id ?? null} total={r.amount} />
+                  )}
+                    </>
+                  )}
+                </fieldset>
+              )}
+            </section>
+          );
+        })}
       </div>
       {save.allocation.isPending && <p role="status" className="text-xs text-muted-foreground">{tr("division_panel.a_guardar_divisao")}</p>}
       {save.allocation.isError && <p role="alert" className="text-sm text-destructive">{tr("division_panel.nao_guardada", { erro: errMsg(save.allocation.error) })}</p>}
