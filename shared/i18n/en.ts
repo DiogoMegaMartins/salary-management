@@ -306,6 +306,7 @@ export const en: Record<keyof typeof pt, string> = {
   "division_panel.guardar_como_modelo": "Save as template",
   "division_panel.os_valores_sao_guardados_ao_sair_de_ca": "Values are saved when you leave each field or use − and +. The split is planning; it does not create transactions.",
   "division_panel.fora_deste_mes": "outside this month",
+  "division_panel.entra_neste_mes": "Included this month",
   "division_panel.a_guardar_divisao": "Saving split…",
   "division_glance.ainda_nada_distribuido": "Nothing distributed yet",
   "division_glance.rever_distribuicao": "Review distribution",

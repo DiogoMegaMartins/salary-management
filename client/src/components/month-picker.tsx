@@ -79,7 +79,7 @@ export function MonthPicker({ months, value, onChange, variant = "plano", trigge
       {!semEstado && (<>
       {titulo ? null : comEstado ? (
         <span
-          className={cn("inline-flex items-center gap-1.5 whitespace-nowrap h-9 rounded-md px-3.5 text-[13px] font-semibold pointer-coarse:h-11", cur === "fechado" ? "bg-destructive text-white" : cur === "falta" ? "bg-warning/15 text-warning" : "bg-success/15 text-success")}
+          className={cn("inline-flex items-center gap-1.5 whitespace-nowrap h-9 rounded-md px-3.5 text-[13px] font-semibold max-lg:h-11 pointer-coarse:h-11", cur === "fechado" ? "bg-destructive text-white" : cur === "falta" ? "bg-warning/15 text-warning" : "bg-success/15 text-success")}
           data-testid="month-picker-status"
         >
           <span className={cn("h-1.5 w-1.5 rounded-full", cur === "fechado" ? "bg-white" : DOT[cur])} aria-hidden="true" />
@@ -87,7 +87,7 @@ export function MonthPicker({ months, value, onChange, variant = "plano", trigge
         </span>
       ) : (
       <span
-        className={cn("inline-flex w-28 items-center justify-center gap-1 h-9 rounded-md text-[13px] font-semibold pointer-coarse:h-11", cur === "fechado" ? "bg-destructive text-white" : "bg-success text-white dark:bg-emerald-700")}
+        className={cn("inline-flex w-28 items-center justify-center gap-1 h-9 rounded-md text-[13px] font-semibold max-lg:h-11 pointer-coarse:h-11", cur === "fechado" ? "bg-destructive text-white" : "bg-success text-white dark:bg-emerald-700")}
         data-testid="month-picker-status"
       >
         {cur === "fechado" ? <Lock className="h-3 w-3" aria-hidden="true" /> : <CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
