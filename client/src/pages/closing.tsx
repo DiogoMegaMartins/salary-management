@@ -477,7 +477,13 @@ export function Simulator() {
   const extras = (["extraAt", "extraAmt", "pauseFrom", "pauseLen", "deadline"] as const).filter((k) => f[k].trim() !== "").length;
   return (
     <div className="@container space-y-4" data-testid="simulator">
-      <Chips label={tr("budget.meta")} testId="sim-goal" value={String(p.id)} onChange={setPid} options={goals.map((g) => ({ value: String(g.id), label: g.name }))} />
+      <div className="flex items-center gap-2.5">
+        <span className="shrink-0 text-sm text-muted-foreground" aria-hidden>{tr("budget.meta")}</span>
+        <Select value={String(p.id)} onValueChange={setPid}>
+          <SelectTrigger className="h-10 w-auto max-w-full min-w-0 gap-2.5 bg-card text-sm font-semibold max-lg:h-11 pointer-coarse:h-11" aria-label={tr("budget.meta")} data-testid="sim-goal"><SelectValue /></SelectTrigger>
+          <SelectContent>{goals.map((g) => <SelectItem key={g.id} value={String(g.id)}>{g.name}</SelectItem>)}</SelectContent>
+        </Select>
+      </div>
       <div className="grid items-start gap-4 @2xl:grid-cols-2">
         <section className="space-y-2 rounded-2xl border border-card-border bg-card p-4 text-sm sm:p-5" data-testid="sim-result" aria-live="polite">
           {missing <= 0 ? <p className="text-2xl font-bold" data-testid="sim-outcome">{tr("sim.ja_chegaste", { alvo: fmtEur(target) })}</p> : res.reachable ? (
