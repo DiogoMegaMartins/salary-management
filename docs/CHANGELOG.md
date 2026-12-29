@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.165.0 | 2026-12-28
+
+Distribuição alinhada e cartões que abrem e fecham
+
+- No resumo da Distribuição, os traços e os valores ficam alinhados em colunas.
+- Os cartões das parcelas abrem e fecham. Fechados mostram o nome, o valor, a percentagem e uma barra. Dentro está o resto, incluindo «Entra neste mês».
+
 ## 1.164.0 | 2026-12-28
 
 Gráficos circulares e correções no telemóvel
