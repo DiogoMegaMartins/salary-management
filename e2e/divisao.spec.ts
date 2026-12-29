@@ -27,6 +27,7 @@ test.describe("Divisão do salário", () => {
     const mesId = await abrirDivisao(page);
     const antes = (await estado(request)).allocations.find((a) => a.monthId === mesId && a.parcelId === parcela.id);
     await expect(page.getByTestId("division-summary")).toBeVisible();
+    await page.getByTestId(`allocation-toggle-${parcela.id}`).click();
     await page.getByTestId(`mode-${parcela.id}-fixo`).click();
     const campo = page.getByTestId(`input-alloc-${parcela.id}`);
     await campo.fill("123,45");
@@ -143,6 +144,7 @@ test.describe("Divisão renovada", () => {
     await abrirMes(page, m.mesId);
     await expect(page.getByTestId("division-status")).toContainText("Por distribuir");
     await expect(page.getByTestId("division-status")).toContainText("500,00");
+    await page.getByTestId(`allocation-toggle-${m.b}`).click();
     await page.getByTestId(`switch-include-${m.b}`).click();
     await expect(page.getByTestId("division-status")).toContainText("700,00");
     await expect(page.getByTestId(`input-alloc-${m.b}`)).toHaveCount(0); // sem controlos enquanto está fora
@@ -156,6 +158,7 @@ test.describe("Divisão renovada", () => {
     const m = await mesDeTeste(request, info.project.name === "telemovel" ? 3 : 4);
     mesId = m.mesId;
     await abrirMes(page, m.mesId);
+    await page.getByTestId(`allocation-toggle-${m.a}`).click();
     await page.getByTestId(`alloc-plus-${m.a}`).click();
     await expect(page.getByTestId(`text-alloc-${m.a}`)).toContainText("310,00");
     await page.getByTestId(`alloc-minus-${m.a}`).click();
@@ -208,6 +211,8 @@ test.describe("Divisão renovada", () => {
     await abrirMes(page, m.mesId);
     await page.reload();
     await expect(page.getByTestId(`allocation-card-${m.a}`)).toBeVisible();
+    await page.getByTestId(`allocation-toggle-${m.a}`).click();
+    await expect(page.getByTestId(`input-alloc-${m.a}`)).toBeVisible();
     await expect(page.getByTestId(`detail-${m.a}`)).toHaveCount(0);
     await request.patch("/api/settings", { headers: cabecalhosApi(), data: { features: "{}" } });
   });
@@ -225,6 +230,7 @@ test.describe("Detalhe por plataforma (opcional)", () => {
     const m = await mesDeTeste(request, info.project.name === "telemovel" ? 13 : 14);
     mesId = m.mesId;
     await abrirMes(page, m.mesId);
+    await page.getByTestId(`allocation-toggle-${m.a}`).click();
     await expect(page.getByTestId(`button-distribute-${m.a}`)).toContainText("Detalhar por plataforma");
     await expect(page.getByTestId(`panel-distribute-${m.a}`)).toHaveCount(0);
     await page.getByTestId(`button-distribute-${m.a}`).click();
@@ -258,6 +264,7 @@ test.describe("Detalhe por plataforma (opcional)", () => {
     mesId = m.mesId;
     await abrirMes(page, m.mesId);
     const id = m.a;
+    await page.getByTestId(`allocation-toggle-${id}`).click();
     await page.getByTestId(`button-distribute-${id}`).click();
     const janela = page.getByTestId(`panel-distribute-${id}`);
     await expect(janela).toBeVisible();
