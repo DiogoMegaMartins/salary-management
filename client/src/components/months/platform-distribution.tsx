@@ -201,7 +201,7 @@ export function PlatformDistribution({
                       color={colorOf(i)} name={nameOf(l.platformId)} amount={amount} share={`${localDecimal(pctOf(r.amountsCents[i] ?? 0).toFixed(1))} %`}>
                       <MobileStepper value={l.value} step={mode === "fixo" ? 10 : 1} decimals={mode === "fixo" ? 2 : 4} onChange={(v) => patchLine(i, { value: v })} name={nameOf(l.platformId)}
                         label={`${mode === "fixo" ? tr("platform_distribution.valor_em_euros") : tr("platform_distribution.percentagem")} de ${nameOf(l.platformId)}`} testId={`input-dist-value-${parcelId}-${i}`}
-                        aside={mode === "fixo" ? `${localDecimal(pctOf(r.amountsCents[i] ?? 0).toFixed(1))} %` : "%"} />
+                        aside={mode === "fixo" ? undefined : "%"} />
                       <div className="flex items-center gap-2">
                         <Select value={String(l.platformId)} onValueChange={(v) => patchLine(i, { platformId: Number(v) })}>
                           <SelectTrigger className="h-11 min-w-0 flex-1 text-sm" aria-label={tr("platform_distribution.plataforma")} data-testid={`select-dist-platform-${parcelId}-${i}`}><SelectValue /></SelectTrigger>

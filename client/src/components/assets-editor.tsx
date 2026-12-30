@@ -172,7 +172,7 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
                     color={color(i)} name={x.name || tr("assets_editor.ativo_ou_classe")} amount={euros[i] || 0} share={`${localDecimal((percents[i] || 0).toFixed(1))} %`}>
                     <MobileStepper value={x.value} step={mode === "valor" ? 10 : 1} decimals={mode === "valor" ? 2 : 4} onChange={(v) => patch(i, { value: round(v) })} name={x.name || "ativo"}
                       label={`${mode === "valor" ? tr("platform_distribution.valor_em_euros") : tr("platform_distribution.percentagem")} de ${x.name || "ativo"}`} testId={`input-asset-pct-${key}-${i}`}
-                      aside={mode === "valor" ? `${localDecimal((percents[i] || 0).toFixed(1))} %` : "%"} />
+                      aside={mode === "valor" ? undefined : "%"} />
                     <div className="flex items-center gap-2">
                       <Input value={x.name} onChange={(e) => patch(i, { name: e.target.value })} placeholder={tr("assets_editor.ativo_ou_classe")} aria-label={tr("assets_editor.nome_do_ativo")} className="h-11 min-w-0 flex-1" data-testid={`input-asset-name-${key}-${i}`} />
                       <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-muted-foreground hover:text-destructive" aria-label={tr("platform_distribution.remover_v1", { v1: x.name || "ativo" })} onClick={() => { setRows(rows.filter((_, k) => k !== i)); setOpenRow(null); setRev((n) => n + 1); }}><Trash2 className="h-4 w-4" aria-hidden /></Button>
