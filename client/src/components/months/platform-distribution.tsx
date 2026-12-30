@@ -71,11 +71,6 @@ export function PlatformDistribution({
     const parts = equalParts(mode === "fixo" ? total : 100, lines.length, 2);
     setLines(lines.map((l, i) => ({ ...l, value: parts[i] })));
   };
-  const fillRest = (i: number) => {
-    if (r.remainingCents <= 0) return;
-    patchLine(i, { value: mode === "fixo" ? Math.round((lines[i].value + r.remainingCents / 100) * 100) / 100 : Math.round((lines[i].value + (r.remainingCents / totalCents) * 100) * 100) / 100 });
-  };
-
   const submit = (after?: () => void) => {
     save.setDistribution.mutate({ monthId, parcelId, lines }, {
       onSuccess: () => {
@@ -201,7 +196,7 @@ export function PlatformDistribution({
                       color={colorOf(i)} name={nameOf(l.platformId)} amount={amount} share={`${localDecimal(pctOf(r.amountsCents[i] ?? 0).toFixed(1))} %`}>
                       <MobileStepper value={l.value} step={mode === "fixo" ? 10 : 1} decimals={mode === "fixo" ? 2 : 4} onChange={(v) => patchLine(i, { value: v })} name={nameOf(l.platformId)}
                         label={`${mode === "fixo" ? tr("platform_distribution.valor_em_euros") : tr("platform_distribution.percentagem")} de ${nameOf(l.platformId)}`} testId={`input-dist-value-${parcelId}-${i}`}
-                        aside={mode === "fixo" ? `${localDecimal(pctOf(r.amountsCents[i] ?? 0).toFixed(1))} %` : "%"} />
+                        aside={mode === "fixo" ? undefined : "%"} />
                       <div className="flex items-center gap-2">
                         <Select value={String(l.platformId)} onValueChange={(v) => patchLine(i, { platformId: Number(v) })}>
                           <SelectTrigger className="h-11 min-w-0 flex-1 text-sm" aria-label={tr("platform_distribution.plataforma")} data-testid={`select-dist-platform-${parcelId}-${i}`}><SelectValue /></SelectTrigger>
@@ -213,17 +208,14 @@ export function PlatformDistribution({
                           <Trash2 className="h-4 w-4" aria-hidden />
                         </Button>
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        {allocationId != null && (
-                          <AssetsEditor
-                            monthId={monthId} parcelId={parcelId} allocationId={allocationId} platformId={l.platformId} platformName={nameOf(l.platformId)}
-                            amount={savedIdx >= 0 && savedResult.ok ? (savedResult.amountsCents[savedIdx] ?? 0) / 100 : amount}
-                            disabledReason={amount <= 0 ? tr("platform_distribution.indica_primeiro_um_valor_para_esta_pla") : null}
-                            beforeOpen={withAssets(l)}
-                          />
-                        )}
-                        {r.remainingCents > 0 && <button type="button" onClick={() => fillRest(i)} className="ml-auto text-xs font-medium text-primary">{tr("platform_distribution.restante")}</button>}
-                      </div>
+                      {allocationId != null && (
+                        <AssetsEditor
+                          monthId={monthId} parcelId={parcelId} allocationId={allocationId} platformId={l.platformId} platformName={nameOf(l.platformId)}
+                          amount={savedIdx >= 0 && savedResult.ok ? (savedResult.amountsCents[savedIdx] ?? 0) / 100 : amount}
+                          disabledReason={amount <= 0 ? tr("platform_distribution.indica_primeiro_um_valor_para_esta_pla") : null}
+                          beforeOpen={withAssets(l)}
+                        />
+                      )}
                     </MobileLine>
                   );
                   return (
@@ -238,14 +230,6 @@ export function PlatformDistribution({
                         </Select>
                         <NumberInput value={l.value} onCommit={(v) => patchLine(i, { value: v })} decimals={mode === "fixo" ? 2 : 4} label={`${mode === "fixo" ? tr("platform_distribution.valor_em_euros") : tr("platform_distribution.percentagem")} de ${nameOf(l.platformId)}`} className="h-10 w-24 text-sm" testId={`input-dist-value-${parcelId}-${i}`} />
                         <span className="w-4 text-sm text-muted-foreground">{mode === "fixo" ? "€" : "%"}</span>
-                        {allocationId != null && (
-                          <AssetsEditor
-                            monthId={monthId} parcelId={parcelId} allocationId={allocationId} platformId={l.platformId} platformName={nameOf(l.platformId)}
-                            amount={savedIdx >= 0 && savedResult.ok ? (savedResult.amountsCents[savedIdx] ?? 0) / 100 : amount}
-                            disabledReason={amount <= 0 ? tr("platform_distribution.indica_primeiro_um_valor_para_esta_pla") : null}
-                            beforeOpen={withAssets(l)}
-                          />
-                        )}
                         <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 text-muted-foreground hover:text-destructive" aria-label={tr("platform_distribution.remover_v1", { v1: nameOf(l.platformId) })} onClick={() => setLines(lines.filter((_, k) => k !== i))}>
                           <Trash2 className="h-4 w-4" aria-hidden />
                         </Button>
@@ -255,8 +239,15 @@ export function PlatformDistribution({
                         <span className="tnum ml-auto text-xs text-muted-foreground sm:w-36 sm:shrink-0 sm:text-right">
                           {mode === "percentagem" ? fmtEur(amount) : `${localDecimal(pctOf(r.amountsCents[i] ?? 0).toFixed(1))} % da parcela`}
                         </span>
-                        <button type="button" onClick={() => fillRest(i)} className={`shrink-0 text-xs font-medium text-primary hover:underline ${r.remainingCents > 0 ? "" : "invisible"}`} title={tr("platform_distribution.poe_nesta_plataforma_o_que_falta_distr")}>{tr("platform_distribution.restante")}</button>
                       </div>
+                      {allocationId != null && (
+                        <AssetsEditor
+                          monthId={monthId} parcelId={parcelId} allocationId={allocationId} platformId={l.platformId} platformName={nameOf(l.platformId)}
+                          amount={savedIdx >= 0 && savedResult.ok ? (savedResult.amountsCents[savedIdx] ?? 0) / 100 : amount}
+                          disabledReason={amount <= 0 ? tr("platform_distribution.indica_primeiro_um_valor_para_esta_pla") : null}
+                          beforeOpen={withAssets(l)}
+                        />
+                      )}
                     </section>
                   );
                 })}

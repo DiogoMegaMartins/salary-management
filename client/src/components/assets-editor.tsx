@@ -3,7 +3,7 @@ import { MobileLine, MobileStepper } from "@/components/mobile-line";
 import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useEffect, useMemo, useState } from "react";
 import { tr, localDecimal } from "@/i18n/core";
-import { ChevronRight, Plus, Scale, Trash2 } from "lucide-react";
+import { Layers, Plus, Scale, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -54,7 +54,7 @@ export function Slider({ value, scale, limit, step, onChange, label, color: c }:
 }
 
 /**
- * Ativos de uma plataforma: uma linha na janela da plataforma ("3 ativos ▸") que abre esta janela, onde se reparte o
+ * Ativos de uma plataforma: um botão no cartão da plataforma («Ativos (3)») que abre esta janela, onde se reparte o
  * montante da plataforma por ativos ou classes, por valor (€) ou por percentagem. A base guarda sempre percentagens.
  */
 export function AssetsEditor({ monthId, parcelId, allocationId, platformId, platformName, amount, disabledReason, beforeOpen }: {
@@ -120,20 +120,20 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
         onError: (e) => toast({ title: tr("platform_distribution.nao_foi_possivel_guardar"), description: errMsg(e), variant: "destructive" }),
       },
     );
-  const label = saved.length === 0 ? tr("assets_editor.sem_ativos") : `${saved.length} ${saved.length === 1 ? "ativo" : "ativos"}`;
+  const label = saved.length === 0 ? tr("assets_editor.adicionar_ativos") : tr("assets_editor.botao_ativos", { n: saved.length });
   const incompleteSaved = saved.length > 0 && savedR.remainingCents > 0;
 
   return (
     <>
-      <button
-        type="button" disabled={!!disabledReason} title={disabledReason ?? tr("assets_editor.ativos_de", { plataforma: platformName })}
+      <Button
+        type="button" variant="outline" disabled={!!disabledReason} title={disabledReason ?? tr("assets_editor.ativos_de", { plataforma: platformName })}
         onClick={() => (beforeOpen ? beforeOpen(begin) : begin())}
-        className={`inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-background px-3 text-xs font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 ${incompleteSaved ? "text-warning" : "text-primary"}`}
+        className={`h-auto min-h-11 w-full gap-2 border-primary py-2 font-semibold whitespace-normal ${incompleteSaved ? "text-warning" : "text-primary"}`}
         data-testid={`button-assets-${key}`} aria-label={tr("assets_editor.ativos_de_platformname_label", { platformName: platformName, label: label })}
       >
+        <Layers className="h-4 w-4" aria-hidden />
         {label}{incompleteSaved ? ` · faltam ${localDecimal(savedR.remainingPercent.toFixed(1))} %` : ""}
-        <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-      </button>
+      </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
@@ -172,13 +172,12 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
                     color={color(i)} name={x.name || tr("assets_editor.ativo_ou_classe")} amount={euros[i] || 0} share={`${localDecimal((percents[i] || 0).toFixed(1))} %`}>
                     <MobileStepper value={x.value} step={mode === "valor" ? 10 : 1} decimals={mode === "valor" ? 2 : 4} onChange={(v) => patch(i, { value: round(v) })} name={x.name || "ativo"}
                       label={`${mode === "valor" ? tr("platform_distribution.valor_em_euros") : tr("platform_distribution.percentagem")} de ${x.name || "ativo"}`} testId={`input-asset-pct-${key}-${i}`}
-                      aside={mode === "valor" ? `${localDecimal((percents[i] || 0).toFixed(1))} %` : "%"} />
+                      aside={mode === "valor" ? undefined : "%"} />
                     <div className="flex items-center gap-2">
                       <Input value={x.name} onChange={(e) => patch(i, { name: e.target.value })} placeholder={tr("assets_editor.ativo_ou_classe")} aria-label={tr("assets_editor.nome_do_ativo")} className="h-11 min-w-0 flex-1" data-testid={`input-asset-name-${key}-${i}`} />
                       <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-muted-foreground hover:text-destructive" aria-label={tr("platform_distribution.remover_v1", { v1: x.name || "ativo" })} onClick={() => { setRows(rows.filter((_, k) => k !== i)); setOpenRow(null); setRev((n) => n + 1); }}><Trash2 className="h-4 w-4" aria-hidden /></Button>
                     </div>
                     <Input value={x.note} onChange={(e) => patch(i, { note: e.target.value })} placeholder={tr("register_expense.nota_opcional")} aria-label={tr("assets_editor.nota_de_v1", { v1: x.name || "ativo" })} className="text-sm" />
-                    {left > 0 && <div className="flex justify-end"><button type="button" onClick={() => { patch(i, { value: round(x.value + left) }); setRev((n) => n + 1); }} className="text-xs font-medium text-primary" data-testid={`button-rest-asset-${key}-${i}`}>{tr("platform_distribution.restante")}</button></div>}
                   </MobileLine>
                 ) : (
                   <div key={`${i}-${rev}`} className="space-y-1.5 rounded-xl border border-card-border bg-card p-3" data-testid={`asset-row-${key}-${i}`}>
@@ -192,7 +191,6 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
                       <div className="min-w-[10rem] flex-1 basis-full sm:basis-0"><Slider value={x.value} scale={mode === "valor" ? total : 100} limit={x.value + left} step={step} onChange={(v) => patch(i, { value: round(v) })} label={tr("platform_distribution.cursor_de_v1", { v1: x.name || "ativo" })} color={color(i)} /></div>
                       <span className="tnum ml-auto text-xs text-muted-foreground sm:w-28 sm:shrink-0 sm:text-right">{mode === "valor" ? `${localDecimal((percents[i] || 0).toFixed(1))} %` : fmtEur(euros[i] || 0)}</span>
-                      <button type="button" onClick={() => { patch(i, { value: round(x.value + left) }); setRev((n) => n + 1); }} className={`shrink-0 text-xs font-medium text-primary hover:underline ${left > 0 ? "" : "invisible"}`} title={tr("assets_editor.poe_neste_ativo_o_que_falta")} data-testid={`button-rest-asset-${key}-${i}`}>{tr("platform_distribution.restante")}</button>
                     </div>
                     <Input value={x.note} onChange={(e) => patch(i, { note: e.target.value })} placeholder={tr("register_expense.nota_opcional")} aria-label={tr("assets_editor.nota_de_v1", { v1: x.name || "ativo" })} className="h-8 text-xs" />
                   </div>
