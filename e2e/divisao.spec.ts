@@ -314,7 +314,7 @@ test.describe("Detalhe por plataforma (opcional)", () => {
     await expect(page.getByTestId(`summary-assets-${chave}`)).toContainText("100 %");
     await page.getByTestId(`button-save-assets-${chave}`).click();
     await expect(ativos).toHaveCount(0);
-    await expect(page.locator(`[data-testid^="button-assets-${id}-"]`).first()).toContainText("2 ativos");
+    await expect(page.locator(`[data-testid^="button-assets-${id}-"]`).first()).toContainText("Ativos (2)");
     await page.getByTestId(`button-save-dist-${id}`).click();
     await expect(page.getByTestId(`detail-status-${id}`)).toContainText("Detalhe completo");
   });
