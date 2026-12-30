@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.170.0 | 2026-12-30
+
+Cartões das plataformas, dos ativos e das ferramentas
+
+- No telemóvel, a percentagem de cada plataforma e de cada ativo fica no topo do cartão, aberto ou fechado.
+- No cartão azul das ferramentas, os três valores passam a estar um por linha, alinhados à direita.
+
 ## 1.169.0 | 2026-12-28
 
 Ajuda mais limpa
