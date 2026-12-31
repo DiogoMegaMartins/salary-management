@@ -831,6 +831,8 @@ export const en: Record<keyof typeof pt, string> = {
   "salary_info.se_sobrar_dinheiro_no_fecho_do_mes_ant": "If money is left over when the previous month closes, it can be carried over to this month.",
   "month_input.label_mes": "{label}: month",
   "month_input.limpar_v1": "Clear {v1}",
+  "month_input.sem_data": "No date",
+  "month_input.escolher": "Choose month",
   "assets_editor.ativos_guardados": "Assets saved",
   "assets_editor.planeamento_apenas_nao_cria_compras_ne": "Planning only: it does not create purchases or portfolio positions.",
   "assets_editor.botao_ativos": "Assets ({n})",

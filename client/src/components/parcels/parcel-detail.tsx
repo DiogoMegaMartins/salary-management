@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MonthInput } from "@/components/month-input";
+import { MonthYearPicker } from "@/components/month-year-picker";
 import { useConfirm } from "@/components/confirm";
 import { useToast } from "@/hooks/use-toast";
 import { useSave, type AppState, type Derived } from "@/lib/app";
@@ -188,7 +188,7 @@ export function ParcelDetail({
           )}
           {f.ret.latest && <p className="text-[11px] text-muted-foreground">{tr("parcel_detail.o_ganho_compara_o_valor_de_mercado_com")}</p>}
 
-          <div className="grid gap-3 border-t border-border pt-3 @md:grid-cols-2">
+          <div className="grid gap-3 border-t border-border pt-3 grid-cols-[minmax(0,1fr)_minmax(10.5rem,1fr)] sm:max-w-sm">
             <div className="space-y-1.5">
               <Label htmlFor={`target-${p.id}`} className="text-xs text-muted-foreground">Meta ({cur})</Label>
               <BlurInput
@@ -207,7 +207,7 @@ export function ParcelDetail({
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{tr("parcel_detail.data_alvo")}</Label>
-              <MonthInput clearable aria-label={tr("parcel_detail.data_alvo")} value={p.targetDate ?? ""} onChange={(v) => v !== (p.targetDate ?? "") && save.parcel.mutate({ id: p.id, patch: { targetDate: v || null } })} className="h-9 text-sm" data-testid={`input-target-date-${p.id}`} />
+              <MonthYearPicker aria-label={tr("parcel_detail.data_alvo")} value={p.targetDate ?? ""} onChange={(v) => v !== (p.targetDate ?? "") && save.parcel.mutate({ id: p.id, patch: { targetDate: v || null } })} className="h-9 text-sm" data-testid={`input-target-date-${p.id}`} />
             </div>
           </div>
 

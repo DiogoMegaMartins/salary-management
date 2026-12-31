@@ -15,12 +15,14 @@ test.describe("Parcelas e metas: lista e detalhe", () => {
       const painel = page.getByTestId(`parcel-detail-${id}`);
       await expect(painel).toBeVisible();
 
-      // meta e data alvo (mês em português, sem depender do idioma do navegador)
+      // meta e data alvo (mês e ano numa só caixa, em português)
       await painel.getByTestId(`input-target-${id}`).fill("1000");
       await painel.getByTestId(`input-target-${id}`).press("Enter");
-      await clicar(painel.getByTestId(`input-target-date-${id}-month`));
-      await page.getByRole("option", { name: "Dezembro" }).click();
-      await painel.getByTestId(`input-target-date-${id}-year`).fill("2030");
+      await clicar(painel.getByTestId(`input-target-date-${id}`));
+      const proximo = page.getByTestId(`input-target-date-${id}-next`);
+      for (let ano = new Date().getFullYear(); ano < 2030; ano++) await proximo.click();
+      await page.getByTestId(`input-target-date-${id}-month-12`).click();
+      await expect(painel.getByTestId(`input-target-date-${id}`)).toContainText("Dezembro 2030");
       await expect(page.getByTestId(`card-parcel-${id}`)).toContainText("até 12/2030");
 
       // entrada fora dos meses
