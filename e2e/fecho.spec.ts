@@ -38,6 +38,7 @@ const abrirFecho = async (page: Page, id: number) => {
 /** Fecha pela página; se perguntar pelo que ficou por gastar, não leva nada. */
 const fechar = async (page: Page) => {
   await page.getByTestId("button-close-month").click();
+  await page.getByTestId("button-close-month-ok").click();
   const janela = page.getByTestId("carry-dialog");
   const fechado = page.getByTestId("closing-status").filter({ hasText: "Fechado" });
   await expect(janela.or(fechado).first()).toBeAttached();
@@ -59,8 +60,11 @@ test.describe("Fecho do mês: restante e transporte", () => {
     await abrirFecho(page, zero);
     await expect(page.getByTestId("closing-no-destination")).toContainText("sem escolher destino");
     await expect(page.getByTestId("closing-dest")).toHaveCount(0);
-    await expect(page.getByTestId("button-close-month"), "só fecha depois de confirmar").toBeDisabled();
-    await page.getByTestId("closing-confirm").click();
+    // a mensagem de confirmação dá para desistir
+    await page.getByTestId("button-close-month").click();
+    await expect(page.getByTestId("dialog-close-month")).toContainText("Fechar Teste fecho zero");
+    await page.getByTestId("button-close-month-cancel").click();
+    await expect(page.getByTestId("closing-status")).toHaveText("Aberto");
     await fechar(page);
     await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
   });
@@ -73,7 +77,6 @@ test.describe("Fecho do mês: restante e transporte", () => {
     await abrirFecho(page, a);
     await expect(page.getByTestId("closing-dest-transportar")).toHaveAttribute("aria-checked", "true");
     await expect(page.getByTestId("closing-happens")).toContainText("transportado para o mês seguinte");
-    await page.getByTestId("closing-confirm").click();
     await fechar(page);
     await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
     expect((await estado(request)).months.find((m) => m.id === b)!.carryIn).toBe(300);
@@ -108,8 +111,8 @@ test.describe("Fecho do mês: restante e transporte", () => {
     const b = await mes(request, y, 6, "Teste gastos B", []);
     ids.push(a, b);
     await abrirFecho(page, a);
-    await page.getByTestId("closing-confirm").click();
     await page.getByTestId("button-close-month").click();
+    await page.getByTestId("button-close-month-ok").click();
     await expect(page.getByTestId("carry-dialog")).toContainText("1 000,00");
     await page.getByTestId("carry-input").fill("499,50");
     await expect(page.getByTestId("carry-stays")).toContainText("500,50");
