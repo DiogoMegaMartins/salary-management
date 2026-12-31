@@ -172,12 +172,15 @@ export function AppShell({
   title,
   subtitle,
   actions,
+  titleAction,
   filters,
   children,
 }: {
   title: string;
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
+  /** Fica na linha do título, à direita (o sino dos avisos). */
+  titleAction?: React.ReactNode;
   filters?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -213,14 +216,15 @@ export function AppShell({
 
       <header className="app-header col-start-1 lg:col-start-2 [@media(min-height:760px)]:sticky top-0 z-20 flex min-w-0 flex-col gap-3 border-b border-card-border bg-accent px-4 py-4 md:px-6">
         {/* Mesma altura em todas as páginas: título e, ao lado, o filtro junto aos ícones. No telemóvel ficam na linha de baixo. */}
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 md:flex">
           <div className="min-w-0 md:flex-1">
             <h1 className="wrap-break-word text-xl font-semibold tracking-tight md:text-2xl" data-testid="text-page-title">
               {title}
             </h1>
             {subtitle && <div className="truncate text-xs text-muted-foreground md:text-sm" title={typeof subtitle === "string" ? subtitle : undefined}>{subtitle}</div>}
           </div>
-          <div className={cn("flex min-h-11 min-w-0 items-center md:min-h-0 md:justify-end md:gap-2", filters ? "justify-between gap-1 md:justify-end" : "gap-2")}>
+          {titleAction && <div className="col-start-2 row-start-1 self-start md:order-last md:self-center">{titleAction}</div>}
+          <div className={cn("col-span-2 flex min-h-11 min-w-0 items-center md:min-h-0 md:justify-end md:gap-2", filters ? "justify-between gap-1 md:justify-end" : "gap-2")}>
             {filters && <div className="flex min-w-0 items-center" data-testid="header-filters">{filters}</div>}
             <div className="flex min-w-0 items-center gap-2">{actions}</div>
             <div className={cn("flex items-center justify-end gap-2", !filters ? "ml-auto md:ml-0" : "max-md:ml-auto")} data-testid="header-icons">
