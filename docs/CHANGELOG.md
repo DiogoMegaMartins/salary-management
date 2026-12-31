@@ -2,12 +2,18 @@
 
 Ordem do mais recente para o mais antigo.
 
-## 1.171.0 | 2026-12-31
+## 1.172.0 | 2026-12-31
 
 Mês e ano das metas numa só caixa
 
 - Nas metas, nas submetas e na nova parcela com meta, o valor e a data ficam lado a lado, em duas caixas iguais.
 - A data escolhe-se num calendário de meses, com setas para mudar de ano. «Sem data» limpa a escolha.
+
+## 1.171.0 | 2026-12-31
+
+Avisos do Início sempre no sino
+
+- No Início, os avisos ficam sempre no sino do topo, mesmo quando há só um.
 
 ## 1.170.0 | 2026-12-30
 
