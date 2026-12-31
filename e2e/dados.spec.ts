@@ -21,8 +21,8 @@ test.describe("Fecho, importação e restauro", () => {
 
     // "manter" não mexe noutros meses
     await page.getByTestId("closing-dest-manter").click();
-    await page.getByTestId("closing-confirm").click();
     await clicar(page.getByTestId("button-close-month"));
+    await page.getByTestId("button-close-month-ok").click();
     const janela = page.getByTestId("carry-dialog");
     await expect(janela.or(page.getByTestId("closing-status").filter({ hasText: "Fechado" })).first()).toBeAttached();
     if (await janela.isVisible()) await page.getByTestId("button-carry-confirm").click();

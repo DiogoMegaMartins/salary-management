@@ -60,7 +60,7 @@ export const HELP_SECTIONS_EN: HelpSection[] = [
         <OL>
           <li>In <KBD>Monthly plan</KBD>, open the <KBD>Closing</KBD> step and review the table by parcel.</li>
           <li>If money is left, choose <KBD>Carry over to the next month</KBD>, <KBD>Top up parcel/goal</KBD> or <KBD>Keep as unassigned</KBD>.</li>
-          <li>Choose <KBD>I confirm</KBD> and then <KBD>Close month</KBD>.</li>
+          <li>Press <KBD>Close month</KBD> and confirm in the message that appears.</li>
         </OL>
         <H3>Reopen a month</H3>
         <P>A closed month takes no changes. In the <KBD>Closing</KBD> step, write the reason and choose <KBD>Reopen month</KBD>.</P>

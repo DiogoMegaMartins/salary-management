@@ -107,7 +107,7 @@ export default function Dashboard() {
       title={tr("dashboard.inicio")}
       subtitle={detailed ? tr("dashboard.visao_geral_do_rendimento_e_da_divisao") : tr("dashboard.o_teu_mes_de_relance")}
       filters={detailed ? <FilterBar d={d} /> : undefined}
-      actions={avisos.visiveis.length > 0 && <SinoAvisos {...avisos} />}
+      titleAction={<SinoAvisos {...avisos} />}
     >
       {/* No Detalhado com meses, o resumo vive na grelha, ao lado dos cartões pequenos. */}
       {!detailed && <InicioBasico state={data!} />}
@@ -553,7 +553,7 @@ export default function Dashboard() {
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div className="mt-3 flex flex-col items-stretch gap-2 shrink-0">
                 <LegendDots
                   chart="tipos"
                   filter={legend}

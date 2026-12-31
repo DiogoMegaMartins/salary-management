@@ -47,7 +47,7 @@ function Cartao({ aviso, fechar, onAcao }: { aviso: Aviso; fechar: (key: string)
   );
 }
 
-/** Os avisos, mesmo que seja só um, ficam num sino na faixa do topo, que abre por cima da página. */
+/** O sino fica sempre à vista na linha do título; os avisos abrem por cima da página. */
 export function SinoAvisos({ visiveis, fechar, fecharTodos }: ReturnType<typeof useAvisos>) {
   const [aberto, setAberto] = useState(false);
   return (
@@ -55,14 +55,15 @@ export function SinoAvisos({ visiveis, fechar, fecharTodos }: ReturnType<typeof 
       <PopoverTrigger asChild>
         <Button type="button" variant="outline" size="icon" className="relative h-10 w-10 rounded-full bg-card pointer-coarse:h-11 pointer-coarse:w-11" aria-label={tr("avisos.n", { n: visiveis.length })} data-testid="button-avisos">
           <Bell className="h-4 w-4" aria-hidden="true" />
-          <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-destructive px-1 text-[11px] font-bold leading-4 text-destructive-foreground">{visiveis.length}</span>
+          {visiveis.length > 0 && <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-destructive px-1 text-[11px] font-bold leading-4 text-destructive-foreground" data-testid="avisos-total">{visiveis.length}</span>}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" collisionPadding={12} className="max-h-[70dvh] w-[min(calc(100vw-1.5rem),26rem)] space-y-2 overflow-y-auto p-3" aria-label={tr("avisos.titulo")} data-testid="popup-avisos">
+      <PopoverContent align="end" collisionPadding={12} className="max-h-[70dvh] w-[min(calc(100vw-1.5rem),26rem)] space-y-2 overflow-y-auto p-3" aria-label={tr("avisos.titulo")} data-testid="popup-avisos">
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm font-semibold">{tr("avisos.titulo")} ({visiveis.length})</p>
-          <Button type="button" variant="ghost" size="sm" onClick={() => { setAberto(false); fecharTodos(); }} data-testid="button-close-all-avisos">{tr("avisos.fechar_todos")}</Button>
+          {visiveis.length > 0 && <Button type="button" variant="ghost" size="sm" onClick={() => { setAberto(false); fecharTodos(); }} data-testid="button-close-all-avisos">{tr("avisos.fechar_todos")}</Button>}
         </div>
+        {visiveis.length === 0 && <p className="text-sm text-muted-foreground" data-testid="avisos-vazio">{tr("avisos.nenhum")}</p>}
         {visiveis.map((a) => <Cartao key={a.key} aviso={a} fechar={fechar} onAcao={() => setAberto(false)} />)}
       </PopoverContent>
     </Popover>

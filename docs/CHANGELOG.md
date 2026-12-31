@@ -2,6 +2,16 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.176.0 | 2026-12-31
+
+Sino, legendas, fecho do mês, janelas e valores em linhas
+
+- O sino dos avisos está sempre à vista, na linha do título «Início», à direita. Sem avisos, diz «Sem avisos».
+- As legendas dos gráficos passam a ser uma lista: um nome por linha no telemóvel.
+- Para fechar o mês há um só botão. Antes de fechar, aparece uma mensagem com o que foi distribuído, o que sobra e o destino.
+- As janelas «Nova parcela» e de submeta abrem mais acima, com os botões sempre à vista. No computador têm duas colunas.
+- Nas submetas e nas metas do Início, a percentagem, o que falta e o ritmo aparecem um por linha.
+
 ## 1.175.0 | 2026-12-31
 
 Carteira e Orçamento: botões de adicionar

@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { SEG_TRACK } from "@/components/ui/segmented";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
-import { Check, Lock, Plus, Trash2, PieChart, Repeat } from "lucide-react";
+import { Lock, Plus, Trash2, PieChart, Repeat } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MonthInput } from "@/components/month-input";
 import { recurrenceSummary } from "@/components/recurrence-field";
@@ -18,6 +18,11 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useConfirm } from "@/components/confirm";
+import { SummaryRows } from "@/components/tool-summary";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useAppState, useDerived } from "@/lib/app";
 import { apiRequest } from "@/lib/queryClient";
@@ -50,7 +55,7 @@ export function MonthClosing({ monthId }: { monthId: number }) {
   const [target, setTarget] = useState(NONE);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const [sure, setSure] = useState(false); // confirmação expressa antes de fechar
+  const [confirming, setConfirming] = useState(false); // mensagem de confirmação antes de fechar
   const [asking, setAsking] = useState(false); // janela: quanto levar dos gastos
   const month = sorted.find((m) => m.id === monthId) ?? sorted[0];
   const summary = useQuery<MonthSummary>({ queryKey: ["/api/months", month?.id ?? 0, "summary"], enabled: !!month, staleTime: 0 });
@@ -199,14 +204,26 @@ export function MonthClosing({ monthId }: { monthId: number }) {
               <Label className="text-xs text-muted-foreground">{tr("closing.nota_opcional")}</Label>
               <Input value={note} onChange={(e) => setNote(e.target.value)} className="h-9 text-sm" aria-label={tr("closing.nota_do_fecho")} />
             </div>
-            {/* confirmar e fechar lado a lado, com a mesma altura; o bloco fica verde quando está confirmado */}
-            <div className={cn("flex flex-wrap items-center gap-2 rounded-xl border p-3 transition-colors", sure ? "border-success bg-success/10" : "border-border/60")}>
-              <Button type="button" variant="outline" className={cn("h-10 gap-2 pointer-coarse:h-11", sure && "border-success text-success")} aria-pressed={sure} onClick={() => setSure(!sure)} data-testid="closing-confirm">
-                <span className={cn("flex h-4 w-4 items-center justify-center rounded-full border", sure ? "border-success bg-success text-background" : "border-muted-foreground")} aria-hidden>{sure && <Check className="h-3 w-3" />}</span>
-                {tr("closing.confirmo")}
-              </Button>
-              <Button className="h-10 gap-1.5 pointer-coarse:h-11" disabled={busy || !sure || !plan || (dest === "reforcar" && target === NONE)} onClick={() => (askSpending ? setAsking(true) : void close())} data-testid="button-close-month"><Lock className="h-4 w-4" aria-hidden />{busy ? tr("closing.a_fechar") : tr("closing.fechar_mes")}</Button>
+            <div className="flex justify-end">
+              <Button className="h-10 gap-1.5 pointer-coarse:h-11" disabled={busy || !plan || (dest === "reforcar" && target === NONE)} onClick={() => setConfirming(true)} data-testid="button-close-month"><Lock className="h-4 w-4" aria-hidden />{busy ? tr("closing.a_fechar") : tr("closing.fechar_mes")}</Button>
             </div>
+            <AlertDialog open={confirming} onOpenChange={setConfirming}>
+              <AlertDialogContent data-testid="dialog-close-month">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{tr("closing.fechar_titulo", { label: month.label, year: month.year })}</AlertDialogTitle>
+                  <AlertDialogDescription>{tr("closing.fechar_aviso")}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <SummaryRows stats={[
+                  { label: tr("closing.distribuido"), value: fmtEur(exec.planeado) },
+                  { label: tr(plan?.kind === "deficit" ? "closing.defice_label" : "closing.sobra"), value: fmtEur(Math.abs(rem)) },
+                  ...(plan?.needsDestination ? [{ label: tr("closing.destino_do_restante"), value: dest === "transportar" ? tr("closing.transportar_mes_seguinte") : dest === "reforcar" ? data.parcels.find((p) => String(p.id) === target)?.name ?? tr("closing.reforcar_parcela_meta") : tr("closing.manter_como_nao_atribuido") }] : []),
+                ]} />
+                <AlertDialogFooter className="flex-row justify-end gap-2">
+                  <AlertDialogCancel className="mt-0" data-testid="button-close-month-cancel">{tr("platform_distribution.cancelar")}</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => (askSpending ? setAsking(true) : void close())} data-testid="button-close-month-ok">{askSpending ? tr("closing.continuar") : tr("closing.fechar_mes")}</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </>
         ) : (
           <>

@@ -220,12 +220,12 @@ export function ParcelsPanel() {
       )}
 
       <Dialog open={adding} onOpenChange={setAdding}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="form-dialog" data-testid="dialog-new-parcel">
           <DialogHeader>
             <DialogTitle>{tr("parcels.nova_parcela")}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/30 p-3" data-testid="parcel-preview">
+          <div className="form-dialog-body">
+            <div className="form-dialog-wide flex items-center gap-3 rounded-xl border border-border bg-muted/30 p-3" data-testid="parcel-preview">
               <svg width="52" height="52" viewBox="0 0 52 52" className="shrink-0" aria-hidden="true">
                 <circle cx="26" cy="26" r="21" fill="none" stroke="hsl(var(--muted))" strokeWidth="6" />
                 <circle cx="26" cy="26" r="21" fill="none" stroke={draft.color} strokeWidth="6" strokeLinecap="round" strokeDasharray={`${((previewPct ?? 0) / 100) * 131.9} 131.9`} transform="rotate(-90 26 26)" />
@@ -282,8 +282,12 @@ export function ParcelsPanel() {
                 <Input inputMode="decimal" value={draft.value} onChange={(e) => (draft.mode === "percentagem" ? isValidDecimalDraft(e.target.value) : isValidEuroDraft(e.target.value)) && setDraft({ ...draft, value: e.target.value })} placeholder={draft.mode === "percentagem" ? "10" : "100"} aria-label={tr("parcel_form.valor_por_omissao")} className="tnum" data-testid="input-new-parcel-value" />
               </div>
             </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground">{tr("organize.plataformas")}</Label>
+              <PlatformPicker state={data} value={draftPlatforms} onChange={setDraftPlatforms} testId="input-draft-platforms" />
+            </div>
             {draft.kind !== "gastos" && (
-              <div className="space-y-2 rounded-lg border border-border p-2.5">
+              <div className="form-dialog-wide space-y-2 rounded-lg border border-border p-2.5">
                 <label className="flex items-center justify-between gap-3">
                   <span><span className="block text-sm font-medium">{tr("parcel_form.definir_uma_meta")}</span><span className="block text-xs text-muted-foreground">{tr("parcel_form.objetivo_e_prazo")}</span></span>
                   <Switch checked={draft.goal} onCheckedChange={(v) => setDraft({ ...draft, goal: v })} data-testid="switch-new-parcel-goal" />
@@ -306,11 +310,7 @@ export function ParcelsPanel() {
                 </label>
               </div>
             )}
-            <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">{tr("organize.plataformas")}</Label>
-              <PlatformPicker state={data} value={draftPlatforms} onChange={setDraftPlatforms} testId="input-draft-platforms" />
-            </div>
-            <div className="space-y-1.5">
+            <div className="form-dialog-wide space-y-1.5">
               <Label className="text-xs text-muted-foreground">{tr("parcels.cor")}</Label>
               <div className="flex flex-wrap gap-1.5">
                 {PALETTE.map((c) => (
@@ -326,7 +326,7 @@ export function ParcelsPanel() {
               </div>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="flex-row justify-end gap-2 border-t border-border pt-3">
             <Button variant="ghost" onClick={() => setAdding(false)}>{tr("budget.cancelar")}</Button>
             <Button
               disabled={!draft.name.trim() || draftValue == null || (draft.goal && draft.kind !== "gastos" && draft.target.trim() !== "" && (goalTarget == null || goalTarget <= 0))}

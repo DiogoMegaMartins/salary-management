@@ -60,7 +60,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         <OL>
           <li>No <KBD>Plano do mês</KBD>, abre o passo <KBD>Fecho</KBD> e revê a tabela por parcela.</li>
           <li>Se sobrar dinheiro, escolhe <KBD>Transportar para o mês seguinte</KBD>, <KBD>Reforçar parcela/meta</KBD> ou <KBD>Manter como não atribuído</KBD>.</li>
-          <li>Carrega em <KBD>Confirmo</KBD> e em <KBD>Fechar mês</KBD>.</li>
+          <li>Carrega em <KBD>Fechar mês</KBD> e confirma na mensagem que aparece.</li>
         </OL>
         <H3>Reabrir um mês</H3>
         <P>Um mês fechado não aceita alterações. No passo <KBD>Fecho</KBD>, escreve o motivo e carrega em <KBD>Reabrir mês</KBD>.</P>

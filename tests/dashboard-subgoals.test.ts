@@ -19,7 +19,7 @@ const render = (target: number | null, balance: number, currency = "EUR") =>
 
 test("dashboard: shows balance, target, exact remaining cents and percentage", () => {
   const html = render(1000, 250.25);
-  for (const text of ["Viagem", "Acumulado", "Objetivo", "250,25", new Intl.NumberFormat("pt-PT", { minimumFractionDigits: 2, useGrouping: "always" }).format(1000), "Faltam 749,75", "25%", 'role="progressbar"']) {
+  for (const text of ["Viagem", "Já tens", "Objetivo", "250,25", new Intl.NumberFormat("pt-PT", { minimumFractionDigits: 2, useGrouping: "always" }).format(1000), "Faltam", "749,75", "25%", 'role="progressbar"']) {
     assert.ok(html.includes(text), text);
   }
 });
@@ -46,7 +46,7 @@ test("dashboard: absent or zero target keeps balance without progress", () => {
 test("dashboard: negative balance keeps its value and clamps only the bar", () => {
   const html = render(100, -25);
   assert.ok(html.includes("-25,00"));
-  assert.ok(html.includes("Faltam 125,00"));
+  assert.ok(html.includes("Faltam") && html.includes("125,00"));
   assert.ok(html.includes("0%"));
 });
 
