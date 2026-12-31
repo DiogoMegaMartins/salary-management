@@ -12,6 +12,7 @@ import { MonthYearPicker } from "@/components/month-year-picker";
 import { useConfirm } from "@/components/confirm";
 import { useToast } from "@/hooks/use-toast";
 import { useSave, type AppState, type Derived } from "@/lib/app";
+import { SummaryRows } from "@/components/tool-summary";
 import { PlatformPicker, errMsg } from "@/components/catalogs";
 import { goalBaseAt, goalCtx } from "@/components/goal-panel";
 import { ValuationDialog } from "@/components/valuations";
@@ -130,27 +131,20 @@ export function ParcelDetail({
 
         {/* ------------------------------------------------------------------ Meta */}
         <TabsContent value="meta" className={cn("space-y-4 pt-2", fill && "min-h-0 flex-1 overflow-y-auto pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4")}>
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-xs text-muted-foreground">{tr("parcel_detail.acumulado_o_que_puseste")}</p>
-              <p className="tnum text-2xl font-semibold" data-testid={`goal-total-${p.id}`}>{money(br.total)}</p>
-            </div>
+          <div className="rounded-2xl border border-primary/20 bg-accent p-3.5">
+            <p className="text-xs text-muted-foreground">{tr("parcel_detail.acumulado_o_que_puseste")}</p>
+            <p className="tnum text-3xl font-bold tracking-tight" data-testid={`goal-total-${p.id}`}>{money(br.total)}</p>
             {f.target > 0 && (
-              <div className="text-right text-sm">
-                <p className="text-xs text-muted-foreground">{tr("parcel_detail.meta")}</p>
-                <p className="tnum">{money(f.target)}{p.targetDate ? ` · ${fmtMonth(p.targetDate)}` : ""}</p>
-              </div>
+              <SummaryRows stats={[
+                { label: tr("parcel_detail.meta"), value: `${money(f.target)}${p.targetDate ? ` · ${fmtMonth(p.targetDate)}` : ""}` },
+                { label: tr("parcel_detail.ja_tens"), value: fmtPct(f.pct, 0) },
+                { label: tr("parcel_detail.faltam"), value: money(f.missing) },
+              ]} />
             )}
           </div>
           {br.incomplete && <p className="text-xs text-destructive">Total incompleto: falta a taxa {br.missing.join(", ")}. Define-a em Submetas.</p>}
-          {f.target > 0 && (
-            <div>
-              <Progress value={f.pct * 100} className="h-2" aria-label={tr("parcel_detail.progresso_da_meta")} />
-              <p className="mt-1.5 text-xs text-muted-foreground">
-                {fmtPct(f.pct, 0)} da meta
-                {f.missing > 0 ? tr("parcel_detail.faltam_v1_v2", { v1: money(f.missing), v2: f.monthsLeft ? tr("parcel_detail.ritmo", { n: f.monthsLeft }) : tr("parcel_detail.sem_contribuicoes_recentes") }) : tr("parcel_detail.concluida")}
-              </p>
-            </div>
+          {f.target > 0 && f.missing > 0 && (
+            <p className="text-xs text-muted-foreground">{(f.monthsLeft ? tr("parcel_detail.ritmo", { n: f.monthsLeft }) : tr("parcel_detail.sem_contribuicoes_recentes")).replace(/^ · /, "")}</p>
           )}
 
           <div className="grid grid-cols-1 gap-2 min-[420px]:flex min-[420px]:flex-wrap">

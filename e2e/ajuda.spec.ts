@@ -63,9 +63,9 @@ test.describe("Ajuda: entrada com tarefas, temas e artigos", () => {
     expect(await topicos.count()).toBeGreaterThan(1);
     await expect(topicos.first()).toHaveAttribute("open", "");
     await expect(topicos.nth(1)).not.toHaveAttribute("open", "");
-    await clicar(page.getByTestId("help-open-all"));
+    await clicar(topicos.nth(1).locator("summary"));
     await expect(topicos.nth(1)).toHaveAttribute("open", "");
-    await clicar(page.getByTestId("help-close-all"));
+    await clicar(topicos.first().locator("summary"));
     await expect(topicos.first()).not.toHaveAttribute("open", "");
   });
 

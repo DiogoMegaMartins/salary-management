@@ -13,6 +13,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import type { MonthClosure } from "@shared/schema";
 import { transportePendente } from "@shared/closing";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SummaryRows } from "@/components/tool-summary";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useAppState, useSave } from "@/lib/app";
@@ -182,12 +183,14 @@ export function MonthEditor({ month, isNew, onClose }: { month: Month; isNew: bo
               )}
 
             {!ident && (<>
-            <div className="rounded-xl bg-muted/40 px-4 py-3" aria-live="polite" data-testid="month-hero">
+            <div className="rounded-2xl border border-primary/20 bg-accent p-3.5" aria-live="polite" data-testid="month-hero">
               <p className="text-xs text-muted-foreground">{tr("month_editor.liquido_deste_mes")}</p>
               <p className="tnum text-3xl font-bold tracking-tight" data-testid="month-net">{fmtEur(liquido)}</p>
-              <p className="tnum mt-0.5 text-xs leading-relaxed text-muted-foreground" style={{ whiteSpace: "normal" }}>
-                {tr("month_editor.bruto")} <b className="text-foreground">{fmtEur(grossOf(form))}</b> · {tr("month_editor.descontos")} <b className="text-foreground">− {fmtEur(descontosOf(form))}</b> · {tr("reconciliation_panel.disponivel")} <b className="text-foreground">{fmtEur(available)}</b>
-              </p>
+              <SummaryRows stats={[
+                { label: tr("month_editor.bruto"), value: fmtEur(grossOf(form)) },
+                { label: tr("month_editor.descontos"), value: `− ${fmtEur(descontosOf(form))}` },
+                { label: tr("reconciliation_panel.disponivel"), value: fmtEur(available) },
+              ]} />
             </div>
 
             <div className="space-y-2" data-testid="month-adjust">
