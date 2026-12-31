@@ -2,25 +2,32 @@
 
 Ordem do mais recente para o mais antigo.
 
-## 1.174.0 | 2026-12-31
+## 1.175.0 | 2026-12-31
 
 Carteira e Orçamento: botões de adicionar
 
 - «Registar valor» e «Nova categoria» passam a ocupar a largura do cartão no telemóvel.
 - No Orçamento, o limite do aviso tem agora o nome «Avisar acima de».
 
-## 1.173.0 | 2026-12-31
+## 1.174.0 | 2026-12-31
 
 Ajuda: menos botões
 
 - Nos artigos da Ajuda saíram os botões «Abrir todos» e «Fechar todos».
 
-## 1.172.0 | 2026-12-31
+## 1.173.0 | 2026-12-31
 
 Mês e parcela: valores em linhas
 
 - Ao abrir ou criar um mês, o bruto, os descontos e o disponível ficam um por linha, num cartão azul.
 - Ao abrir uma parcela, a meta, o que já tens e o que falta ficam um por linha, no mesmo cartão.
+
+## 1.172.0 | 2026-12-31
+
+Mês e ano das metas numa só caixa
+
+- Nas metas, nas submetas e na nova parcela com meta, o valor e a data ficam lado a lado, em duas caixas iguais.
+- A data escolhe-se num calendário de meses, com setas para mudar de ano. «Sem data» limpa a escolha.
 
 ## 1.171.0 | 2026-12-31
 

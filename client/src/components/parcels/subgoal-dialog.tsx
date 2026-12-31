@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MonthInput } from "@/components/month-input";
+import { MonthYearPicker } from "@/components/month-year-picker";
 import { useToast } from "@/hooks/use-toast";
 import { useSave, type AppState } from "@/lib/app";
 import { errMsg } from "@/components/catalogs";
@@ -165,14 +165,14 @@ export function SubgoalDialog({
               {!hasRate && f.rate.trim() === "" && <p className="text-xs text-warning">{tr("subgoal_dialog.sem_taxa_esta_submeta_nao_entra_no_tot")}</p>}
             </div>
           )}
-          <div className="grid gap-3 min-[560px]:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(10.5rem,1fr)] gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="subgoal-target" className="text-xs text-muted-foreground">Objetivo ({f.currency})</Label>
               <Input id="subgoal-target" inputMode="decimal" value={f.target} onChange={(e) => isValidEuroDraft(e.target.value) && setF({ ...f, target: e.target.value })} placeholder={tr("subgoal_dialog.opcional")} className="tnum h-9 text-sm" data-testid="input-subgoal-target" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{tr("subgoal_dialog.prazo")}</Label>
-              <MonthInput clearable aria-label={tr("subgoal_dialog.prazo")} value={f.deadline} onChange={(v) => setF({ ...f, deadline: v })} className="h-9 text-sm" />
+              <MonthYearPicker data-testid="input-subgoal-deadline" aria-label={tr("subgoal_dialog.prazo")} value={f.deadline} onChange={(v) => setF({ ...f, deadline: v })} className="h-9 text-sm" />
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr("subgoal_dialog.prazo_rapido")} data-testid="subgoal-deadline-chips">

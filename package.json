@@ -1,6 +1,6 @@
 {
   "name": "salary-management-app",
-  "version": "1.174.0",
+  "version": "1.175.0",
   "license": "MIT",
   "type": "module",
   "scripts": {

@@ -830,6 +830,8 @@ export const pt = {
   "salary_info.se_sobrar_dinheiro_no_fecho_do_mes_ant": "Se sobrar dinheiro no fecho do mês anterior, pode ser transportado para este mês.",
   "month_input.label_mes": "{label}: mês",
   "month_input.limpar_v1": "Limpar {v1}",
+  "month_input.sem_data": "Sem data",
+  "month_input.escolher": "Escolher mês",
   "assets_editor.ativos_guardados": "Ativos guardados",
   "assets_editor.planeamento_apenas_nao_cria_compras_ne": "Planeamento apenas: não cria compras nem posições na carteira.",
   "assets_editor.botao_ativos": "Ativos ({n})",
