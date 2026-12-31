@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
-import { MonthInput } from "@/components/month-input";
+import { MonthYearPicker } from "@/components/month-year-picker";
 import { isValidDecimalDraft, parseDecimalDraft, isValidEuroDraft, parseEuroDraft } from "@/components/months/number-field";
 import { emergencyIdsWith, sharePct } from "@shared/parcel-form";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -289,14 +289,14 @@ export function ParcelsPanel() {
                   <Switch checked={draft.goal} onCheckedChange={(v) => setDraft({ ...draft, goal: v })} data-testid="switch-new-parcel-goal" />
                 </label>
                 {draft.goal && (
-                  <div className="grid gap-2 min-[560px]:grid-cols-2">
+                  <div className="grid grid-cols-[minmax(0,1fr)_minmax(10.5rem,1fr)] gap-2">
                     <div className="space-y-1">
                       <Label htmlFor="new-parcel-target" className="text-xs text-muted-foreground">{tr("parcel_form.objetivo")}</Label>
                       <Input id="new-parcel-target" inputMode="decimal" value={draft.target} onChange={(e) => isValidEuroDraft(e.target.value) && setDraft({ ...draft, target: e.target.value })} placeholder="4000" className="tnum" data-testid="input-new-parcel-target" />
                     </div>
                     <div className="space-y-1">
                       <Label className="text-xs text-muted-foreground">{tr("parcel_form.prazo")}</Label>
-                      <MonthInput clearable aria-label={tr("parcel_form.prazo")} value={draft.deadline} onChange={(v) => setDraft({ ...draft, deadline: v })} />
+                      <MonthYearPicker data-testid="input-new-parcel-deadline" aria-label={tr("parcel_form.prazo")} value={draft.deadline} onChange={(v) => setDraft({ ...draft, deadline: v })} />
                     </div>
                   </div>
                 )}
