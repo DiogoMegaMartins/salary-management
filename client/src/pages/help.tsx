@@ -95,17 +95,12 @@ function ArticleBody({ body }: { body: ReactNode }) {
     else if (parts.length) parts[parts.length - 1].nodes.push(n);
     else intro.push(n);
   }
-  const [openAll, setOpenAll] = useState<boolean | null>(null);
   if (parts.length < 2) return <>{body}</>;
   return (
     <div className="space-y-2">
       {intro.length > 0 && <div className="space-y-3 pb-1">{intro}</div>}
-      <div className="flex justify-end gap-1 print:hidden">
-        <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => setOpenAll(true)} data-testid="help-open-all">{tr("help.abrir_todos")}</Button>
-        <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => setOpenAll(false)} data-testid="help-close-all">{tr("help.fechar_todos")}</Button>
-      </div>
       {parts.map((p, i) => (
-        <details key={`${i}-${openAll}`} open={openAll ?? i === 0} className="group rounded-xl border border-card-border bg-card" data-testid="help-topic">
+        <details key={i} open={i === 0} className="group rounded-xl border border-card-border bg-card" data-testid="help-topic">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">
             <h3 className="text-sm font-semibold">{p.title}</h3>
             <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none print:hidden" aria-hidden />

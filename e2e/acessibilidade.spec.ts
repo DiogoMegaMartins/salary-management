@@ -123,7 +123,8 @@ test("acessibilidade: um artigo da Ajuda com tópicos e blocos de código (sem v
     await page.emulateMedia({ colorScheme: tema });
     await page.goto("/#/ajuda/formulas-e-calculos");
     await expect(page.getByTestId("help-topic").first()).toBeVisible();
-    await page.getByTestId("help-open-all").click();
+    await page.getByTestId("help-topic").evaluateAll((els) => els.forEach((e) => ((e as HTMLDetailsElement).open = true)));
+    await page.waitForTimeout(400); // deixa acabar a transição de cor ao mudar de tema
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
     expect(resumo(r.violations), tema).toEqual([]);
   }
