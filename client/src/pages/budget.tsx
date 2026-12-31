@@ -257,15 +257,15 @@ export default function BudgetPage() {
             {tr("budget.ainda_nao_ha_categorias_cria_a_primeir")}
           </p>
         ) : (
-          <div className="relative overflow-x-auto">
+          <div className="tabela-fixa" tabIndex={0}>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-card-border text-left text-xs text-muted-foreground">
                   <th className="py-2 pr-3 font-medium">{tr("expenses.categoria")}</th>
-                  <th className="py-2 pr-3 font-medium">{tr("budget.orcamento")}</th>
-                  <th className="py-2 pr-3 font-medium">{tr("budget.real")}</th>
-                  <th className="py-2 pr-3 font-medium">{tr("budget.desvio")}</th>
-                  <th className="py-2 pr-3 font-medium">{tr("budget.desvio_2")}</th>
+                  <th className="py-2 pr-3 text-right font-medium">{tr("budget.orcamento")}</th>
+                  <th className="py-2 pr-3 text-right font-medium">{tr("budget.real")}</th>
+                  <th className="py-2 pr-3 text-right font-medium">{tr("budget.desvio")}</th>
+                  <th className="py-2 pr-3 text-right font-medium">{tr("budget.desvio_2")}</th>
                   <th className="py-2 pr-3 font-medium">{tr("budget.estado")}</th>
                   <th className="py-2 pr-3 font-medium">{tr("budget.essencial")}</th>
                   <th className="py-2 pr-1 font-medium"><span className="sr-only">{tr("budget.acoes")}</span></th>
@@ -275,17 +275,17 @@ export default function BudgetPage() {
                 {budgetRows.map((row) => (
                   <tr key={row.category?.id ?? row.categoryName} className="border-b border-card-border/60">
                     <td className="py-2 pr-3 font-medium">{row.categoryName}</td>
-                    <td className="tnum py-2 pr-3">{row.budget > 0 ? fmtEur(row.budget) : "—"}</td>
-                    <td className="tnum py-2 pr-3">{fmtEur(row.real)}</td>
+                    <td className="tnum py-2 pr-3 text-right">{row.budget > 0 ? fmtEur(row.budget) : "—"}</td>
+                    <td className="tnum py-2 pr-3 text-right">{fmtEur(row.real)}</td>
                     <td
                       className={cn(
-                        "tnum py-2 pr-3",
+                        "tnum py-2 pr-3 text-right",
                         row.desvioEUR > 0 ? "text-destructive" : "text-success",
                       )}
                     >
                       {row.budget > 0 ? fmtEur(row.desvioEUR) : "—"}
                     </td>
-                    <td className="tnum py-2 pr-3">{row.budget > 0 ? fmtPct(row.desvioPercentual / 100) : "—"}</td>
+                    <td className="tnum py-2 pr-3 text-right">{row.budget > 0 ? fmtPct(row.desvioPercentual / 100) : "—"}</td>
                     <td className="py-2 pr-3">
                       {row.category === null ? (
                         <Badge variant="outline">{tr("budget.sem_categoria_gerida")}</Badge>

@@ -2,6 +2,15 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.177.0 | 2026-12-31
+
+Tabelas: nomes parados e valores alinhados
+
+- Nas tabelas largas, os nomes ficam parados e só os valores deslizam, parando sempre no início de uma coluna.
+- Os valores passam a estar alinhados à direita, também no Orçamento e nas comparações entre anos.
+- Em «Por ano e parcela», as parcelas passam para as linhas e os anos para as colunas.
+- Em «Parcelas no período», a média tem coluna própria e há uma linha de total.
+
 ## 1.176.0 | 2026-12-31
 
 Sino, legendas, fecho do mês, janelas e valores em linhas

@@ -423,14 +423,16 @@ export default function Dashboard() {
               defaultLayout: { x: 0, y: 32, w: 6, h: 11 },
               node: (
             <SectionCard title={tr("dashboard.parcelas_no_periodo")} description={tr("dashboard.total_media_e_tendencia_da_segunda_met")}>
-              {/* sem rolagem lateral: a média passa para a linha de baixo do nome, e a tabela cabe sempre no cartão */}
-              <table className="w-full table-fixed text-sm">
+              {/* os nomes ficam parados; total, média, peso e tendência deslizam quando não cabem */}
+              <div className="tabela-fixa [--primeira:9.5rem]!" tabIndex={0} data-testid="parcels-period-table">
+              <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-xs text-muted-foreground">
                     <th className="py-2 text-left font-medium">{tr("dashboard.parcela")}</th>
-                    <th className="w-[5.5rem] py-2 text-right font-medium sm:w-24">{tr("dashboard.total")}</th>
-                    <th className="w-12 py-2 text-right font-medium sm:w-14">{tr("dashboard.peso")}</th>
-                    <th className="w-16 py-2 pl-2 text-right font-medium sm:w-20">{tr("dashboard.tendencia")}</th>
+                    <th className="min-w-28 py-2 text-right font-medium">{tr("dashboard.total")}</th>
+                    <th className="min-w-28 py-2 text-right font-medium">{tr("dashboard.media")}</th>
+                    <th className="min-w-16 py-2 text-right font-medium">{tr("dashboard.peso")}</th>
+                    <th className="min-w-24 py-2 pl-2 text-right font-medium">{tr("dashboard.tendencia")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -450,16 +452,14 @@ export default function Dashboard() {
                       }}
                       data-testid={`row-parcel-drilldown-${p.parcel.id}`}
                     >
-                      <td className="min-w-0 py-2 pr-2">
+                      <td className="py-2 pr-2">
                         <span className="flex items-center gap-2">
                           <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: p.parcel.color }} />
-                          <span className="min-w-0">
-                            <span className="block truncate">{p.parcel.name}</span>
-                            <span className="tnum block truncate text-xs text-muted-foreground">{tr("dashboard.media_valor", { valor: fmtEur(p.avg) })}</span>
-                          </span>
+                          <span className="min-w-0">{p.parcel.name}</span>
                         </span>
                       </td>
                       <td className="tnum py-2 text-right font-medium">{fmtEur(p.total)}</td>
+                      <td className="tnum py-2 text-right text-muted-foreground">{fmtEur(p.avg)}</td>
                       <td className="tnum py-2 text-right text-muted-foreground">{fmtPct(p.share, 0)}</td>
                       <td className="py-2 pl-2 text-right">
                         <Badge
@@ -481,7 +481,17 @@ export default function Dashboard() {
                     </tr>
                   ))}
                 </tbody>
+                <tfoot>
+                  <tr className="border-t border-border font-semibold" data-testid="parcels-period-total">
+                    <td className="py-2 pr-2">{tr("dashboard.total")}</td>
+                    <td className="tnum py-2 text-right">{fmtEur(model.perParcel.reduce((a, p) => a + p.total, 0))}</td>
+                    <td className="tnum py-2 text-right">{fmtEur(model.perParcel.reduce((a, p) => a + p.avg, 0))}</td>
+                    <td className="tnum py-2 text-right">{fmtPct(model.perParcel.reduce((a, p) => a + p.share, 0), 0)}</td>
+                    <td />
+                  </tr>
+                </tfoot>
               </table>
+              </div>
             </SectionCard>
               ),
             });
