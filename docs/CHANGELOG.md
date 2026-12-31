@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.172.0 | 2026-12-31
+
+Mês e parcela: valores em linhas
+
+- Ao abrir ou criar um mês, o bruto, os descontos e o disponível ficam um por linha, num cartão azul.
+- Ao abrir uma parcela, a meta, o que já tens e o que falta ficam um por linha, no mesmo cartão.
+
 ## 1.171.0 | 2026-12-31
 
 Avisos do Início sempre no sino
