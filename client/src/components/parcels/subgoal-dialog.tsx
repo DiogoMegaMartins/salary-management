@@ -100,14 +100,14 @@ export function SubgoalDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md" data-testid="dialog-subgoal">
+      <DialogContent className="form-dialog" data-testid="dialog-subgoal">
         <DialogHeader>
           <DialogTitle>{editing ? tr("subgoal_dialog.editar_submeta") : tr("parcel_detail.nova_submeta")}</DialogTitle>
           <DialogDescription>{tr("subgoal_dialog.uma_parte_da_parcela_com_saldo_proprio")}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-3">
+        <div className="form-dialog-body">
           {context && choosing && canChange && (
-            <div className="overflow-hidden rounded-xl border border-primary bg-card" data-testid="subgoal-meta-list" role="group" aria-label={tr("subgoal_dialog.escolhe_a_meta")}>
+            <div className="form-dialog-wide overflow-hidden rounded-xl border border-primary bg-card" data-testid="subgoal-meta-list" role="group" aria-label={tr("subgoal_dialog.escolhe_a_meta")}>
               <div className="flex items-center justify-between border-b border-border px-3 py-2 text-xs font-semibold text-muted-foreground">
                 <span>{tr("subgoal_dialog.escolhe_a_meta")}</span>
                 <button type="button" className="rounded-md px-1.5 py-0.5 hover:text-foreground pointer-coarse:min-h-9" onClick={() => setChoosing(false)} data-testid="button-subgoal-meta-close">{tr("subgoal_dialog.fechar")}</button>
@@ -126,7 +126,7 @@ export function SubgoalDialog({
             </div>
           )}
           {context && !(choosing && canChange) && (
-            <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/40 p-3 text-xs" data-testid="subgoal-context">
+            <div className="form-dialog-wide flex items-center gap-3 rounded-xl border border-border bg-muted/40 p-3 text-xs" data-testid="subgoal-context">
               <div className="min-w-0 flex-1"><MetaSummary context={context} label /></div>
               {canChange && <Button type="button" variant="outline" size="sm" className="shrink-0 text-primary" onClick={() => setChoosing(true)} aria-expanded={false} data-testid="button-subgoal-change">{tr("subgoal_dialog.mudar")}</Button>}
             </div>
@@ -157,7 +157,7 @@ export function SubgoalDialog({
             </div>
           </div>
           {other && (
-            <div className="space-y-1.5 rounded-md bg-muted/40 p-2.5">
+            <div className="form-dialog-wide space-y-1.5 rounded-md bg-muted/40 p-2.5">
               <Label htmlFor="subgoal-rate" className="text-xs text-muted-foreground">
                 {tr("subgoal_dialog.taxa_de_hoje", { cur: f.currency, ref: refCurrency })}{hasRate ? tr("subgoal_dialog.opcional_ja_existe_uma_taxa") : ""}
               </Label>
@@ -165,7 +165,7 @@ export function SubgoalDialog({
               {!hasRate && f.rate.trim() === "" && <p className="text-xs text-warning">{tr("subgoal_dialog.sem_taxa_esta_submeta_nao_entra_no_tot")}</p>}
             </div>
           )}
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(10.5rem,1fr)] gap-3">
+          <div className="form-dialog-wide grid grid-cols-[minmax(0,1fr)_minmax(10.5rem,1fr)] gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="subgoal-target" className="text-xs text-muted-foreground">Objetivo ({f.currency})</Label>
               <Input id="subgoal-target" inputMode="decimal" value={f.target} onChange={(e) => isValidEuroDraft(e.target.value) && setF({ ...f, target: e.target.value })} placeholder={tr("subgoal_dialog.opcional")} className="tnum h-9 text-sm" data-testid="input-subgoal-target" />
@@ -175,7 +175,7 @@ export function SubgoalDialog({
               <MonthYearPicker data-testid="input-subgoal-deadline" aria-label={tr("subgoal_dialog.prazo")} value={f.deadline} onChange={(v) => setF({ ...f, deadline: v })} className="h-9 text-sm" />
             </div>
           </div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr("subgoal_dialog.prazo_rapido")} data-testid="subgoal-deadline-chips">
+          <div className="form-dialog-wide flex flex-wrap gap-1.5" role="group" aria-label={tr("subgoal_dialog.prazo_rapido")} data-testid="subgoal-deadline-chips">
             {[3, 6, 12, 24].map((n) => {
               const ym = addMonthsYm(nowYm, n - 1); // o mês de hoje já conta: «12 meses» são 12 contribuições
               return (
@@ -187,7 +187,7 @@ export function SubgoalDialog({
             })}
           </div>
           {(pace || (parcelTarget != null && parcelTarget > 0 && target != null && target > 0)) && (
-            <div className="space-y-1.5 rounded-xl bg-muted/50 p-3 text-xs" data-testid="subgoal-pace" aria-live="polite">
+            <div className="form-dialog-wide space-y-1.5 rounded-xl bg-muted/50 p-3 text-xs" data-testid="subgoal-pace" aria-live="polite">
               {target != null && target > 0 && (
                 <div className="flex justify-between gap-2 text-muted-foreground"><span>{tr("subgoal_dialog.ja_acumulado")}</span><b className="tnum text-foreground">{fmtEur(accumulated)}</b></div>
               )}
@@ -206,7 +206,7 @@ export function SubgoalDialog({
             </div>
           )}
         </div>
-        <DialogFooter>
+        <DialogFooter className="flex-row justify-end gap-2 border-t border-border pt-3">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>{tr("parcel_detail.cancelar")}</Button>
           <Button disabled={!valid} onClick={submit} data-testid="button-save-subgoal">{tr("parcel_detail.guardar")}</Button>
         </DialogFooter>
