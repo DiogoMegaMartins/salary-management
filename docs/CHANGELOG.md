@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.171.0 | 2026-12-31
+
+Avisos do Início sempre no sino
+
+- No Início, os avisos ficam sempre no sino do topo, mesmo quando há só um.
+
 ## 1.170.0 | 2026-12-30
 
 Cartões das plataformas, dos ativos e das ferramentas

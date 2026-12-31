@@ -47,12 +47,7 @@ function Cartao({ aviso, fechar, onAcao }: { aviso: Aviso; fechar: (key: string)
   );
 }
 
-/** Quando há um só aviso, fica à vista no topo da página. */
-export function AvisoUnico({ aviso, fechar }: { aviso: Aviso; fechar: (key: string) => void }) {
-  return <div className="mb-4" data-testid="lembretes"><Cartao aviso={aviso} fechar={fechar} /></div>;
-}
-
-/** Com mais do que um, ficam num sino na faixa do topo, que abre por cima da página. */
+/** Os avisos, mesmo que seja só um, ficam num sino na faixa do topo, que abre por cima da página. */
 export function SinoAvisos({ visiveis, fechar, fecharTodos }: ReturnType<typeof useAvisos>) {
   const [aberto, setAberto] = useState(false);
   return (

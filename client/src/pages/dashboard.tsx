@@ -37,7 +37,7 @@ import { YearOverYearCard, useYoYEmpty } from "@/components/yoy";
 import { InicioSummary } from "@/components/inicio-summary";
 import { InicioBasico } from "@/components/inicio-basico";
 import { useLembretes } from "@/components/lembretes";
-import { AvisoUnico, SinoAvisos, useAvisos, type Aviso } from "@/components/avisos";
+import { SinoAvisos, useAvisos, type Aviso } from "@/components/avisos";
 import { ProximosPagamentos } from "@/components/calendario";
 import { parseUiMode } from "@shared/ui-mode";
 
@@ -107,10 +107,9 @@ export default function Dashboard() {
       title={tr("dashboard.inicio")}
       subtitle={detailed ? tr("dashboard.visao_geral_do_rendimento_e_da_divisao") : tr("dashboard.o_teu_mes_de_relance")}
       filters={detailed ? <FilterBar d={d} /> : undefined}
-      actions={avisos.visiveis.length > 1 && <SinoAvisos {...avisos} />}
+      actions={avisos.visiveis.length > 0 && <SinoAvisos {...avisos} />}
     >
       {/* No Detalhado com meses, o resumo vive na grelha, ao lado dos cartões pequenos. */}
-      {avisos.visiveis.length === 1 && <AvisoUnico aviso={avisos.visiveis[0]} fechar={avisos.fechar} />}
       {!detailed && <InicioBasico state={data!} />}
       {detailed && empty && <InicioSummary state={data!} detailed />}
       {!detailed ? null : empty ? (

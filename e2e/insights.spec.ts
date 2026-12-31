@@ -27,11 +27,11 @@ test.describe("Leituras sobre o histórico", () => {
       expect(r.ok()).toBe(true);
       await page.goto("/#/");
       await page.reload(); // os dados foram alterados pela API: recarrega o estado
-      // com vários avisos ficam no sino da faixa do topo; com um só, à vista
-      const sino = page.getByTestId("button-avisos");
+      // os avisos ficam sempre no sino da faixa do topo, mesmo que seja só um
       const aviso = page.getByTestId("goals-off-pace");
-      await expect(sino.or(aviso)).toBeVisible();
-      if (await sino.isVisible()) await clicar(sino);
+      await expect(page.getByTestId("button-avisos")).toBeVisible();
+      await expect(aviso).toHaveCount(0);
+      await clicar(page.getByTestId("button-avisos"));
       await expect(aviso).toBeVisible();
       // fechado, não volta ao recarregar
       await clicar(aviso.getByTestId("button-close-aviso"));

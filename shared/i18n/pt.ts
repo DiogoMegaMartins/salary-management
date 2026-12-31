@@ -2,7 +2,8 @@
 export const pt = {
   "nav.inicio": "Início",
   "avisos.titulo": "Avisos",
-  "avisos.n": "{n} avisos",
+  "avisos.n_one": "{n} aviso",
+  "avisos.n_other": "{n} avisos",
   "avisos.fechar": "Fechar aviso",
   "avisos.fechar_todos": "Fechar todos",
   "nav.plano": "Plano do mês",
