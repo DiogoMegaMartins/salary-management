@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.178.0 | 2026-12-31
+
+Parcelas e metas: regras no cartão de cima
+
+- As regras de divisão passam para o cartão do topo, num bloco próprio: quanto é do disponível e quanto são valores fixos.
+
 ## 1.177.0 | 2026-12-31
 
 Tabelas: nomes parados e valores alinhados
