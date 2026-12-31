@@ -2,6 +2,19 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.174.0 | 2026-12-31
+
+Carteira e Orçamento: botões de adicionar
+
+- «Registar valor» e «Nova categoria» passam a ocupar a largura do cartão no telemóvel.
+- No Orçamento, o limite do aviso tem agora o nome «Avisar acima de».
+
+## 1.173.0 | 2026-12-31
+
+Ajuda: menos botões
+
+- Nos artigos da Ajuda saíram os botões «Abrir todos» e «Fechar todos».
+
 ## 1.172.0 | 2026-12-31
 
 Mês e parcela: valores em linhas

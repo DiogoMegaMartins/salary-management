@@ -230,21 +230,24 @@ export default function BudgetPage() {
         title={tr("budget.orcamento_vs_real_por_categoria")}
         description={tr("budget.periodlabel_alerta_a_partir_de_alertth", { periodLabel: d.periodLabel, alertThreshold: alertThreshold })}
         actions={
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Input
-                type="number"
-                value={alertThreshold}
-                onChange={(e) => setAlertThreshold(Number(e.target.value) || 0)}
-                className="w-24 pr-7"
-                aria-label={tr("budget.limite_de_alerta_em_percentagem")}
-                data-testid="input-alert-threshold"
-              />
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] text-muted-foreground" aria-hidden="true">{tr("budget.avisar_acima_de")}</span>
+              <div className="relative">
+                <Input
+                  type="number"
+                  value={alertThreshold}
+                  onChange={(e) => setAlertThreshold(Number(e.target.value) || 0)}
+                  className="w-24 pr-7"
+                  aria-label={tr("budget.limite_de_alerta_em_percentagem")}
+                  data-testid="input-alert-threshold"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
+              </div>
             </div>
-            <Button size="sm" onClick={() => setAddingCategory(true)} data-testid="button-add-category">
+            <Button variant="outline" size="sm" className="min-h-11 w-full gap-1.5 border-primary font-semibold text-primary sm:min-h-9 sm:w-auto" onClick={() => setAddingCategory(true)} data-testid="button-add-category">
               <Plus className="h-4 w-4" aria-hidden />
-              {tr("expenses.categoria")}
+              {tr("expenses.nova_categoria")}
             </Button>
           </div>
         }

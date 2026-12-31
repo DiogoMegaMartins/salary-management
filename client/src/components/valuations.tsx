@@ -66,7 +66,7 @@ export function ValuationsCard({ d }: { d: Derived }) {
       title={tr("valuations.valor_atual_e_rentabilidade")}
       description={tr("valuations.escreve_quanto_vale_cada_parcela_numa_")}
       actions={
-        <Button size="sm" onClick={() => open()} disabled={rows.length === 0} data-testid="button-add-valuation">
+        <Button variant="outline" size="sm" className="min-h-11 w-full gap-1.5 border-primary font-semibold text-primary sm:min-h-9 sm:w-auto" onClick={() => open()} disabled={rows.length === 0} data-testid="button-add-valuation">
           <Plus className="h-4 w-4" aria-hidden />{tr("valuations.registar_valor")}
         </Button>
       }
