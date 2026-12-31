@@ -161,12 +161,12 @@ export type LegendFilter = ReturnType<typeof useLegendFilter>;
 export function LegendDots({ items, chart, filter }: { items: { name: string; color: string }[]; chart?: string; filter?: LegendFilter }) {
   const all = items.map((i) => i.name);
   return (
-    <div className="flex flex-wrap items-center gap-x-1 gap-y-1" role={filter ? "group" : undefined} aria-label={filter ? tr("charts.legenda_do_grafico_carrega_num_item_pa") : undefined}>
+    <div className="grid grid-cols-1 gap-x-4 border-t border-border/60 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]" role={filter ? "group" : undefined} aria-label={filter ? tr("charts.legenda_do_grafico_carrega_num_item_pa") : undefined}>
       {items.map((i) => {
         const off = !!(filter && chart && filter.isHidden(chart, i.name));
         const inner = (
           <>
-            <span className="h-2 w-2 rounded-full" style={{ background: off ? "transparent" : i.color, boxShadow: off ? `inset 0 0 0 1.5px ${i.color}` : undefined }} />
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: off ? "transparent" : i.color, boxShadow: off ? `inset 0 0 0 1.5px ${i.color}` : undefined }} />
             <span>{i.name}</span>
           </>
         );
@@ -175,12 +175,12 @@ export function LegendDots({ items, chart, filter }: { items: { name: string; co
             key={i.name} type="button" aria-pressed={!off} title={filter && chart ? filter.hint(chart, i.name, all) : undefined}
             data-testid={`legend-${i.name}`} data-hidden={off}
             onClick={() => filter.toggle(chart, i.name, all)}
-            className={cn("flex min-h-8 items-center gap-1.5 rounded-md px-2 text-xs transition-opacity hover:bg-muted pointer-coarse:min-h-11", off ? "text-muted-foreground opacity-60" : "text-muted-foreground")}
+            className={cn("flex min-h-8 w-full min-w-0 items-center gap-2 border-b border-border/60 px-1 text-left text-xs transition-opacity hover:bg-muted pointer-coarse:min-h-11", off ? "text-muted-foreground line-through opacity-60" : "text-foreground")}
           >
             {inner}
           </button>
         ) : (
-          <span key={i.name} className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground">{inner}</span>
+          <span key={i.name} className="flex min-h-8 min-w-0 items-center gap-2 border-b border-border/60 px-1 text-xs text-muted-foreground">{inner}</span>
         );
       })}
     </div>
