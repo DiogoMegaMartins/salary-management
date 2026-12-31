@@ -1,10 +1,11 @@
+import * as React from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Lista branca com um valor por linha: nome à esquerda, valor à direita. */
-export function SummaryRows({ stats }: { stats: { label: string; value: string }[] }) {
+export function SummaryRows({ stats, className }: { stats: { label: string; value: string }[]; className?: string }) {
   return (
-    <dl className="mt-2 divide-y divide-border rounded-xl bg-card px-3">
+    <dl className={cn("mt-2 divide-y divide-border rounded-xl bg-card px-3", className)}>
       {stats.map((s) => (
         <div key={s.label} className="flex items-baseline justify-between gap-3 py-2">
           <dt className="min-w-0 wrap-break-word text-[13px] text-muted-foreground">{s.label}</dt>

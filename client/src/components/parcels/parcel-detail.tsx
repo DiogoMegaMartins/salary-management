@@ -16,7 +16,7 @@ import { SummaryRows } from "@/components/tool-summary";
 import { PlatformPicker, errMsg } from "@/components/catalogs";
 import { goalBaseAt, goalCtx } from "@/components/goal-panel";
 import { ValuationDialog } from "@/components/valuations";
-import { formatGoalMoney } from "@/components/dashboard-subgoals";
+import { formatGoalMoney, SubgoalRows } from "@/components/dashboard-subgoals";
 import { isValidDecimalDraft, parseDecimalDraft, isValidEuroDraft, parseEuroDraft } from "@/components/months/number-field";
 import { cn, localToday } from "@/lib/utils";
 import { KINDS, fmtPct, goalBreakdown, monthKeyOf, parcelReturn } from "@shared/calc";
@@ -238,7 +238,7 @@ export function ParcelDetail({
                 {s.sub.target != null && s.sub.target > 0 && (
                   <>
                     <Progress value={(s.progress ?? 0) * 100} className="h-1.5" aria-label={tr("dashboard_subgoals.progresso_de_name", { name: s.sub.name })} />
-                    <p className="text-xs text-muted-foreground">{Math.round((s.progress ?? 0) * 100)}% de {money(s.sub.target, s.sub.currency)} · faltam {money(s.remaining ?? 0, s.sub.currency)}</p>
+                    <SubgoalRows sub={s.sub} balance={s.balance} remaining={s.remaining} progress={s.progress} />
                   </>
                 )}
                 {s.sub.currency !== cur && <RateLine state={state} from={s.sub.currency} to={cur} rate={rate} testid={`rate-${s.sub.id}`} />}

@@ -17,16 +17,6 @@ function Chip({ status }: { status: string }) {
   return c ? <span className={cn("inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold", TONE[c.tone])} data-testid="goal-chip">{c.text}</span> : null;
 }
 
-/** Anel de progresso em CSS: o texto no meio diz a percentagem (o anel é só decoração). */
-function Ring({ pct, color, size }: { pct: number; color: string; size: number }) {
-  const inner = Math.round(size * 0.76);
-  return (
-    <div className="grid shrink-0 place-items-center rounded-full" style={{ width: size, height: size, background: `conic-gradient(${color} 0 ${pct}%, hsl(var(--muted)) ${pct}% 100%)` }} aria-hidden>
-      <div className="tnum grid place-items-center rounded-full bg-card font-semibold" style={{ width: inner, height: inner, fontSize: size >= 90 ? 20 : 14 }}>{pct}%</div>
-    </div>
-  );
-}
-
 const hasTarget = (g: Goal) => g.parcel.targetAmount != null && g.parcel.targetAmount > 0;
 const money = (g: Goal) => (n: number) => formatGoalMoney(n, g.parcel.currency || "EUR");
 const amounts = (g: Goal) => `${money(g)(g.acc)}${hasTarget(g) ? tr("goals_card.de_total", { total: money(g)(g.parcel.targetAmount!) }) : ""}`;
@@ -96,6 +86,14 @@ export function GoalsCard({ goals }: { goals: Goal[] }) {
   const opened = goals.find((g) => g.parcel.id === openId) ?? null;
   const eta = (g: Goal) => (hasTarget(g) && !g.incomplete && g.missing > 0 && g.monthsLeft ? tr("goals_card.para_chegar", { prazo: span(g.monthsLeft) }) : null);
 
+  const cardRows = (g: Goal): [string, string][] => {
+    if (!hasTarget(g)) return [[tr("goals_card.ja_tens"), money(g)(g.acc)]];
+    const rows: [string, string][] = [[tr("goals_card.ja_tens"), `${pct(g)}%`]];
+    if (!g.incomplete) rows.push([tr("parcel_detail.faltam"), g.missing > 0 ? money(g)(g.missing) : tr("goals_card.meta_concluida")]);
+    if (!g.incomplete && g.missing > 0 && g.pace > 0) rows.push([tr("goals_card.ritmo_atual"), tr("goals_card.por_mes", { valor: money(g)(g.pace) })]);
+    return rows;
+  };
+
   return (
     <div className="space-y-4">
       <div role="group" aria-label={tr("dashboard.metas")} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3">
@@ -109,11 +107,18 @@ export function GoalsCard({ goals }: { goals: Goal[] }) {
               )}
               data-testid={`dashboard-goal-${g.parcel.id}`}
             >
-              <span className="flex w-full min-w-0 items-center gap-3">
-                <Ring pct={pct(g)} color={g.parcel.color} size={52} />
-                <span className="flex min-h-[2.5em] min-w-0 flex-1 items-center gap-2 text-sm font-semibold leading-tight"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: g.parcel.color }} aria-hidden /><span className="min-w-0 wrap-break-word">{g.parcel.name}</span></span>
+              <span className="flex w-full min-w-0 items-center gap-2 text-sm font-semibold leading-tight"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: g.parcel.color }} aria-hidden /><span className="min-w-0 wrap-break-word">{g.parcel.name}</span></span>
+              {hasTarget(g) && (
+                <span className="block h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden><span className="block h-full rounded-full" style={{ width: `${Math.min(100, pct(g))}%`, background: g.parcel.color }} /></span>
+              )}
+              <span className="block w-full divide-y divide-border rounded-xl border border-border bg-card px-3 text-[13px]">
+                {cardRows(g).map(([label, value]) => (
+                  <span key={label} className="flex items-baseline justify-between gap-3 py-2">
+                    <span className="text-muted-foreground">{label}</span>
+                    <span className="tnum text-right font-bold" style={{ whiteSpace: "normal" }}>{value}</span>
+                  </span>
+                ))}
               </span>
-              <span className="tnum text-xs leading-snug text-muted-foreground">{amounts(g)}</span>
               <span className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <Chip status={g.paceInfo.status} />
                 <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
