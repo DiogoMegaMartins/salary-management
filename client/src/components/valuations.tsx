@@ -76,7 +76,7 @@ export function ValuationsCard({ d }: { d: Derived }) {
         <p className="py-6 text-center text-xs text-muted-foreground">{tr("valuations.nao_ha_parcelas_de_poupanca_ou_investi")}</p>
       ) : (
         <div className="space-y-4">
-          <div className="overflow-x-auto">
+          <div className="tabela-fixa" tabIndex={0}>
             <table className="w-full min-w-[560px] text-left text-sm" data-testid="valuations-table">
               <thead>
                 <tr className="border-b border-border text-xs text-muted-foreground">

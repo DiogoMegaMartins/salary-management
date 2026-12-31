@@ -359,24 +359,24 @@ function MetricsTable({ yoy, parcels }: { yoy: YoYData; parcels: ReturnType<type
   const allocCur = Math.round(parcels.reduce((a, r) => a + r.current, 0) * 100) / 100;
   const allocPrev = Math.round(parcels.reduce((a, r) => a + r.previous, 0) * 100) / 100;
   return (
-    <div className="overflow-x-auto">
+    <div className="tabela-fixa" tabIndex={0}>
       <table className="w-full min-w-120 table-fixed text-left text-sm">
         <ColGroup />
         <thead>
           <tr className="text-xs text-muted-foreground">
             <th className="py-1 pr-3 text-left font-medium">{tr("yoy.indicador")}</th>
-            <th className="py-1 pr-3 text-left font-medium">{cols.first}</th>
-            <th className="py-1 pr-3 text-left font-medium">{cols.second}</th>
-            <th className="py-1 text-left font-medium">{tr("yoy.variacao")}</th>
+            <th className="py-1 pr-3 text-right font-medium">{cols.first}</th>
+            <th className="py-1 pr-3 text-right font-medium">{cols.second}</th>
+            <th className="py-1 text-right font-medium">{tr("yoy.variacao")}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id} className="border-t border-border" data-testid={`yoy-row-${r.id}`}>
               <td className="py-1.5 pr-3">{r.label}</td>
-              <td className="tnum py-1.5 pr-3">{cols.swap ? r.prev : r.cur}</td>
-              <td className="tnum py-1.5 pr-3 text-muted-foreground">{cols.swap ? r.cur : r.prev}</td>
-              <td className={cn("tnum py-1.5 font-medium", tone(r.delta, r.upIsGood))}>{r.text ?? pctSigned(r.delta)}</td>
+              <td className="tnum text-right py-1.5 pr-3">{cols.swap ? r.prev : r.cur}</td>
+              <td className="tnum text-right py-1.5 pr-3 text-muted-foreground">{cols.swap ? r.cur : r.prev}</td>
+              <td className={cn("tnum text-right py-1.5 font-medium", tone(r.delta, r.upIsGood))}>{r.text ?? pctSigned(r.delta)}</td>
             </tr>
           ))}
         </tbody>
@@ -384,9 +384,9 @@ function MetricsTable({ yoy, parcels }: { yoy: YoYData; parcels: ReturnType<type
           <tbody data-testid="yoy-parcels">
             <tr className="border-t border-border" data-testid="yoy-row-alocado">
               <td className="py-1.5 pr-3">{tr("yoy.total_alocado_por_parcela")}</td>
-              <td className="tnum py-1.5 pr-3">{fmtEur(cols.swap ? allocPrev : allocCur)}</td>
-              <td className="tnum py-1.5 pr-3 text-muted-foreground">{fmtEur(cols.swap ? allocCur : allocPrev)}</td>
-              <td className={cn("tnum py-1.5", tone(allocPrev > 0 ? allocCur / allocPrev - 1 : allocCur - allocPrev, true))}>{eurPct(Math.round((allocCur - allocPrev) * 100) / 100, allocPrev > 0 ? allocCur / allocPrev - 1 : null)}</td>
+              <td className="tnum text-right py-1.5 pr-3">{fmtEur(cols.swap ? allocPrev : allocCur)}</td>
+              <td className="tnum text-right py-1.5 pr-3 text-muted-foreground">{fmtEur(cols.swap ? allocCur : allocPrev)}</td>
+              <td className={cn("tnum text-right py-1.5", tone(allocPrev > 0 ? allocCur / allocPrev - 1 : allocCur - allocPrev, true))}>{eurPct(Math.round((allocCur - allocPrev) * 100) / 100, allocPrev > 0 ? allocCur / allocPrev - 1 : null)}</td>
             </tr>
             {parcels.map((r) => (
               <tr key={r.id} className="border-t border-border/40 text-muted-foreground" data-testid={`yoy-parcel-${r.id}`}>
@@ -396,9 +396,9 @@ function MetricsTable({ yoy, parcels }: { yoy: YoYData; parcels: ReturnType<type
                     {r.name}
                   </span>
                 </td>
-                <td className="tnum py-1.5 pr-3">{fmtEur(cols.swap ? r.previous : r.current)}</td>
-                <td className="tnum py-1.5 pr-3 text-muted-foreground">{fmtEur(cols.swap ? r.current : r.previous)}</td>
-                <td className={cn("tnum py-1.5", tone(r.delta, true))}>{eurPct(r.delta, r.deltaPct)}</td>
+                <td className="tnum text-right py-1.5 pr-3">{fmtEur(cols.swap ? r.previous : r.current)}</td>
+                <td className="tnum text-right py-1.5 pr-3 text-muted-foreground">{fmtEur(cols.swap ? r.current : r.previous)}</td>
+                <td className={cn("tnum text-right py-1.5", tone(r.delta, true))}>{eurPct(r.delta, r.deltaPct)}</td>
               </tr>
             ))}
           </tbody>
@@ -436,7 +436,7 @@ export function CategoryYearOverYear({ d }: { d: Derived }) {
           {rows.length === 0 ? (
             <p className="py-2 text-xs text-muted-foreground">{tr("yoy.sem_despesas_com_categoria_nos_meses_c")}</p>
           ) : (
-            <div className="overflow-x-auto" data-testid="yoy-categories">
+            <div className="tabela-fixa" tabIndex={0} data-testid="yoy-categories">
               <table className="w-full min-w-120 table-fixed text-left text-sm">
                 <ColGroup />
                 <thead>

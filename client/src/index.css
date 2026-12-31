@@ -1333,3 +1333,34 @@ button:disabled,
     grid-column: 1 / -1;
   }
 }
+
+/* Tabelas largas: os nomes (1.ª coluna) ficam parados e só os valores deslizam, parando sempre no início de uma coluna. */
+.tabela-fixa {
+  --primeira: 9.5rem;
+  position: relative;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--primeira);
+}
+.tabela-fixa tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: var(--primeira);
+  min-width: var(--primeira);
+  max-width: var(--primeira);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  background: hsl(var(--card));
+  box-shadow: 1px 0 0 hsl(var(--border));
+}
+.tabela-fixa tr > :not(:first-child) {
+  scroll-snap-align: start;
+  padding-left: 0.625rem;
+}
+@media (min-width: 640px) {
+  .tabela-fixa {
+    --primeira: 12.5rem;
+  }
+}

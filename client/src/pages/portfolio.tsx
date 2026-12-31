@@ -182,51 +182,43 @@ export default function Portfolio() {
               defaultLayout: { x: 0, y: 17, w: 12, h: 13 },
               node: (
                 <SectionCard title={tr("portfolio.por_ano_e_parcela")} description={tr("portfolio.quanto_entrou_em_cada_parcela_em_cada_")}>
-                  <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={tr("portfolio.quanto_entrou_em_cada_parcela_por_ano")}>
-                    <table className="w-full min-w-[720px] text-sm">
+                  <div className="tabela-fixa" tabIndex={0} role="region" aria-label={tr("portfolio.quanto_entrou_em_cada_parcela_por_ano")}>
+                    <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-border text-xs text-muted-foreground">
-                          <th className="py-2 pr-3 text-left font-medium">{tr("portfolio.ano")}</th>
-                          {d.parcels.map((p) => (
-                            <th key={p.id} className="px-3 py-2 text-right font-medium">
-                              <span className="flex items-center justify-end gap-1.5">
-                                <span className="h-2 w-2 rounded-full" style={{ background: p.color }} />
-                                {p.name}
-                              </span>
-                            </th>
+                          <th scope="col" className="py-2 pr-3 text-left font-medium">{tr("dashboard.parcela")}</th>
+                          {model.byYear.map((y) => (
+                            <th scope="col" key={y.year} className="px-3 py-2 text-right font-medium">{y.year}</th>
                           ))}
-                          <th className="pl-3 py-2 text-right font-medium">{tr("portfolio.total")}</th>
+                          <th scope="col" className="px-3 py-2 text-right font-medium">{tr("portfolio.saldos_ajustes_e_submetas")}</th>
+                          <th scope="col" className="py-2 pl-3 text-right font-medium">{tr("portfolio.acumulado")}</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {model.byYear.map((y) => (
-                          <tr key={y.year} className="border-b border-border/60 last:border-0">
-                            <td className="py-2 pr-3 font-medium">{y.year}</td>
-                            {d.parcels.map((p) => (
-                              <td key={p.id} className="tnum px-3 py-2 text-right text-muted-foreground">
-                                {fmtEur(y.row[p.id] ?? 0, 0)}
-                              </td>
+                        {d.parcels.map((p) => (
+                          <tr key={p.id} className="border-b border-border/60">
+                            <th scope="row" className="py-2 pr-3 font-medium">
+                              <span className="flex items-center gap-1.5">
+                                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: p.color }} />
+                                <span className="min-w-0">{p.name}</span>
+                              </span>
+                            </th>
+                            {model.byYear.map((y) => (
+                              <td key={y.year} className="tnum px-3 py-2 text-right whitespace-nowrap text-muted-foreground">{fmtEur(y.row[p.id] ?? 0, 0)}</td>
                             ))}
-                            <td className="tnum py-2 pl-3 text-right font-medium">{fmtEur(y.total, 0)}</td>
+                            <td className="tnum px-3 py-2 text-right whitespace-nowrap text-muted-foreground" data-testid={`base-${p.id}`}>{fmtEur(model.base[p.id] ?? 0, 0)}</td>
+                            <td className="tnum px-3 py-2 text-right whitespace-nowrap font-medium">{fmtEur(model.totals[p.id] ?? 0, 0)}</td>
                           </tr>
                         ))}
                       </tbody>
                       <tfoot>
-                        <tr className="text-xs text-muted-foreground" data-testid="row-base">
-                          <td className="py-2 pr-3">{tr("portfolio.saldos_ajustes_e_submetas")}</td>
-                          {d.parcels.map((p) => (
-                            <td key={p.id} className="tnum px-3 py-2 text-right">{fmtEur(model.base[p.id] ?? 0, 0)}</td>
+                        <tr className="text-xs font-medium" data-testid="row-total">
+                          <th scope="row" className="py-2 pr-3">{tr("portfolio.total")}</th>
+                          {model.byYear.map((y) => (
+                            <td key={y.year} className="tnum px-3 py-2 text-right whitespace-nowrap">{fmtEur(y.total, 0)}</td>
                           ))}
-                          <td className="tnum py-2 pl-3 text-right">{fmtEur(Object.values(model.base).reduce((a, b) => a + b, 0), 0)}</td>
-                        </tr>
-                        <tr className="border-t border-border text-xs font-medium">
-                          <td className="py-2 pr-3">{tr("portfolio.acumulado")}</td>
-                          {d.parcels.map((p) => (
-                            <td key={p.id} className="tnum px-3 py-2 text-right">
-                              {fmtEur(model.totals[p.id] ?? 0, 0)}
-                            </td>
-                          ))}
-                          <td className="tnum py-2 pl-3 text-right">{fmtEur(model.grandTotal, 0)}</td>
+                          <td className="tnum px-3 py-2 text-right whitespace-nowrap">{fmtEur(Object.values(model.base).reduce((a, b) => a + b, 0), 0)}</td>
+                          <td className="tnum px-3 py-2 text-right whitespace-nowrap">{fmtEur(model.grandTotal, 0)}</td>
                         </tr>
                       </tfoot>
                     </table>
