@@ -17,7 +17,7 @@ export function SummaryRows({ stats, className }: { stats: { label: string; valu
 }
 
 /** Topo azul claro, igual em todas as ferramentas do Plano do mês: nome, ação, valor principal e três números, um por linha. */
-export function ToolSummary({ icon: Icon, title, action, label, value, valueClass, valueTestId, stats }: {
+export function ToolSummary({ icon: Icon, title, action, label, value, valueClass, valueTestId, stats, children }: {
   icon: LucideIcon;
   title: string;
   action?: React.ReactNode;
@@ -26,6 +26,8 @@ export function ToolSummary({ icon: Icon, title, action, label, value, valueClas
   valueClass?: string;
   valueTestId?: string;
   stats: { label: string; value: string }[];
+  /** Blocos extra, por baixo dos números. */
+  children?: React.ReactNode;
 }) {
   return (
     <section className="rounded-2xl border border-primary/20 bg-accent p-3.5 sm:p-4" data-testid="tool-summary">
@@ -39,6 +41,7 @@ export function ToolSummary({ icon: Icon, title, action, label, value, valueClas
       <p className="mt-2 text-xs text-muted-foreground">{label}</p>
       <p className={cn("tnum text-3xl font-bold", valueClass)} data-testid={valueTestId}>{value}</p>
       <SummaryRows stats={stats} />
+      {children}
     </section>
   );
 }

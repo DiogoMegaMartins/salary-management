@@ -1,4 +1,4 @@
-import { ToolSummary } from "@/components/tool-summary";
+import { SummaryRows, ToolSummary } from "@/components/tool-summary";
 import { SEG_TRACK, segButton } from "@/components/ui/segmented";
 import { useState } from "react";
 import { tr } from "@/i18n/core";
@@ -107,14 +107,14 @@ export function ParcelsPanel() {
           label={tr("portfolio.acumulado")}
           value={fmtEur(totals.saved)}
           stats={[{ label: tr("parcels.parcelas"), value: String(active.length) }, { label: tr("tool.com_meta"), value: String(totals.goals) }, { label: tr("tool.falta_metas"), value: fmtEur(totals.missing) }]}
-        />
-      </div>
-      <div className="mb-3">
-        <p className="text-sm text-muted-foreground" data-testid="parcels-rules-summary">
-          {percentSum === 0 && fixedSum === 0
-          ? tr("parcels.nenhuma_parcela_tem_regra_de_divisao")
-          : tr("parcels.regras_v1_do_disponivel_v2_fixos", { v1: fmtPct(percentSum / 100, 1), v2: fmtEur(fixedSum) })}
-        </p>
+        >
+          <div className="mt-3" data-testid="parcels-rules-summary">
+            <p className="px-1 text-xs font-semibold text-muted-foreground">{tr("parcels.regras_de_divisao")}</p>
+            <SummaryRows className="mt-1" stats={percentSum === 0 && fixedSum === 0
+              ? [{ label: tr("parcels.regras"), value: tr("parcels.regras_nenhuma") }]
+              : [{ label: tr("parcels.do_disponivel"), value: fmtPct(percentSum / 100, 1) }, { label: tr("parcels.valores_fixos"), value: fmtEur(fixedSum) }]} />
+          </div>
+        </ToolSummary>
       </div>
       {percentSum > 100 && (
         <p className="mb-3 rounded-md border border-destructive/40 px-3 py-2 text-sm text-destructive" data-testid="rules-over">
