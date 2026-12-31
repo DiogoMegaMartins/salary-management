@@ -4,7 +4,8 @@ import type { pt } from "./pt";
 export const en: Record<keyof typeof pt, string> = {
   "nav.inicio": "Home",
   "avisos.titulo": "Notices",
-  "avisos.n": "{n} notices",
+  "avisos.n_one": "{n} notice",
+  "avisos.n_other": "{n} notices",
   "avisos.fechar": "Close notice",
   "avisos.fechar_todos": "Close all",
   "nav.plano": "Monthly plan",
