@@ -318,4 +318,38 @@ test.describe("Detalhe por plataforma (opcional)", () => {
     await page.getByTestId(`button-save-dist-${id}`).click();
     await expect(page.getByTestId(`detail-status-${id}`)).toContainText("Detalhe completo");
   });
+
+  test("com o teclado aberto, o valor da plataforma e do ativo ficam à vista", async ({ page, request }, info) => {
+    test.skip(info.project.name !== "telemovel", "só no telemóvel há teclado no ecrã");
+    const m = await mesDeTeste(request, 17);
+    mesId = m.mesId;
+    await abrirMes(page, m.mesId);
+    await page.getByTestId(`allocation-toggle-${m.a}`).click();
+    await page.getByTestId(`button-distribute-${m.a}`).click();
+    await page.getByTestId(`button-add-dist-line-${m.a}`).click();
+    const altura = 360; // o que sobra por cima do teclado
+    // o Playwright não abre teclado: encolhe-se a zona visível, como faz o iPhone
+    const teclado = () => page.evaluate((h) => {
+      Object.defineProperty(window.visualViewport!, "height", { configurable: true, get: () => h });
+      window.visualViewport!.dispatchEvent(new Event("resize"));
+    }, altura);
+    const aVista = async (testId: string) => {
+      const campo = page.getByTestId(testId);
+      await campo.focus();
+      await expect.poll(async () => {
+        const b = (await campo.boundingBox())!;
+        return b.y >= 0 && b.y + b.height <= altura;
+      }).toBe(true);
+    };
+    await teclado();
+    await aVista(`input-dist-value-${m.a}-0`);
+    await page.getByTestId(`input-dist-value-${m.a}-0`).fill("100");
+    await page.getByTestId(`input-dist-value-${m.a}-0`).blur();
+    await page.locator(`[data-testid^="button-assets-${m.a}-"]`).first().click();
+    const ativos = page.locator(`[data-testid^="assets-${m.a}-"]`).first();
+    await expect(ativos).toBeVisible();
+    const chave = (await ativos.getAttribute("data-testid"))!.replace("assets-", "");
+    await page.getByTestId(`button-add-asset-${chave}`).click();
+    await aVista(`input-asset-pct-${chave}-0`);
+  });
 });

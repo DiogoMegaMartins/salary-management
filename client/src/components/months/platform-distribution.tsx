@@ -148,7 +148,7 @@ export function PlatformDistribution({
       {/* janela de edição */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          className="flex flex-col gap-0 p-0 sm:rounded-2xl" data-testid={`panel-distribute-${parcelId}`}
+          className="flex flex-col gap-0 p-0 kb-compact sm:rounded-2xl" data-testid={`panel-distribute-${parcelId}`}
           // inline: o CSS global das janelas (sem camada) limita a largura e a altura e ganharia às classes
           style={{ width: "min(62rem, calc(100dvw - 1rem))", maxWidth: "calc(100dvw - 1rem)", maxHeight: "calc(100dvh - 1rem)", overflow: "hidden" }}
         >
