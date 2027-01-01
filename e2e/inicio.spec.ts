@@ -11,6 +11,12 @@ const abrirInicio = async (page: Page) => {
   await expect(page.getByTestId("inicio-summary")).toBeVisible();
 };
 
+// Os dados de exemplo acabam em 2026 e o Início mostra «Este ano»: fixa-se a data do navegador em 2026,
+// senão estes testes deixam de ter meses quando o ano muda.
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-09-15T12:00:00"));
+});
+
 test("início: título, resumo do mês e barra de progresso", async ({ page }) => {
   await entrar(page);
   await abrirInicio(page);
