@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.179.0 | 2027-01-01
+
+Início: as metas voltam a ter o círculo
+
+- Os cartões das metas voltam ao formato anterior, com o círculo da percentagem.
+
 ## 1.178.0 | 2026-12-31
 
 Parcelas e metas: regras no cartão de cima
