@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { entrar } from "./helpers";
+import { entrar, noAnoDosDados } from "./helpers";
+
+test.beforeEach(({ page }) => noAnoDosDados(page));
 
 test("telemóvel: período à esquerda, detalhes do gráfico por cima e sem «Referência» na Ajuda", async ({ page }, info) => {
   test.skip(info.project.name !== "telemovel", "só no telemóvel");

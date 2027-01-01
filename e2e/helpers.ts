@@ -16,6 +16,9 @@ export const SCREENS = [
   { route: "#/ajuda", title: "Ajuda e documentação" },
 ] as const;
 
+/** Os dados de exemplo são de 2026: fixa a data do navegador nesse ano, para «Este ano» os apanhar. */
+export const noAnoDosDados = (page: Page) => page.clock.setFixedTime(new Date("2026-12-31T12:00:00"));
+
 export async function entrar(page: Page) {
   await page.goto("/");
   await page.getByPlaceholder("Código de acesso").fill(ACCESS_CODE);

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { entrar } from "./helpers";
+import { entrar, noAnoDosDados } from "./helpers";
+
+test.beforeEach(({ page }) => noAnoDosDados(page));
 
 test("legendas: carregar numa série mostra só essa; voltar a carregar mostra tudo", async ({ page }) => {
   await entrar(page);

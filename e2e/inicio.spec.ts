@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cabecalhosApi, clicar, entrar, guardarTransacoes } from "./helpers";
+import { cabecalhosApi, clicar, entrar, guardarTransacoes, noAnoDosDados } from "./helpers";
+
+test.beforeEach(({ page }) => noAnoDosDados(page));
 
 const modo = (page: Page, uiMode: "basico" | "detalhado") => page.request.patch("/api/settings", { data: { uiMode }, headers: cabecalhosApi() });
 let limpar: () => Promise<void> = async () => {};
