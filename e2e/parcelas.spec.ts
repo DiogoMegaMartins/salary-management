@@ -20,7 +20,7 @@ test.describe("Parcelas e metas: lista e detalhe", () => {
       await painel.getByTestId(`input-target-${id}`).press("Enter");
       await clicar(painel.getByTestId(`input-target-date-${id}`));
       const proximo = page.getByTestId(`input-target-date-${id}-next`);
-      for (let ano = new Date().getFullYear(); ano < 2030; ano++) await proximo.click();
+      for (let ano = 2026; ano < 2030; ano++) await proximo.click();
       await page.getByTestId(`input-target-date-${id}-month-12`).click();
       await expect(painel.getByTestId(`input-target-date-${id}`)).toContainText("Dezembro 2030");
       await expect(page.getByTestId(`card-parcel-${id}`)).toContainText("até 12/2030");

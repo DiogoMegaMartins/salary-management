@@ -17,6 +17,9 @@ export const SCREENS = [
 ] as const;
 
 export async function entrar(page: Page) {
+  // Os dados de exemplo acabam em 2026 e a app mostra «Este ano»: o navegador fica em 2026,
+  // senão os testes deixam de ter meses quando o ano muda.
+  await page.clock.setFixedTime(new Date("2026-09-15T12:00:00"));
   await page.goto("/");
   await page.getByPlaceholder("Código de acesso").fill(ACCESS_CODE);
   await page.getByRole("button", { name: "Entrar" }).click();
