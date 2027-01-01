@@ -1007,6 +1007,25 @@
 [data-ui='sheet'] {
   max-width: calc(100dvw - 1rem);
 }
+/* Teclado aberto no telemóvel: a janela passa para a parte visível, senão o campo fica atrás do teclado.
+   O !important ganha aos limites postos no próprio elemento. */
+:root[data-keyboard] [data-ui='dialog'] {
+  top: calc(var(--visual-top, 0px) + 0.5rem) !important;
+  translate: -50% 0 !important;
+  max-height: calc(var(--visual-height, 100dvh) - 1rem) !important;
+  /* sem animação: senão o campo é levado à vista antes de a janela encolher */
+  transition: none !important;
+}
+/* e encolhe o topo e o rodapé, para sobrar espaço para o campo */
+:root[data-keyboard] .kb-compact > :first-child {
+  padding-block: 0.5rem;
+}
+:root[data-keyboard] .kb-compact > :first-child p {
+  display: none;
+}
+:root[data-keyboard] .kb-compact > :nth-last-child(2) {
+  padding-block: 0.5rem;
+}
 [data-ui='popover'] {
   max-width: min(
     calc(100dvw - 1rem),

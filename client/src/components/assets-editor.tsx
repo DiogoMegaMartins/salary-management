@@ -137,7 +137,7 @@ export function AssetsEditor({ monthId, parcelId, allocationId, platformId, plat
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          className="flex flex-col gap-0 p-0 sm:rounded-2xl" data-testid={`assets-${key}`}
+          className="flex flex-col gap-0 p-0 kb-compact sm:rounded-2xl" data-testid={`assets-${key}`}
           style={{ width: "min(46rem, calc(100dvw - 1rem))", maxWidth: "calc(100dvw - 1rem)", maxHeight: "calc(100dvh - 1rem)", overflow: "hidden" }}
         >
           <DialogHeader className="space-y-1 border-b border-border p-5 pr-14 text-left">
