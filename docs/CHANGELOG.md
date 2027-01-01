@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.180.0 | 2027-01-01
+
+Telemóvel: o teclado já não tapa o valor
+
+- Nas janelas de detalhe por plataforma e de ativos, e nas restantes janelas, a janela sobe para a parte visível quando o teclado abre.
+
 ## 1.179.0 | 2027-01-01
 
 Início: as metas voltam a ter o círculo
