@@ -13,11 +13,8 @@ async function estado(request: APIRequestContext): Promise<Estado> {
 }
 const ordenados = (e: Estado) => [...e.months].sort((a, b) => a.year * 12 + a.month - (b.year * 12 + b.month));
 
-// Os dados de exemplo acabam em 2026 e o Início mostra «Este ano»: fixa-se a data do navegador em 2026,
-// senão estes testes deixam de ter meses quando o ano muda.
 test.describe("Leituras sobre o histórico", () => {
   test.beforeEach(async ({ page }) => {
-    await page.clock.setFixedTime(new Date("2026-09-15T12:00:00"));
     await entrar(page);
   });
 
