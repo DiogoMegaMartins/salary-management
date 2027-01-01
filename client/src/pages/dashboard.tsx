@@ -23,7 +23,7 @@ import { AppShell } from "@/components/layout";
 import { FilterBar } from "@/components/filter-bar";
 import { Kpi, SectionCard } from "@/components/kpi";
 import { visibleShares } from "@shared/legend-filter";
-import { ChartTooltip, LegendDots, axisProps, barCursorProps, cursorProps, useCompare, useTouchDetail, eurAxis, gridProps, useLegendFilter, useMonthHighlight, useSquareFit } from "@/components/charts";
+import { ChartTooltip, LegendDots, axisProps, barCursorProps, cursorProps, useCompare, useTouchDetail, eurAxis, gridProps, useLegendFilter, useMonthHighlight, useSquareFit, legendPill } from "@/components/charts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { useAppState, useDerived } from "@/lib/app";
@@ -339,7 +339,7 @@ export default function Dashboard() {
                     })()}
                   </div>
                 </div>
-                <div className="donut-legend flex min-w-0 flex-1 flex-col justify-center space-y-2 pl-2">
+                <div className="donut-legend flex min-w-0 flex-1 flex-wrap content-center justify-center gap-1.5 pl-2">
                   {(() => {
                     const rows = model.perParcel.filter((p) => p.total > 0);
                     // depois de escolher parcelas, as que ficam repartem o círculo todo (soma 100 %)
@@ -352,11 +352,11 @@ export default function Dashboard() {
                           data-testid={`legend-${p.parcel.name}`} data-hidden={off}
                           onMouseEnter={() => !off && setHotParcel(p.parcel.name)} onMouseLeave={() => setHotParcel(null)}
                           onClick={() => legend.toggle("donut", p.parcel.name, all.map((x) => x.parcel.name))}
-                          className={`flex min-h-8 w-full items-center gap-2 rounded-md px-1.5 text-left text-xs hover:bg-muted pointer-coarse:min-h-11 ${off ? "opacity-60" : ""} ${hotParcel === p.parcel.name ? "bg-muted" : ""}`}
+                          className={`${legendPill} hover:bg-muted ${off ? "opacity-60" : ""} ${hotParcel === p.parcel.name ? "bg-muted" : ""}`}
                         >
                           <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: off ? "transparent" : p.parcel.color, boxShadow: off ? `inset 0 0 0 1.5px ${p.parcel.color}` : undefined }} />
                           <span className="min-w-0 wrap-break-word">{p.parcel.name}</span>
-                          <span className="tnum ml-auto font-medium" data-testid={`legend-pct-${p.parcel.name}`}>{shares[p.parcel.name] == null ? "—" : fmtPct(shares[p.parcel.name]!)}</span>
+                          <span className="tnum font-medium" data-testid={`legend-pct-${p.parcel.name}`}>{shares[p.parcel.name] == null ? "—" : fmtPct(shares[p.parcel.name]!)}</span>
                         </button>
                       );
                     });

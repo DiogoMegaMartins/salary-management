@@ -1358,7 +1358,8 @@ button:disabled,
   --primeira: 9.5rem;
   position: relative;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  /* sem efeito elástico no fim: no iPhone arrastava também a coluna dos nomes */
+  overscroll-behavior-x: none;
   scroll-padding-left: var(--primeira);
 }
 .tabela-fixa tr > :first-child {
@@ -1373,6 +1374,12 @@ button:disabled,
   text-align: left;
   background: hsl(var(--card));
   box-shadow: 1px 0 0 hsl(var(--border));
+}
+/* parar no início de uma coluna só com rato: ao toque, o encaixe faz o iPhone ignorar o corte do efeito elástico */
+@media (pointer: fine) {
+  .tabela-fixa {
+    scroll-snap-type: x mandatory;
+  }
 }
 .tabela-fixa tr > :not(:first-child) {
   scroll-snap-align: start;

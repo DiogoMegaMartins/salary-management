@@ -2,6 +2,13 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.181.0 | 2027-01-01
+
+Gráficos e tabelas: legenda em etiquetas e nomes presos
+
+- A legenda dos gráficos passa a ser um conjunto de etiquetas lado a lado, que ocupa menos espaço.
+- Nas tabelas largas, a coluna dos nomes deixa de saltar quando se chega ao fim da deslocação. No telemóvel, os valores deslizam livremente, sem encaixar nas colunas.
+
 ## 1.180.0 | 2027-01-01
 
 Telemóvel: o teclado já não tapa o valor
