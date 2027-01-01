@@ -28,10 +28,10 @@ import { useAppState, useDerived } from "@/lib/app";
 import { apiRequest } from "@/lib/queryClient";
 import { errMsg } from "@/components/catalogs";
 import { goalCtx } from "@/components/goal-panel";
-import { allocationAmount, fmtEur, goalBreakdown, monthKeyOf } from "@shared/calc";
+import { allocationAmount, fmtEur, goalBreakdown, monthKeyOf, monthName } from "@shared/calc";
 import { composeTotal, executionOfMonth, nextMonthKey, simulateGoal, suggestedContribution, ymOf } from "@shared/evo08";
 import { closingPlan } from "@shared/closing";
-import { CarrySpendingDialog } from "@/components/carry-spending-dialog";
+import { CarrySpending } from "@/components/carry-spending";
 import type { ClosureRow, MonthSummary, PendingRow, RecurringRow, ReserveRow, VerifyResult } from "@/lib/api-types";
 
 const num = (s: string) => { const t = s.trim().replace(",", "."); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
@@ -56,7 +56,8 @@ export function MonthClosing({ monthId }: { monthId: number }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false); // mensagem de confirmação antes de fechar
-  const [asking, setAsking] = useState(false); // janela: quanto levar dos gastos
+  const [carryOn, setCarryOn] = useState(true); // levar o que ficou por gastar
+  const [carryValue, setCarryValue] = useState<number | null>(null); // null = tudo o que sobrou
   const month = sorted.find((m) => m.id === monthId) ?? sorted[0];
   const summary = useQuery<MonthSummary>({ queryKey: ["/api/months", month?.id ?? 0, "summary"], enabled: !!month, staleTime: 0 });
   const history = useQuery<ClosureRow[]>({ queryKey: ["/api/closures"], staleTime: 0 });
@@ -89,11 +90,14 @@ export function MonthClosing({ monthId }: { monthId: number }) {
     try { await fn(); toast({ title: ok }); refresh(qc); } catch (e) { toast({ title: tr("closing.nao_foi_possivel_concluir"), description: errMsg(e), variant: "destructive" }); } finally { setBusy(false); }
   };
   const askSpending = exec.porExecutar > 0.005 && (!nextMonth || nextMonth.status !== "fechado");
-  const close = async (spendingCarry = 0) => {
-    setAsking(false);
+  const carryAmount = Math.min(carryValue ?? exec.porExecutar, exec.porExecutar);
+  const spendingCarry = askSpending && carryOn ? carryAmount : 0;
+  const close = async () => {
     await run(() => apiRequest("POST", `/api/months/${month.id}/close`, { destination: dest, targetParcelId: target === NONE ? null : Number(target), note, spendingCarry }), tr("division.mes_fechado"));
   };
   const rem = s?.remainder ?? 0;
+  // o que o mês seguinte recebe: o restante (se for para transportar) mais o que se leva dos gastos
+  const toNext = Math.round(((dest === "transportar" ? Math.max(0, rem) : 0) + spendingCarry) * 100) / 100;
   const restanteText = plan?.kind === "deficit"
     ? tr("closing.acontece_defice", { v: fmtEur(-rem) })
     : !plan?.needsDestination ? tr("closing.acontece_sem_restante")
@@ -114,7 +118,6 @@ export function MonthClosing({ monthId }: { monthId: number }) {
   return (
     <div className="space-y-4" data-testid="month-closing">
       {dialog}
-      {asking && <CarrySpendingDialog open left={exec.porExecutar} busy={busy} onCancel={() => setAsking(false)} onConfirm={(v) => void close(v)} />}
       {/* o estado do mês já se vê no topo da página; aqui fica só para leitores de ecrã */}
       <span className="sr-only" data-testid="closing-status">{closed ? tr("months.fechado") : tr("months.aberto")}</span>
 
@@ -205,10 +208,10 @@ export function MonthClosing({ monthId }: { monthId: number }) {
               <Input value={note} onChange={(e) => setNote(e.target.value)} className="h-9 text-sm" aria-label={tr("closing.nota_do_fecho")} />
             </div>
             <div className="flex justify-end">
-              <Button className="h-10 gap-1.5 pointer-coarse:h-11" disabled={busy || !plan || (dest === "reforcar" && target === NONE)} onClick={() => setConfirming(true)} data-testid="button-close-month"><Lock className="h-4 w-4" aria-hidden />{busy ? tr("closing.a_fechar") : tr("closing.fechar_mes")}</Button>
+              <Button className="h-10 gap-1.5 pointer-coarse:h-11" disabled={busy || !plan || (dest === "reforcar" && target === NONE)} onClick={() => { setCarryOn(true); setCarryValue(null); setConfirming(true); }} data-testid="button-close-month"><Lock className="h-4 w-4" aria-hidden />{busy ? tr("closing.a_fechar") : tr("closing.fechar_mes")}</Button>
             </div>
             <AlertDialog open={confirming} onOpenChange={setConfirming}>
-              <AlertDialogContent data-testid="dialog-close-month">
+              <AlertDialogContent data-testid="dialog-close-month" className="max-h-[92dvh] max-w-sm overflow-y-auto">
                 <AlertDialogHeader>
                   <AlertDialogTitle>{tr("closing.fechar_titulo", { label: month.label, year: month.year })}</AlertDialogTitle>
                   <AlertDialogDescription>{tr("closing.fechar_aviso")}</AlertDialogDescription>
@@ -216,11 +219,18 @@ export function MonthClosing({ monthId }: { monthId: number }) {
                 <SummaryRows stats={[
                   { label: tr("closing.distribuido"), value: fmtEur(exec.planeado) },
                   { label: tr(plan?.kind === "deficit" ? "closing.defice_label" : "closing.sobra"), value: fmtEur(Math.abs(rem)) },
-                  ...(plan?.needsDestination ? [{ label: tr("closing.destino_do_restante"), value: dest === "transportar" ? tr("closing.transportar_mes_seguinte") : dest === "reforcar" ? data.parcels.find((p) => String(p.id) === target)?.name ?? tr("closing.reforcar_parcela_meta") : tr("closing.manter_como_nao_atribuido") }] : []),
+                  ...(plan?.needsDestination && dest !== "transportar" ? [{ label: tr("closing.destino_do_restante"), value: dest === "reforcar" ? data.parcels.find((p) => String(p.id) === target)?.name ?? tr("closing.reforcar_parcela_meta") : tr("closing.manter_como_nao_atribuido") }] : []),
                 ]} />
+                {askSpending && <CarrySpending left={exec.porExecutar} on={carryOn} value={carryAmount} onToggle={setCarryOn} onChange={setCarryValue} />}
+                {(askSpending || toNext > 0) && (
+                  <div className="flex items-baseline justify-between gap-3 rounded-lg bg-muted/60 p-3 text-sm" aria-live="polite" data-testid="close-to-next">
+                    <span>{tr("closing.vai_para", { mes: monthName(nk.month) })}</span>
+                    <span className="tnum text-base font-semibold text-success">{fmtEur(toNext)}</span>
+                  </div>
+                )}
                 <AlertDialogFooter className="flex-row justify-end gap-2">
                   <AlertDialogCancel className="mt-0" data-testid="button-close-month-cancel">{tr("platform_distribution.cancelar")}</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => (askSpending ? setAsking(true) : void close())} data-testid="button-close-month-ok">{askSpending ? tr("closing.continuar") : tr("closing.fechar_mes")}</AlertDialogAction>
+                  <AlertDialogAction disabled={busy} onClick={() => void close()} data-testid="button-close-month-ok">{tr("closing.fechar_mes")}</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>

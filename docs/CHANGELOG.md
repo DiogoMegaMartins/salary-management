@@ -2,6 +2,12 @@
 
 Ordem do mais recente para o mais antigo.
 
+## 1.182.0 | 2027-01-01
+
+Fecho do mês: uma só janela
+
+- O resumo e a escolha do que levar dos gastos passam a estar na mesma janela, com um interruptor e o total que vai para o mês seguinte.
+
 ## 1.181.0 | 2027-01-01
 
 Gráficos e tabelas: legenda em etiquetas e nomes presos
