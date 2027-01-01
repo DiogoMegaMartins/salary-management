@@ -23,9 +23,6 @@ test.describe("Fecho, importação e restauro", () => {
     await page.getByTestId("closing-dest-manter").click();
     await clicar(page.getByTestId("button-close-month"));
     await page.getByTestId("button-close-month-ok").click();
-    const janela = page.getByTestId("carry-dialog");
-    await expect(janela.or(page.getByTestId("closing-status").filter({ hasText: "Fechado" })).first()).toBeAttached();
-    if (await janela.isVisible()) await page.getByTestId("button-carry-confirm").click();
     await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
     await expect(page.getByTestId("closing-history")).toContainText(/fecho/i);
     expect((await estado(request)).months.some((m) => m.status === "fechado")).toBe(true);

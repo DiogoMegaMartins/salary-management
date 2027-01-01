@@ -35,17 +35,13 @@ const abrirFecho = async (page: Page, id: number) => {
   await expect(page.getByTestId("month-closing")).toBeVisible();
 };
 
-/** Fecha pela página; se perguntar pelo que ficou por gastar, não leva nada. */
+/** Fecha pela página; se houver gastos por levar, desliga o interruptor e não leva nada. */
 const fechar = async (page: Page) => {
   await page.getByTestId("button-close-month").click();
+  await expect(page.getByTestId("button-close-month-ok")).toBeVisible();
+  const interruptor = page.getByTestId("carry-switch");
+  if (await interruptor.isVisible()) await interruptor.click();
   await page.getByTestId("button-close-month-ok").click();
-  const janela = page.getByTestId("carry-dialog");
-  const fechado = page.getByTestId("closing-status").filter({ hasText: "Fechado" });
-  await expect(janela.or(fechado).first()).toBeAttached();
-  if (await janela.isVisible()) {
-    await page.getByTestId("carry-input").fill("0");
-    await page.getByTestId("button-carry-confirm").click();
-  }
 };
 
 test.describe("Fecho do mês: restante e transporte", () => {
@@ -112,11 +108,10 @@ test.describe("Fecho do mês: restante e transporte", () => {
     ids.push(a, b);
     await abrirFecho(page, a);
     await page.getByTestId("button-close-month").click();
-    await page.getByTestId("button-close-month-ok").click();
-    await expect(page.getByTestId("carry-dialog")).toContainText("1 000,00");
+    await expect(page.getByTestId("dialog-close-month")).toContainText("1 000,00");
     await page.getByTestId("carry-input").fill("499,50");
-    await expect(page.getByTestId("carry-stays")).toContainText("500,50");
-    await page.getByTestId("button-carry-confirm").click();
+    await expect(page.getByTestId("close-to-next")).toContainText("499,50");
+    await page.getByTestId("button-close-month-ok").click();
     await expect(page.getByTestId("closing-status")).toHaveText("Fechado");
     expect((await estado(request)).months.find((m) => m.id === b)!.carryIn).toBe(499.5);
     // reabrir desfaz o transporte
